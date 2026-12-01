@@ -1,0 +1,114 @@
+// MSL C++ (CodeWarrior GC 1.2.5) reconstruction: <list> (only what the game's users need so far).
+// Layout: { size, end node { prev, next } }; nodes are { prev, next, value }.
+// The constructor copies an uninitialised node temporary into the end node before linking it to
+// itself, and the size is initialised from a const reference (an anonymous .sdata zero).
+#ifndef _MSL_LIST
+#define _MSL_LIST
+
+#include "msl/memory"
+
+namespace std {
+
+struct __list_node_base {
+    __list_node_base() {}
+    __list_node_base* prev_; // 0x0
+    __list_node_base* next_; // 0x4
+};
+
+struct __list_size {
+    __list_size(const unsigned int& n) : n_(n) {}
+    unsigned int n_;
+};
+
+template <class T, class Allocator = allocator<T> >
+class list {
+public:
+    typedef T value_type;
+    typedef unsigned int size_type;
+    typedef __list_node_base node_base;
+
+    struct node : public node_base {
+        node(); // never constructed as a whole
+        T value_; // 0x8
+    };
+
+    class iterator {
+    public:
+        iterator(node_base* n) : node_(n) {}
+        T& operator*() const { return ((node*)node_)->value_; }
+        T* operator->() const { return &((node*)node_)->value_; }
+        iterator& operator++() {
+            node_ = node_->next_;
+            return *this;
+        }
+        bool operator==(const iterator& x) const { return node_ == x.node_; }
+        bool operator!=(const iterator& x) const { return node_ != x.node_; }
+
+        node_base* node_;
+    };
+
+    explicit list(const Allocator& a = Allocator());
+    ~list() { clear(); }
+
+    iterator begin() { return iterator(end_.next_); }
+    iterator end() { return iterator(&end_); }
+    size_type size() const { return size_.n_; }
+    bool empty() const { return size_.n_ == 0; }
+
+    void push_back(const T& x) { insert(end(), x); }
+    iterator insert(iterator pos, const T& x);
+    void clear();
+
+    void init_end() {
+        node_base* e = &end_;
+        e->next_ = e;
+        e->prev_ = e;
+    }
+
+    __list_size size_; // 0x0
+    node_base end_;    // 0x4
+};
+
+// Out of line (weak).
+template <class T, class Allocator>
+list<T, Allocator>::list(const Allocator&) : size_(0), end_(node_base()) {
+    init_end();
+}
+
+template <class T, class Allocator>
+typename list<T, Allocator>::iterator list<T, Allocator>::insert(iterator pos, const T& x) {
+    if (size_.n_ > 0x7FFFFFFE) {
+        fprintf(&__files[2], "list::insert length error\n");
+        abort();
+    }
+    node* n = (node*)::operator new(sizeof(node));
+    if (n == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    new (&n->value_) T(x);
+    node_base* p = pos.node_;
+    p->prev_->next_ = n;
+    n->prev_ = p->prev_;
+    p->prev_ = n;
+    n->next_ = p;
+    size_.n_++;
+    return iterator(n);
+}
+
+template <class T, class Allocator>
+void list<T, Allocator>::clear() {
+    if (size_.n_ != 0) {
+        iterator last = end();
+        for (iterator i = begin(); i != last;) {
+            iterator t = i;
+            ++i;
+            ::operator delete(t.node_);
+        }
+        size_.n_ = 0;
+        init_end();
+    }
+}
+
+}  // namespace std
+
+#endif

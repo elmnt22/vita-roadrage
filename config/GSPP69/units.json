@@ -401,57 +401,29 @@
  {
   "path": "game/CGuiScreenChooseLocation.cpp",
   "start": "80036F04",
-  "end": "80037AD8",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80037AD8.cpp",
-  "start": "80037AD8",
-  "end": "80037B30",
-  "funcs": 1,
+  "end": "80037B38",
+  "funcs": 13,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenCredits.cpp",
-  "start": "80037B30",
-  "end": "800396E0",
+  "start": "80037B38",
+  "end": "800398B4",
   "funcs": 22,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenGameLength.cpp",
-  "start": "800396E0",
-  "end": "80039FC0",
-  "funcs": 15,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenGameLength_2.cpp",
-  "start": "80039FC0",
-  "end": "8003A018",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenGameLength_3.cpp",
-  "start": "8003A018",
+  "start": "800398B4",
   "end": "8003A020",
-  "funcs": 1,
+  "funcs": 17,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenHighScores.cpp",
   "start": "8003A020",
-  "end": "8003B0C4",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8003B0C4.cpp",
-  "start": "8003B0C4",
   "end": "8003B100",
-  "funcs": 1,
+  "funcs": 9,
   "status": "NonMatching"
  },
  {

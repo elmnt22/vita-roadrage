@@ -214,31 +214,19 @@ game/unk_80036EB4.cpp:
 	.ctors      start:0x801FC378 end:0x801FC37C
 
 game/CGuiScreenChooseLocation.cpp:
-	.text       start:0x80036F04 end:0x80037AD8
-
-game/unk_80037AD8.cpp:
-	.text       start:0x80037AD8 end:0x80037B30
+	.text       start:0x80036F04 end:0x80037B38
 	.ctors      start:0x801FC37C end:0x801FC380
 
 game/CGuiScreenCredits.cpp:
-	.text       start:0x80037B30 end:0x800396E0
+	.text       start:0x80037B38 end:0x800398B4
 	.ctors      start:0x801FC380 end:0x801FC384
 
 game/CGuiScreenGameLength.cpp:
-	.text       start:0x800396E0 end:0x80039FC0
-
-game/CGuiScreenGameLength_2.cpp:
-	.text       start:0x80039FC0 end:0x8003A018
+	.text       start:0x800398B4 end:0x8003A020
 	.ctors      start:0x801FC384 end:0x801FC388
 
-game/CGuiScreenGameLength_3.cpp:
-	.text       start:0x8003A018 end:0x8003A020
-
 game/CGuiScreenHighScores.cpp:
-	.text       start:0x8003A020 end:0x8003B0C4
-
-game/unk_8003B0C4.cpp:
-	.text       start:0x8003B0C4 end:0x8003B100
+	.text       start:0x8003A020 end:0x8003B100
 	.ctors      start:0x801FC388 end:0x801FC38C
 
 game/CGuiScreenLoad.cpp:

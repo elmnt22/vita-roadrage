@@ -44,3 +44,7 @@ game/CGuiOverlayDestination.cpp
 game/CGuiOverlayMissionOver.cpp
 game/CGuiOverlayOnePlayerCountdown.cpp
 game/CGuiOverlayOnePlayerGameOver.cpp
+game/CGuiScreenChooseLocation.cpp
+game/CGuiScreenCredits.cpp
+game/CGuiScreenGameLength.cpp
+game/CGuiScreenHighScores.cpp

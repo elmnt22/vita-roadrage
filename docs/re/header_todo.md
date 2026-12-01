@@ -31,3 +31,9 @@ cleanup pass, re-running match.py on every unit that includes the header.
   included alongside the GUI headers (EventListener redefined) - switch it to game/EventListener.h.
 - CGuiOverlay.h CGuiSequencer stand-in: it is a CGuiEntity with a virtual dtor and HandleMessage at
   vtable +0xC (see src/game/CGuiPauseMenu.cpp). PlayList singleton getter is fn_8006B910(PlayList**, int).
+- msl/list (added by the Credits worker): needs list::const_iterator (target calls end() out of
+  line at 0x800396E0 and an iterator(node*) ctor at 0x800396EC); the list ctor (0x80039838, 47%)
+  and insert (0x8003976C, 90%) are not faithful yet; the dtor tests the member address twice.
+- CGuiScreenCredits/GameLength/HighScores define local stand-ins: tFileStream, CGuiSpinningDigits,
+  CNameEntry (0x8004B278..), CreditsDrawable/CreditsBoundedDrawable (Drawable +0x10/+0x48,
+  BoundedDrawable +0x14) - fold into the Scrooby/pure3d headers when those exist.
