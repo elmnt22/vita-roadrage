@@ -85,3 +85,6 @@ game/CPresentationManager.cpp
 game/LoadManager.cpp
 game/cProfiler.cpp
 game/DebugInfo.cpp
+game/CNameEntry.cpp
+game/cRenderEngine.cpp
+game/SimpsonGeometry.cpp

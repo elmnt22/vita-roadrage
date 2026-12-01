@@ -618,78 +618,22 @@
  {
   "path": "game/cGridLoader.cpp",
   "start": "80054B5C",
-  "end": "80059A68",
+  "end": "80059F20",
   "funcs": 76,
   "status": "NonMatching"
  },
  {
   "path": "game/cRenderEngine.cpp",
-  "start": "80059A68",
-  "end": "8005AEA8",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tImageHandler.cpp",
-  "start": "8005AEA8",
-  "end": "8005AF1C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/cRenderEngine_2.cpp",
-  "start": "8005AF1C",
-  "end": "8005BA28",
-  "funcs": 18,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tFileHandler.cpp",
-  "start": "8005BA28",
-  "end": "8005BA8C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/cRenderEngine_3.cpp",
-  "start": "8005BA8C",
+  "start": "80059F20",
   "end": "8005BAA0",
-  "funcs": 2,
+  "funcs": 34,
   "status": "NonMatching"
  },
  {
   "path": "game/SimpsonGeometry.cpp",
   "start": "8005BAA0",
-  "end": "8005BFF8",
-  "funcs": 6,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSimpleChunkHandler.cpp",
-  "start": "8005BFF8",
-  "end": "8005C06C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SimpsonGeometryLoader.cpp",
-  "start": "8005C06C",
-  "end": "8005C594",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8005C594.cpp",
-  "start": "8005C594",
-  "end": "8005C5D0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_SimpsonGeometry_.cpp",
-  "start": "8005C5D0",
   "end": "8005C68C",
-  "funcs": 8,
+  "funcs": 19,
   "status": "NonMatching"
  },
  {

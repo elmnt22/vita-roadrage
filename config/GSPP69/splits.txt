@@ -336,40 +336,16 @@ game/cGridCell.cpp:
 	.text       start:0x8005479C end:0x80054B5C
 
 game/cGridLoader.cpp:
-	.text       start:0x80054B5C end:0x80059A68
+	.text       start:0x80054B5C end:0x80059F20
 	.ctors      start:0x801FC3F4 end:0x801FC3FC
 
 game/cRenderEngine.cpp:
-	.text       start:0x80059A68 end:0x8005AEA8
-
-pure3d/tImageHandler.cpp:
-	.text       start:0x8005AEA8 end:0x8005AF1C
-
-game/cRenderEngine_2.cpp:
-	.text       start:0x8005AF1C end:0x8005BA28
+	.text       start:0x80059F20 end:0x8005BAA0
 	.ctors      start:0x801FC3FC end:0x801FC400
 
-pure3d/tFileHandler.cpp:
-	.text       start:0x8005BA28 end:0x8005BA8C
-
-game/cRenderEngine_3.cpp:
-	.text       start:0x8005BA8C end:0x8005BAA0
-
 game/SimpsonGeometry.cpp:
-	.text       start:0x8005BAA0 end:0x8005BFF8
-
-pure3d/tSimpleChunkHandler.cpp:
-	.text       start:0x8005BFF8 end:0x8005C06C
-
-game/SimpsonGeometryLoader.cpp:
-	.text       start:0x8005C06C end:0x8005C594
-
-game/unk_8005C594.cpp:
-	.text       start:0x8005C594 end:0x8005C5D0
+	.text       start:0x8005BAA0 end:0x8005C68C
 	.ctors      start:0x801FC400 end:0x801FC404
-
-pure3d/tSafeEntityCaster_SimpsonGeometry_.cpp:
-	.text       start:0x8005C5D0 end:0x8005C68C
 
 game/cGridManager.cpp:
 	.text       start:0x8005C68C end:0x8005D5FC

@@ -85,3 +85,7 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - fp_contract: NO game/ asm file contains fmadds/fmsubs/fnmadds/fnmsubs (checked all of
   build/GSPP69/asm/game). The project flags should probably use -fp_contract off for game/ units;
   test against every done unit before switching, then drop the per-file pragmas.
+- CNameEntry::SetName is 0x8004B770; CGuiSaveLoad still calls it as extern "C" fn_8004B770 -> switch to
+  game/CNameEntry.h. cGridLoader unit now owns 0x80059A68-0x80059F20 (its map template tail).
+- cRenderEngine/SimpsonGeometry compile an extra weak ~tChunkHandler and emit weak inlines before the
+  __sinit (target: after); matters only for full-TU linking.
