@@ -66,3 +66,6 @@ game/CGuiScreenUnlockNeighborhood.cpp
 game/CGuiSequencerAction.cpp
 game/CGuiSpinningDigits_2.cpp
 game/CGuiSprite.cpp
+game/CGuiScreenProgress.cpp
+game/CGuiScreenRatings.cpp
+game/CGuiScreenSave.cpp

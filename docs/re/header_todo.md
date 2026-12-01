@@ -61,3 +61,8 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - list convention: std::list from include/msl/list everywhere. Swap the global `list` stand-ins in
   PedestrianManager.cpp (clear at 0x800196B4/0x8001972C compiles identically with msl/list),
   CGuiScreenLoad.h and CGuiSaveLoad.cpp, update their @renames, then sync_names.
+- CGuiScreenLoad.h: CGuiSaveLoadCallback::OnSaveLoadUnk1 takes (const char* name) (CGuiScreenSave.h
+  patches it with a #define). CMemoryCard::GetSaveFileName is a non-static member. CGameSettings
+  fn_80018A70/fn_80018A74/fn_800184B8 return the object (called on stack objects).
+- CGuiScreenLoad/Save list iterators: the target keeps MSL std::list iterators in memory (stack
+  slots); the global list<> stand-in keeps them in registers -> several NONMATCHING in Load/Save.

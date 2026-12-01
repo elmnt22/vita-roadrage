@@ -429,57 +429,22 @@
  {
   "path": "game/CGuiScreenProgress.cpp",
   "start": "80042FE4",
-  "end": "80044C38",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiSpinningDigits.cpp",
-  "start": "80044C38",
   "end": "80044C40",
-  "funcs": 1,
+  "funcs": 9,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenRatings.cpp",
   "start": "80044C40",
-  "end": "8004528C",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenRatings_2.cpp",
-  "start": "8004528C",
-  "end": "800452C8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenRatings_3.cpp",
-  "start": "800452C8",
   "end": "800452D8",
-  "funcs": 2,
+  "funcs": 12,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenSave.cpp",
   "start": "800452D8",
-  "end": "800472D0",
-  "funcs": 19,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenSave_2.cpp",
-  "start": "800472D0",
-  "end": "8004730C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenSave_3.cpp",
-  "start": "8004730C",
   "end": "8004736C",
-  "funcs": 12,
+  "funcs": 32,
   "status": "NonMatching"
  },
  {

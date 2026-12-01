@@ -235,31 +235,16 @@ game/CGuiScreenOptions.cpp:
 	.ctors      start:0x801FC39C end:0x801FC3A0
 
 game/CGuiScreenProgress.cpp:
-	.text       start:0x80042FE4 end:0x80044C38
+	.text       start:0x80042FE4 end:0x80044C40
 	.ctors      start:0x801FC3A0 end:0x801FC3A4
 
-game/CGuiSpinningDigits.cpp:
-	.text       start:0x80044C38 end:0x80044C40
-
 game/CGuiScreenRatings.cpp:
-	.text       start:0x80044C40 end:0x8004528C
-
-game/CGuiScreenRatings_2.cpp:
-	.text       start:0x8004528C end:0x800452C8
+	.text       start:0x80044C40 end:0x800452D8
 	.ctors      start:0x801FC3A4 end:0x801FC3A8
 
-game/CGuiScreenRatings_3.cpp:
-	.text       start:0x800452C8 end:0x800452D8
-
 game/CGuiScreenSave.cpp:
-	.text       start:0x800452D8 end:0x800472D0
-
-game/CGuiScreenSave_2.cpp:
-	.text       start:0x800472D0 end:0x8004730C
+	.text       start:0x800452D8 end:0x8004736C
 	.ctors      start:0x801FC3A8 end:0x801FC3AC
-
-game/CGuiScreenSave_3.cpp:
-	.text       start:0x8004730C end:0x8004736C
 
 game/CGuiScreenSplash.cpp:
 	.text       start:0x8004736C end:0x800478B0
