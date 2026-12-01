@@ -45,7 +45,8 @@ def main():
                 print(f"compile failed: {unit}")
                 continue
             for k, v in mapping.items():
-                names[k[3:].upper()] = v
+                if k.startswith("fn_"):
+                    names[k[3:].upper()] = v
     # symbols.txt
     path = os.path.join(CFG, "symbols.txt")
     lines = open(path).read().splitlines()
@@ -56,14 +57,15 @@ def main():
             used.setdefault(m.group(1), set()).add(m.group(2))
     out, n = [], 0
     for l in lines:
-        m = re.match(r"(fn_([0-9A-F]{8})) = (\.\w+:0x[0-9A-F]+;.*)$", l)
-        if m and m.group(2) in names:
-            new = names[m.group(2)]
-            if new in used and used[new] != {m.group(2)}:
-                print(f"skip {m.group(1)} -> {new}: name already used at {used[new]}")
+        m = re.match(r"(\S+) = (\.text:0x([0-9A-F]{8});.*)$", l)
+        if m and m.group(3) in names and names[m.group(3)] != m.group(1):
+            old, rest, addr = m.group(1), m.group(2), m.group(3)
+            new = names[addr]
+            if new in used and used[new] != {addr}:
+                print(f"skip {old} -> {new}: name already used at {used[new]}")
             else:
-                l = f"{new} = {m.group(3)}"
-                used.setdefault(new, set()).add(m.group(2))
+                l = f"{new} = {rest}"
+                used.setdefault(new, set()).add(addr)
                 n += 1
         out.append(l)
     open(path, "w", newline="\n").write("\n".join(out) + "\n")

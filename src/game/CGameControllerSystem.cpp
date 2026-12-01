@@ -1,4 +1,5 @@
 #include "game/CGameControllerSystem.h"
+#include "game/CGameSettings.h"
 
 // TODO(header): MSL C library
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -28,7 +29,6 @@ extern "C" void fn_80007538(CUserController* self);
 extern "C" void fn_80007514(CUserController* self);
 extern "C" void fn_800C766C(void* self, int x);
 extern "C" bool fn_8009A5CC(void* self);
-extern "C" int fn_80017948(void* self);
 
 // TODO(header): CMappable-derived controller watchers (RTTI names; ctors at
 // 0x8004B7F8, 0x80006990, 0x8004ED28, 0x800C6BFC, 0x800C8E14). Only the size is needed here.
@@ -61,6 +61,7 @@ public:
 };
 // end TODO(header)
 
+// TODO(header): global game-state object at lbl_80269D14 (class unknown)
 struct GlobalState {
     unsigned char m_pad0[0x58]; // 0x0
     int m_unk58;                // 0x58
@@ -68,7 +69,6 @@ struct GlobalState {
 
 extern unsigned char lbl_80269D84[];
 extern GlobalState lbl_80269D14;
-extern unsigned char lbl_80269DA4[];
 extern unsigned char lbl_8026A434[];
 extern unsigned char lbl_8027ACC0[];
 
@@ -79,6 +79,16 @@ extern unsigned int lbl_802A8C40;
 namespace std {
 
 template <class T>
+inline T* allocator<T>::allocate(unsigned int n) {
+    T* p = (T*)::operator new(n * sizeof(T));
+    if (p == 0) {
+        fprintf(&__files[2], "Memory allocation failure");
+        abort();
+    }
+    return p;
+}
+
+template <class T>
 inline T* __copy(T* first, T* last, T* result) {
     for (; first < last; ++first, ++result) {
         *result = *first;
@@ -86,6 +96,9 @@ inline T* __copy(T* first, T* last, T* result) {
     return result;
 }
 
+// push_back: weak, mapped by @rename at the end of the file
+// NONMATCHING: frame 0x38 vs 0x40 (one more inlined-local slot in the original MSL code) and
+// old/newCap + __copy first/last register assignment swapped
 template <class T, class Allocator>
 void vector<T, Allocator>::push_back(const T& x) {
     if (m_size > 0x3FFFFFFE) {
@@ -98,23 +111,20 @@ void vector<T, Allocator>::push_back(const T& x) {
     }
     T* old = m_data;
     size_type newCap = m_capacity.m_second == 0 ? 1 : m_capacity.m_second * 2;
-    T* p = (T*)::operator new(newCap * sizeof(T));
-    if (p == 0) {
-        fprintf(&__files[2], "Memory allocation failure");
-        abort();
-    }
-    m_data = p;
+    m_data = Allocator().allocate(newCap);
     if (m_size != 0) {
         __copy(old, old + m_size, m_data);
     }
     m_data[m_size] = x;
     if (old) {
-        ::operator delete(old);
+        Allocator().deallocate(old, m_capacity.m_second);
     }
     m_size++;
     m_capacity.m_second = newCap;
 }
 
+// reserve: weak, mapped by @rename at the end of the file
+// NONMATCHING: __copy first/last register assignment swapped (r4/r5)
 template <class T, class Allocator>
 void vector<T, Allocator>::reserve(size_type n) {
     if (n > 0x3FFFFFFF) {
@@ -123,15 +133,10 @@ void vector<T, Allocator>::reserve(size_type n) {
     }
     if (n > m_capacity.m_second) {
         T* old = m_data;
-        T* p = (T*)::operator new(n * sizeof(T));
-        if (p == 0) {
-            fprintf(&__files[2], "Memory allocation failure");
-            abort();
-        }
-        m_data = p;
+        m_data = Allocator().allocate(n);
         if (old) {
             __copy(old, old + m_size, m_data);
-            ::operator delete(old);
+            Allocator().deallocate(old, m_capacity.m_second);
         }
         m_capacity.m_second = n;
     }
@@ -184,12 +189,18 @@ void CGameControllerSystem::fn_80005AA0() {
     fn_8000610C();
 }
 
+// Inline helper (the frame layout shows an inlined function with a local here).
+inline float MsToSec(unsigned int ms) {
+    float s = (float)ms / 1000.0f;
+    return s;
+}
+
 // 0x80005CFC
 void CGameControllerSystem::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int,
                                         unsigned int state) {
     bool anyInput = false;
     m_unk10 = fn_800142AC(&lbl_80269D14);
-    float dt = (float)elapsedMs / 1000.0f;
+    float dt = MsToSec(elapsedMs);
     for (std::vector<CUserController*>::iterator it = m_controllers.begin(); it != m_controllers.end(); ++it) {
         if ((*it)->vf0x38()) {
             anyInput = true;
@@ -226,6 +237,12 @@ void CGameControllerSystem::fn_80005E50(unsigned int index) {
 // 0x80005E88
 void CGameControllerSystem::fn_80005E88() {}
 
+// Inline helper (the frame layout shows an inlined function with a local here).
+inline bool TestFlag(void* data, int index, unsigned int flag) {
+    unsigned int value = ((unsigned int*)data)[index];
+    return (value & flag) != 0;
+}
+
 // 0x80005E8C
 void CGameControllerSystem::HandleEvent(int id, void* data) {
     switch (id) {
@@ -234,7 +251,7 @@ void CGameControllerSystem::HandleEvent(int id, void* data) {
         for (unsigned int i = 0; i < m_controllers.size(); i++) {
             fn_80005F68(i, ((int*)data)[1]);
         }
-        if ((((unsigned int*)data)[0] & 0x10) && (((unsigned int*)data)[1] & 0x20)) {
+        if (TestFlag(data, 0, 0x10) && TestFlag(data, 1, 0x20)) {
             for (std::vector<CUserController*>::iterator it = m_controllers.begin(); it != m_controllers.end();
                  ++it) {
                 (*it)->vf0x40();
@@ -286,6 +303,9 @@ void CGameControllerSystem::OnControllerConnectionStatusChange(IRadController* p
 }
 
 // 0x8000610C
+// NONMATCHING: .data string order (the target pools the push_back strings before "Channel%d",
+// so the string-base addends differ and sprintf argument scheduling follows), and frame 0x250 vs
+// 0x278 (the original has ~5 more inlined-local stack slots)
 void CGameControllerSystem::fn_8000610C() {
     m_numConnected = 0;
     ref<IRadController> controller;
@@ -335,16 +355,14 @@ void CGameControllerSystem::fn_800063F0(int x) {
     }
 }
 
-inline int GetCurrentIndex() { return fn_80017948(lbl_80269DA4); }
-#define fn_80017948(x) GetCurrentIndex()
 // 0x80006464
-void CGameControllerSystem::fn_80006464(int unused, int x) {
-    fn_800064FC(fn_80017948(lbl_80269DA4), x);
+void CGameControllerSystem::fn_80006464(int index, int x) {
+    fn_800064FC(lbl_80269DA4.fn_80017948(index), x);
 }
 
 // 0x800064B8
-int CGameControllerSystem::fn_800064B8() {
-    return fn_80006548(fn_80017948(lbl_80269DA4));
+int CGameControllerSystem::fn_800064B8(int index) {
+    return fn_80006548(lbl_80269DA4.fn_80017948(index));
 }
 
 // 0x800064FC
@@ -377,4 +395,6 @@ unsigned int lbl_802A8C40 = lbl_802A03C0 * lbl_802A03C4;
 // @rename 0x80006930 GetName__4TaskFv
 // @rename 0x80006938 GetController__15CUserControllerFv
 // @rename 0x80006978 fn_80006978__21CGameControllerSystemFv
-// @rename
+// @rename 0x8000697C fn_8000697C__21CGameControllerSystemFv
+// @rename 0x80006984 GetName__21CGameControllerSystemFv
+// @data 0x80202FC0 __vt__38IRadControllerConnectionChangeCallback

@@ -11,6 +11,7 @@ class allocator {
 public:
     allocator() {}
     allocator(const allocator&) {}
+    T* allocate(unsigned int n);
     void deallocate(T* p, unsigned int) { ::operator delete(p); }
 };
 
@@ -51,7 +52,7 @@ public:
     ~vector() {}
 
     iterator begin() { return m_data; }
-    iterator end() { return m_data + m_size; }
+    iterator end() { return begin() + size(); }
     size_type size() const { return m_size; }
     T& operator[](size_type n) { return m_data[n]; }
 
@@ -203,8 +204,8 @@ public:
     virtual void OnControllerConnectionStatusChange(IRadController* pController);
     void fn_8000610C();
     void fn_800063F0(int x);
-    void fn_80006464(int unused, int x);
-    int fn_800064B8();
+    void fn_80006464(int index, int x);
+    int fn_800064B8(int index);
     void fn_800064FC(unsigned int index, int x);
     int fn_80006548(unsigned int index);
 

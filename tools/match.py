@@ -165,6 +165,30 @@ def source_mapping(unit, base_obj, quiet=False):
     return mapping
 
 
+def current_names():
+    """{ADDR: current symbol name} from config/GSPP69/symbols.txt (what the split targets use)."""
+    out = {}
+    for line in open(os.path.join(ROOT, "config", VERSION, "symbols.txt")):
+        m = re.match(r"(\S+) = \.\w+:0x([0-9A-F]{8});", line)
+        if m:
+            out.setdefault(m.group(2), m.group(1))
+    return out
+
+
+def by_address(mapping):
+    """Translate {fn_ADDR|lbl_ADDR: new} into {name the target currently uses: new}, so a
+    symbol that an earlier sync already named (maybe with an outdated signature) is still
+    re-paired."""
+    cur = current_names()
+    out = {}
+    for k, v in mapping.items():
+        out[k] = v
+        m = re.match(r"(?:fn|lbl)_([0-9A-F]{8})$", k)
+        if m and m.group(1) in cur:
+            out[cur[m.group(1)]] = v
+    return out
+
+
 def global_names():
     """{fn_ADDR: name} from config/GSPP69/names.txt (maintained by tools/sync_names.py)."""
     p = os.path.join(ROOT, "config", VERSION, "names.txt")
@@ -210,7 +234,7 @@ def run(unit, verbose_symbol=None, show_all=False, quiet=False):
         mapping = global_names()
         mapping.update(source_mapping(unit, base, quiet))
         renamed = os.path.join(tmp, "target.o")
-        rename_elf_symbols(target, renamed, mapping)
+        rename_elf_symbols(target, renamed, by_address(mapping))
         if verbose_symbol in mapping:
             verbose_symbol = mapping[verbose_symbol]
         j = diff(renamed, base, verbose_symbol)
@@ -219,7 +243,7 @@ def run(unit, verbose_symbol=None, show_all=False, quiet=False):
         shutil.rmtree(tmp, ignore_errors=True)
     loose_pct = {s["name"]: s.get("match_percent") for s in jl["left"]["symbols"]
                  if s.get("kind") == "SYMBOL_FUNCTION" and "target_symbol" in s}
-    total = matched = 0
+    total = matched = code_ok = 0
     fuzzy_sum = size_sum = 0.0
     rows = []
     for s in j["left"]["symbols"]:
@@ -234,6 +258,8 @@ def run(unit, verbose_symbol=None, show_all=False, quiet=False):
             fuzzy_sum += pct * size
             if pct == 100.0:
                 matched += 1
+            if pct == 100.0 or loose_pct.get(s["name"]) == 100.0:
+                code_ok += 1
         if (has or show_all) and not quiet:
             shown = ("%.1f%%" % pct) if has and pct is not None else "missing"
             lp = loose_pct.get(s["name"])
@@ -251,7 +277,7 @@ def run(unit, verbose_symbol=None, show_all=False, quiet=False):
             if s.get("kind") == "SYMBOL_FUNCTION" and "target_symbol" not in s and int(s.get("size", 0)):
                 print(f"  [unpaired in source] {s['name']}")
     fz = fuzzy_sum / size_sum if size_sum else 0.0
-    print(f"SUMMARY {unit} matched={matched}/{total} fuzzy={fz:.1f}%")
+    print(f"SUMMARY {unit} matched={matched}/{total} code_ok={code_ok}/{total} fuzzy={fz:.1f}%")
     return rows, mapping
 
 

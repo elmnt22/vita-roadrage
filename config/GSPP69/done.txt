@@ -4,3 +4,4 @@ game/CMappable.cpp
 game/CMapper.cpp
 game/CUserInputButton.cpp
 game/VehicleDB.cpp
+game/CGameControllerSystem.cpp
