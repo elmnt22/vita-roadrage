@@ -541,29 +541,15 @@
  {
   "path": "game/FMVPlayer.cpp",
   "start": "8004E470",
-  "end": "8004ED10",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FMVPlayer_2.cpp",
-  "start": "8004ED10",
   "end": "8004ED28",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CMappable_3.cpp",
-  "start": "8004ED28",
-  "end": "8004EE40",
-  "funcs": 1,
+  "funcs": 15,
   "status": "NonMatching"
  },
  {
   "path": "game/FMVControllerWatcher.cpp",
-  "start": "8004EE40",
+  "start": "8004ED28",
   "end": "8004EF4C",
-  "funcs": 6,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
@@ -576,43 +562,15 @@
  {
   "path": "game/LoadManager.cpp",
   "start": "8004F888",
-  "end": "80050DE8",
-  "funcs": 20,
-  "status": "NonMatching"
- },
- {
-  "path": "game/LoadManager_2.cpp",
-  "start": "80050DE8",
-  "end": "80050E00",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSprite.cpp",
-  "start": "80050E00",
-  "end": "80050E34",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/LoadManager_3.cpp",
-  "start": "80050E34",
   "end": "80050E40",
-  "funcs": 1,
+  "funcs": 25,
   "status": "NonMatching"
  },
  {
   "path": "game/cProfiler.cpp",
   "start": "80050E40",
-  "end": "80050EC0",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80050EC0.cpp",
-  "start": "80050EC0",
   "end": "80050EFC",
-  "funcs": 1,
+  "funcs": 5,
   "status": "NonMatching"
  },
  {

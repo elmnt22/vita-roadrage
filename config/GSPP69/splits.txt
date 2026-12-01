@@ -296,39 +296,21 @@ game/CNisManager.cpp:
 	.ctors      start:0x801FC3D0 end:0x801FC3D4
 
 game/FMVPlayer.cpp:
-	.text       start:0x8004E470 end:0x8004ED10
+	.text       start:0x8004E470 end:0x8004ED28
 	.ctors      start:0x801FC3D4 end:0x801FC3D8
 
-game/FMVPlayer_2.cpp:
-	.text       start:0x8004ED10 end:0x8004ED28
-
-game/CMappable_3.cpp:
-	.text       start:0x8004ED28 end:0x8004EE40
-
 game/FMVControllerWatcher.cpp:
-	.text       start:0x8004EE40 end:0x8004EF4C
+	.text       start:0x8004ED28 end:0x8004EF4C
 
 game/CPresentationManager.cpp:
 	.text       start:0x8004EF4C end:0x8004F888
 
 game/LoadManager.cpp:
-	.text       start:0x8004F888 end:0x80050DE8
+	.text       start:0x8004F888 end:0x80050E40
 	.ctors      start:0x801FC3D8 end:0x801FC3DC
 
-game/LoadManager_2.cpp:
-	.text       start:0x80050DE8 end:0x80050E00
-
-pure3d/tSprite.cpp:
-	.text       start:0x80050E00 end:0x80050E34
-
-game/LoadManager_3.cpp:
-	.text       start:0x80050E34 end:0x80050E40
-
 game/cProfiler.cpp:
-	.text       start:0x80050E40 end:0x80050EC0
-
-game/unk_80050EC0.cpp:
-	.text       start:0x80050EC0 end:0x80050EFC
+	.text       start:0x80050E40 end:0x80050EFC
 	.ctors      start:0x801FC3DC end:0x801FC3E0
 
 game/DebugInfo.cpp:

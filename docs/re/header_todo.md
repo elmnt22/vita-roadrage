@@ -78,3 +78,10 @@ cleanup pass, re-running match.py on every unit that includes the header.
   weak MSL sqrtf) and DrawTraffic (0x80053090-0x800538F0, __sinit 0x80053858 not reproduced). Split.
 - DrawTrigger TU ends with 3 weak TriggerLocator inlines (0x800545F8/600/604); reproduce once
   TriggerLocator is decompiled. cGridCell range is probably the start of the cGridLoader TU.
+- LoadManager TU contains the weak tSprite bounding-box inline at 0x80050E00 (from pure3d tSprite.h);
+  add its @rename once tSprite is declared.
+- Task is declared differently across headers; CGuiSystem.h declares IRadCementLibrary without an
+  include guard (clashes with SimpleLoad.h). Consolidate.
+- fp_contract: NO game/ asm file contains fmadds/fmsubs/fnmadds/fnmsubs (checked all of
+  build/GSPP69/asm/game). The project flags should probably use -fp_contract off for game/ units;
+  test against every done unit before switching, then drop the per-file pragmas.

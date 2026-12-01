@@ -79,3 +79,9 @@ game/DrawTraffic.cpp
 game/DrawTrigger.cpp
 game/GeoSorter.cpp
 game/cGridCell.cpp
+game/FMVPlayer.cpp
+game/FMVControllerWatcher.cpp
+game/CPresentationManager.cpp
+game/LoadManager.cpp
+game/cProfiler.cpp
+game/DebugInfo.cpp
