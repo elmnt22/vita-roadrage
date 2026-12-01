@@ -197,3 +197,9 @@ A unit whose functions all match **and** whose data split is exact is flipped to
   `i < sizeof(a)/sizeof(a[0])`; a literal bound drops it.
 - `a[type - 1]` folds into `type*4 + base-4`; `a[(unsigned)(type - 1)]` keeps the `subi`.
 - `add rX,rX,r0` read-modify-write comes from a reused temporary (`t = f; t += b; f = t;`).
+- To keep a block of functions from being auto-inlined use `#pragma auto_inline off/reset`;
+  `dont_inline` also forces implicit base ctors (e.g. IRefCount) out of line as weak functions.
+- An inline helper with a dummy/float local adds one 8-byte frame slot; value-returning inlines
+  called through a pointer each add a slot. Use these to close small frame-size gaps.
+- `v *= a; v += b;` and `v = v*a + b` give different fadds operand order.
+- `uid != m_x->m_uid` (parameter first) gives `xor r0,r5,r0`.

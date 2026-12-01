@@ -116,3 +116,13 @@ cleanup pass, re-running match.py on every unit that includes the header.
   replace them with the real members (restores `matched` on the dialog units).
 - DialogCallback: Passenger's code shows slot 0 is an empty function, no virtual destructor, and
   the 0x20 slot (ClearCallback) takes the callback as an argument. Fix IVoiceDialog.h.
+
+## Car sound batch (2026-12-01)
+- game/fCarPlayer.cpp holds two TUs: ClipInfo (.text 0x80078EF0-0x80079714, .data
+  0x80210558-0x802105A0) and fCarPlayer (0x80079714-0x8007B550); each has its own IRefCount RTTI.
+  Split into game/ClipInfo.cpp + fCarPlayer.cpp.
+- LevelSound.h declares a DialogQueue stand-in that clashes with DialogQueue.h; DBLoader.h and
+  CSoundWrapper.h both define Task; CGameControllerSystem.h clashes with CUserController.
+  CMappable::fn_80006E84 needs an int parameter.
+- classes.txt gives fCarPlayer's @4 base as SoundClassCallback, but it is also passed as a
+  LevelSoundCallback.

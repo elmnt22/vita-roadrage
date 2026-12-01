@@ -124,3 +124,7 @@ game/NavSolver.cpp
 game/CNavManager.cpp
 game/CNavMap.cpp
 game/NAVLoader.cpp
+game/CCarEngineController.cpp
+game/CCarEngineSoundRender.cpp
+game/CarSound.cpp
+game/fCarPlayer.cpp

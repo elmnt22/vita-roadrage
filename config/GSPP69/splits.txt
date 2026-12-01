@@ -455,11 +455,11 @@ game/CCarEngineController.cpp:
 	.text       start:0x80076E80 end:0x8007760C
 
 game/CCarEngineSoundRender.cpp:
-	.text       start:0x8007760C end:0x800786AC
+	.text       start:0x8007760C end:0x800786F0
 	.ctors      start:0x801FC438 end:0x801FC43C
 
 game/CarSound.cpp:
-	.text       start:0x800786AC end:0x80078EF0
+	.text       start:0x800786F0 end:0x80078EF0
 
 game/fCarPlayer.cpp:
 	.text       start:0x80078EF0 end:0x8007B550

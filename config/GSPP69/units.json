@@ -856,15 +856,15 @@
  {
   "path": "game/CCarEngineSoundRender.cpp",
   "start": "8007760C",
-  "end": "800786AC",
-  "funcs": 16,
+  "end": "800786F0",
+  "funcs": 22,
   "status": "NonMatching"
  },
  {
   "path": "game/CarSound.cpp",
-  "start": "800786AC",
+  "start": "800786F0",
   "end": "80078EF0",
-  "funcs": 33,
+  "funcs": 27,
   "status": "NonMatching"
  },
  {
