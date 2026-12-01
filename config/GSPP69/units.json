@@ -695,29 +695,15 @@
  {
   "path": "game/TireSFX.cpp",
   "start": "8005ECE0",
-  "end": "80061CF8",
-  "funcs": 24,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tParticleSystem_.cpp",
-  "start": "80061CF8",
   "end": "80061D60",
-  "funcs": 2,
+  "funcs": 26,
   "status": "NonMatching"
  },
  {
   "path": "game/Horizon.cpp",
   "start": "80061D60",
-  "end": "80062208",
-  "funcs": 6,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80062208.cpp",
-  "start": "80062208",
   "end": "80062244",
-  "funcs": 1,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
@@ -730,22 +716,8 @@
  {
   "path": "game/SFXManager.cpp",
   "start": "80062D34",
-  "end": "80063500",
-  "funcs": 10,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SFXManager_2.cpp",
-  "start": "80063500",
-  "end": "8006353C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SFXManager_3.cpp",
-  "start": "8006353C",
   "end": "8006355C",
-  "funcs": 4,
+  "funcs": 15,
   "status": "NonMatching"
  },
  {

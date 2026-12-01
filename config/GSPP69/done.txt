@@ -92,3 +92,7 @@ game/duckInfo.cpp
 game/GlobalSound.cpp
 game/LevelSound.cpp
 game/PlayerManager.cpp
+game/TireSFX.cpp
+game/Horizon.cpp
+game/ParticleEffects.cpp
+game/SFXManager.cpp

@@ -376,17 +376,11 @@ game/cViewDisplay.cpp:
 	.text       start:0x8005ECA8 end:0x8005ECE0
 
 game/TireSFX.cpp:
-	.text       start:0x8005ECE0 end:0x80061CF8
+	.text       start:0x8005ECE0 end:0x80061D60
 	.ctors      start:0x801FC414 end:0x801FC418
 
-pure3d/tSafeEntityCaster_tParticleSystem_.cpp:
-	.text       start:0x80061CF8 end:0x80061D60
-
 game/Horizon.cpp:
-	.text       start:0x80061D60 end:0x80062208
-
-game/unk_80062208.cpp:
-	.text       start:0x80062208 end:0x80062244
+	.text       start:0x80061D60 end:0x80062244
 	.ctors      start:0x801FC418 end:0x801FC41C
 
 game/ParticleEffects.cpp:
@@ -394,14 +388,8 @@ game/ParticleEffects.cpp:
 	.ctors      start:0x801FC41C end:0x801FC420
 
 game/SFXManager.cpp:
-	.text       start:0x80062D34 end:0x80063500
-
-game/SFXManager_2.cpp:
-	.text       start:0x80063500 end:0x8006353C
+	.text       start:0x80062D34 end:0x8006355C
 	.ctors      start:0x801FC420 end:0x801FC424
-
-game/SFXManager_3.cpp:
-	.text       start:0x8006353C end:0x8006355C
 
 game/duckInfo.cpp:
 	.text       start:0x8006355C end:0x800637DC
