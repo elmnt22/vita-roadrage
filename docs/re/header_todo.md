@@ -51,7 +51,6 @@ cleanup pass, re-running match.py on every unit that includes the header.
   included before CGuiScreen.h/CGuiOverlay.h (shared guards) until the guards are untangled.
 - sbss check: the 8-byte UnkHandle header static may not match .sbss layout (CGuiSprite s_x at
   0x802A8F3C sits 4 bytes after the handle at 0x802A8F38) - verify when data splits are made exact.
-- The sequencer TU was built without FMA contraction (#pragma fp_contract off reproduces it).
 - CGuiScreenLoad.h: CGuiSaveLoadCallback::OnSaveLoadUnk1 takes (const char* name) (CGuiScreenSave.h
   patches it with a #define). CMemoryCard::GetSaveFileName is a non-static member. CGameSettings
   fn_80018A70/fn_80018A74/fn_800184B8 return the object (called on stack objects).
@@ -82,9 +81,6 @@ cleanup pass, re-running match.py on every unit that includes the header.
   add its @rename once tSprite is declared.
 - Task is declared differently across headers; CGuiSystem.h declares IRadCementLibrary without an
   include guard (clashes with SimpleLoad.h). Consolidate.
-- fp_contract: NO game/ asm file contains fmadds/fmsubs/fnmadds/fnmsubs (checked all of
-  build/GSPP69/asm/game). The project flags should probably use -fp_contract off for game/ units;
-  test against every done unit before switching, then drop the per-file pragmas.
 - CNameEntry::SetName is 0x8004B770; CGuiSaveLoad still calls it as extern "C" fn_8004B770 -> switch to
   game/CNameEntry.h. cGridLoader unit now owns 0x80059A68-0x80059F20 (its map template tail).
 - cRenderEngine/SimpsonGeometry compile an extra weak ~tChunkHandler and emit weak inlines before the

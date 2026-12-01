@@ -11,9 +11,6 @@
 #include "game/cGridLoader.h"
 #include "game/GameLoopInfo.h"
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 // TODO(header): MSL C library
 extern "C" unsigned long strlen(const char* str);
 extern "C" int strcmp(const char* a, const char* b);

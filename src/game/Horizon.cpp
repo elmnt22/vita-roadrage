@@ -4,9 +4,6 @@
 // vtables used here are the deduplicated copies from other TUs (0x802064A8, 0x8020B9C0).
 #include "game/Horizon.h"
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 // TODO(header): rmt::Vector / rmt::Matrix (radmath)
 #ifndef RMT_VECTOR_TODO
 #define RMT_VECTOR_TODO

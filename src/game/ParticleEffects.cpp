@@ -3,9 +3,6 @@
 #include "game/ParticleEffects.h"
 #include "game/GameLoopInfo.h"
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 // TODO(header): Pure3D stand-ins (particle system instance, context, matrix stack, pddi render
 // context)
 class tParticleSystemInstance : public tEntity {

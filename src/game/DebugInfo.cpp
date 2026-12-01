@@ -189,9 +189,6 @@ inline pddiRenderContext* GetPddi() { return GetContext()->GetPddi(); }
 inline tMatrixStack* GetStack() { return fn_80143198(GetContext(), 0); }
 // end TODO(header)
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 // Header-level statics seen in many game TUs (each TU has its own copy).
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}

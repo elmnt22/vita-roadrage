@@ -8,8 +8,6 @@
 #include "game/GameLoopInfo.h"
 #include "game/DrawTrigger.h"
 
-#pragma fp_contract off
-
 // TODO(header): pure3d context, pddi render context, view, camera, matrix stack
 class pddiRenderContext {
 public:

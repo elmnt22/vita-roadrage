@@ -251,8 +251,6 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
 // 0x80052A8C
 // NONMATCHING: stack frame 0xF0 vs 0x190 (0xA0 of unidentified inline temporaries below the by-value argument copies); code and registers otherwise match
 void DrawPassenger::Display() {
@@ -331,8 +329,6 @@ inline float sqrtf(float x) {
 }
 }
 // end TODO(header)
-#pragma fp_contract reset
-
 // 0x80052F70
 DrawPassenger::~DrawPassenger() {}
 

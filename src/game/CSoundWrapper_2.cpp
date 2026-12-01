@@ -9,9 +9,6 @@
 // The callers use the extern "C" fn_ names, so they are kept until the real names are known.
 #include "game/CSoundWrapper.h"
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 // TODO(header): the global sound wrapper (constructed by the globals TU, see PedestrianManager.cpp)
 extern "C" CSoundWrapper lbl_8026A0A0;
 // end TODO(header)

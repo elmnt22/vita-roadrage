@@ -144,9 +144,6 @@ extern "C" void fn_8006F3C8(int sound);
 
 #include "game/CGuiSequencerAction.h"
 
-// This TU never fuses a + t * (b - a) into fmadds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 // 0x80048218
 CGuiSequencer::CGuiSequencer(CGuiWindow* owner)
     : CGuiEntity(owner), m_current(0), m_unk1C(0), m_loopsLeft(0), m_loops(0), m_done(false),

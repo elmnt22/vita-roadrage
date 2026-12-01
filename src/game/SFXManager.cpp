@@ -10,9 +10,6 @@
 #include "game/DrawTrigger.h"
 #include "game/CGameSettings.h"
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 // TODO(header): rmt::Matrix row access (radmath)
 inline const rmt::Vector& Row3(const rmt::Matrix& m) { return *(const rmt::Vector*)m.m[3]; }
 // end TODO(header)

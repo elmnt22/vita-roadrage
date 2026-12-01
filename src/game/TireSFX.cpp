@@ -6,9 +6,6 @@
 #include "game/TireSFX.h"
 #include "game/CGameSettings.h"
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // TODO(header): MSL math.h sqrtf body

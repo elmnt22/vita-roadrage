@@ -8,9 +8,6 @@
 // CSoundWrapper (see CSoundWrapper_2.cpp).
 #include "game/CSoundWrapper.h"
 
-// This TU never fuses multiply-adds (the project default is -fp_contract on).
-#pragma fp_contract off
-
 // TODO(header): MSL stdio
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // end TODO(header)

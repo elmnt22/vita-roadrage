@@ -2,8 +2,6 @@
 // .sdata 0x802A1F88-0x802A1F98 ("Sfx", "Car", "Dlg", "Music"), .sdata2 0x802AA310-0x802AA338.
 #include "game/soundPlayer.h"
 
-#pragma fp_contract off
-
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned long strlen(const char* s);
