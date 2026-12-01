@@ -42,3 +42,6 @@ cleanup pass, re-running match.py on every unit that includes the header.
   game's list is in the GLOBAL namespace, not std - reconcile with include/msl/list and move it there.
 - CGameSettings.h declares fn_800184B8 as a CGameSettings member; it is really an empty accessor on
   the save block that returns `this`.
+- msl/list needs list(const list&) (weak copy at 0x80031F78) and push_front for CGuiSaveLoad::ShowLoadList;
+  CGuiSaveLoad.cpp uses a CMemoryCardEntryList stand-in meanwhile. Note PedestrianManager.cpp defines a
+  global-namespace `list` that matches the target's mangling (see the CGuiScreenLoad note).

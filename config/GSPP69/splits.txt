@@ -172,28 +172,19 @@ game/CGuiPauseMenu.cpp:
 	.ctors      start:0x801FC360 end:0x801FC364
 
 game/CGuiSaveLoad.cpp:
-	.text       start:0x8002CCF4 end:0x80031E50
-
-game/unk_80031E50.cpp:
-	.text       start:0x80031E50 end:0x80031E8C
+	.text       start:0x8002CCF4 end:0x800320B4
 	.ctors      start:0x801FC364 end:0x801FC368
 
 game/CGuiScreen.cpp:
-	.text       start:0x80031E8C end:0x80032230
+	.text       start:0x800320B4 end:0x80032230
 
 game/CGuiScreenBackground.cpp:
 	.text       start:0x80032230 end:0x80032DF8
 	.ctors      start:0x801FC368 end:0x801FC36C
 
 game/CGuiScreenBurnsNIS.cpp:
-	.text       start:0x80032DF8 end:0x8003328C
-
-game/CGuiScreenBurnsNIS_2.cpp:
-	.text       start:0x8003328C end:0x800332C8
+	.text       start:0x80032DF8 end:0x800332D8
 	.ctors      start:0x801FC36C end:0x801FC370
-
-game/CGuiScreenBurnsNIS_3.cpp:
-	.text       start:0x800332C8 end:0x800332D8
 
 game/CGuiScreenChooseCharacter.cpp:
 	.text       start:0x800332D8 end:0x80035B80

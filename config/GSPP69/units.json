@@ -317,20 +317,13 @@
  {
   "path": "game/CGuiSaveLoad.cpp",
   "start": "8002CCF4",
-  "end": "80031E50",
-  "funcs": 23,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80031E50.cpp",
-  "start": "80031E50",
-  "end": "80031E8C",
-  "funcs": 1,
+  "end": "800320B4",
+  "funcs": 24,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreen.cpp",
-  "start": "80031E8C",
+  "start": "800320B4",
   "end": "80032230",
   "funcs": 5,
   "status": "NonMatching"
@@ -345,22 +338,8 @@
  {
   "path": "game/CGuiScreenBurnsNIS.cpp",
   "start": "80032DF8",
-  "end": "8003328C",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenBurnsNIS_2.cpp",
-  "start": "8003328C",
-  "end": "800332C8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenBurnsNIS_3.cpp",
-  "start": "800332C8",
   "end": "800332D8",
-  "funcs": 2,
+  "funcs": 11,
   "status": "NonMatching"
  },
  {

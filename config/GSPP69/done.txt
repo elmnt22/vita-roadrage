@@ -51,3 +51,7 @@ game/CGuiScreenHighScores.cpp
 game/CGuiScreenMenu.cpp
 game/CGuiScreenMainMenu.cpp
 game/CGuiScreenLoad.cpp
+game/CGuiSaveLoad.cpp
+game/CGuiScreen.cpp
+game/CGuiScreenBackground.cpp
+game/CGuiScreenBurnsNIS.cpp
