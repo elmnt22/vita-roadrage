@@ -1017,50 +1017,15 @@
  {
   "path": "game/BurnsAi.cpp",
   "start": "8008C1AC",
-  "end": "8008CED8",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "game/BurnsAi_2.cpp",
-  "start": "8008CED8",
   "end": "8008CEEC",
-  "funcs": 3,
+  "funcs": 12,
   "status": "NonMatching"
  },
  {
   "path": "game/AvoidObstacles.cpp",
   "start": "8008CEEC",
-  "end": "8008D990",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/AvoidObstacles_2.cpp",
-  "start": "8008D990",
-  "end": "8008DA10",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Arrival.cpp",
-  "start": "8008DA10",
-  "end": "8008DA64",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Pursuit.cpp",
-  "start": "8008DA64",
-  "end": "8008DAB8",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Seek.cpp",
-  "start": "8008DAB8",
   "end": "8008DB0C",
-  "funcs": 2,
+  "funcs": 16,
   "status": "NonMatching"
  },
  {

@@ -131,3 +131,5 @@ game/fCarPlayer.cpp
 game/unk_800826A8.cpp
 game/tMoveableObject.cpp
 game/Passenger_2.cpp
+game/BurnsAi.cpp
+game/AvoidObstacles.cpp
