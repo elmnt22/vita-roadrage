@@ -233,21 +233,12 @@ game/CGuiScreenMenu.cpp:
 	.ctors      start:0x801FC394 end:0x801FC398
 
 game/CGuiScreenMissions.cpp:
-	.text       start:0x8003E7C4 end:0x8003EE80
-
-game/unk_8003EE80.cpp:
-	.text       start:0x8003EE80 end:0x8003EED8
+	.text       start:0x8003E7C4 end:0x8003EED8
 	.ctors      start:0x801FC398 end:0x801FC39C
 
 game/CGuiScreenOptions.cpp:
-	.text       start:0x8003EED8 end:0x80042F64
-
-game/CGuiScreenOptions_2.cpp:
-	.text       start:0x80042F64 end:0x80042FBC
+	.text       start:0x8003EED8 end:0x80042FE4
 	.ctors      start:0x801FC39C end:0x801FC3A0
-
-game/CGuiScreenOptions_3.cpp:
-	.text       start:0x80042FBC end:0x80042FE4
 
 game/CGuiScreenProgress.cpp:
 	.text       start:0x80042FE4 end:0x80044C38

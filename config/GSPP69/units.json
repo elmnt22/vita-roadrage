@@ -429,36 +429,15 @@
  {
   "path": "game/CGuiScreenMissions.cpp",
   "start": "8003E7C4",
-  "end": "8003EE80",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8003EE80.cpp",
-  "start": "8003EE80",
   "end": "8003EED8",
-  "funcs": 1,
+  "funcs": 9,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenOptions.cpp",
   "start": "8003EED8",
-  "end": "80042F64",
-  "funcs": 40,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenOptions_2.cpp",
-  "start": "80042F64",
-  "end": "80042FBC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenOptions_3.cpp",
-  "start": "80042FBC",
   "end": "80042FE4",
-  "funcs": 5,
+  "funcs": 46,
   "status": "NonMatching"
  },
  {

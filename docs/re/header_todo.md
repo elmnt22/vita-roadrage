@@ -45,3 +45,6 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - msl/list needs list(const list&) (weak copy at 0x80031F78) and push_front for CGuiSaveLoad::ShowLoadList;
   CGuiSaveLoad.cpp uses a CMemoryCardEntryList stand-in meanwhile. Note PedestrianManager.cpp defines a
   global-namespace `list` that matches the target's mangling (see the CGuiScreenLoad note).
+- CGuiScreenOptions TU .rodata really starts at 0x801FC910 (header statics "EFGUDNISRJ", char[256],
+  "Backgrnd", "spt_Cloud_%d", "LogoGlow"); current split starts it at 0x801FCA44. Defines lbl_802A1298.
+- CGameSettings::fn_80017AFC returns bool. CGuiMenuScroll needs GetSelection/GetTop accessors.
