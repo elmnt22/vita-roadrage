@@ -37,3 +37,8 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - CGuiScreenCredits/GameLength/HighScores define local stand-ins: tFileStream, CGuiSpinningDigits,
   CNameEntry (0x8004B278..), CreditsDrawable/CreditsBoundedDrawable (Drawable +0x10/+0x48,
   BoundedDrawable +0x14) - fold into the Scrooby/pure3d headers when those exist.
+- CGuiScreenLoad.h carries a full list<> stand-in (GAME_MSL_LIST_LOAD_TODO guard): range ctor,
+  operator=/assign, splice, erase, __init. Target mangling (`clear__19list<11MemCardInfo>`) shows the
+  game's list is in the GLOBAL namespace, not std - reconcile with include/msl/list and move it there.
+- CGameSettings.h declares fn_800184B8 as a CGameSettings member; it is really an empty accessor on
+  the save block that returns `this`.

@@ -230,24 +230,12 @@ game/CGuiScreenHighScores.cpp:
 	.ctors      start:0x801FC388 end:0x801FC38C
 
 game/CGuiScreenLoad.cpp:
-	.text       start:0x8003B100 end:0x8003CCA4
-
-game/CGuiScreenLoad_2.cpp:
-	.text       start:0x8003CCA4 end:0x8003CCE0
+	.text       start:0x8003B100 end:0x8003D6E0
 	.ctors      start:0x801FC38C end:0x801FC390
 
-game/CGuiScreenLoad_3.cpp:
-	.text       start:0x8003CCE0 end:0x8003D6E0
-
 game/CGuiScreenMainMenu.cpp:
-	.text       start:0x8003D6E0 end:0x8003E0AC
-
-game/CGuiScreenMainMenu_2.cpp:
-	.text       start:0x8003E0AC end:0x8003E10C
+	.text       start:0x8003D6E0 end:0x8003E114
 	.ctors      start:0x801FC390 end:0x801FC394
-
-game/CGuiScreenMainMenu_3.cpp:
-	.text       start:0x8003E10C end:0x8003E114
 
 game/CGuiScreenMenu.cpp:
 	.text       start:0x8003E114 end:0x8003E7C4

@@ -429,43 +429,15 @@
  {
   "path": "game/CGuiScreenLoad.cpp",
   "start": "8003B100",
-  "end": "8003CCA4",
-  "funcs": 18,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenLoad_2.cpp",
-  "start": "8003CCA4",
-  "end": "8003CCE0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenLoad_3.cpp",
-  "start": "8003CCE0",
   "end": "8003D6E0",
-  "funcs": 26,
+  "funcs": 45,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenMainMenu.cpp",
   "start": "8003D6E0",
-  "end": "8003E0AC",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenMainMenu_2.cpp",
-  "start": "8003E0AC",
-  "end": "8003E10C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenMainMenu_3.cpp",
-  "start": "8003E10C",
   "end": "8003E114",
-  "funcs": 1,
+  "funcs": 10,
   "status": "NonMatching"
  },
  {

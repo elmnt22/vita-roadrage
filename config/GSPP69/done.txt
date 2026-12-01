@@ -48,3 +48,6 @@ game/CGuiScreenChooseLocation.cpp
 game/CGuiScreenCredits.cpp
 game/CGuiScreenGameLength.cpp
 game/CGuiScreenHighScores.cpp
+game/CGuiScreenMenu.cpp
+game/CGuiScreenMainMenu.cpp
+game/CGuiScreenLoad.cpp
