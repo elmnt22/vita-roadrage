@@ -126,3 +126,15 @@ cleanup pass, re-running match.py on every unit that includes the header.
   CMappable::fn_80006E84 needs an int parameter.
 - classes.txt gives fCarPlayer's @4 base as SoundClassCallback, but it is also passed as a
   LevelSoundCallback.
+
+## Dialog / physics batch (2026-12-01)
+- IVoiceDialog::vf10 returns bool. passengerDialog.h vf5C/vf64 and pedestrianDialog.h vf3C/vf44
+  take (float, float, float).
+- Passenger.h: StartDialog (slot 0xA8) takes `int event`; OnDialogEvent is (int, void*, unsigned);
+  m_dialog is a PassengerVoice*.
+- tMoveableObject.h: tWorldObject slot 0x14 takes a Matrix by value; slot 0x28 is SetPhysics(PhObj*).
+- AccessCounter, PhCollSolver, PhCollisionList need a shared physics header (duplicated in PhizSim,
+  Passenger_2, PhBasicObjParam, PhizAICollSolver). Several Task stand-ins (cRenderEngine.h,
+  DialogManager.h, DBLoader.h, CSoundWrapper.h) have incompatible guards: make one Task header.
+- game/PedestrianManager.cpp/_2 are the CGameSettings tail; replace their stand-in class with
+  include/game/PedestrianManager.h.
