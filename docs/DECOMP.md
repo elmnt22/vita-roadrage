@@ -157,3 +157,9 @@ A unit whose functions all match **and** whose data split is exact is flipped to
 - A `// 0xADDR` annotation must be alone on its line (a trailing comment hides it).
 - Git Bash: `cat > file` without a heredoc hangs; `//` arguments get path-converted; write C
   sources from Python with `chr(92)` for backslashes, or use the Write tool.
+- A secondary unit file that only `#include`s the main TU file needs its own `// @rename` lines for
+  every function in its range: match.py reads annotations from the unit file only.
+- CW appends overriders of non-primary-base virtuals as new slots at the end of the whole vtable, in
+  declaration order.
+- An inline with a local (`T* g = &x; return g;`) adds a stack slot; `return &x;` does not.
+- The original evaluates a call's target before its arguments: put the target in a local first.

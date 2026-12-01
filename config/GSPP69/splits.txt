@@ -269,55 +269,19 @@ game/CGuiSprite.cpp:
 	.text       start:0x800496CC end:0x80049A48
 	.ctors      start:0x801FC3BC end:0x801FC3C0
 
-game/CGuiForegroundRenderer.cpp:
-	.text       start:0x80049A48 end:0x80049AD8
-
-game/CGui3DRenderer.cpp:
-	.text       start:0x80049AD8 end:0x80049B6C
-
-game/CGuiBackgroundRenderer.cpp:
-	.text       start:0x80049B6C end:0x80049BFC
-
 game/CGuiSystem.cpp:
-	.text       start:0x80049BFC end:0x80049D20
-
-game/CGuiBackgroundRenderer_2.cpp:
-	.text       start:0x80049D20 end:0x80049D7C
-
-game/CGui3DRenderer_2.cpp:
-	.text       start:0x80049D7C end:0x80049DD8
-
-game/CGuiForegroundRenderer_2.cpp:
-	.text       start:0x80049DD8 end:0x80049E34
-
-game/CGuiSystem_2.cpp:
-	.text       start:0x80049E34 end:0x8004B114
-
-game/CGuiSystem_3.cpp:
-	.text       start:0x8004B114 end:0x8004B150
+	.text       start:0x80049A48 end:0x8004B278
 	.ctors      start:0x801FC3C0 end:0x801FC3C4
 
-game/CGuiSystem_4.cpp:
-	.text       start:0x8004B150 end:0x8004B1B8
-
-scrooby/Scrooby_ResourceManagerCallback.cpp:
-	.text       start:0x8004B1B8 end:0x8004B204
-
-game/CGuiSystem_5.cpp:
-	.text       start:0x8004B204 end:0x8004B210
-
-pure3d/tSafeEntityCaster_tCamera_.cpp:
-	.text       start:0x8004B210 end:0x8004B7BC
+game/CNameEntry.cpp:
+	.text       start:0x8004B278 end:0x8004B7BC
 
 game/unk_8004B7BC.cpp:
 	.text       start:0x8004B7BC end:0x8004B7F8
 	.ctors      start:0x801FC3C4 end:0x801FC3C8
 
 game/CMappable_2.cpp:
-	.text       start:0x8004B7F8 end:0x8004B920
-
-game/CGuiUserInputHandler_2.cpp:
-	.text       start:0x8004B920 end:0x8004BFA8
+	.text       start:0x8004B7F8 end:0x8004BFA8
 
 game/CNis.cpp:
 	.text       start:0x8004BFA8 end:0x8004CD00

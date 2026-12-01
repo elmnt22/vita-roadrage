@@ -69,3 +69,6 @@ game/CGuiSprite.cpp
 game/CGuiScreenProgress.cpp
 game/CGuiScreenRatings.cpp
 game/CGuiScreenSave.cpp
+game/CGuiSystem.cpp
+game/CMappable_2.cpp
+game/unk_8004B7BC.cpp

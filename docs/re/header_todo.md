@@ -66,3 +66,13 @@ cleanup pass, re-running match.py on every unit that includes the header.
   fn_80018A70/fn_80018A74/fn_800184B8 return the object (called on stack objects).
 - CGuiScreenLoad/Save list iterators: the target keeps MSL std::list iterators in memory (stack
   slots); the global list<> stand-in keeps them in registers -> several NONMATCHING in Load/Save.
+- CMappable.h: fn_80006E88/fn_80006E8C take (int controllerId) (CGuiUserInputHandler overrides use r4);
+  CGuiUserInputHandler.h declares (int) versions as NEW virtuals as a workaround - wrong vtable layout
+  until CMappable.h and the CGameControllerWatcher TU definitions take the int.
+- CGuiUserInputHandler.h now names OnLeft/OnRight/.../OnTriggerR, AreTriggersHeld,
+  ResetControllerState and the per-controller static arrays; CGuiUserInputHandler.cpp and
+  CGameControllerSystem.cpp still use extern "C" fn_/lbl_ stand-ins for them.
+- game/CNameEntry.cpp (0x8004B278-0x8004B7BC) has no source yet; its functions are named via
+  @renames in CGuiScreenHighScores.cpp. __sinit is unk_8004B7BC.cpp.
+- A shared, verified Pure3D find/load header (p3dFind, tSafeEntityCaster, tName) would fix stack-layout
+  mismatches in several units (CGuiSystem, CGuiHudTimer ctor, ...).

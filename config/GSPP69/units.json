@@ -490,92 +490,15 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/CGuiForegroundRenderer.cpp",
-  "start": "80049A48",
-  "end": "80049AD8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGui3DRenderer.cpp",
-  "start": "80049AD8",
-  "end": "80049B6C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiBackgroundRenderer.cpp",
-  "start": "80049B6C",
-  "end": "80049BFC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
   "path": "game/CGuiSystem.cpp",
-  "start": "80049BFC",
-  "end": "80049D20",
-  "funcs": 1,
+  "start": "80049A48",
+  "end": "8004B278",
+  "funcs": 43,
   "status": "NonMatching"
  },
  {
-  "path": "game/CGuiBackgroundRenderer_2.cpp",
-  "start": "80049D20",
-  "end": "80049D7C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGui3DRenderer_2.cpp",
-  "start": "80049D7C",
-  "end": "80049DD8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiForegroundRenderer_2.cpp",
-  "start": "80049DD8",
-  "end": "80049E34",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiSystem_2.cpp",
-  "start": "80049E34",
-  "end": "8004B114",
-  "funcs": 20,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiSystem_3.cpp",
-  "start": "8004B114",
-  "end": "8004B150",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiSystem_4.cpp",
-  "start": "8004B150",
-  "end": "8004B1B8",
-  "funcs": 13,
-  "status": "NonMatching"
- },
- {
-  "path": "scrooby/Scrooby_ResourceManagerCallback.cpp",
-  "start": "8004B1B8",
-  "end": "8004B204",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiSystem_5.cpp",
-  "start": "8004B204",
-  "end": "8004B210",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tCamera_.cpp",
-  "start": "8004B210",
+  "path": "game/CNameEntry.cpp",
+  "start": "8004B278",
   "end": "8004B7BC",
   "funcs": 11,
   "status": "NonMatching"
@@ -590,15 +513,8 @@
  {
   "path": "game/CMappable_2.cpp",
   "start": "8004B7F8",
-  "end": "8004B920",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiUserInputHandler_2.cpp",
-  "start": "8004B920",
   "end": "8004BFA8",
-  "funcs": 20,
+  "funcs": 21,
   "status": "NonMatching"
  },
  {
