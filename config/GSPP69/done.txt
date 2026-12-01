@@ -2,7 +2,9 @@
 game/CGameControllerWatcher.cpp
 game/CMappable.cpp
 game/CMapper.cpp
-game/CUserInputButton.cpp
 game/VehicleDB.cpp
 game/CGameControllerSystem.cpp
 game/CGameSettings.cpp
+game/CUserController.cpp
+game/CharacterDB.cpp
+game/unk_8000A244.cpp

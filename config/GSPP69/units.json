@@ -28,22 +28,15 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/CUserInputButton.cpp",
-  "start": "8000720C",
-  "end": "80007290",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
   "path": "game/CUserController.cpp",
-  "start": "80007290",
-  "end": "8000A208",
+  "start": "8000720C",
+  "end": "80009624",
   "funcs": 59,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_8000A208.cpp",
-  "start": "8000A208",
+  "path": "game/CharacterDB.cpp",
+  "start": "80009624",
   "end": "8000A244",
   "funcs": 1,
   "status": "NonMatching"
@@ -51,15 +44,8 @@
  {
   "path": "game/unk_8000A244.cpp",
   "start": "8000A244",
-  "end": "8000A844",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8000A844.cpp",
-  "start": "8000A844",
   "end": "8000A880",
-  "funcs": 1,
+  "funcs": 14,
   "status": "NonMatching"
  },
  {

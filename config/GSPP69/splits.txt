@@ -26,21 +26,15 @@ game/CMappable.cpp:
 game/CMapper.cpp:
 	.text       start:0x80006FA8 end:0x8000720C
 
-game/CUserInputButton.cpp:
-	.text       start:0x8000720C end:0x80007290
-
 game/CUserController.cpp:
-	.text       start:0x80007290 end:0x8000A208
+	.text       start:0x8000720C end:0x80009624
 
-game/unk_8000A208.cpp:
-	.text       start:0x8000A208 end:0x8000A244
+game/CharacterDB.cpp:
+	.text       start:0x80009624 end:0x8000A244
 	.ctors      start:0x801FC30C end:0x801FC310
 
 game/unk_8000A244.cpp:
-	.text       start:0x8000A244 end:0x8000A844
-
-game/unk_8000A844.cpp:
-	.text       start:0x8000A844 end:0x8000A880
+	.text       start:0x8000A244 end:0x8000A880
 	.ctors      start:0x801FC310 end:0x801FC314
 
 game/DBLoader.cpp:
