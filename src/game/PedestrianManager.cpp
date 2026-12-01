@@ -24,11 +24,10 @@ public:
 #endif
 // end TODO(header)
 
-// TODO(header): EventListener / EventManager / MSL map+set. include/game/EventListener.h has the
-// same templates, but declares ~EventManager() out of line and EventManager as 0x20 bytes: here
-// the destructor is an inline (weak, emitted at 0x80019438) and EventManager is 0x14 bytes (the
-// next object's destructor chain record is at +0x14). The tree's destroy() also has to run the
-// value's destructor (the map's values are sets).
+// TODO(header): EventListener / EventManager / MSL map+set. Replacing this block with
+// game/EventListener.h + msl/map/set works (and even matches ~EventManager 0x80019438), but
+// msl/tree's __tree::destroy() does not run the node value's destructor, which the target's
+// destroy (0x800194B4, the map's values are sets) does; switch once msl/tree is fixed.
 namespace std {
 
 template <class T>

@@ -48,8 +48,9 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - CGuiScreenOptions TU .rodata really starts at 0x801FC910 (header statics "EFGUDNISRJ", char[256],
   "Backgrnd", "spt_Cloud_%d", "LogoGlow"); current split starts it at 0x801FCA44. Defines lbl_802A1298.
 - CGameSettings::fn_80017AFC returns bool. CGuiMenuScroll needs GetSelection/GetTop accessors.
-- EventListener consolidation (tried, reverted): swapping the stand-ins in CGameControllerSystem.h /
-  CUserController.h for game/EventListener.h (HandleEvent(int, void*, unsigned int)) breaks
-  CUserController.cpp (its private std::allocator stand-in clashes with msl via msl/map) and grows
-  CGameControllerSystem::HandleEvent's frame by 8 (0x40 -> 0x48, unknown cause). Needs CUserController
-  moved to msl/vector first.
+- EventListener: CGameControllerSystem.h and CUserController.h now use game/EventListener.h (done).
+  Remaining clashes between them: CGameControllerSystem.h's own IRefCount/ref<T> (no
+  TODO_HEADER_RADCORE_REF guard), IRadController, Task and a CUserController stand-in.
+- msl/tree: __tree::destroy() must run the node value's destructor before operator delete (target
+  does, e.g. 0x800194B4). Blocks swapping PedestrianManager.cpp's private map/set/tree for msl;
+  that swap also makes ~EventManager (0x80019438) match. Re-check all msl/tree users after.

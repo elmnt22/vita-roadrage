@@ -2,6 +2,7 @@
 #define GAME_CGAMECONTROLLERSYSTEM_H
 
 #include "msl/vector"
+#include "game/EventListener.h"
 
 // TODO(header): IRefCount (radcore)
 struct IRefCount {
@@ -69,16 +70,6 @@ struct IRadControllerSystem : IRefCount {
     virtual void RegisterConnectionChangeCallback(IRadControllerConnectionChangeCallback* cb) = 0; // 0x2c
 };
 
-// TODO(header): EventListener
-class EventListener {
-public:
-    EventListener();
-    virtual ~EventListener();
-    virtual void HandleEvent(int id, void* data) = 0;
-
-    unsigned int m_unk4; // 0x4
-};
-
 // TODO(header): Task
 class Task {
 public:
@@ -137,7 +128,7 @@ public:
     virtual bool fn_8000697C() { return true; }
     virtual void fn_80005E88();
     virtual const char* GetName() { return "Game Controller System"; }
-    virtual void HandleEvent(int id, void* data);
+    virtual void HandleEvent(int id, void* data, unsigned int userData);
     void fn_80005F68(unsigned int index, int x);
     void fn_80005FA8(unsigned int index, void* mapper);
     void fn_80005FF0(unsigned int index, void* mapper);

@@ -164,14 +164,14 @@ void CGameControllerSystem::fn_80005E50(unsigned int index) {
 // 0x80005E88
 void CGameControllerSystem::fn_80005E88() {}
 
-// Inline helper (the frame layout shows an inlined function with a local here).
+// Inline helper (one inline level; with the real 3-argument HandleEvent a local here would add
+// an 8-byte frame slot too many).
 inline bool TestFlag(void* data, int index, unsigned int flag) {
-    unsigned int value = ((unsigned int*)data)[index];
-    return (value & flag) != 0;
+    return (((unsigned int*)data)[index] & flag) != 0;
 }
 
 // 0x80005E8C
-void CGameControllerSystem::HandleEvent(int id, void* data) {
+void CGameControllerSystem::HandleEvent(int id, void* data, unsigned int) {
     switch (id) {
     case 2: {
         fn_8004BD20();
@@ -313,7 +313,7 @@ unsigned int lbl_802A8C40 = lbl_802A03C0 * lbl_802A03C4;
 
 // Compiler-generated / weak functions emitted in this unit:
 // @rename 0x800059C4 __ct__Q23std14allocator<PCv>FRCQ23std14allocator<PCv>
-// @rename 0x800065AC @4@HandleEvent__21CGameControllerSystemFiPv
+// @rename 0x800065AC @4@HandleEvent__21CGameControllerSystemFiPvUi
 // @rename 0x800065B4 @4@__dt__21CGameControllerSystemFv
 // @rename 0x800065BC @12@OnControllerConnectionStatusChange__21CGameControllerSystemFP14IRadController
 // @rename 0x800065C4 push_back__Q23std40__vector_imp<PCv,Q23std14allocator<PCv>>FRCPCv

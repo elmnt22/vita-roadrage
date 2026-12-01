@@ -3,12 +3,6 @@
 
 // TODO(header): MSL C library
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" int fprintf(void* stream, const char* format, ...);
-extern "C" void abort();
-struct _FILE {
-    unsigned char m_pad[0x48];
-};
-extern "C" _FILE __files[];
 
 // TODO(header): IButtonMapper (game/IButtonMapper.h has the same slots; redeclared because
 // game/CMapper.h / game/CMappable.h carry a conflicting CUserController stand-in)
@@ -220,70 +214,7 @@ inline bool Epsilon(float v, float c, float e) {
     return v >= c - e && v <= c + e;
 }
 
-namespace std {
-
-template <class T>
-inline T* __copy(T* first, T* last, T* result) {
-    for (; first < last; ++first, ++result) {
-        *result = *first;
-    }
-    return result;
-}
-
-template <class T, class Allocator>
-void vector<T, Allocator>::push_back(const T& x) {
-    if (m_size > 0x3FFFFFFE) {
-        fprintf(&__files[2], "vector::insert length error\n");
-        abort();
-    }
-    if (m_size < m_capacity.m_second) {
-        m_data[m_size++] = x;
-        return;
-    }
-    T* old = m_data;
-    size_type newCap = m_capacity.m_second == 0 ? 1 : m_capacity.m_second * 2;
-    T* p = (T*)::operator new(newCap * sizeof(T));
-    if (p == 0) {
-        fprintf(&__files[2], "Memory allocation failure");
-        abort();
-    }
-    m_data = p;
-    if (m_size != 0) {
-        __copy(old, old + m_size, m_data);
-    }
-    m_data[m_size] = x;
-    if (old) {
-        ::operator delete(old);
-    }
-    m_size++;
-    m_capacity.m_second = newCap;
-}
-
-template <class T, class Allocator>
-void vector<T, Allocator>::reserve(size_type n) {
-    if (n > 0x3FFFFFFF) {
-        fprintf(&__files[2], "vector::reserve length error\n");
-        abort();
-    }
-    if (n > m_capacity.m_second) {
-        T* old = m_data;
-        T* p = (T*)::operator new(n * sizeof(T));
-        if (p == 0) {
-            fprintf(&__files[2], "Memory allocation failure");
-            abort();
-        }
-        m_data = p;
-        if (old) {
-            __copy(old, old + m_size, m_data);
-            ::operator delete(old);
-        }
-        m_capacity.m_second = n;
-    }
-}
-
-} // namespace std
-
-// @rename 0x8000946C @4@HandleEvent__15CUserControllerFiPvi
+// @rename 0x8000946C @4@HandleEvent__15CUserControllerFiPvUi
 // @rename 0x80009474 @4@__dt__15CUserControllerFv
 // @rename 0x8000947C __as__31ref<24IRadControllerInputPoint>FP24IRadControllerInputPoint
 // @rename 0x800094F8 __dt__17ref<10IRadString>Fv
@@ -521,7 +452,7 @@ void HapticEffect::Stop() {
 
 // 0x800081C4
 // NONMATCHING: frame/stack-slot differences in the event switch
-void CUserController::HandleEvent(int id, void* data, int unk) {
+void CUserController::HandleEvent(int id, void* data, unsigned int unk) {
     if (m_haptic) {
         switch (id) {
         case 0xa: {
@@ -595,7 +526,7 @@ void CUserController::RegisterEvents(int index) {
 
 // 0x80008604
 // NONMATCHING: register allocation / scheduling differences in the surface and collision cases
-void HapticRender::HandleEvent(int id, void* data, int unk) {
+void HapticRender::HandleEvent(int id, void* data, unsigned int unk) {
     switch (id) {
     case 0xa:
         for (unsigned int i = 0; i < m_count; i++) {

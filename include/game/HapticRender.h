@@ -39,7 +39,7 @@ class HapticRender : public EventListener {
 public:
     HapticRender(int index, unsigned int count);
     virtual ~HapticRender();
-    virtual void HandleEvent(int id, void* data, int unk);
+    virtual void HandleEvent(int id, void* data, unsigned int userData);
 
     unsigned int GetCount() { return m_count; }
     void StopEffect(unsigned int i) {
