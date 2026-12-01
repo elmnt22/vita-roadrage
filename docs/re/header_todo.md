@@ -89,3 +89,9 @@ cleanup pass, re-running match.py on every unit that includes the header.
   game/CNameEntry.h. cGridLoader unit now owns 0x80059A68-0x80059F20 (its map template tail).
 - cRenderEngine/SimpsonGeometry compile an extra weak ~tChunkHandler and emit weak inlines before the
   __sinit (target: after); matters only for full-TU linking.
+- GlobalSound/LevelSound are now separate TUs: the `#pragma dont_inline` region around
+  fn_80064098/fn_80064130 and GlobalSound::GetInstanceNoInline were cross-TU workarounds; retest
+  without them. CGameSettings.m_sound is GlobalSound/LevelSound; CGameSettings.h's GlobalSoundCallback
+  and CNisPlayer.h's DynaStreamCallback are unguarded. CNisPlayer.h `DynaStream` == LevelSound
+  (fn_80065F20 QueueStream, fn_80066408 PlayDialog, vt+0x3C Release). PlayerManager.cpp externs
+  fn_80065210/fn_80063F70/fn_8006408C are GlobalSound members.

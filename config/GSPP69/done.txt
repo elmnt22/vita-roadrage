@@ -88,3 +88,7 @@ game/DebugInfo.cpp
 game/CNameEntry.cpp
 game/cRenderEngine.cpp
 game/SimpsonGeometry.cpp
+game/duckInfo.cpp
+game/GlobalSound.cpp
+game/LevelSound.cpp
+game/PlayerManager.cpp

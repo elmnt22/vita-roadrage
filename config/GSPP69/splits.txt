@@ -403,20 +403,14 @@ game/SFXManager_2.cpp:
 game/SFXManager_3.cpp:
 	.text       start:0x8006353C end:0x8006355C
 
-radcore/radRefCount.cpp:
-	.text       start:0x8006355C end:0x800635C0
-
 game/duckInfo.cpp:
-	.text       start:0x800635C0 end:0x8006371C
+	.text       start:0x8006355C end:0x800637DC
 
-radcore/radRefCount_2.cpp:
-	.text       start:0x8006371C end:0x80063784
-
-radcore/radObject.cpp:
-	.text       start:0x80063784 end:0x800637DC
+game/GlobalSound.cpp:
+	.text       start:0x800637DC end:0x80065518
 
 game/LevelSound.cpp:
-	.text       start:0x800637DC end:0x80066D24
+	.text       start:0x80065518 end:0x80066D24
 
 game/PlayerManager.cpp:
 	.text       start:0x80066D24 end:0x80067904

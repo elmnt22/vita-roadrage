@@ -749,36 +749,22 @@
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount.cpp",
-  "start": "8006355C",
-  "end": "800635C0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
   "path": "game/duckInfo.cpp",
-  "start": "800635C0",
-  "end": "8006371C",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radRefCount_2.cpp",
-  "start": "8006371C",
-  "end": "80063784",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radObject.cpp",
-  "start": "80063784",
+  "start": "8006355C",
   "end": "800637DC",
-  "funcs": 1,
+  "funcs": 10,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/GlobalSound.cpp",
+  "start": "800637DC",
+  "end": "80065518",
+  "funcs": 85,
   "status": "NonMatching"
  },
  {
   "path": "game/LevelSound.cpp",
-  "start": "800637DC",
+  "start": "80065518",
   "end": "80066D24",
   "funcs": 85,
   "status": "NonMatching"
