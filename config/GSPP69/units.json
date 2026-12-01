@@ -128,15 +128,8 @@
  {
   "path": "game/VehicleDB.cpp",
   "start": "8000E4A8",
-  "end": "80010B30",
-  "funcs": 74,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80010B30.cpp",
-  "start": "80010B30",
   "end": "80010B6C",
-  "funcs": 1,
+  "funcs": 75,
   "status": "NonMatching"
  },
  {

@@ -72,6 +72,8 @@ Python scripts, not shell arguments, to edit comment lines.)
    Read the exact mangled name from `match.py` output (`[unpaired in source] ...`).
    Thunks are generated automatically by the compiler for MI classes; just map them.
    An explicit `@rename` always overrides the in-order annotation pairing.
+   A function that was compiled in the TU but dead-stripped by the linker (its strings remain
+   in `.data`, no code in the DOL) gets `// @stripped` instead of an address annotation.
    Data labels can be named the same way: `// @data 0x80203194 __vt__15IButtonedObject`.
    Beware: a function that *looks* global but sits after the vtable-using code may be a
    compiler-generated or inline (weak) function, e.g. an implicit destructor. CW addresses a

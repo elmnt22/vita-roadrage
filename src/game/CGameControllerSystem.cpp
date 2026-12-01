@@ -16,12 +16,6 @@ extern "C" void fn_80010F80(void* mgr, int event, void* data);
 extern "C" void fn_801D5AEC(IRadControllerConnectionChangeCallback* cb, int unk);
 extern "C" IRadControllerSystem* fn_801D68CC();
 extern "C" void fn_801D689C();
-extern "C" void fn_80007454(void* self, unsigned int index);
-extern "C" void fn_8004B7F8(void* self);
-extern "C" void fn_80006990(void* self);
-extern "C" void fn_8004ED28(void* self);
-extern "C" void fn_800C6BFC(void* self);
-extern "C" void fn_800C8E14(void* self);
 extern "C" int fn_800142AC(void* self);
 extern "C" void fn_8001431C(void* self, int a, int b);
 extern "C" void fn_8004BD20();
@@ -36,12 +30,37 @@ extern "C" void fn_800C766C(void* self, int x);
 extern "C" bool fn_8009A5CC(void* self);
 extern "C" int fn_80017948(void* self);
 
-struct N7454 { N7454(unsigned int); unsigned char p[0x38]; };
-struct N4B7F8 { N4B7F8(); unsigned char p[0x38]; };
-struct N6990 { N6990(); unsigned char p[0x38]; };
-struct N4ED28 { N4ED28(); unsigned char p[0x38]; };
-struct N6BFC { N6BFC(); unsigned char p[0x38]; };
-struct N8E14 { N8E14(); unsigned char p[0x68]; };
+// TODO(header): CMappable-derived controller watchers (RTTI names; ctors at
+// 0x8004B7F8, 0x80006990, 0x8004ED28, 0x800C6BFC, 0x800C8E14). Only the size is needed here.
+// (game/CGameControllerWatcher.h cannot be included: its CMappable.h has a different
+// CUserController stand-in.)
+class CGuiUserInputHandler {
+public:
+    CGuiUserInputHandler();
+    unsigned char m_pad0[0x38]; // 0x0
+};
+class CGameControllerWatcher {
+public:
+    CGameControllerWatcher();
+    unsigned char m_pad0[0x38]; // 0x0
+};
+class FMVControllerWatcher {
+public:
+    FMVControllerWatcher();
+    unsigned char m_pad0[0x38]; // 0x0
+};
+class MCControllerWatcher {
+public:
+    MCControllerWatcher();
+    unsigned char m_pad0[0x38]; // 0x0
+};
+class LanguageSelectControllerWatcher {
+public:
+    LanguageSelectControllerWatcher();
+    unsigned char m_pad0[0x68]; // 0x0
+};
+// end TODO(header)
+
 struct GlobalState {
     unsigned char m_pad0[0x58]; // 0x0
     int m_unk58;                // 0x58
@@ -122,7 +141,7 @@ void vector<T, Allocator>::reserve(size_type n) {
 
 // 0x800058E0
 CGameControllerSystem::CGameControllerSystem()
-    : m_unk10(1), m_unk28(0), m_unk2c(0), m_unk30(0), m_idleTime(0), m_idleTimeout(60), m_idle(false),
+    : m_unk10(1), m_controllerSystem(0), m_unk28(0), m_unk2c(0), m_unk30(0), m_idleTime(0), m_idleTimeout(60), m_idle(false),
       m_numConnected(0) {}
 
 // 0x800059C8
@@ -136,22 +155,25 @@ void CGameControllerSystem::fn_80005AA0() {
     fn_80010BF0(lbl_80269D84, this, 0x3c, 0);
     fn_801D5AEC(this, 0);
     m_controllerSystem = fn_801D68CC();
-    m_controllers.reserve(lbl_802A8C40);
-    m_controllers.reserve(lbl_802A8C40);
+    unsigned int n = lbl_802A8C40;
+    m_controllers.reserve(n);
+    unsigned int n2 = lbl_802A8C40;
+    m_controllers.reserve(n2);
     unsigned int i;
     CUserController* controller;
     for (i = 0; i < lbl_802A8C40; i++) {
-        controller = (CUserController*)new N7454(i);
+        CUserController* c = new CUserController(i);
+        controller = c;
         controller->vf0x24();
         m_controllers.push_back(controller);
     }
     m_controllerSystem->RegisterConnectionChangeCallback(this);
 
-    void* m0 = new N4B7F8;
-    void* m1 = new N6990;
-    void* m2 = new N4ED28;
-    void* m3 = new N6BFC;
-    void* m4 = new N8E14;
+    void* m0 = new CGuiUserInputHandler;
+    void* m1 = new CGameControllerWatcher;
+    void* m2 = new FMVControllerWatcher;
+    void* m3 = new MCControllerWatcher;
+    void* m4 = new LanguageSelectControllerWatcher;
     for (i = 0; i < m_controllers.size(); i++) {
         fn_80005FA8(i, m4);
         fn_80005FA8(i, m3);
@@ -265,20 +287,24 @@ void CGameControllerSystem::OnControllerConnectionStatusChange(IRadController* p
 
 // 0x8000610C
 void CGameControllerSystem::fn_8000610C() {
-    char location[256];
-    char name[256];
-    ref<IRadController> controller;
-
     m_numConnected = 0;
-    for (unsigned int i = 0; i < m_controllers.size(); i++) {
-        m_controllers[i]->vf0x28();
+    ref<IRadController> controller;
+    char name[256];
+    char location[256];
+    unsigned int i;
+
+    for (i = 0; i < m_controllers.size(); i++) {
+        CUserController* user = m_controllers[i];
+        user->vf0x28();
         sprintf(name, "Channel%d", i);
     }
-    for (unsigned int i = 0; i < lbl_802A8C40; i++) {
+    for (i = 0; i < lbl_802A8C40; i++) {
         sprintf(location, "Channel%d", i);
         controller = m_controllerSystem->GetControllerByLocation(location);
         CUserController* user = m_controllers[i];
-        if (controller && controller->IsConnected()) {
+        if (controller == 0 || !controller->IsConnected()) {
+            fn_80007538(user);
+        } else {
             if (controller->IsConnected() && strcmp(controller->GetType(), "Joystick") == 0) {
                 user->vf0x20(controller);
                 fn_80005E50(i);
@@ -288,11 +314,9 @@ void CGameControllerSystem::fn_8000610C() {
                 fn_80007538(user);
             }
             controller = 0;
-        } else {
-            fn_80007538(user);
         }
     }
-    for (unsigned int i = 0; i < m_controllers.size(); i++) {
+    for (i = 0; i < m_controllers.size(); i++) {
         if (m_controllers[i]->m_unk34) {
             m_numConnected++;
         }
@@ -311,6 +335,8 @@ void CGameControllerSystem::fn_800063F0(int x) {
     }
 }
 
+inline int GetCurrentIndex() { return fn_80017948(lbl_80269DA4); }
+#define fn_80017948(x) GetCurrentIndex()
 // 0x80006464
 void CGameControllerSystem::fn_80006464(int unused, int x) {
     fn_800064FC(fn_80017948(lbl_80269DA4), x);
@@ -351,5 +377,4 @@ unsigned int lbl_802A8C40 = lbl_802A03C0 * lbl_802A03C4;
 // @rename 0x80006930 GetName__4TaskFv
 // @rename 0x80006938 GetController__15CUserControllerFv
 // @rename 0x80006978 fn_80006978__21CGameControllerSystemFv
-// @rename 0x8000697C fn_8000697C__21CGameControllerSystemFv
-// @rename 0x80006984 GetName__21CGameControllerSystemFv
+// @rename

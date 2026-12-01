@@ -74,10 +74,7 @@ game/SimpleLoad_4.cpp:
 	.text       start:0x8000E418 end:0x8000E4A8
 
 game/VehicleDB.cpp:
-	.text       start:0x8000E4A8 end:0x80010B30
-
-game/unk_80010B30.cpp:
-	.text       start:0x80010B30 end:0x80010B6C
+	.text       start:0x8000E4A8 end:0x80010B6C
 	.ctors      start:0x801FC320 end:0x801FC324
 
 game/EventListener.cpp:

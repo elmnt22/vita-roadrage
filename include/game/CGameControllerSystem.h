@@ -71,11 +71,7 @@ struct IRefCount {
 template <class T>
 class ref {
 public:
-    ref() : m_p(0) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
+    ref() : m_p(0) {}
     ref(T* p) : m_p(p) {
         if (m_p) {
             m_p->AddRef();
@@ -157,6 +153,7 @@ public:
 // TODO(header): CUserController
 class CUserController {
 public:
+    CUserController(unsigned int index); // 0x80007454
     virtual void vf0x08();
     virtual void vf0x0c();
     virtual void vf0x10();
