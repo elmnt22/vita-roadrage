@@ -107,3 +107,12 @@ cleanup pass, re-running match.py on every unit that includes the header.
   (refcounted rep {size, capacity, refs, data}). The TU really starts at 0x8005479C (game/cGridCell.cpp
   is its head): merge cGridCell.cpp into it. Next TU game/tIntersectMesh.cpp (0x8005879C-0x80059F20) is
   unstarted and has the same string/map tail. cGroundCache ctor/dtor (0x8005927C/0x800592D8) are in it.
+
+## IVoiceDialog / voiceDialogManager (2026-12-01)
+- `class IVoiceDialog` is declared in both include/game/IVoiceDialog.h and
+  include/game/voiceDialogManager.h; keep IVoiceDialog.h and have voiceDialogManager.h include it.
+- IVoiceDialog.h's `GAME_VOICEDIALOGMANAGER_TODO_DECLARED` block and QueueItem.cpp call
+  voiceDialogManager/DialogQueue methods through `fn_` externs; now that those units are named,
+  replace them with the real members (restores `matched` on the dialog units).
+- DialogCallback: Passenger's code shows slot 0 is an empty function, no virtual destructor, and
+  the 0x20 slot (ClearCallback) takes the callback as an argument. Fix IVoiceDialog.h.
