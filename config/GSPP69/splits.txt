@@ -544,11 +544,8 @@ game/AvoidObstacles.cpp:
 	.ctors      start:0x801FC478 end:0x801FC47C
 
 game/DialogManager.cpp:
-	.text       start:0x8008DB0C end:0x8008F1CC
+	.text       start:0x8008DB0C end:0x8008F350
 	.ctors      start:0x801FC47C end:0x801FC480
-
-game/DialogManager_2.cpp:
-	.text       start:0x8008F1CC end:0x8008F350
 
 game/PhizAICollSolver.cpp:
 	.text       start:0x8008F350 end:0x80090D0C

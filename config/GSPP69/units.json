@@ -1024,15 +1024,8 @@
  {
   "path": "game/DialogManager.cpp",
   "start": "8008DB0C",
-  "end": "8008F1CC",
-  "funcs": 18,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DialogManager_2.cpp",
-  "start": "8008F1CC",
   "end": "8008F350",
-  "funcs": 12,
+  "funcs": 30,
   "status": "NonMatching"
  },
  {

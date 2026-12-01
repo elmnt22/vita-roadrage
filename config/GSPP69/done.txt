@@ -135,3 +135,4 @@ game/BurnsAi.cpp
 game/AvoidObstacles.cpp
 game/Pedestrian.cpp
 game/PedestrianManager_3.cpp
+game/DialogManager.cpp
