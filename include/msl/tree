@@ -198,6 +198,14 @@ inline void __tree_node_base::rotate_right_(__tree_node_base* x, __tree_node_bas
     x->set_parent(y);
 }
 
+// Runs a node value's destructor. The extra inline level is significant: the target's destroy()
+// (e.g. 0x800194B4) inlines two recursion levels and calls the value's destructor out of line
+// at the innermost one.
+template <class T>
+inline void __tree_destroy(T* p) {
+    p->~T();
+}
+
 // Out-of-line (weak) red-black tree algorithms shared by every tree.
 template <class Dummy>
 struct __tree_algo {
@@ -467,6 +475,7 @@ void __tree<T, Compare>::destroy(node* x) {
     if (x->right_) {
         destroy((node*)x->right_);
     }
+    __tree_destroy(&x->value_);
     ::operator delete(x);
 }
 

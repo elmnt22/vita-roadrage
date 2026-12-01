@@ -38,8 +38,8 @@ cleanup pass, re-running match.py on every unit that includes the header.
   CNameEntry (0x8004B278..), CreditsDrawable/CreditsBoundedDrawable (Drawable +0x10/+0x48,
   BoundedDrawable +0x14) - fold into the Scrooby/pure3d headers when those exist.
 - CGuiScreenLoad.h carries a full list<> stand-in (GAME_MSL_LIST_LOAD_TODO guard): range ctor,
-  operator=/assign, splice, erase, __init. Target mangling (`clear__19list<11MemCardInfo>`) shows the
-  game's list is in the GLOBAL namespace, not std - reconcile with include/msl/list and move it there.
+  operator=/assign, splice, erase, __init. Global-namespace `list` names came from worker
+  stand-ins, not the binary (no RTTI for list). DECISION: use MSL's std::list (include/msl/list); reconcile with include/msl/list and move it there.
 - CGameSettings.h declares fn_800184B8 as a CGameSettings member; it is really an empty accessor on
   the save block that returns `this`.
 - msl/list needs list(const list&) (weak copy at 0x80031F78) and push_front for CGuiSaveLoad::ShowLoadList;
@@ -51,9 +51,6 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - EventListener: CGameControllerSystem.h and CUserController.h now use game/EventListener.h (done).
   Remaining clashes between them: CGameControllerSystem.h's own IRefCount/ref<T> (no
   TODO_HEADER_RADCORE_REF guard), IRadController, Task and a CUserController stand-in.
-- msl/tree: __tree::destroy() must run the node value's destructor before operator delete (target
-  does, e.g. 0x800194B4). Blocks swapping PedestrianManager.cpp's private map/set/tree for msl;
-  that swap also makes ~EventManager (0x80019438) match. Re-check all msl/tree users after.
 - Real headers now exist for CGuiSequencerAction (stand-ins call it CGuiSequencerStep; header has a
   typedef), CGuiSpinningDigits and CGuiSprite. Switch the stand-ins in CGuiOverlay.h,
   CGuiOverlayCtfDestination.h (own CGuiSprite) and CGuiScreenGameLength.h over to them; they must be
@@ -61,3 +58,6 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - sbss check: the 8-byte UnkHandle header static may not match .sbss layout (CGuiSprite s_x at
   0x802A8F3C sits 4 bytes after the handle at 0x802A8F38) - verify when data splits are made exact.
 - The sequencer TU was built without FMA contraction (#pragma fp_contract off reproduces it).
+- list convention: std::list from include/msl/list everywhere. Swap the global `list` stand-ins in
+  PedestrianManager.cpp (clear at 0x800196B4/0x8001972C compiles identically with msl/list),
+  CGuiScreenLoad.h and CGuiSaveLoad.cpp, update their @renames, then sync_names.

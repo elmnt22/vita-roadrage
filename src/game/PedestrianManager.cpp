@@ -24,152 +24,7 @@ public:
 #endif
 // end TODO(header)
 
-// TODO(header): EventListener / EventManager / MSL map+set. Replacing this block with
-// game/EventListener.h + msl/map/set works (and even matches ~EventManager 0x80019438), but
-// msl/tree's __tree::destroy() does not run the node value's destructor, which the target's
-// destroy (0x800194B4, the map's values are sets) does; switch once msl/tree is fixed.
-namespace std {
-
-template <class T>
-struct less {};
-
-template <class T1, class T2>
-struct pair {
-    T1 first;
-    T2 second;
-};
-
-template <class T1, class T2>
-class __tree_pair : public T1 {
-public:
-    __tree_pair(const T1& a) : T1(a), second_(0) {}
-    T2 second_;
-};
-
-struct __tree_size {
-    __tree_size(const unsigned int& n) : n_(n) {}
-    unsigned int n_;
-};
-
-struct __tree_allocator {};
-
-struct __tree_node_base {
-    __tree_node_base* left_;   // 0x0
-    __tree_node_base* right_;  // 0x4
-    __tree_node_base* parent_; // 0x8
-};
-
-struct __tree_header {
-    __tree_header() : left_(0) {}
-    __tree_node_base* left_; // root
-};
-
-template <class T, class Compare>
-class __tree {
-public:
-    typedef __tree_node_base node_base;
-
-    struct node : public node_base {
-        node(); // never constructed as a whole
-        T value_; // 0xc
-    };
-
-    __tree(const Compare& comp, const __tree_allocator& a);
-    ~__tree() { clear(); }
-    void clear() {
-        if (root()) {
-            destroy((node*)root());
-        }
-    }
-    node_base* root() const { return header_.left_; }
-    void destroy(node* x);
-
-    __tree_size size_;                           // 0x0
-    __tree_header header_;                       // 0x4
-    __tree_pair<Compare, node_base*> leftmost_;  // 0x8
-};
-
-template <class T, class Compare>
-__tree<T, Compare>::__tree(const Compare& comp, const __tree_allocator&) : size_(0), leftmost_(comp) {
-    leftmost_.second_ = (node_base*)&header_;
-}
-
-template <class T>
-inline void __destroy(T* p) {
-    p->~T();
-}
-
-template <class T, class Compare>
-void __tree<T, Compare>::destroy(node* x) {
-    if (x->left_) {
-        destroy((node*)x->left_);
-    }
-    if (x->right_) {
-        destroy((node*)x->right_);
-    }
-    __destroy(&x->value_);
-    ::operator delete(x);
-}
-
-template <class Key, class Compare = less<Key> >
-class set {
-public:
-    typedef __tree<Key, Compare> tree_type;
-    set(const Compare& comp = Compare(), const __tree_allocator& a = __tree_allocator()) : tree_(comp, a) {}
-    tree_type tree_; // 0x0
-};
-
-template <class Key, class T, class Compare = less<Key> >
-class map {
-public:
-    typedef pair<const Key, T> value_type;
-
-    class value_compare {
-    public:
-        value_compare(Compare c) : comp(c) {}
-        Compare comp;
-    };
-
-    typedef __tree<value_type, value_compare> tree_type;
-
-    map(const Compare& comp = Compare(), const __tree_allocator& a = __tree_allocator()) : tree_(value_compare(comp), a) {}
-
-    tree_type tree_; // 0x0
-};
-
-} // namespace std
-
-class EventManager;
-
-#ifndef GAME_EVENTLISTENER_H
-class EventListener {
-public:
-    EventListener();
-    virtual ~EventListener();
-    virtual void HandleEvent(int id, void* data, unsigned int userData) = 0;
-
-    EventManager* m_manager; // 0x4
-};
-#endif
-
-struct EventListenerEntry {
-    EventListener* listener; // 0x0
-    unsigned int userData;   // 0x4
-};
-
-typedef std::set<EventListenerEntry> EventListenerSet;
-typedef std::map<int, EventListenerSet> EventListenerMap;
-
-// size 0x14
-// NONMATCHING: the weak ~EventManager (0x80019438) has a 0x20 stack frame in the original and 0x18
-// here (code otherwise identical); no inline-depth/temporary variant tried reproduced the 8 bytes.
-class EventManager {
-public:
-    virtual ~EventManager() {}
-
-    EventListenerMap m_listeners; // 0x4
-};
-// end TODO(header)
+#include "game/EventListener.h"
 
 // TODO(header): GameStateWatcher / CMemoryCard (see include/game/GameStateWatcher.h and
 // include/game/CMemoryCard.h; only the constructor, destructor and size matter here)
@@ -321,6 +176,9 @@ public:
 // end TODO(header)
 
 // TODO(header): std::list as laid out in this game (only what the inlines here need)
+// msl/list's clear() compiles byte-identically (0x800196B4/0x8001972C), but it is std::list<T,
+// allocator<T> > and the names already synced for these addresses are the global
+// clear__32list<...>; switch once the list namespace is settled (see docs/re/header_todo.md).
 struct __list_node_base {
     __list_node_base* m_prev; // 0x0
     __list_node_base* m_next; // 0x4

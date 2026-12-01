@@ -35,6 +35,9 @@ Files
   stack       stack<T, Container = deque<T> > { Container c; }.
   tree        __tree_node_base { left, right, parent|colour }, __tree_algo<int> (balance/rotate),
               __tree<T,Compare> { size 0x0, header (root) 0x4, pair<Compare, leftmost> 0x8 }.
+              destroy() runs the value's destructor through one extra inline helper
+              (__tree_destroy) before operator delete; that level makes CW inline two recursion
+              levels and call the value dtor out of line at the innermost (0x800194B4).
   map, set    thin wrappers over __tree (map::find uses a key_holder lookup key). set::insert
               copies the tree's pair<iterator,bool> into a new pair (two frame slots per call).
               __tree::create_node allocates through allocator<node>().allocate(1).
