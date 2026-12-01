@@ -203,3 +203,9 @@ A unit whose functions all match **and** whose data split is exact is flipped to
   called through a pointer each add a slot. Use these to close small frame-size gaps.
 - `v *= a; v += b;` and `v = v*a + b` give different fadds operand order.
 - `uid != m_x->m_uid` (parameter first) gives `xor r0,r5,r0`.
+- `vf(m_state)` through a vtable: write `unsigned int current = m_state; vf(current);` so CW
+  loads the vtable before the argument (seen in BurnsAi/Passenger HandleMessage).
+- Mixed out-of-line and inlined `sqrtf` in one TU: define the inline MSL `sqrtf` body only after
+  the functions that call it out of line.
+- A frame gap of unexplained stack space is usually a Vector/Matrix local CW scalarised but still
+  reserved; add the named struct local (`rmt::Vector d = a - b;`).
