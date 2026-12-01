@@ -241,12 +241,12 @@ def run(unit, verbose_symbol=None, show_all=False, quiet=False):
         jl = diff(renamed, base, None, loose=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    loose_pct = {s["name"]: s.get("match_percent") for s in jl["left"]["symbols"]
+    loose_pct = {s["name"]: s.get("match_percent") for s in jl["left"].get("symbols", [])
                  if s.get("kind") == "SYMBOL_FUNCTION" and "target_symbol" in s}
     total = matched = code_ok = 0
     fuzzy_sum = size_sum = 0.0
     rows = []
-    for s in j["left"]["symbols"]:
+    for s in j["left"].get("symbols", []):
         if s.get("kind") != "SYMBOL_FUNCTION":
             continue
         size = int(s.get("size", 0))
@@ -273,7 +273,7 @@ def run(unit, verbose_symbol=None, show_all=False, quiet=False):
                 mark = "!" if x.get("diff_kind") or y.get("diff_kind") else " "
                 print(f"   {mark} {fmt_ins(x):46} | {fmt_ins(y)}")
     if not quiet:
-        for s in j["right"]["symbols"]:
+        for s in j["right"].get("symbols", []):
             if s.get("kind") == "SYMBOL_FUNCTION" and "target_symbol" not in s and int(s.get("size", 0)):
                 print(f"  [unpaired in source] {s['name']}")
     fz = fuzzy_sum / size_sum if size_sum else 0.0

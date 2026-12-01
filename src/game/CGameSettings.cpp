@@ -327,6 +327,7 @@ void CGameSettings::SetUnlocked(int index, bool unlocked) {
 }
 
 // 0x800180CC
+// NONMATCHING: store of tm_mon is scheduled one instruction early; struct tm/OSCalendarTime shapes tried in several forms
 int CGameSettings::GetHoliday() {
     int t;
     fn_80101ED4(&t);
@@ -497,6 +498,7 @@ int CGameSettings::GetLanguage() {
 void CGameSettings::fn_800184B8() {}
 
 // 0x800184BC
+// NONMATCHING: frame 0x40 vs 0x60 and the unlocked loop emits stbx instead of add+stb 0x12c; the original probably used more inlines
 void CGameSettings::fn_800184BC(GameSettingsSave* save) {
     CGameSettings* gs = &lbl_80269DA4;
     gs->m_unk24 = save->m_unk0;
@@ -525,6 +527,7 @@ void CGameSettings::fn_800184BC(GameSettingsSave* save) {
 }
 
 // 0x800187CC
+// NONMATCHING: frame 0x48 vs 0x60 and the unlocked loop emits lbzx instead of add+lbz 0x12c (same cause as fn_800184BC)
 void CGameSettings::fn_800187CC(GameSettingsSave* save) {
     CGameSettings* gs = &lbl_80269DA4;
     save->m_unk0 = gs->m_unk24;

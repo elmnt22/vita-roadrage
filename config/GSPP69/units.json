@@ -156,13 +156,13 @@
  {
   "path": "game/GameLoopInfo_2.cpp",
   "start": "80014E70",
-  "end": "800174E4",
+  "end": "8001757C",
   "funcs": 29,
   "status": "NonMatching"
  },
  {
   "path": "game/CGameSettings.cpp",
-  "start": "800174E4",
+  "start": "8001757C",
   "end": "80018C60",
   "funcs": 50,
   "status": "NonMatching"
