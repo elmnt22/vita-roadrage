@@ -57,3 +57,6 @@ game/CGuiScreenBackground.cpp
 game/CGuiScreenBurnsNIS.cpp
 game/CGuiScreenMissions.cpp
 game/CGuiScreenOptions.cpp
+game/CGuiScreenChooseCharacter.cpp
+game/CGuiScreenChooseCharacterSinglePlayer.cpp
+game/CGuiScreenChooseCharacterTwoPlayers.cpp

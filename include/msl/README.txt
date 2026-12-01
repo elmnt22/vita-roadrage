@@ -35,7 +35,13 @@ Files
   stack       stack<T, Container = deque<T> > { Container c; }.
   tree        __tree_node_base { left, right, parent|colour }, __tree_algo<int> (balance/rotate),
               __tree<T,Compare> { size 0x0, header (root) 0x4, pair<Compare, leftmost> 0x8 }.
-  map, set    thin wrappers over __tree (map::find uses a key_holder lookup key).
+  map, set    thin wrappers over __tree (map::find uses a key_holder lookup key). set::insert
+              copies the tree's pair<iterator,bool> into a new pair (two frame slots per call).
+              __tree::create_node allocates through allocator<node>().allocate(1).
+  list        list<T,A> { size 0x0, end node { prev, next } 0x4 }; nodes { prev, next, value }.
+              The ctor, insert and clear are out of line (weak); the ctor copies an
+              uninitialised node temporary into the end node (leaf frame 0x20); insert allocates
+              through an inline create_node() (one more level: its frame depends on it).
 
 Codegen notes (see also docs/DECOMP.md "Codegen lessons")
 ----------------------------------------------------------

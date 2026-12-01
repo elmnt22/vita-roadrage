@@ -26,8 +26,13 @@ public:
     iterator end1() { return tree_.end(); }
     const_iterator end1() const { return tree_.end(); }
     __tree_node_base* leftmost1() const { return tree_.leftmost(); }
-    pair<iterator, bool> insert(const Key& k) { return tree_.insert(k); }
+    // (the tree's result is copied into a new pair: two extra frame slots per call)
+    pair<iterator, bool> insert(const Key& k) {
+        pair<iterator, bool> r = tree_.insert(k);
+        return pair<iterator, bool>(iterator(r.first), r.second);
+    }
     unsigned int erase(const Key& k) { return tree_.erase(k); }
+    void clear() { tree_.clear(); }
 
     tree_type tree_; // 0x0
 };

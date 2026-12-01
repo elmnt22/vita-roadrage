@@ -345,36 +345,22 @@
  {
   "path": "game/CGuiScreenChooseCharacter.cpp",
   "start": "800332D8",
-  "end": "80035B80",
+  "end": "8003623C",
   "funcs": 30,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenChooseCharacterSinglePlayer.cpp",
-  "start": "80035B80",
-  "end": "80036634",
-  "funcs": 23,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80036634.cpp",
-  "start": "80036634",
+  "start": "8003623C",
   "end": "80036684",
-  "funcs": 1,
+  "funcs": 24,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenChooseCharacterTwoPlayers.cpp",
   "start": "80036684",
-  "end": "80036EB4",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80036EB4.cpp",
-  "start": "80036EB4",
   "end": "80036F04",
-  "funcs": 1,
+  "funcs": 8,
   "status": "NonMatching"
  },
  {

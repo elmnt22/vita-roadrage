@@ -187,21 +187,15 @@ game/CGuiScreenBurnsNIS.cpp:
 	.ctors      start:0x801FC36C end:0x801FC370
 
 game/CGuiScreenChooseCharacter.cpp:
-	.text       start:0x800332D8 end:0x80035B80
+	.text       start:0x800332D8 end:0x8003623C
 	.ctors      start:0x801FC370 end:0x801FC374
 
 game/CGuiScreenChooseCharacterSinglePlayer.cpp:
-	.text       start:0x80035B80 end:0x80036634
-
-game/unk_80036634.cpp:
-	.text       start:0x80036634 end:0x80036684
+	.text       start:0x8003623C end:0x80036684
 	.ctors      start:0x801FC374 end:0x801FC378
 
 game/CGuiScreenChooseCharacterTwoPlayers.cpp:
-	.text       start:0x80036684 end:0x80036EB4
-
-game/unk_80036EB4.cpp:
-	.text       start:0x80036EB4 end:0x80036F04
+	.text       start:0x80036684 end:0x80036F04
 	.ctors      start:0x801FC378 end:0x801FC37C
 
 game/CGuiScreenChooseLocation.cpp:

@@ -55,11 +55,11 @@ def reconfigure():
 
 def ninja_edge(unit, retry=True):
     """Return (mw_version, cflags) for src/<unit> from build.ninja."""
-    txt = open(os.path.join(ROOT, "build.ninja")).read().replace("$\n", "")
+    txt = re.sub(r"\$\n\s*", " ", open(os.path.join(ROOT, "build.ninja")).read())
     src = "src\\" + unit.replace("/", "\\")
     for block in txt.split("\nbuild "):
         head = block.split("\n", 1)[0]
-        if src in head and ": mwcc" in head:
+        if src in head and re.search(r":\s*mwcc", head):
             vars_ = dict(re.findall(r"^\s+(\w+) = (.*)$", block, re.M))
             return vars_["mw_version"], vars_["cflags"]
     if retry:

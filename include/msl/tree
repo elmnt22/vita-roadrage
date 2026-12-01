@@ -9,6 +9,7 @@
 #include "msl/mslconfig"
 #include "msl/utility"
 #include "msl/functional"
+#include "msl/memory"
 
 namespace std {
 
@@ -112,12 +113,12 @@ public:
 
     __tree(const Compare& comp, const __tree_allocator& a);
     __tree(const __tree& x);
-    ~__tree() { clear(); }
-    void clear() {
-        node* r = (node*)root();
+    ~__tree() {
+        node_base* r = root();
         if (r)
-            destroy(r);
+            destroy((node*)root());
     }
+    void clear();
     node_base* root() const { return header_.left_; }
 
     node_base* leftmost() const { return leftmost_.second_; }
@@ -469,6 +470,18 @@ void __tree<T, Compare>::destroy(node* x) {
     ::operator delete(x);
 }
 
+// Out of line (weak): frees every node and resets the tree to empty.
+template <class T, class Compare>
+void __tree<T, Compare>::clear() {
+    node_base* r = header_.left_;
+    if (r) {
+        destroy((node*)r);
+        size_.n_ = 0;
+        header_.left_ = 0;
+        leftmost_.second_ = (node_base*)&header_;
+    }
+}
+
 template <class T, class Compare>
 typename __tree<T, Compare>::node* __tree<T, Compare>::create_node(node_base* parent, bool left, bool leftmost,
                                                                    const T& v) {
@@ -476,10 +489,7 @@ typename __tree<T, Compare>::node* __tree<T, Compare>::create_node(node_base* pa
         fprintf(&__files[2], "tree::insert length error\n");
         abort();
     }
-    node* n = (node*)::operator new(sizeof(node));
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
+    node* n = allocator<node>().allocate(1);
     new (&n->value_) T(v);
     n->left_ = n->right_ = 0;
     n->set_parent(parent);

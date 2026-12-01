@@ -1,7 +1,8 @@
 // MSL C++ (CodeWarrior GC 1.2.5) reconstruction: <list> (only what the game's users need so far).
 // Layout: { size, end node { prev, next } }; nodes are { prev, next, value }.
-// The constructor copies an uninitialised node temporary into the end node before linking it to
-// itself, and the size is initialised from a const reference (an anonymous .sdata zero).
+// The constructor (out of line, weak) copies an uninitialised node temporary into the end node
+// before linking it to itself, and the size is initialised from a const reference (an anonymous
+// .sdata zero). insert/clear are out of line (weak) too.
 #ifndef _MSL_LIST
 #define _MSL_LIST
 
@@ -59,6 +60,12 @@ public:
     iterator insert(iterator pos, const T& x);
     void clear();
 
+    // allocator<node>().allocate(1) behind one more inline level (insert's frame depends on it).
+    node* create_node() {
+        node* n = allocator<node>().allocate(1);
+        return n;
+    }
+
     void init_end() {
         node_base* e = &end_;
         e->next_ = e;
@@ -69,9 +76,12 @@ public:
     node_base end_;    // 0x4
 };
 
-// Out of line (weak).
+// Out of line (weak). The leaf frame (0x20) holds an allocator copy and the uninitialised node
+// temporary that is copied into the end node.
 template <class T, class Allocator>
-list<T, Allocator>::list(const Allocator&) : size_(0), end_(node_base()) {
+list<T, Allocator>::list(const Allocator& a) : size_(0) {
+    Allocator al(a);
+    end_ = node_base();
     init_end();
 }
 
@@ -81,10 +91,7 @@ typename list<T, Allocator>::iterator list<T, Allocator>::insert(iterator pos, c
         fprintf(&__files[2], "list::insert length error\n");
         abort();
     }
-    node* n = (node*)::operator new(sizeof(node));
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
+    node* n = create_node();
     new (&n->value_) T(x);
     node_base* p = pos.node_;
     p->prev_->next_ = n;
