@@ -618,8 +618,15 @@
  {
   "path": "game/cGridLoader.cpp",
   "start": "80054B5C",
+  "end": "8005879C",
+  "funcs": 59,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/tIntersectMesh.cpp",
+  "start": "8005879C",
   "end": "80059F20",
-  "funcs": 76,
+  "funcs": 23,
   "status": "NonMatching"
  },
  {
@@ -639,15 +646,8 @@
  {
   "path": "game/cGridManager.cpp",
   "start": "8005C68C",
-  "end": "8005D5FC",
-  "funcs": 18,
-  "status": "NonMatching"
- },
- {
-  "path": "game/cGridManager_2.cpp",
-  "start": "8005D5FC",
   "end": "8005D7D4",
-  "funcs": 5,
+  "funcs": 23,
   "status": "NonMatching"
  },
  {
@@ -660,36 +660,15 @@
  {
   "path": "game/VehicleRender.cpp",
   "start": "8005E048",
-  "end": "8005E22C",
-  "funcs": 6,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8005E22C.cpp",
-  "start": "8005E22C",
   "end": "8005E280",
-  "funcs": 1,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
   "path": "game/cDrawObject.cpp",
   "start": "8005E280",
-  "end": "8005EC8C",
-  "funcs": 17,
-  "status": "NonMatching"
- },
- {
-  "path": "game/cDrawObject_2.cpp",
-  "start": "8005EC8C",
-  "end": "8005ECA8",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "game/cViewDisplay.cpp",
-  "start": "8005ECA8",
   "end": "8005ECE0",
-  "funcs": 5,
+  "funcs": 26,
   "status": "NonMatching"
  },
  {

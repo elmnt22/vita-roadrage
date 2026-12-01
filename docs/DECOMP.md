@@ -173,3 +173,18 @@ A unit whose functions all match **and** whose data split is exact is flipped to
   them before chasing the remaining diffs.
 - match.py silently ignores an annotation that is not alone on its line (`}// 0x...`), and every
   later function then pairs wrong.
+- CW inlines any function defined earlier in the TU (recursive ones into themselves 1-2 levels) and
+  stops at 4 nested levels; wrap a callee in `#pragma dont_inline on`/`reset` to keep it out of line.
+- `clrlwi. r0,r4,24; beq; li r4,1; stb` comes from `if (v) v = true; m = v;`.
+- Multiply by a constant: CW emits the literal first; to get `(v, const)` put the constant in a
+  local (`float scale = 127.0f; v * scale`). Split float chains into separate statements to steer
+  operand order.
+- Switch: a `case X: break;` still shapes the compare tree (and reproduces dead `b` instructions).
+- `lwz r0; cmplwi r0; mr r3,r0` comes from a named local; `const char* fmt = "..."` gives
+  `addi r0,...; mr r4,r0`.
+- An inline virtual called through a static type that defines it is emitted weak in the caller's TU.
+- Copying a Vector component-wise gives lfs/stfs; struct assignment gives lwz/stw.
+- A stand-in for a large global must have its real size, or CW addresses it via @sda21.
+- A secondary unit file's `__sinit` must be @renamed after that file (`__sinit_unk_8005E22C_cpp`).
+- Loops over `std::list<T*>` in the target call an out-of-line iterator ctor (0x800396EC) for
+  begin() and end(); see header_todo.md (msl/list).

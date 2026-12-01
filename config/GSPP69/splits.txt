@@ -336,8 +336,12 @@ game/cGridCell.cpp:
 	.text       start:0x8005479C end:0x80054B5C
 
 game/cGridLoader.cpp:
-	.text       start:0x80054B5C end:0x80059F20
-	.ctors      start:0x801FC3F4 end:0x801FC3FC
+	.text       start:0x80054B5C end:0x8005879C
+	.ctors      start:0x801FC3F4 end:0x801FC3F8
+
+game/tIntersectMesh.cpp:
+	.text       start:0x8005879C end:0x80059F20
+	.ctors      start:0x801FC3F8 end:0x801FC3FC
 
 game/cRenderEngine.cpp:
 	.text       start:0x80059F20 end:0x8005BAA0
@@ -348,32 +352,20 @@ game/SimpsonGeometry.cpp:
 	.ctors      start:0x801FC400 end:0x801FC404
 
 game/cGridManager.cpp:
-	.text       start:0x8005C68C end:0x8005D5FC
+	.text       start:0x8005C68C end:0x8005D7D4
 	.ctors      start:0x801FC404 end:0x801FC408
-
-game/cGridManager_2.cpp:
-	.text       start:0x8005D5FC end:0x8005D7D4
 
 game/cGridRenderable.cpp:
 	.text       start:0x8005D7D4 end:0x8005E048
 	.ctors      start:0x801FC408 end:0x801FC40C
 
 game/VehicleRender.cpp:
-	.text       start:0x8005E048 end:0x8005E22C
-
-game/unk_8005E22C.cpp:
-	.text       start:0x8005E22C end:0x8005E280
+	.text       start:0x8005E048 end:0x8005E280
 	.ctors      start:0x801FC40C end:0x801FC410
 
 game/cDrawObject.cpp:
-	.text       start:0x8005E280 end:0x8005EC8C
+	.text       start:0x8005E280 end:0x8005ECE0
 	.ctors      start:0x801FC410 end:0x801FC414
-
-game/cDrawObject_2.cpp:
-	.text       start:0x8005EC8C end:0x8005ECA8
-
-game/cViewDisplay.cpp:
-	.text       start:0x8005ECA8 end:0x8005ECE0
 
 game/TireSFX.cpp:
 	.text       start:0x8005ECE0 end:0x80061D60

@@ -95,3 +95,19 @@ cleanup pass, re-running match.py on every unit that includes the header.
   and CNisPlayer.h's DynaStreamCallback are unguarded. CNisPlayer.h `DynaStream` == LevelSound
   (fn_80065F20 QueueStream, fn_80066408 PlayDialog, vt+0x3C Release). PlayerManager.cpp externs
   fn_80065210/fn_80063F70/fn_8006408C are GlobalSound members.
+- msl/deque does not fit `deque<T*>` (CSoundWrapper's SoundLoadRequest queue): the target destroys
+  the block map with a separate dtor (0x8006D104, called with -1, double null check) instead of the
+  shared __cdeque dtor. Probably a pointer specialisation over an implementation class.
+- msl/list: `std::list<T*>` iterators are built by an out-of-line ctor (0x800396EC, shared by
+  cGridLoader, DriverAi, Gas, Locator, CGuiScreenCredits); cGridManager uses a local
+  cGridPtrIterator stand-in. Frames still ~0x30 short.
+- GlobalSound.h declares a partial IMasterVolumeKnob that clashes with game/masterVolumeKnob.h;
+  soundInfo.cpp uses a TODO(header) stub for GlobalSound. Make GlobalSound.h include masterVolumeKnob.h.
+- GlobalSound::ClearMusicCallback really takes a MusicCallback*; fn_800644CC takes the song name
+  (char*), not IRefCount*. GlobalSound.h leaves IRadSoundStreamPlayer untyped.
+- ParticleEffects.h has an unguarded `struct tWorldObject`; pddi.h's SetClearColour needs pddiColour.
+- cGridLoader.cpp is partial: the weak std::string / std::map<u64,string> tail 0x80057D1C-0x8005879C
+  and the `lbl_8027CDD0[dataUID] = dataName;` line in cGridCellLoader::Load need an msl <string>
+  (refcounted rep {size, capacity, refs, data}). The TU really starts at 0x8005479C (game/cGridCell.cpp
+  is its head): merge cGridCell.cpp into it. Next TU game/tIntersectMesh.cpp (0x8005879C-0x80059F20) is
+  unstarted and has the same string/map tail. cGroundCache ctor/dtor (0x8005927C/0x800592D8) are in it.

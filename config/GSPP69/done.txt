@@ -102,3 +102,8 @@ game/ragePlayList.cpp
 game/soundInfo.cpp
 game/CSoundWrapper.cpp
 game/CSoundWrapper_2.cpp
+game/cGridLoader.cpp
+game/cGridManager.cpp
+game/cGridRenderable.cpp
+game/VehicleRender.cpp
+game/cDrawObject.cpp
