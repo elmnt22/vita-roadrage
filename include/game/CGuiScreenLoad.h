@@ -4,196 +4,7 @@
 #include "game/CGuiScreen.h"
 #include "game/CMemoryCard.h"
 #include "game/CGameSettings.h"
-#include "msl/mslconfig"
-
-// TODO(header): msl/list lacks the members used here (range constructor, operator=/assign,
-// splice, erase); this is the CW MSL list with them, kept here until msl/list is extended.
-#ifndef GAME_MSL_LIST_LOAD_TODO
-#define GAME_MSL_LIST_LOAD_TODO
-struct __list_node_base_l {
-    __list_node_base_l() {}
-    __list_node_base_l* prev_; // 0x0
-    __list_node_base_l* next_; // 0x4
-};
-
-struct __list_size_l {
-    __list_size_l(const unsigned int& n) : n_(n) {}
-    unsigned int n_;
-};
-
-struct __list_tag_l {};
-
-template <class T>
-class list {
-public:
-    typedef unsigned int size_type;
-    typedef __list_node_base_l node_base;
-
-    struct node : public node_base {
-        node();
-        T value_; // 0x8
-    };
-
-    class iterator {
-    public:
-        iterator(node_base* n) : node_(n) {}
-        T& operator*() const { return ((node*)node_)->value_; }
-        T* operator->() const { return &((node*)node_)->value_; }
-        iterator& operator++() {
-            node_ = node_->next_;
-            return *this;
-        }
-        bool operator==(const iterator& x) const { return node_ == x.node_; }
-        bool operator!=(const iterator& x) const { return node_ != x.node_; }
-
-        node_base* node_;
-    };
-
-    list(const __list_tag_l& a = __list_tag_l());
-    list(iterator first, iterator last, const __list_tag_l& a);
-    ~list() { clear(); }
-
-    list& operator=(const list& x) {
-        if (this != &x) {
-            assign(((list&)x).begin(), ((list&)x).end());
-        }
-        return *this;
-    }
-    void assign(iterator first, iterator last) { __assign(first, last, __list_tag_l()); }
-
-    iterator begin() { return iterator(end_.next_); }
-    iterator end() { return iterator(&end_); }
-    size_type size() const { return size_.n_; }
-    bool empty() const { return size_.n_ == 0; }
-
-    iterator insert(iterator pos, const T& x);
-    iterator erase(iterator first, iterator last);
-    void splice(iterator pos, list& x);
-    void clear();
-    void __init(iterator first, iterator last, __list_tag_l);
-    void __assign(iterator first, iterator last, __list_tag_l);
-
-    void init_end() {
-        node_base* e = &end_;
-        e->next_ = e;
-        e->prev_ = e;
-    }
-
-    __list_size_l size_; // 0x0
-    node_base end_;      // 0x4
-};
-
-template <class T>
-list<T>::list(const __list_tag_l& a) : size_(0), end_(node_base()) {
-    init_end();
-}
-
-template <class T>
-list<T>::list(iterator first, iterator last, const __list_tag_l& a) : size_(0), end_(node_base()) {
-    init_end();
-    __init(first, last, __list_tag_l());
-}
-
-template <class T>
-void list<T>::__init(iterator first, iterator last, __list_tag_l) {
-    for (; first != last; ++first) {
-        insert(end(), *first);
-    }
-}
-
-template <class T>
-void list<T>::__assign(iterator first, iterator last, __list_tag_l) {
-    iterator i = first;
-    size_type n = size_.n_;
-    for (; n != 0 && i != last; ++i, --n) {
-    }
-    list tmp(i, last, *(__list_tag_l*)this);
-    if (size_.n_ > 0x7FFFFFFF - tmp.size_.n_) {
-        fprintf(&__files[2], "list::assign length error\n");
-        abort();
-    }
-    iterator j = begin();
-    for (; first != i; ++first, ++j) {
-        *j = *first;
-    }
-    if (tmp.size_.n_ != 0) {
-        splice(j, tmp);
-    } else {
-        erase(j, end());
-    }
-}
-
-template <class T>
-void list<T>::splice(iterator pos, list& x) {
-    if (x.size_.n_ != 0) {
-        if (size_.n_ > 0x7FFFFFFF - x.size_.n_) {
-            fprintf(&__files[2], "list::splice length error\n");
-            abort();
-        }
-        node_base* first = x.end_.next_;
-        node_base* last = x.end_.prev_;
-        x.init_end();
-        size_.n_ += x.size_.n_;
-        x.size_.n_ = 0;
-        node_base* p = pos.node_;
-        p->prev_->next_ = first;
-        first->prev_ = p->prev_;
-        p->prev_ = last;
-        last->next_ = p;
-    }
-}
-
-template <class T>
-typename list<T>::iterator list<T>::erase(iterator first, iterator last) {
-    if (first == last) {
-        return last;
-    }
-    first.node_->prev_->next_ = last.node_->prev_->next_;
-    last.node_->prev_->next_->prev_ = first.node_->prev_;
-    while (first != last) {
-        node_base* t = first.node_;
-        ++first;
-        ::operator delete(t);
-        size_.n_--;
-    }
-    return last;
-}
-
-template <class T>
-typename list<T>::iterator list<T>::insert(iterator pos, const T& x) {
-    if (size_.n_ > 0x7FFFFFFE) {
-        fprintf(&__files[2], "list::insert length error\n");
-        abort();
-    }
-    node* n = (node*)::operator new(sizeof(node));
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
-    new (&n->value_) T(x);
-    node_base* p = pos.node_;
-    p->prev_->next_ = n;
-    n->prev_ = p->prev_;
-    p->prev_ = n;
-    n->next_ = p;
-    size_.n_++;
-    return iterator(n);
-}
-
-template <class T>
-void list<T>::clear() {
-    if (size_.n_ != 0) {
-        iterator last = end();
-        for (iterator i = begin(); i != last;) {
-            iterator t = i;
-            ++i;
-            ::operator delete(t.node_);
-        }
-        size_.n_ = 0;
-        init_end();
-    }
-}
-#endif
-// end TODO(header)
+#include "msl/list"
 
 // TODO(header): the memory card manager's card / file records (CMemoryCardManager unit)
 // One memory card slot as reported by the manager. size 0x110
@@ -213,8 +24,8 @@ struct CMemoryCardSlotInfo {
 // TODO(header): CMemoryCardAndFileListCallback (memory card manager)
 class CMemoryCardAndFileListCallback {
 public:
-    virtual void OnMemoryCardAndFileList(int result, list<CMemoryCardSlotInfo>& cards,
-                                         list<MemCardInfo>& files) = 0;
+    virtual void OnMemoryCardAndFileList(int result, std::list<CMemoryCardSlotInfo>& cards,
+                                         std::list<MemCardInfo>& files) = 0;
 };
 // end TODO(header)
 
@@ -246,7 +57,7 @@ public:
 class CGuiSaveLoadCallback {
 public:
     virtual void OnSaveLoadSelect(CGuiSaveLoadMenu* menu, int selection, int message) = 0;
-    virtual void OnSaveLoadUnk1() = 0;
+    virtual void OnSaveLoadUnk1(const char* name) = 0;
     virtual void OnSaveLoadConfirm() = 0;
     virtual void OnSaveLoadCardChanged(bool removed) = 0;
     virtual void OnSaveLoadBack() = 0;
@@ -259,7 +70,7 @@ public:
     virtual ~CGuiSaveLoad();                                                                // 0x8002D134
 
     void fn_8002D1B8(int unk1, int unk2);
-    void ShowFileList(list<MemCardInfo>* files, bool haveCards); // 0x8002D76C
+    void ShowFileList(std::list<MemCardInfo>* files, bool haveCards); // 0x8002D76C
     void ShowMessage(const char* line1, const char* line2, const char* line3, int unk1, int unk2,
                      int unk3, int unk4);                              // 0x8002E858
     void ShowMessageEDE0(const char* line1, const char* line2, const char* line3, int unk); // 0x8002EDE0
@@ -300,14 +111,14 @@ public:
     virtual void Hide();
 
     virtual void OnSaveLoadSelect(CGuiSaveLoadMenu* menu, int selection, int message);
-    virtual void OnSaveLoadUnk1() {}
+    virtual void OnSaveLoadUnk1(const char* name) {}
     virtual void OnSaveLoadConfirm();
     virtual void OnSaveLoadCardChanged(bool removed);
     virtual void OnSaveLoadBack();
     virtual void OnSaveLoadRetry();
     virtual void OnMemoryCardSelectCard(int result);
-    virtual void OnMemoryCardAndFileList(int result, list<CMemoryCardSlotInfo>& cards,
-                                         list<MemCardInfo>& files);
+    virtual void OnMemoryCardAndFileList(int result, std::list<CMemoryCardSlotInfo>& cards,
+                                         std::list<MemCardInfo>& files);
     virtual void OnMemoryCardLoad(int result);
     virtual void OnMemoryCardStatus(int result, int mediaState);
     virtual void OnMemoryCardDelete(int result);
@@ -323,9 +134,9 @@ public:
     int m_nextState;                          // 0x60 (entered when m_timer runs out; 0x1A = none)
     int m_timer;                              // 0x64
     CGuiSaveLoad* m_saveLoad;                 // 0x68
-    list<CMemoryCardSlotInfo> m_cards;   // 0x6C
+    std::list<CMemoryCardSlotInfo> m_cards;   // 0x6C
     unsigned char m_allUnformatted;           // 0x78 (a bool combined with &)
-    list<MemCardInfo> m_files;           // 0x7C
+    std::list<MemCardInfo> m_files;           // 0x7C
     MemCardInfo m_info;                       // 0x88 (starts with a CMemoryCardSlotInfo; name at 0x110)
     bool m_unk1A8;                            // 0x1A8
     bool m_firstScan;                         // 0x1A9

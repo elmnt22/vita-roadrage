@@ -2,7 +2,7 @@
 // UNIT-NOTE: the provisional units CGuiScreenLoad.cpp (0x8003B100-0x8003CCA4),
 // CGuiScreenLoad_2.cpp (0x8003CCA4-0x8003CCE0, this TU's __sinit) and CGuiScreenLoad_3.cpp
 // (0x8003CCE0-0x8003D6E0: the this-adjusting thunks of the callback interfaces, then the weak
-// list<> template instances and the inline OnSaveLoadUnk1) are this one TU; the other two files
+// std::list<> template instances and the inline OnSaveLoadUnk1) are this one TU; the other two files
 // #include this one.
 #include "game/CGuiScreenLoad.h"
 
@@ -161,7 +161,7 @@ void CGuiScreenLoad::OnSaveLoadSelect(CGuiSaveLoadMenu* menu, int selection, int
             if (m_state == 1) {
                 m_manager->Cancel();
             }
-            list<MemCardInfo>::iterator it = m_files.begin();
+            std::list<MemCardInfo>::iterator it = m_files.begin();
             advance(it, selection - 1);
             m_info = *it;
             if (message == 11) {
@@ -370,8 +370,8 @@ void CGuiScreenLoad::OnMemoryCardSelectCard(int result) {
 // 0x8003BC08
 // NONMATCHING: frame 0xC0 vs 0xD8; the temporaries of the two inlined list operator= calls sit
 // lower in the target's frame (code is otherwise identical)
-void CGuiScreenLoad::OnMemoryCardAndFileList(int result, list<CMemoryCardSlotInfo>& cards,
-                                             list<MemCardInfo>& files) {
+void CGuiScreenLoad::OnMemoryCardAndFileList(int result, std::list<CMemoryCardSlotInfo>& cards,
+                                             std::list<MemCardInfo>& files) {
     if (result != 0) {
         m_state = 0xC;
     } else if (m_state == 1) {
@@ -380,7 +380,7 @@ void CGuiScreenLoad::OnMemoryCardAndFileList(int result, list<CMemoryCardSlotInf
             m_slotBChecked = false;
         }
         m_allUnformatted = true;
-        for (list<CMemoryCardSlotInfo>::iterator it = cards.begin(); m_state == 1 && it != cards.end();
+        for (std::list<CMemoryCardSlotInfo>::iterator it = cards.begin(); m_state == 1 && it != cards.end();
              ++it) {
             m_allUnformatted = m_allUnformatted & it->m_unformatted;
             CMemoryCardSlotInfo& info = *it;
@@ -639,7 +639,7 @@ void CGuiScreenLoad::Update() {
 // (merged from game/CGuiScreenLoad_3.cpp)
 // @rename 0x8003CCE0 @56@OnMemoryCardLoad__14CGuiScreenLoadFi
 // @rename 0x8003CCE8 @60@OnMemoryCardSelectCard__14CGuiScreenLoadFi
-// @rename 0x8003CCF0 @64@OnMemoryCardAndFileList__14CGuiScreenLoadFiR27list<19CMemoryCardSlotInfo>R19list<11MemCardInfo>
+// @rename 0x8003CCF0 @64@OnMemoryCardAndFileList__14CGuiScreenLoadFiRQ23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>RQ23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>
 // @rename 0x8003CCF8 @68@OnMemoryCardDelete__14CGuiScreenLoadFi
 // @rename 0x8003CD00 @72@OnMemoryCardStatus__14CGuiScreenLoadFii
 // @rename 0x8003CD08 @76@OnMemoryCardFormat__14CGuiScreenLoadFi
@@ -647,19 +647,19 @@ void CGuiScreenLoad::Update() {
 // @rename 0x8003CD18 @80@OnSaveLoadBack__14CGuiScreenLoadFv
 // @rename 0x8003CD20 @80@OnSaveLoadCardChanged__14CGuiScreenLoadFb
 // @rename 0x8003CD28 @80@OnSaveLoadConfirm__14CGuiScreenLoadFv
-// @rename 0x8003CD30 @80@OnSaveLoadUnk1__14CGuiScreenLoadFv
+// @rename 0x8003CD30 @80@OnSaveLoadUnk1__14CGuiScreenLoadFPCc
 // @rename 0x8003CD38 @80@OnSaveLoadSelect__14CGuiScreenLoadFP16CGuiSaveLoadMenuii
-// @rename 0x8003CD40 __assign__27list<19CMemoryCardSlotInfo>FQ227list<19CMemoryCardSlotInfo>8iteratorQ227list<19CMemoryCardSlotInfo>8iterator12__list_tag_l
-// @rename 0x8003CEE0 __assign__19list<11MemCardInfo>FQ219list<11MemCardInfo>8iteratorQ219list<11MemCardInfo>8iterator12__list_tag_l
-// @rename 0x8003D070 __ct__27list<19CMemoryCardSlotInfo>FRC12__list_tag_l
-// @rename 0x8003D0A0 __ct__19list<11MemCardInfo>FRC12__list_tag_l
-// @rename 0x8003D0D0 __ct__19list<11MemCardInfo>FQ219list<11MemCardInfo>8iteratorQ219list<11MemCardInfo>8iteratorRC12__list_tag_l
-// @rename 0x8003D150 __ct__27list<19CMemoryCardSlotInfo>FQ227list<19CMemoryCardSlotInfo>8iteratorQ227list<19CMemoryCardSlotInfo>8iteratorRC12__list_tag_l
-// @rename 0x8003D1D0 splice__27list<19CMemoryCardSlotInfo>FQ227list<19CMemoryCardSlotInfo>8iteratorR27list<19CMemoryCardSlotInfo>
-// @rename 0x8003D29C erase__27list<19CMemoryCardSlotInfo>FQ227list<19CMemoryCardSlotInfo>8iteratorQ227list<19CMemoryCardSlotInfo>8iterator
-// @rename 0x8003D34C splice__19list<11MemCardInfo>FQ219list<11MemCardInfo>8iteratorR19list<11MemCardInfo>
-// @rename 0x8003D418 erase__19list<11MemCardInfo>FQ219list<11MemCardInfo>8iteratorQ219list<11MemCardInfo>8iterator
-// @rename 0x8003D4C8 __init__27list<19CMemoryCardSlotInfo>FQ227list<19CMemoryCardSlotInfo>8iteratorQ227list<19CMemoryCardSlotInfo>8iterator12__list_tag_l
-// @rename 0x8003D540 __init__19list<11MemCardInfo>FQ219list<11MemCardInfo>8iteratorQ219list<11MemCardInfo>8iterator12__list_tag_l
-// @rename 0x8003D5B8 insert__27list<19CMemoryCardSlotInfo>FQ227list<19CMemoryCardSlotInfo>8iteratorRC19CMemoryCardSlotInfo
-// @rename 0x8003D6DC OnSaveLoadUnk1__14CGuiScreenLoadFv
+// @rename 0x8003CD40 __assign<Q33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iterator>__Q23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>FQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iteratorQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iteratorQ23std18input_iterator_tag
+// @rename 0x8003CEE0 __assign<Q33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iterator>__Q23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>FQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iteratorQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iteratorQ23std18input_iterator_tag
+// @rename 0x8003D070 __ct__Q23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>FRCQ23std32allocator<19CMemoryCardSlotInfo>
+// @rename 0x8003D0A0 __ct__Q23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>FRCQ23std24allocator<11MemCardInfo>
+// @rename 0x8003D0D0 __ct<Q33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iterator>__Q23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>FQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iteratorQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iteratorRCQ23std24allocator<11MemCardInfo>
+// @rename 0x8003D150 __ct<Q33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iterator>__Q23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>FQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iteratorQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iteratorRCQ23std32allocator<19CMemoryCardSlotInfo>
+// @rename 0x8003D1D0 splice__Q23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>FQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>8iteratorRQ23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>
+// @rename 0x8003D29C erase__Q23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>FQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>8iteratorQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>8iterator
+// @rename 0x8003D34C splice__Q23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>FQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>8iteratorRQ23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>
+// @rename 0x8003D418 erase__Q23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>FQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>8iteratorQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>8iterator
+// @rename 0x8003D4C8 __init<Q33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iterator>__Q23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>FQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iteratorQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>14const_iteratorQ23std18input_iterator_tag
+// @rename 0x8003D540 __init<Q33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iterator>__Q23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>FQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iteratorQ33std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>14const_iteratorQ23std18input_iterator_tag
+// @rename 0x8003D5B8 insert__Q23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>FQ33std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>8iteratorRC19CMemoryCardSlotInfo
+// @rename 0x8003D6DC OnSaveLoadUnk1__14CGuiScreenLoadFPCc

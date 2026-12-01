@@ -25,6 +25,7 @@ public:
 // end TODO(header)
 
 #include "game/EventListener.h"
+#include "msl/list"
 
 // TODO(header): GameStateWatcher / CMemoryCard (see include/game/GameStateWatcher.h and
 // include/game/CMemoryCard.h; only the constructor, destructor and size matter here)
@@ -175,78 +176,19 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): std::list as laid out in this game (only what the inlines here need)
-// msl/list's clear() compiles byte-identically (0x800196B4/0x8001972C), but it is std::list<T,
-// allocator<T> > and the names already synced for these addresses are the global
-// clear__32list<...>; switch once the list namespace is settled (see docs/re/header_todo.md).
-struct __list_node_base {
-    __list_node_base* m_prev; // 0x0
-    __list_node_base* m_next; // 0x4
-};
-
-template <class T>
-struct __list_node : public __list_node_base {
-    T m_value; // 0x8
-};
-
-template <class T>
-class list {
-public:
-    typedef __list_node<T> node;
-    class iterator {
-    public:
-        iterator(__list_node_base* n) : m_node(n) {}
-        iterator& operator++() {
-            m_node = m_node->m_next;
-            return *this;
-        }
-        bool operator!=(const iterator& x) const { return m_node != x.m_node; }
-        __list_node_base* m_node;
-    };
-    ~list() { clear(); }
-    static void destroy_range(iterator i, iterator last) {
-        while (i != last) {
-            __list_node_base* t = i.m_node;
-            ++i;
-            delete (node*)t;
-        }
-    }
-    void init_end() {
-        __list_node_base* e = &m_end;
-        e->m_next = e;
-        e->m_prev = e;
-    }
-    iterator begin() { return iterator(m_end.m_next); }
-    iterator end() { return iterator(&m_end); }
-    void clear() {
-        if (m_size != 0) {
-            iterator last = end();
-            for (iterator i = begin(); i != last;) {
-                iterator t = i;
-                ++i;
-                delete (node*)t.m_node;
-            }
-            m_size = 0;
-            init_end();
-        }
-    }
-
-    unsigned int m_size;     // 0x0
-    __list_node_base m_end;  // 0x4
-};
-// end TODO(header)
-
 // TODO(header): CMemoryCardManager (ctor 0x800C4FA8, rest in its own TU)
 class CMemoryCardInitializationCallback {
 public:
     virtual void fn_slot0() = 0;
 };
 
-struct CMemoryCardManagerEntryA {
-    int m_unk0;
+// The manager's card and save file records (game/CGuiScreenLoad.h, game/CGameSettings.h); only
+// their names and sizes matter here.
+struct CMemoryCardSlotInfo {
+    unsigned char m_pad[0x110];
 };
-struct CMemoryCardManagerEntryB {
-    int m_unk0;
+struct MemCardInfo {
+    unsigned char m_pad[0x120];
 };
 
 class CMemoryCardManager : public CMemoryCardInitializationCallback {
@@ -257,8 +199,8 @@ public:
 
     int m_unk4;                               // 0x4
     int m_unk8;                               // 0x8
-    list<CMemoryCardManagerEntryA> m_listC;   // 0xC
-    list<CMemoryCardManagerEntryB> m_list18;  // 0x18
+    std::list<CMemoryCardSlotInfo> m_cards; // 0xC
+    std::list<MemCardInfo> m_files;         // 0x18
     unsigned char m_pad24[0x124];             // 0x24
 };
 // end TODO(header)

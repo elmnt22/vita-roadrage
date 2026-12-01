@@ -1,8 +1,8 @@
 // The CGuiSaveLoad TU: .text 0x8002CCF4-0x800320B4, .data 0x80208368-0x80208588, .sdata
 // 0x802A0E10-0x802A0E40, .sdata2 0x802A9DF0-0x802A9DF8, .bss 0x8027B388.
 // UNIT-NOTE: game/unk_80031E50.cpp (0x80031E50, the __sinit) and the first two functions of the
-// provisional game/CGuiScreen.cpp unit (0x80031E8C list<CMemoryCardEntry>::insert, 0x80031F78 the
-// list copy constructor; weak, emitted after the __sinit) belong to this TU.
+// provisional game/CGuiScreen.cpp unit (0x80031E8C std::list<CMemoryCardEntry>::insert, 0x80031F78 the
+// std::list copy constructor; weak, emitted after the __sinit) belong to this TU.
 #include "game/CGuiSaveLoad.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -15,20 +15,6 @@ extern "C" void fn_8006F3C8(int sound); // play a front-end sound
 
 // TODO(header): CNameEntry::SetName (0x8004B770): copies the name and sets m_length
 extern "C" void fn_8004B770(CNameEntry* entry, const char* name);
-// end TODO(header)
-
-// TODO(header): msl list copy constructor / push_front (not in include/msl/list yet)
-class CMemoryCardEntryList : public std::list<CMemoryCardEntry> {
-public:
-    CMemoryCardEntryList(const std::list<CMemoryCardEntry>& x) {
-        size_.n_ = 0;
-        init_end();
-        for (node_base* p = x.end_.next_; p != &x.end_; p = p->next_) {
-            insert(end(), ((node*)p)->value_);
-        }
-    }
-    void push_front(const CMemoryCardEntry& x) { insert(begin(), x); }
-};
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -205,10 +191,8 @@ void CGuiSaveLoad::ShowCards(const std::list<CMemoryCardInfo>& cards) {
 }
 
 // 0x8002D76C
-// NONMATCHING: the local copy of the list needs list(const list&) (0x80031F78, insert() inlined),
-// which include/msl/list lacks; CMemoryCardEntryList stands in for it. The rest follows the target.
 void CGuiSaveLoad::ShowLoadList(const std::list<CMemoryCardEntry>& files, bool force) {
-    CMemoryCardEntryList list(files);
+    std::list<CMemoryCardEntry> list(files);
     m_state = 2;
     HideAll();
     m_showDevices = false;
@@ -223,7 +207,7 @@ void CGuiSaveLoad::ShowLoadList(const std::list<CMemoryCardEntry>& files, bool f
         m_showDevices = true;
         int numA = 0;
         int numB = 0;
-        for (CMemoryCardEntryList::iterator it = list.begin(); it != list.end(); ++it) {
+        for (std::list<CMemoryCardEntry>::iterator it = list.begin(); it != list.end(); ++it) {
             if (it->m_info.m_slot == 1) {
                 numA++;
             } else if (it->m_info.m_slot == 2) {
@@ -251,7 +235,7 @@ void CGuiSaveLoad::ShowLoadList(const std::list<CMemoryCardEntry>& files, bool f
             m_deviceNames = new char*[list.size()];
             last = CMemoryCardInfo();
             int i = 0;
-            for (CMemoryCardEntryList::iterator it = list.begin(); it != list.end(); ++it, i++) {
+            for (std::list<CMemoryCardEntry>::iterator it = list.begin(); it != list.end(); ++it, i++) {
                 CMemoryCardEntry& entry = *it;
                 if (!(last == entry.m_info)) {
                     if (entry.m_info.m_slot == 1) {
@@ -284,7 +268,7 @@ void CGuiSaveLoad::ShowLoadList(const std::list<CMemoryCardEntry>& files, bool f
     }
     m_menu->AddString(lbl_8027ADAC.GetString(0x51), true);
     if (list.size() != 0 || force) {
-        for (CMemoryCardEntryList::iterator it = list.begin(); it != list.end(); ++it) {
+        for (std::list<CMemoryCardEntry>::iterator it = list.begin(); it != list.end(); ++it) {
             CMemoryCardEntry& entry = *it;
             if (fn_80100C98(entry.m_name, lbl_8027ADAC.GetString(0x7F), 12) == 0) {
                 m_menu->AddString(lbl_8027ADAC.GetString(0x7F), false);
@@ -1006,5 +990,6 @@ void CGuiSaveLoad::HideAll() {
 
 // (merged from game/unk_80031E50.cpp)
 // @rename 0x80031E50 __sinit_CGuiSaveLoad_cpp
-// weak list members emitted after the __sinit (0x80031E8C insert, 0x80031F78 copy ctor - not yet in msl/list)
+// weak list members emitted after the __sinit (0x80031E8C insert, 0x80031F78 copy ctor with insert inlined)
 // @rename 0x80031E8C insert__Q23std62list<16CMemoryCardEntry,Q23std29allocator<16CMemoryCardEntry>>FQ33std62list<16CMemoryCardEntry,Q23std29allocator<16CMemoryCardEntry>>8iteratorRC16CMemoryCardEntry
+// @rename 0x80031F78 __ct__Q23std62list<16CMemoryCardEntry,Q23std29allocator<16CMemoryCardEntry>>FRCQ23std62list<16CMemoryCardEntry,Q23std29allocator<16CMemoryCardEntry>>

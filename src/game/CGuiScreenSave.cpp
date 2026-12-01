@@ -2,7 +2,7 @@
 // UNIT-NOTE: the provisional units CGuiScreenSave.cpp (0x800452D8-0x800472D0),
 // CGuiScreenSave_2.cpp (0x800472D0-0x8004730C, this TU's __sinit) and CGuiScreenSave_3.cpp
 // (0x8004730C-0x8004736C, the this-adjusting thunks of the callback interfaces) are this one TU;
-// the other two files #include this one. The weak list<> members it uses were kept from the
+// the other two files #include this one. The weak std::list<> members it uses were kept from the
 // CGuiScreenLoad TU.
 #include "game/CGuiScreenSave.h"
 
@@ -24,8 +24,8 @@ extern "C" unsigned long strlen(const char* s);
 // end TODO(header)
 
 // TODO(header): CGuiSaveLoad members missing from the stand-in in game/CGuiScreenLoad.h
-extern "C" void fn_8002D2B4(CGuiSaveLoad* self, list<CMemoryCardSlotInfo>* cards); // card list
-extern "C" void fn_8002E130(CGuiSaveLoad* self, list<MemCardInfo>* files);         // save list
+extern "C" void fn_8002D2B4(CGuiSaveLoad* self, std::list<CMemoryCardSlotInfo>* cards); // card list
+extern "C" void fn_8002E130(CGuiSaveLoad* self, std::list<MemCardInfo>* files);         // save list
 extern "C" void fn_8002E524(CGuiSaveLoad* self, const char* name);                 // name entry
 extern "C" void fn_8002F820(CGuiSaveLoad* self, bool overwrite);                   // "saving"
 // end TODO(header)
@@ -202,7 +202,7 @@ void CGuiScreenSave::OnMemoryCardSelectCard(int result) {
 
 // 0x800457A8
 // NONMATCHING: frame 0x40 vs 0x48; the list stand-in (game/CGuiScreenLoad.h) is not the game's std::list, whose iterator temporaries take stack slots
-void CGuiScreenSave::OnMemoryCardFileList(int result, list<MemCardInfo>& files) {
+void CGuiScreenSave::OnMemoryCardFileList(int result, std::list<MemCardInfo>& files) {
     if (result != 0) {
         if (m_state == 1) {
             m_state = 2;
@@ -211,7 +211,7 @@ void CGuiScreenSave::OnMemoryCardFileList(int result, list<MemCardInfo>& files) 
         }
     } else if (m_state == 1) {
         bool found = false;
-        for (list<MemCardInfo>::iterator it = files.begin(); it != files.end(); ++it) {
+        for (std::list<MemCardInfo>::iterator it = files.begin(); it != files.end(); ++it) {
             if (strcmp(INFO_NAME(m_info), INFO_NAME(*it)) == 0) {
                 found = true;
                 break;
@@ -232,8 +232,8 @@ void CGuiScreenSave::OnMemoryCardFileList(int result, list<MemCardInfo>& files) 
 
 // 0x80045894
 // NONMATCHING: frame 0x78 vs 0x98 from the two inlined list operator= (same as CGuiScreenLoad::OnMemoryCardAndFileList)
-void CGuiScreenSave::OnMemoryCardAndFileList(int result, list<CMemoryCardSlotInfo>& cards,
-                                             list<MemCardInfo>& files) {
+void CGuiScreenSave::OnMemoryCardAndFileList(int result, std::list<CMemoryCardSlotInfo>& cards,
+                                             std::list<MemCardInfo>& files) {
     if (result != 0) {
         m_state = 0xE;
     } else if (m_state == 2) {
@@ -270,7 +270,7 @@ void CGuiScreenSave::OnMemoryCardSave(int result) {
 }
 
 // 0x80045A20
-// NONMATCHING: list begin() is loaded before the advance() count is computed (target: after); list stand-in
+// NONMATCHING: list begin() is loaded before the advance() count is computed (target: after)
 void CGuiScreenSave::OnSaveLoadSelect(CGuiSaveLoadMenu* menu, int selection, int message) {
     int state = m_state;
     switch (state) {
@@ -288,7 +288,7 @@ void CGuiScreenSave::OnSaveLoadSelect(CGuiSaveLoadMenu* menu, int selection, int
                     if (m_state == 2) {
                         m_manager->Cancel();
                     }
-                    list<CMemoryCardSlotInfo>::iterator it = m_cards.begin();
+                    std::list<CMemoryCardSlotInfo>::iterator it = m_cards.begin();
                     advance(it, selection);
                     GetSlotInfo() = *it;
                     m_state = 5;
@@ -318,7 +318,7 @@ void CGuiScreenSave::OnSaveLoadSelect(CGuiSaveLoadMenu* menu, int selection, int
                     return;
                 }
             } else {
-                list<MemCardInfo>::iterator it = m_cardFiles.begin();
+                std::list<MemCardInfo>::iterator it = m_cardFiles.begin();
                 advance(it, selection - (hasRoom ? 1 : 0));
                 m_info = *it;
                 if (message == 11) {
@@ -421,7 +421,7 @@ void CGuiScreenSave::OnSaveLoadSelect(CGuiSaveLoadMenu* menu, int selection, int
 void CGuiScreenSave::OnSaveLoadUnk1(const char* name) {
     strcpy(INFO_NAME(m_info), name);
     bool found = false;
-    for (list<MemCardInfo>::iterator it = m_cardFiles.begin(); it != m_cardFiles.end(); ++it) {
+    for (std::list<MemCardInfo>::iterator it = m_cardFiles.begin(); it != m_cardFiles.end(); ++it) {
         if (strcmp(INFO_NAME(m_info), INFO_NAME(*it)) == 0) {
             found = true;
             break;
@@ -571,7 +571,7 @@ void CGuiScreenSave::Update() {
         break;
     case 5:
         m_cardFiles.clear();
-        for (list<MemCardInfo>::iterator it = m_files.begin(); it != m_files.end(); ++it) {
+        for (std::list<MemCardInfo>::iterator it = m_files.begin(); it != m_files.end(); ++it) {
             if (fn_800C4E14(&*it, &m_info)) {
                 m_cardFiles.insert(m_cardFiles.end(), *it);
             }
@@ -777,8 +777,8 @@ void CGuiScreenSave::Update() {
 // (merged from game/CGuiScreenSave_3.cpp)
 // @rename 0x8004730C @56@OnMemoryCardSave__14CGuiScreenSaveFi
 // @rename 0x80047314 @60@OnMemoryCardSelectCard__14CGuiScreenSaveFi
-// @rename 0x8004731C @64@OnMemoryCardFileList__14CGuiScreenSaveFiR19list<11MemCardInfo>
-// @rename 0x80047324 @68@OnMemoryCardAndFileList__14CGuiScreenSaveFiR27list<19CMemoryCardSlotInfo>R19list<11MemCardInfo>
+// @rename 0x8004731C @64@OnMemoryCardFileList__14CGuiScreenSaveFiRQ23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>
+// @rename 0x80047324 @68@OnMemoryCardAndFileList__14CGuiScreenSaveFiRQ23std68list<19CMemoryCardSlotInfo,Q23std32allocator<19CMemoryCardSlotInfo>>RQ23std52list<11MemCardInfo,Q23std24allocator<11MemCardInfo>>
 // @rename 0x8004732C @72@OnMemoryCardFormat__14CGuiScreenSaveFi
 // @rename 0x80047334 @76@OnMemoryCardDelete__14CGuiScreenSaveFi
 // @rename 0x8004733C @80@OnSaveLoadRetry__14CGuiScreenSaveFv

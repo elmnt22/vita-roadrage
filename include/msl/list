@@ -1,12 +1,14 @@
 // MSL C++ (CodeWarrior GC 1.2.5) reconstruction: <list> (only what the game's users need so far).
-// Layout: { size, end node { prev, next } }; nodes are { prev, next, value }.
-// The constructor (out of line, weak) copies an uninitialised node temporary into the end node
+// Layout: { size (allocator as empty base), end node { prev, next } }; nodes are { prev, next, value }.
+// The constructors (out of line, weak) copy an uninitialised node temporary into the end node
 // before linking it to itself, and the size is initialised from a const reference (an anonymous
-// .sdata zero). insert/clear are out of line (weak) too.
+// .sdata zero). insert/clear/erase/splice and the range helpers are out of line (weak) too.
 #ifndef _MSL_LIST
 #define _MSL_LIST
 
 #include "msl/memory"
+#include "msl/iterator"
+#include "msl/algorithm"
 
 namespace std {
 
@@ -25,7 +27,11 @@ template <class T, class Allocator = allocator<T> >
 class list {
 public:
     typedef T value_type;
+    typedef Allocator allocator_type;
     typedef unsigned int size_type;
+    typedef int difference_type;
+    typedef T& reference;
+    typedef const T& const_reference;
     typedef __list_node_base node_base;
 
     struct node : public node_base {
@@ -33,13 +39,26 @@ public:
         T value_; // 0x8
     };
 
+    class const_iterator;
+
     class iterator {
     public:
+        typedef bidirectional_iterator_tag iterator_category;
+        typedef T value_type;
+        typedef int difference_type;
+        typedef T* pointer;
+        typedef T& reference;
+
+        iterator() {}
         iterator(node_base* n) : node_(n) {}
         T& operator*() const { return ((node*)node_)->value_; }
         T* operator->() const { return &((node*)node_)->value_; }
         iterator& operator++() {
             node_ = node_->next_;
+            return *this;
+        }
+        iterator& operator--() {
+            node_ = node_->prev_;
             return *this;
         }
         bool operator==(const iterator& x) const { return node_ == x.node_; }
@@ -48,28 +67,99 @@ public:
         node_base* node_;
     };
 
+    class const_iterator {
+    public:
+        typedef bidirectional_iterator_tag iterator_category;
+        typedef T value_type;
+        typedef int difference_type;
+        typedef const T* pointer;
+        typedef const T& reference;
+
+        const_iterator() {}
+        const_iterator(const node_base* n) : node_(n) {}
+        const_iterator(const iterator& i) : node_(i.node_) {}
+        const T& operator*() const { return ((const node*)node_)->value_; }
+        const T* operator->() const { return &((const node*)node_)->value_; }
+        const_iterator& operator++() {
+            node_ = node_->next_;
+            return *this;
+        }
+        const_iterator& operator--() {
+            node_ = node_->prev_;
+            return *this;
+        }
+        bool operator==(const const_iterator& x) const { return node_ == x.node_; }
+        bool operator!=(const const_iterator& x) const { return node_ != x.node_; }
+
+        const node_base* node_;
+    };
+
     explicit list(const Allocator& a = Allocator());
+    list(const list& x);
+    template <class InputIterator>
+    list(InputIterator first, InputIterator last, const Allocator& a = Allocator());
     ~list() { clear(); }
 
+    list& operator=(const list& x) {
+        if (this != &x)
+            assign(x.begin(), x.end());
+        return *this;
+    }
+    template <class InputIterator>
+    void assign(InputIterator first, InputIterator last) {
+        typedef typename iterator_traits<InputIterator>::iterator_category Category;
+        __assign(first, last, Category());
+    }
+
     iterator begin() { return iterator(end_.next_); }
+    const_iterator begin() const { return const_iterator(end_.next_); }
     iterator end() { return iterator(&end_); }
+    // end() through a named temporary; __assign's erase(j, end()) needs the extra slot.
+    iterator __end_tmp() {
+        iterator i(&end_);
+        return i;
+    }
+    const_iterator end() const { return const_iterator(&end_); }
     size_type size() const { return size_.n_; }
     bool empty() const { return size_.n_ == 0; }
+    reference front() { return *begin(); }
+    reference back() { return *--end(); }
 
+    void push_front(const T& x) { insert(begin(), x); }
     void push_back(const T& x) { insert(end(), x); }
+    template <class InputIterator>
+    void insert(iterator pos, InputIterator first, InputIterator last) {
+        for (; first != last; ++first)
+            insert(pos, *first);
+    }
     iterator insert(iterator pos, const T& x);
+    iterator erase(iterator first, iterator last);
+    void splice(iterator pos, list& x);
     void clear();
 
-    // allocator<node>().allocate(1) behind one more inline level (insert's frame depends on it).
-    node* create_node() {
-        node* n = allocator<node>().allocate(1);
-        return n;
-    }
+    template <class InputIterator>
+    void __init(InputIterator first, InputIterator last, input_iterator_tag);
+    template <class InputIterator>
+    void __assign(InputIterator first, InputIterator last, input_iterator_tag);
 
     void init_end() {
         node_base* e = &end_;
         e->next_ = e;
         e->prev_ = e;
+    }
+
+    // Links the chain [first, last] in before pos.
+    static void link(node_base* pos, node_base* first, node_base* last) {
+        pos->prev_->next_ = first;
+        first->prev_ = pos->prev_;
+        pos->prev_ = last;
+        last->next_ = pos;
+    }
+
+    // Unlinks the chain [first, last].
+    static void unlink(node_base* first, node_base* last) {
+        first->prev_->next_ = last->next_;
+        last->next_->prev_ = first->prev_;
     }
 
     __list_size size_; // 0x0
@@ -86,20 +176,92 @@ list<T, Allocator>::list(const Allocator& a) : size_(0) {
 }
 
 template <class T, class Allocator>
+list<T, Allocator>::list(const list& x) : size_(0) {
+    end_ = x.end_;
+    init_end();
+    const_iterator i = x.begin();
+    const_iterator e = x.end();
+    for (; i != e; ++i)
+        insert(end(), *i);
+}
+
+template <class T, class Allocator>
+template <class InputIterator>
+list<T, Allocator>::list(InputIterator first, InputIterator last, const Allocator& a) : size_(0) {
+    Allocator al(a);
+    end_ = node_base();
+    init_end();
+    typedef typename iterator_traits<InputIterator>::iterator_category Category;
+    __init(first, last, Category());
+}
+
+template <class T, class Allocator>
+template <class InputIterator>
+void list<T, Allocator>::__init(InputIterator first, InputIterator last, input_iterator_tag) {
+    for (; first != last; ++first)
+        insert(end(), *first);
+}
+
+template <class T, class Allocator>
+template <class InputIterator>
+void list<T, Allocator>::__assign(InputIterator first, InputIterator last, input_iterator_tag) {
+    InputIterator i = first;
+    size_type n = size_.n_;
+    for (; n != 0 && i != last; ++i, --n) {
+    }
+    list tmp(i, last, *(Allocator*)this);
+    if (size_.n_ > 0x7FFFFFFF - tmp.size_.n_) {
+        fprintf(&__files[2], "list::assign length error\n");
+        abort();
+    }
+    iterator j = copy(first, i, begin());
+    if (tmp.size_.n_ != 0)
+        splice(j, tmp);
+    else
+        erase(j, __end_tmp());
+}
+
+template <class T, class Allocator>
 typename list<T, Allocator>::iterator list<T, Allocator>::insert(iterator pos, const T& x) {
     if (size_.n_ > 0x7FFFFFFE) {
         fprintf(&__files[2], "list::insert length error\n");
         abort();
     }
-    node* n = create_node();
-    new (&n->value_) T(x);
-    node_base* p = pos.node_;
-    p->prev_->next_ = n;
-    n->prev_ = p->prev_;
-    p->prev_ = n;
-    n->next_ = p;
+    node* n = allocator<node>().allocate(1);
+    Allocator().construct(&n->value_, x);
+    link(pos.node_, n, n);
     size_.n_++;
-    return iterator(n);
+    return n;
+}
+
+template <class T, class Allocator>
+typename list<T, Allocator>::iterator list<T, Allocator>::erase(iterator first, iterator last) {
+    if (first == last)
+        return last;
+    unlink(first.node_, last.node_->prev_);
+    while (first != last) {
+        node_base* t = first.node_;
+        ++first;
+        ::operator delete(t);
+        size_.n_--;
+    }
+    return last;
+}
+
+template <class T, class Allocator>
+void list<T, Allocator>::splice(iterator pos, list& x) {
+    if (x.size_.n_ != 0) {
+        if (size_.n_ > 0x7FFFFFFF - x.size_.n_) {
+            fprintf(&__files[2], "list::splice length error\n");
+            abort();
+        }
+        node_base* first = x.end_.next_;
+        node_base* last = x.end_.prev_;
+        x.init_end();
+        size_.n_ += x.size_.n_;
+        x.size_.n_ = 0;
+        link(pos.node_, first, last);
+    }
 }
 
 template <class T, class Allocator>

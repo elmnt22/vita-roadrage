@@ -42,9 +42,19 @@ Files
               copies the tree's pair<iterator,bool> into a new pair (two frame slots per call).
               __tree::create_node allocates through allocator<node>().allocate(1).
   list        list<T,A> { size 0x0, end node { prev, next } 0x4 }; nodes { prev, next, value }.
-              The ctor, insert and clear are out of line (weak); the ctor copies an
-              uninitialised node temporary into the end node (leaf frame 0x20); insert allocates
-              through an inline create_node() (one more level: its frame depends on it).
+              size_ is a __list_size wrapper. iterator / const_iterator hold a node_base*
+              (no user copy ctor: adding one breaks callers). The ctor copies an uninitialised
+              node temporary into the end node (leaf frame 0x20). insert checks the
+              "list::insert length error", allocates with allocator<node>().allocate(1),
+              constructs via Allocator().construct, links and returns the node. The copy ctor
+              loops insert(end(), *i) (inlined, since insert is emitted first). The range ctor
+              and assign dispatch on iterator_traits<>::iterator_category (typedef it first: CW
+              rejects `typename X::y()` expressions) to __init / __assign(input_iterator_tag);
+              __assign copies over existing nodes, builds the tail in a tmp list, then
+              splice(j, tmp) or erase(j, __end_tmp()) (end() through a named local: one more
+              frame slot). splice / erase use static link() / unlink(). Template instances are
+              deduped across TUs, so element type names must agree (CMemoryCardSlotInfo,
+              MemCardInfo; see game/CGuiScreenLoad.h).
 
 Codegen notes (see also docs/DECOMP.md "Codegen lessons")
 ----------------------------------------------------------

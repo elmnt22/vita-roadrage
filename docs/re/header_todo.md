@@ -37,14 +37,8 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - CGuiScreenCredits/GameLength/HighScores define local stand-ins: tFileStream, CGuiSpinningDigits,
   CNameEntry (0x8004B278..), CreditsDrawable/CreditsBoundedDrawable (Drawable +0x10/+0x48,
   BoundedDrawable +0x14) - fold into the Scrooby/pure3d headers when those exist.
-- CGuiScreenLoad.h carries a full list<> stand-in (GAME_MSL_LIST_LOAD_TODO guard): range ctor,
-  operator=/assign, splice, erase, __init. Global-namespace `list` names came from worker
-  stand-ins, not the binary (no RTTI for list). DECISION: use MSL's std::list (include/msl/list); reconcile with include/msl/list and move it there.
 - CGameSettings.h declares fn_800184B8 as a CGameSettings member; it is really an empty accessor on
   the save block that returns `this`.
-- msl/list needs list(const list&) (weak copy at 0x80031F78) and push_front for CGuiSaveLoad::ShowLoadList;
-  CGuiSaveLoad.cpp uses a CMemoryCardEntryList stand-in meanwhile. Note PedestrianManager.cpp defines a
-  global-namespace `list` that matches the target's mangling (see the CGuiScreenLoad note).
 - CGuiScreenOptions TU .rodata really starts at 0x801FC910 (header statics "EFGUDNISRJ", char[256],
   "Backgrnd", "spt_Cloud_%d", "LogoGlow"); current split starts it at 0x801FCA44. Defines lbl_802A1298.
 - CGameSettings::fn_80017AFC returns bool. CGuiMenuScroll needs GetSelection/GetTop accessors.
@@ -58,9 +52,6 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - sbss check: the 8-byte UnkHandle header static may not match .sbss layout (CGuiSprite s_x at
   0x802A8F3C sits 4 bytes after the handle at 0x802A8F38) - verify when data splits are made exact.
 - The sequencer TU was built without FMA contraction (#pragma fp_contract off reproduces it).
-- list convention: std::list from include/msl/list everywhere. Swap the global `list` stand-ins in
-  PedestrianManager.cpp (clear at 0x800196B4/0x8001972C compiles identically with msl/list),
-  CGuiScreenLoad.h and CGuiSaveLoad.cpp, update their @renames, then sync_names.
 - CGuiScreenLoad.h: CGuiSaveLoadCallback::OnSaveLoadUnk1 takes (const char* name) (CGuiScreenSave.h
   patches it with a #define). CMemoryCard::GetSaveFileName is a non-static member. CGameSettings
   fn_80018A70/fn_80018A74/fn_800184B8 return the object (called on stack objects).
@@ -76,3 +67,8 @@ cleanup pass, re-running match.py on every unit that includes the header.
   @renames in CGuiScreenHighScores.cpp. __sinit is unk_8004B7BC.cpp.
 - A shared, verified Pure3D find/load header (p3dFind, tSafeEntityCaster, tName) would fix stack-layout
   mismatches in several units (CGuiSystem, CGuiHudTimer ctor, ...).
+- std::list unification DONE (all units use include/msl/list). Type aliases to merge in the header pass
+  (the linker dedupes their weak list instances): MemCardInfo (CGameSettings.h) == CMemoryCardEntry
+  (CGuiSaveLoad.h, 0x120); CMemoryCardSlotInfo (Load/Save) == CMemoryCardInfo (CGuiSaveLoad.h, 0x110,
+  has user ctors -> memberwise copy in list insert). CGuiSaveLoad/CGuiSaveLoadCallback are declared
+  differently in CGuiSaveLoad.h and CGuiScreenLoad.h - consolidate.
