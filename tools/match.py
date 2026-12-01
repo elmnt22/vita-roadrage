@@ -23,6 +23,7 @@ VERSION = "GSPP69"
 OBJDIFF = os.path.join(ROOT, "build", "tools", "objdiff-cli.exe")
 ANNOT_RE = re.compile(r"^\s*//\s*(?:0x)?(8[0-9A-Fa-f]{7})\s*$")
 RENAME_RE = re.compile(r"^\s*//\s*@rename\s+(?:0x)?(8[0-9A-Fa-f]{7})\s+(\S+)\s*$")
+DRENAME_RE = re.compile(r"^\s*//\s*@data\s+(?:0x)?(8[0-9A-Fa-f]{7})\s+(\S+)\s*$")
 NUL = 0
 
 
@@ -141,6 +142,10 @@ def source_mapping(unit, base_obj, quiet=False):
         if m:
             explicit[f"fn_{m.group(1).upper()}"] = m.group(2)
             continue
+        m = DRENAME_RE.match(line)
+        if m:
+            explicit[f"lbl_{m.group(1).upper()}"] = m.group(2)
+            continue
         m = ANNOT_RE.match(line)
         if m:
             addrs.append(m.group(1).upper())
@@ -148,9 +153,10 @@ def source_mapping(unit, base_obj, quiet=False):
     if len(addrs) != len(funcs) and not quiet:
         print(f"  WARNING: {len(addrs)} address annotations but {len(funcs)} non-weak compiled "
               f"functions; pairing in order up to the shorter list")
-    mapping = dict(explicit)
+    mapping = {}
     for a, f in zip(addrs, funcs):
         mapping[f"fn_{a}"] = f[2]
+    mapping.update(explicit)  # explicit @rename always wins
     return mapping
 
 

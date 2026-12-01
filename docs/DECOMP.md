@@ -43,7 +43,13 @@ python tools/match.py game/CGameControllerSystem.cpp -v fn_80005CFC   # side-by-
 
 The assembly to decompile is in `build/GSPP69/asm/<unit>.s`. The tool compiles
 `src/<unit>` with the unit's exact flags (from `build.ninja`) into a temp dir, so many can run
-at once; it never runs ninja.
+at once; it never runs ninja. A new unit file gets its build edge automatically (the tool
+re-runs `configure.py` once when the unit is missing from `build.ninja`).
+
+If a provisional unit turns out to be part of a neighbouring TU, put the whole TU's code in
+one file and say so in a `// UNIT-NOTE:` at its top; the coordinator merges the ranges in
+`units.json`. (Git Bash on Windows rewrites arguments starting with `//` as paths; use
+Python scripts, not shell arguments, to edit comment lines.)
 
 ### Source conventions (required)
 
@@ -65,6 +71,13 @@ at once; it never runs ninja.
    ```
    Read the exact mangled name from `match.py` output (`[unpaired in source] ...`).
    Thunks are generated automatically by the compiler for MI classes; just map them.
+   An explicit `@rename` always overrides the in-order annotation pairing.
+   Data labels can be named the same way: `// @data 0x80203194 __vt__15IButtonedObject`.
+   Beware: a function that *looks* global but sits after the vtable-using code may be a
+   compiler-generated or inline (weak) function, e.g. an implicit destructor. CW addresses a
+   TU's own `.data` as `section start + offset` once laid out, so an implicit dtor's vtable
+   load (`lis/addi` of `.data`+0x13C) is the tell-tale; a user-declared dtor references the
+   vtable symbol directly.
 3. **Names**: use a real name only when evidence supports it (strings, obvious behaviour,
    the class's role, PS2/Xbox RTTI class names in `docs/re/classes.txt`). Otherwise use the
    address: `CGameControllerSystem::fn_80005E50`. Constructors/destructors/operators are

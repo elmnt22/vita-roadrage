@@ -7,31 +7,17 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/CMappable.cpp",
-  "start": "80006990",
-  "end": "80006B64",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
   "path": "game/CGameControllerWatcher.cpp",
-  "start": "80006B64",
-  "end": "80006E4C",
-  "funcs": 3,
+  "start": "80006990",
+  "end": "80006E84",
+  "funcs": 14,
   "status": "NonMatching"
  },
  {
-  "path": "game/CGameControllerWatcher_2.cpp",
-  "start": "80006E4C",
-  "end": "80006E6C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGameControllerWatcher_3.cpp",
-  "start": "80006E6C",
+  "path": "game/CMappable.cpp",
+  "start": "80006E84",
   "end": "80006FA8",
-  "funcs": 8,
+  "funcs": 6,
   "status": "NonMatching"
  },
  {

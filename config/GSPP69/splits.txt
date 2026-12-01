@@ -16,18 +16,12 @@ game/CGameControllerSystem.cpp:
 	.text       start:0x800058E0 end:0x80006990
 	.ctors      start:0x801FC304 end:0x801FC308
 
-game/CMappable.cpp:
-	.text       start:0x80006990 end:0x80006B64
-
 game/CGameControllerWatcher.cpp:
-	.text       start:0x80006B64 end:0x80006E4C
-
-game/CGameControllerWatcher_2.cpp:
-	.text       start:0x80006E4C end:0x80006E6C
+	.text       start:0x80006990 end:0x80006E84
 	.ctors      start:0x801FC308 end:0x801FC30C
 
-game/CGameControllerWatcher_3.cpp:
-	.text       start:0x80006E6C end:0x80006FA8
+game/CMappable.cpp:
+	.text       start:0x80006E84 end:0x80006FA8
 
 game/CMapper.cpp:
 	.text       start:0x80006FA8 end:0x8000720C
