@@ -522,18 +522,12 @@ game/PedestrianManager_3.cpp:
 	.ctors      start:0x801FC468 end:0x801FC46C
 
 game/PhBasicObjParam.cpp:
-	.text       start:0x80088B54 end:0x8008AB28
+	.text       start:0x80088B54 end:0x8008AB38
 	.ctors      start:0x801FC46C end:0x801FC470
 
-game/PhBasicObjParam_2.cpp:
-	.text       start:0x8008AB28 end:0x8008AB38
-
-pure3d/tWorldObject.cpp:
-	.text       start:0x8008AB38 end:0x8008C0E0
+game/tWorldObject.cpp:
+	.text       start:0x8008AB38 end:0x8008C1AC
 	.ctors      start:0x801FC470 end:0x801FC474
-
-pure3d/tWorldObject_2.cpp:
-	.text       start:0x8008C0E0 end:0x8008C1AC
 
 game/BurnsAi.cpp:
 	.text       start:0x8008C1AC end:0x8008CEEC

@@ -136,3 +136,5 @@ game/AvoidObstacles.cpp
 game/Pedestrian.cpp
 game/PedestrianManager_3.cpp
 game/DialogManager.cpp
+game/PhBasicObjParam.cpp
+game/tWorldObject.cpp

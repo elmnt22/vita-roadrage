@@ -982,29 +982,15 @@
  {
   "path": "game/PhBasicObjParam.cpp",
   "start": "80088B54",
-  "end": "8008AB28",
-  "funcs": 30,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PhBasicObjParam_2.cpp",
-  "start": "8008AB28",
   "end": "8008AB38",
-  "funcs": 2,
+  "funcs": 32,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tWorldObject.cpp",
+  "path": "game/tWorldObject.cpp",
   "start": "8008AB38",
-  "end": "8008C0E0",
-  "funcs": 40,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tWorldObject_2.cpp",
-  "start": "8008C0E0",
   "end": "8008C1AC",
-  "funcs": 8,
+  "funcs": 48,
   "status": "NonMatching"
  },
  {
