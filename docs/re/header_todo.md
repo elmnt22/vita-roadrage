@@ -1,0 +1,20 @@
+# Header consolidation backlog
+
+Changes reported by workers for headers owned by finished units. Apply in a dedicated
+cleanup pass, re-running match.py on every unit that includes the header.
+
+- CUserInputButton.h: m_unk20 is `ref<IRadControllerInputPoint>` (init `m_input(0)`); add
+  Init(input,min), Reset(), GetInputPoint(), IsAnalog(), IsPressed(), bool Update() (0x80008EEC).
+  The class is currently redefined inside src/game/CUserController.cpp.
+- CMappable.h: drop the CUserController stand-in, include game/CUserController.h. Vtable slot
+  0x44 = AddMapping(const char*, int, IButtonMapper*); LoadMappings at 0x28.
+- CMapper.h: inline ctor `CMapper() : m_enabled(false), m_next(0) { Reset(); }`; bool at 0x1A4,
+  mask 0x1A8, m_next 0x1AC; fn_80007194 / fn_800071C4 take (int, int).
+- CGameControllerSystem.h: use the real CUserController header; EventListener::HandleEvent takes
+  a third int; guard the vector/ref/IRadController blocks (TODO_HEADER_RADCORE_REF,
+  TODO_HEADER_RADCONTROLLER, TODO_HEADER_EVENTLISTENER, TODO_HEADER_STD_VECTOR).
+- DBLoader.h: include game/CharacterDB.h instead of its own CharacterDB block; char_* callbacks
+  are C++ (`fn_8000A244__Fi` etc.); fn_8000B52C = GetCharacterDBPtr, fn_8000B580 =
+  SetCurrentCharacterDBPosition, m_currentCharacter at 0x124.
+- Unnamed library functions: operator new[] 0x800F8F80, operator delete[] 0x800F8F28,
+  strcmp 0x80100CD8. EventListener ctor/dtor 0x80010B6C / 0x80010B84.
