@@ -33,7 +33,7 @@ public:
 #define GAME_SOUNDCLASSCALLBACK_TODO_DECLARED
 class SoundClassCallback {
 public:
-    virtual void fn_unk0() = 0;
+    virtual void OnSoundClassLoaded() = 0;
 };
 #endif
 // end TODO(header)
@@ -61,7 +61,7 @@ public:
     virtual void DuckVolume();
     virtual void UnduckVolume();
     virtual void fn_slot0(); // GlobalSoundCallback
-    virtual void fn_unk0();  // SoundClassCallback
+    virtual void OnSoundClassLoaded();  // SoundClassCallback
 
     PlayerManager(radMemoryAllocator allocator);
     void fn_8006700C(IRadSoundClipPlayer* player);

@@ -3,10 +3,13 @@
 
 // TODO(header): GlobalSoundCallback
 // vtable: { slot 0 (pure) }; no destructor.
+#ifndef GAME_GLOBALSOUNDCALLBACK_TODO_DECLARED
+#define GAME_GLOBALSOUNDCALLBACK_TODO_DECLARED
 class GlobalSoundCallback {
 public:
     virtual void fn_slot0() = 0;
 };
+#endif
 // end TODO(header)
 
 // TODO(header): LevelSound (only what CGameSettings needs; slots 0x8/0xC look like IRefCount)

@@ -270,7 +270,7 @@ void PlayerManager::fn_slot0() {
 }
 
 // 0x80067750
-void PlayerManager::fn_unk0() {}
+void PlayerManager::OnSoundClassLoaded() {}
 
 // 0x80067754
 void PlayerManager::fn_80067754() {
@@ -301,4 +301,4 @@ void PlayerManager::fn_8006785C(PlayerManager** out, radMemoryAllocator allocato
 // @rename 0x800678E4 @4@fn_slot0__13PlayerManagerFv
 // @rename 0x800678EC @8@UnduckVolume__13PlayerManagerFv
 // @rename 0x800678F4 @8@DuckVolume__13PlayerManagerFv
-// @rename 0x800678FC @12@fn_unk0__13PlayerManagerFv
+// @rename 0x800678FC @12@OnSoundClassLoaded__13PlayerManagerFv

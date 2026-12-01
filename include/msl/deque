@@ -122,12 +122,18 @@ public:
         n += start_;
         return ((pointer)buf_type::operator[](n / bs_type::bs_))[n % bs_type::bs_];
     }
+    value_type front() { return __front(); }
     reference back() { return (*this)[size_ - 1]; }
 
     void push_back(const value_type& x);
     void pop_back();
+    void pop_front();
 
 private:
+    value_type __front() {
+        value_type x = ((pointer)buf_type::operator[](start_ / bs_type::bs_))[start_ % bs_type::bs_];
+        return x;
+    }
     void tear_down();
     iterator make_iterator(size_type n);
     const_iterator make_iterator(size_type n) const;
@@ -294,6 +300,21 @@ void deque<T, Allocator>::pop_back() {
         b = 0;
     }
     if (size_ == 0) {
+        for (size_type i = buf_type::size_ - 2; i != 0; --i) {
+            buf_type::pop_back();
+            const void*& b = buf_type::back();
+            Allocator().deallocate((pointer)b, bs_type::bs_);
+            b = 0;
+        }
+        start_ = bs_type::bs_ / 2;
+    }
+}
+
+// Used by std::queue (CSoundWrapper). Pointer elements: nothing to destroy.
+template <class T, class Allocator>
+void deque<T, Allocator>::pop_front() {
+    ++start_;
+    if (--size_ == 0) {
         for (size_type i = buf_type::size_ - 2; i != 0; --i) {
             buf_type::pop_back();
             const void*& b = buf_type::back();

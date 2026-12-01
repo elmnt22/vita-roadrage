@@ -758,64 +758,36 @@
  {
   "path": "game/PlayList.cpp",
   "start": "8006A870",
-  "end": "8006BABC",
-  "funcs": 36,
+  "end": "8006B9D8",
+  "funcs": 34,
   "status": "NonMatching"
  },
  {
   "path": "game/ragePlayList.cpp",
-  "start": "8006BABC",
-  "end": "8006C328",
-  "funcs": 13,
-  "status": "NonMatching"
- },
- {
-  "path": "game/ragePlayList_RagePlayListNode.cpp",
-  "start": "8006C328",
-  "end": "8006C488",
-  "funcs": 4,
+  "start": "8006B9D8",
+  "end": "8006C500",
+  "funcs": 21,
   "status": "NonMatching"
  },
  {
   "path": "game/soundInfo.cpp",
-  "start": "8006C488",
-  "end": "8006CF58",
-  "funcs": 57,
-  "status": "NonMatching"
- },
- {
-  "path": "game/soundInfo_2.cpp",
-  "start": "8006CF58",
-  "end": "8006CFCC",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/masterVolumeKnob.cpp",
-  "start": "8006CFCC",
+  "start": "8006C500",
   "end": "8006CFDC",
-  "funcs": 2,
+  "funcs": 60,
   "status": "NonMatching"
  },
  {
   "path": "game/CSoundWrapper.cpp",
   "start": "8006CFDC",
-  "end": "8006F364",
-  "funcs": 50,
+  "end": "8006F370",
+  "funcs": 51,
   "status": "NonMatching"
  },
  {
   "path": "game/CSoundWrapper_2.cpp",
-  "start": "8006F364",
-  "end": "8006F5D8",
-  "funcs": 13,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8006F5D8.cpp",
-  "start": "8006F5D8",
+  "start": "8006F370",
   "end": "8006F614",
-  "funcs": 1,
+  "funcs": 13,
   "status": "NonMatching"
  },
  {

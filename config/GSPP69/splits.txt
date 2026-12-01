@@ -407,32 +407,20 @@ game/soundPlayer.cpp:
 	.text       start:0x80067904 end:0x8006A870
 
 game/PlayList.cpp:
-	.text       start:0x8006A870 end:0x8006BABC
+	.text       start:0x8006A870 end:0x8006B9D8
 
 game/ragePlayList.cpp:
-	.text       start:0x8006BABC end:0x8006C328
-
-game/ragePlayList_RagePlayListNode.cpp:
-	.text       start:0x8006C328 end:0x8006C488
+	.text       start:0x8006B9D8 end:0x8006C500
 
 game/soundInfo.cpp:
-	.text       start:0x8006C488 end:0x8006CF58
-
-game/soundInfo_2.cpp:
-	.text       start:0x8006CF58 end:0x8006CFCC
-
-game/masterVolumeKnob.cpp:
-	.text       start:0x8006CFCC end:0x8006CFDC
+	.text       start:0x8006C500 end:0x8006CFDC
 
 game/CSoundWrapper.cpp:
-	.text       start:0x8006CFDC end:0x8006F364
+	.text       start:0x8006CFDC end:0x8006F370
 	.ctors      start:0x801FC424 end:0x801FC428
 
 game/CSoundWrapper_2.cpp:
-	.text       start:0x8006F364 end:0x8006F5D8
-
-game/unk_8006F5D8.cpp:
-	.text       start:0x8006F5D8 end:0x8006F614
+	.text       start:0x8006F370 end:0x8006F614
 	.ctors      start:0x801FC428 end:0x801FC42C
 
 pure3d/tWorldObjectPrimaryCollisionSound.cpp:

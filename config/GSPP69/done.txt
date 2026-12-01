@@ -96,3 +96,9 @@ game/TireSFX.cpp
 game/Horizon.cpp
 game/ParticleEffects.cpp
 game/SFXManager.cpp
+game/soundPlayer.cpp
+game/PlayList.cpp
+game/ragePlayList.cpp
+game/soundInfo.cpp
+game/CSoundWrapper.cpp
+game/CSoundWrapper_2.cpp

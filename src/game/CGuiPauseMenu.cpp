@@ -81,36 +81,7 @@ struct PMPlayer {
 extern "C" PMPlayer lbl_8026AA48[2];
 // end TODO(header)
 
-// TODO(header): PlayList (PlayList unit, 0x8006A870-)
-class PlayList {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void Release(); // +0x4C
-};
-extern "C" void fn_8006B910(PlayList** out, int unk);   // get (create) the shared instance
-extern "C" void fn_8006AFB8(PlayList* playList);
-extern "C" void fn_8006B064(PlayList* playList);        // start song preview
-extern "C" void fn_8006B170(PlayList* playList);        // stop song preview
-extern "C" void fn_8006B51C(PlayList* playList);        // next song
-extern "C" void fn_8006B6D4(PlayList* playList);        // previous song
-extern "C" const char* fn_8006AC20(PlayList* playList); // current song name
-// end TODO(header)
+#include "game/PlayList.h"
 
 // TODO(header): message slot of CGuiEntity-derived classes (CGuiSequencer), front-end flow state
 struct CGuiPMEntity : public CGuiEntity {
@@ -569,7 +540,7 @@ CGuiPMSoundSettings::CGuiPMSoundSettings(CGuiPauseMenu* parent) : CGuiPMSubMenu(
     m_leftArrow = 0;
     m_songTitle = 0;
     m_help = 0;
-    fn_8006B910(&m_playList, 0);
+    PlayList::GetInstance(&m_playList, 0);
     Scrooby::PageS* page = (Scrooby::PageS*)parent->m_project->GetPage("PauzMenu");
     m_layer = page->GetLayer("SoundSettings");
     m_levelLights = page->GetGroup("grpLevelLights");
@@ -612,7 +583,7 @@ void CGuiPMSoundSettings::Reset() {
     m_layer->SetVisible(false);
     m_menu->SetSelection(0);
     UpdateHelp();
-    fn_8006AFB8(m_playList);
+    m_playList->Pause();
 }
 
 // 0x8002BB20
@@ -642,7 +613,7 @@ void CGuiPMSoundSettings::HandleMessage(int message, unsigned int param1, unsign
         m_songTimer += param1;
         break;
     case 8:
-        fn_8006B170(m_playList);
+        m_playList->Stop();
         fn_8006F3C8(0x26);
         ((CGuiPauseMenu*)m_parent)->SetSubMenu(CGuiPauseMenu::kMainMenu, 0);
         break;
@@ -666,30 +637,30 @@ void CGuiPMSoundSettings::UpdateHelp() {
     m_songTitle->SetVisible(false);
     switch (selection) {
     case 0:
-        fn_8006B064(m_playList);
+        m_playList->Play();
         ShowLevel(lbl_80269DA4.GetVolume1());
         m_levelLights->SetVisible(true);
         break;
     case 1:
-        fn_8006B170(m_playList);
+        m_playList->Stop();
         ShowLevel(lbl_80269DA4.GetVolume0());
         m_levelLights->SetVisible(true);
         break;
     case 2:
-        fn_8006B170(m_playList);
+        m_playList->Stop();
         ShowLevel(lbl_80269DA4.GetVolume2());
         m_levelLights->SetVisible(true);
         break;
     case 3:
         m_songTimer = 0;
         UpdateSongTitle();
-        fn_8006B064(m_playList);
+        m_playList->Play();
         m_songTitle->SetVisible(true);
         m_leftArrow->SetIndex(1);
         m_rightArrow->SetIndex(1);
         break;
     default:
-        fn_8006B170(m_playList);
+        m_playList->Stop();
         break;
     }
     SetTextIndex(m_help, selection);
@@ -733,9 +704,9 @@ void CGuiPMSoundSettings::DecreaseSelected() {
         if (m_songTimer > 750) {
             m_songTimer = 0;
             fn_8006F3C8(0x2A);
-            fn_8006B170(m_playList);
-            fn_8006B6D4(m_playList);
-            fn_8006B064(m_playList);
+            m_playList->Stop();
+            m_playList->Prev();
+            m_playList->Play();
             UpdateSongTitle();
         }
         break;
@@ -779,9 +750,9 @@ void CGuiPMSoundSettings::IncreaseSelected() {
         if (m_songTimer > 750) {
             m_songTimer = 0;
             fn_8006F3C8(0x2A);
-            fn_8006B170(m_playList);
-            fn_8006B51C(m_playList);
-            fn_8006B064(m_playList);
+            m_playList->Stop();
+            m_playList->Next();
+            m_playList->Play();
             UpdateSongTitle();
         }
         break;
@@ -812,7 +783,7 @@ void CGuiPMSoundSettings::ShowLevel(int level) {
 // 0x8002C330
 void CGuiPMSoundSettings::UpdateSongTitle() {
     char title[64];
-    sprintf(title, "%s", fn_8006AC20(m_playList));
+    sprintf(title, "%s", m_playList->GetTrackName());
     m_songTitle->SetString(0, title);
 }
 
