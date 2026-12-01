@@ -18,3 +18,12 @@ cleanup pass, re-running match.py on every unit that includes the header.
   SetCurrentCharacterDBPosition, m_currentCharacter at 0x124.
 - Unnamed library functions: operator new[] 0x800F8F80, operator delete[] 0x800F8F28,
   strcmp 0x80100CD8. EventListener ctor/dtor 0x80010B6C / 0x80010B84.
+- include/sr/CArray.h and include/game/CGuiManager.h both define `sr::CArray`; merge into
+  include/sr/CArray.h (Insert calls inline `Resize(m_count + 1)`, size not a named local).
+- Scrooby: Text, Group, BoundedDrawable are `: virtual Drawable`; Layer/Page `: virtual Drawable`.
+  CGuiMenuScroll::Refresh shows two virtual-base hops for BoundedDrawable arrows, so the real
+  hierarchy has an extra level somewhere.
+- Unit split still to do: CGuiEntity is its own TU at 0x8001BF0C-0x8001BF74 (inside the
+  provisional CGuiHudCtf unit); CGuiManager is its own TU at 0x8001F5A8-0x8001F9A8 (inside
+  CGuiManagerFrontEnd). The CGameSettings TU tail (PedestrianManager*.cpp, CAIMessageRouter.cpp)
+  must be folded into CGameSettings.cpp.
