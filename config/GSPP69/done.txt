@@ -60,3 +60,9 @@ game/CGuiScreenOptions.cpp
 game/CGuiScreenChooseCharacter.cpp
 game/CGuiScreenChooseCharacterSinglePlayer.cpp
 game/CGuiScreenChooseCharacterTwoPlayers.cpp
+game/CGuiScreenSplash.cpp
+game/CGuiScreenUnlock.cpp
+game/CGuiScreenUnlockNeighborhood.cpp
+game/CGuiSequencerAction.cpp
+game/CGuiSpinningDigits_2.cpp
+game/CGuiSprite.cpp

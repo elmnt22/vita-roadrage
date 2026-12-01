@@ -266,37 +266,22 @@ game/CGuiScreenSplash.cpp:
 	.ctors      start:0x801FC3AC end:0x801FC3B0
 
 game/CGuiScreenUnlock.cpp:
-	.text       start:0x800478B0 end:0x80047E78
-
-game/CGuiScreenUnlock_2.cpp:
-	.text       start:0x80047E78 end:0x80047EB4
+	.text       start:0x800478B0 end:0x80047EC4
 	.ctors      start:0x801FC3B0 end:0x801FC3B4
 
-game/CGuiScreenUnlock_3.cpp:
-	.text       start:0x80047EB4 end:0x80047EC4
-
 game/CGuiScreenUnlockNeighborhood.cpp:
-	.text       start:0x80047EC4 end:0x800481D4
-
-game/unk_800481D4.cpp:
-	.text       start:0x800481D4 end:0x80048218
+	.text       start:0x80047EC4 end:0x80048218
 	.ctors      start:0x801FC3B4 end:0x801FC3B8
 
 game/CGuiSequencerAction.cpp:
 	.text       start:0x80048218 end:0x80048E68
 
 game/CGuiSpinningDigits_2.cpp:
-	.text       start:0x80048E68 end:0x80049690
-
-game/unk_80049690.cpp:
-	.text       start:0x80049690 end:0x800496CC
+	.text       start:0x80048E68 end:0x800496CC
 	.ctors      start:0x801FC3B8 end:0x801FC3BC
 
 game/CGuiSprite.cpp:
-	.text       start:0x800496CC end:0x80049A0C
-
-game/unk_80049A0C.cpp:
-	.text       start:0x80049A0C end:0x80049A48
+	.text       start:0x800496CC end:0x80049A48
 	.ctors      start:0x801FC3BC end:0x801FC3C0
 
 game/CGuiForegroundRenderer.cpp:

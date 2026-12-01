@@ -54,3 +54,10 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - msl/tree: __tree::destroy() must run the node value's destructor before operator delete (target
   does, e.g. 0x800194B4). Blocks swapping PedestrianManager.cpp's private map/set/tree for msl;
   that swap also makes ~EventManager (0x80019438) match. Re-check all msl/tree users after.
+- Real headers now exist for CGuiSequencerAction (stand-ins call it CGuiSequencerStep; header has a
+  typedef), CGuiSpinningDigits and CGuiSprite. Switch the stand-ins in CGuiOverlay.h,
+  CGuiOverlayCtfDestination.h (own CGuiSprite) and CGuiScreenGameLength.h over to them; they must be
+  included before CGuiScreen.h/CGuiOverlay.h (shared guards) until the guards are untangled.
+- sbss check: the 8-byte UnkHandle header static may not match .sbss layout (CGuiSprite s_x at
+  0x802A8F3C sits 4 bytes after the handle at 0x802A8F38) - verify when data splits are made exact.
+- The sequencer TU was built without FMA contraction (#pragma fp_contract off reproduces it).

@@ -492,36 +492,15 @@
  {
   "path": "game/CGuiScreenUnlock.cpp",
   "start": "800478B0",
-  "end": "80047E78",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenUnlock_2.cpp",
-  "start": "80047E78",
-  "end": "80047EB4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiScreenUnlock_3.cpp",
-  "start": "80047EB4",
   "end": "80047EC4",
-  "funcs": 2,
+  "funcs": 11,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiScreenUnlockNeighborhood.cpp",
   "start": "80047EC4",
-  "end": "800481D4",
-  "funcs": 6,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800481D4.cpp",
-  "start": "800481D4",
   "end": "80048218",
-  "funcs": 1,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
@@ -534,29 +513,15 @@
  {
   "path": "game/CGuiSpinningDigits_2.cpp",
   "start": "80048E68",
-  "end": "80049690",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80049690.cpp",
-  "start": "80049690",
   "end": "800496CC",
-  "funcs": 1,
+  "funcs": 8,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiSprite.cpp",
   "start": "800496CC",
-  "end": "80049A0C",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80049A0C.cpp",
-  "start": "80049A0C",
   "end": "80049A48",
-  "funcs": 1,
+  "funcs": 6,
   "status": "NonMatching"
  },
  {
