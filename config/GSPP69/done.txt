@@ -118,3 +118,9 @@ game/unk_800757E0.cpp
 game/CameraSpline.cpp
 game/CameraSplineLoader.cpp
 game/CAIMessageRouter_2.cpp
+game/CGameTimer.cpp
+game/CNavArrow.cpp
+game/NavSolver.cpp
+game/CNavManager.cpp
+game/CNavMap.cpp
+game/NAVLoader.cpp

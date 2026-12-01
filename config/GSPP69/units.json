@@ -884,50 +884,22 @@
  {
   "path": "game/CNavArrow.cpp",
   "start": "8007B690",
-  "end": "8007BBB4",
-  "funcs": 6,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8007BBB4.cpp",
-  "start": "8007BBB4",
   "end": "8007BBD4",
-  "funcs": 1,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_8007BBD4.cpp",
+  "path": "game/NavSolver.cpp",
   "start": "8007BBD4",
-  "end": "8007C778",
-  "funcs": 18,
+  "end": "8007C7B8",
+  "funcs": 19,
   "status": "NonMatching"
  },
  {
   "path": "game/CNavManager.cpp",
-  "start": "8007C778",
-  "end": "8007DDE4",
-  "funcs": 18,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CNavManager_2.cpp",
-  "start": "8007DDE4",
-  "end": "8007DDF4",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Passenger.cpp",
-  "start": "8007DDF4",
-  "end": "8007DE04",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CNavManager_3.cpp",
-  "start": "8007DE04",
+  "start": "8007C7B8",
   "end": "8007DE1C",
-  "funcs": 3,
+  "funcs": 24,
   "status": "NonMatching"
  },
  {
@@ -938,38 +910,10 @@
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler.cpp",
-  "start": "8007F2EC",
-  "end": "8007F334",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
   "path": "game/NAVLoader.cpp",
-  "start": "8007F334",
-  "end": "8007F7C8",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8007F7C8.cpp",
-  "start": "8007F7C8",
-  "end": "8007F804",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/NAVGraph.cpp",
-  "start": "8007F804",
-  "end": "8007F878",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_TriggerLocator_.cpp",
-  "start": "8007F878",
+  "start": "8007F2EC",
   "end": "8007F8AC",
-  "funcs": 1,
+  "funcs": 8,
   "status": "NonMatching"
  },
  {

@@ -468,48 +468,24 @@ game/CGameTimer.cpp:
 	.text       start:0x8007B550 end:0x8007B690
 
 game/CNavArrow.cpp:
-	.text       start:0x8007B690 end:0x8007BBB4
-
-game/unk_8007BBB4.cpp:
-	.text       start:0x8007BBB4 end:0x8007BBD4
+	.text       start:0x8007B690 end:0x8007BBD4
 	.ctors      start:0x801FC43C end:0x801FC440
 
-game/unk_8007BBD4.cpp:
-	.text       start:0x8007BBD4 end:0x8007C778
+game/NavSolver.cpp:
+	.text       start:0x8007BBD4 end:0x8007C7B8
 	.ctors      start:0x801FC440 end:0x801FC444
 
 game/CNavManager.cpp:
-	.text       start:0x8007C778 end:0x8007DDE4
+	.text       start:0x8007C7B8 end:0x8007DE1C
 	.ctors      start:0x801FC444 end:0x801FC448
-
-game/CNavManager_2.cpp:
-	.text       start:0x8007DDE4 end:0x8007DDF4
-
-game/Passenger.cpp:
-	.text       start:0x8007DDF4 end:0x8007DE04
-
-game/CNavManager_3.cpp:
-	.text       start:0x8007DE04 end:0x8007DE1C
 
 game/CNavMap.cpp:
 	.text       start:0x8007DE1C end:0x8007F2EC
 	.ctors      start:0x801FC448 end:0x801FC44C
 
-pure3d/tChunkHandler.cpp:
-	.text       start:0x8007F2EC end:0x8007F334
-
 game/NAVLoader.cpp:
-	.text       start:0x8007F334 end:0x8007F7C8
-
-game/unk_8007F7C8.cpp:
-	.text       start:0x8007F7C8 end:0x8007F804
+	.text       start:0x8007F2EC end:0x8007F8AC
 	.ctors      start:0x801FC44C end:0x801FC450
-
-game/NAVGraph.cpp:
-	.text       start:0x8007F804 end:0x8007F878
-
-pure3d/tSafeEntityCaster_TriggerLocator_.cpp:
-	.text       start:0x8007F878 end:0x8007F8AC
 
 game/CameraSpline.cpp:
 	.text       start:0x8007F8AC end:0x8007FCE4
