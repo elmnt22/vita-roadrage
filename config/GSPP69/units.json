@@ -121,50 +121,22 @@
  {
   "path": "game/CAIMessageRouter.cpp",
   "start": "800193DC",
-  "end": "80019438",
-  "funcs": 1,
+  "end": "800197A4",
+  "funcs": 6,
   "status": "NonMatching"
  },
  {
   "path": "game/GameStateWatcher.cpp",
-  "start": "80019438",
-  "end": "80019BA0",
-  "funcs": 15,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80019BA0.cpp",
-  "start": "80019BA0",
+  "start": "800197A4",
   "end": "80019BDC",
-  "funcs": 1,
+  "funcs": 16,
   "status": "NonMatching"
  },
  {
   "path": "game/CMemoryCard.cpp",
   "start": "80019BDC",
-  "end": "8001B7A8",
-  "funcs": 33,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CMemoryCardFileCallback.cpp",
-  "start": "8001B7A8",
-  "end": "8001B894",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CMemoryCardDriveErrorCallback.cpp",
-  "start": "8001B894",
-  "end": "8001BAF8",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CMemoryCardDriveCallback.cpp",
-  "start": "8001BAF8",
   "end": "8001BB08",
-  "funcs": 1,
+  "funcs": 46,
   "status": "NonMatching"
  },
  {

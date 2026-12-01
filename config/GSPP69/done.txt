@@ -14,3 +14,8 @@ game/SimpleLoad.cpp
 game/EventListener.cpp
 game/FlowServer.cpp
 game/GameLoopInfo.cpp
+game/PedestrianManager.cpp
+game/PedestrianManager_2.cpp
+game/CAIMessageRouter.cpp
+game/GameStateWatcher.cpp
+game/CMemoryCard.cpp

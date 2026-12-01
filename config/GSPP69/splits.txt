@@ -75,26 +75,14 @@ game/PedestrianManager_2.cpp:
 	.text       start:0x80019240 end:0x800193DC
 
 game/CAIMessageRouter.cpp:
-	.text       start:0x800193DC end:0x80019438
+	.text       start:0x800193DC end:0x800197A4
 
 game/GameStateWatcher.cpp:
-	.text       start:0x80019438 end:0x80019BA0
-
-game/unk_80019BA0.cpp:
-	.text       start:0x80019BA0 end:0x80019BDC
+	.text       start:0x800197A4 end:0x80019BDC
 	.ctors      start:0x801FC330 end:0x801FC334
 
 game/CMemoryCard.cpp:
-	.text       start:0x80019BDC end:0x8001B7A8
-
-game/CMemoryCardFileCallback.cpp:
-	.text       start:0x8001B7A8 end:0x8001B894
-
-game/CMemoryCardDriveErrorCallback.cpp:
-	.text       start:0x8001B894 end:0x8001BAF8
-
-game/CMemoryCardDriveCallback.cpp:
-	.text       start:0x8001BAF8 end:0x8001BB08
+	.text       start:0x80019BDC end:0x8001BB08
 
 game/CGuiUserInputHandler.cpp:
 	.text       start:0x8001BB08 end:0x8001BF0C
