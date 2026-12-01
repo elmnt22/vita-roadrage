@@ -130,3 +130,30 @@ python configure.py progress
 
 A unit whose functions all match **and** whose data split is exact is flipped to
 `"status": "Matching"` in `units.json` and gets linked from source.
+
+## Codegen lessons (CW GC 1.2.5, collected from finished units)
+
+- **Stack frame too big/small by 8–0x40** means one inline level or temporary too many/few.
+  Each inlined call that has a local (or creates an empty temporary such as `Allocator()`) adds
+  its own stack slot; CW never shares them. Add/remove trivial inline accessors to fix it.
+- To stop CW auto-inlining an earlier non-inline function, call it through an inline wrapper,
+  or wrap the caller in `#pragma dont_inline on` / `reset`.
+- **String pooling follows source order of functions, including dead-stripped ones**: if a
+  TU's `.data` starts with strings no code references, a `// @stripped` function used them.
+- Unused arrays stay in the frame of a normal function but vanish inside inlined ones.
+- `a -= dt*(b*k)` fuses into `fnmsubs`; a named temporary avoids it.
+- A guarded range check `cmpwi hi; bge fail; cmpwi 0; bge ok` is a `switch` with grouped
+  cases + `default`, not an `if`.
+- A `new` expression keeps an extra copy register; calling `operator new` + ctor by hand doesn't.
+- Data members declared before the virtual functions put the vptr after them: declare
+  members after the virtuals.
+- Loop bounds: `i < sizeof(a)/sizeof(a[0])` (unsigned) unrolls differently from `i < 32`.
+  Function-scope loop counters reused across loops change register order.
+- Operand order matters (`flag & m_flags` vs `m_flags & flag`).
+- A local pointer to a global (`T* g = &global;`) can reproduce the original's address reloads.
+- Every game TU's `__sinit` constructs the same header statics (Vector(0,1,0), an 8-byte handle
+  whose ctor stores -1, two Vector(0,0,0)); copy them from `src/game/VehicleDB.cpp`.
+- `Task` vtable slots 4 and 5 both take four `unsigned int` arguments.
+- A `// 0xADDR` annotation must be alone on its line (a trailing comment hides it).
+- Git Bash: `cat > file` without a heredoc hangs; `//` arguments get path-converted; write C
+  sources from Python with `chr(92)` for backslashes, or use the Write tool.
