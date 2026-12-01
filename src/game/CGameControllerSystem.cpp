@@ -4,12 +4,6 @@
 // TODO(header): MSL C library
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" int fprintf(void* stream, const char* format, ...);
-extern "C" void abort();
-struct _FILE {
-    unsigned char m_pad[0x48];
-};
-extern "C" _FILE __files[];
 
 // Other units (not named yet)
 extern "C" void fn_80010BF0(void* mgr, EventListener* listener, int event, int unk);
@@ -76,73 +70,6 @@ unsigned int lbl_802A03C0 = 8;
 unsigned int lbl_802A03C4 = 1;
 extern unsigned int lbl_802A8C40;
 
-namespace std {
-
-template <class T>
-inline T* allocator<T>::allocate(unsigned int n) {
-    T* p = (T*)::operator new(n * sizeof(T));
-    if (p == 0) {
-        fprintf(&__files[2], "Memory allocation failure");
-        abort();
-    }
-    return p;
-}
-
-template <class T>
-inline T* __copy(T* first, T* last, T* result) {
-    for (; first < last; ++first, ++result) {
-        *result = *first;
-    }
-    return result;
-}
-
-// push_back: weak, mapped by @rename at the end of the file
-// NONMATCHING: frame 0x38 vs 0x40 (one more inlined-local slot in the original MSL code) and
-// old/newCap + __copy first/last register assignment swapped
-template <class T, class Allocator>
-void vector<T, Allocator>::push_back(const T& x) {
-    if (m_size > 0x3FFFFFFE) {
-        fprintf(&__files[2], "vector::insert length error\n");
-        abort();
-    }
-    if (m_size < m_capacity.m_second) {
-        m_data[m_size++] = x;
-        return;
-    }
-    T* old = m_data;
-    size_type newCap = m_capacity.m_second == 0 ? 1 : m_capacity.m_second * 2;
-    m_data = Allocator().allocate(newCap);
-    if (m_size != 0) {
-        __copy(old, old + m_size, m_data);
-    }
-    m_data[m_size] = x;
-    if (old) {
-        Allocator().deallocate(old, m_capacity.m_second);
-    }
-    m_size++;
-    m_capacity.m_second = newCap;
-}
-
-// reserve: weak, mapped by @rename at the end of the file
-// NONMATCHING: __copy first/last register assignment swapped (r4/r5)
-template <class T, class Allocator>
-void vector<T, Allocator>::reserve(size_type n) {
-    if (n > 0x3FFFFFFF) {
-        fprintf(&__files[2], "vector::reserve length error\n");
-        abort();
-    }
-    if (n > m_capacity.m_second) {
-        T* old = m_data;
-        m_data = Allocator().allocate(n);
-        if (old) {
-            __copy(old, old + m_size, m_data);
-            Allocator().deallocate(old, m_capacity.m_second);
-        }
-        m_capacity.m_second = n;
-    }
-}
-
-} // namespace std
 
 // 0x800058E0
 CGameControllerSystem::CGameControllerSystem()
@@ -385,12 +312,12 @@ int CGameControllerSystem::fn_80006548(unsigned int index) {
 unsigned int lbl_802A8C40 = lbl_802A03C0 * lbl_802A03C4;
 
 // Compiler-generated / weak functions emitted in this unit:
-// @rename 0x800059C4 __ct__Q23std29allocator<P15CUserController>FRCQ23std29allocator<P15CUserController>
+// @rename 0x800059C4 __ct__Q23std14allocator<PCv>FRCQ23std14allocator<PCv>
 // @rename 0x800065AC @4@HandleEvent__21CGameControllerSystemFiPv
 // @rename 0x800065B4 @4@__dt__21CGameControllerSystemFv
 // @rename 0x800065BC @12@OnControllerConnectionStatusChange__21CGameControllerSystemFP14IRadController
-// @rename 0x800065C4 push_back__Q23std64vector<P15CUserController,Q23std29allocator<P15CUserController>>FRCP15CUserController
-// @rename 0x80006778 reserve__Q23std64vector<P15CUserController,Q23std29allocator<P15CUserController>>FUi
+// @rename 0x800065C4 push_back__Q23std40__vector_imp<PCv,Q23std14allocator<PCv>>FRCPCv
+// @rename 0x80006778 reserve__Q23std40__vector_imp<PCv,Q23std14allocator<PCv>>FUl
 // @rename 0x800068E4 __dt__4TaskFv
 // @rename 0x80006930 GetName__4TaskFv
 // @rename 0x80006938 GetController__15CUserControllerFv

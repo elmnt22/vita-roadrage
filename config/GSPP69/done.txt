@@ -32,3 +32,9 @@ game/CGuiOverlay.cpp
 game/CGuiOverlayAvoidCounter.cpp
 game/CGuiOverlayBurnsBonus.cpp
 game/CGuiOverlayCollisionCounter.cpp
+game/CGuiOverlayPickupWarning.cpp
+game/CGuiOverlayTimeBonus.cpp
+game/CGuiOverlayTripBonus.cpp
+game/CGuiOverlayTripStyle.cpp
+game/CGuiOverlayTripTimer.cpp
+game/CGuiPauseMenu.cpp

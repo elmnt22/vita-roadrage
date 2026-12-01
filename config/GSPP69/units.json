@@ -324,29 +324,15 @@
  {
   "path": "game/CGuiOverlayTimeBonus.cpp",
   "start": "80028444",
-  "end": "80028B60",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiOverlayTimeBonus_2.cpp",
-  "start": "80028B60",
   "end": "80028B74",
-  "funcs": 2,
+  "funcs": 10,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiOverlayTripBonus.cpp",
   "start": "80028B74",
-  "end": "80029424",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiOverlayTripBonus_2.cpp",
-  "start": "80029424",
   "end": "80029438",
-  "funcs": 2,
+  "funcs": 10,
   "status": "NonMatching"
  },
  {
@@ -366,64 +352,8 @@
  {
   "path": "game/CGuiPauseMenu.cpp",
   "start": "8002A1B0",
-  "end": "8002AE28",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiPMMainMenu.cpp",
-  "start": "8002AE28",
-  "end": "8002CC6C",
-  "funcs": 34,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiPauseMenu_2.cpp",
-  "start": "8002CC6C",
-  "end": "8002CC7C",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiPMControllerUnplugged.cpp",
-  "start": "8002CC7C",
-  "end": "8002CC80",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiPMSubMenu.cpp",
-  "start": "8002CC80",
-  "end": "8002CCE4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiPMControllerUnplugged_2.cpp",
-  "start": "8002CCE4",
-  "end": "8002CCE8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiPMConfirmation.cpp",
-  "start": "8002CCE8",
-  "end": "8002CCEC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiPMSoundSettings.cpp",
-  "start": "8002CCEC",
-  "end": "8002CCF0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiPMMainMenu_2.cpp",
-  "start": "8002CCF0",
   "end": "8002CCF4",
-  "funcs": 1,
+  "funcs": 51,
   "status": "NonMatching"
  },
  {

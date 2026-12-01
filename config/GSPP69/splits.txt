@@ -172,18 +172,12 @@ game/CGuiOverlayPickupWarning.cpp:
 	.text       start:0x80027FF8 end:0x80028444
 
 game/CGuiOverlayTimeBonus.cpp:
-	.text       start:0x80028444 end:0x80028B60
+	.text       start:0x80028444 end:0x80028B74
 	.ctors      start:0x801FC358 end:0x801FC35C
 
-game/CGuiOverlayTimeBonus_2.cpp:
-	.text       start:0x80028B60 end:0x80028B74
-
 game/CGuiOverlayTripBonus.cpp:
-	.text       start:0x80028B74 end:0x80029424
+	.text       start:0x80028B74 end:0x80029438
 	.ctors      start:0x801FC35C end:0x801FC360
-
-game/CGuiOverlayTripBonus_2.cpp:
-	.text       start:0x80029424 end:0x80029438
 
 game/CGuiOverlayTripStyle.cpp:
 	.text       start:0x80029438 end:0x80029990
@@ -192,32 +186,8 @@ game/CGuiOverlayTripTimer.cpp:
 	.text       start:0x80029990 end:0x8002A1B0
 
 game/CGuiPauseMenu.cpp:
-	.text       start:0x8002A1B0 end:0x8002AE28
-
-game/CGuiPMMainMenu.cpp:
-	.text       start:0x8002AE28 end:0x8002CC6C
+	.text       start:0x8002A1B0 end:0x8002CCF4
 	.ctors      start:0x801FC360 end:0x801FC364
-
-game/CGuiPauseMenu_2.cpp:
-	.text       start:0x8002CC6C end:0x8002CC7C
-
-game/CGuiPMControllerUnplugged.cpp:
-	.text       start:0x8002CC7C end:0x8002CC80
-
-game/CGuiPMSubMenu.cpp:
-	.text       start:0x8002CC80 end:0x8002CCE4
-
-game/CGuiPMControllerUnplugged_2.cpp:
-	.text       start:0x8002CCE4 end:0x8002CCE8
-
-game/CGuiPMConfirmation.cpp:
-	.text       start:0x8002CCE8 end:0x8002CCEC
-
-game/CGuiPMSoundSettings.cpp:
-	.text       start:0x8002CCEC end:0x8002CCF0
-
-game/CGuiPMMainMenu_2.cpp:
-	.text       start:0x8002CCF0 end:0x8002CCF4
 
 game/CGuiSaveLoad.cpp:
 	.text       start:0x8002CCF4 end:0x80031E50
