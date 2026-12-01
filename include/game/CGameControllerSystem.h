@@ -1,66 +1,7 @@
 #ifndef GAME_CGAMECONTROLLERSYSTEM_H
 #define GAME_CGAMECONTROLLERSYSTEM_H
 
-// TODO(header): std::vector / std::allocator (MSL)
-// Minimal stand-in reproducing the MSL layout seen in this game: { capacity, size, data }.
-
-namespace std {
-
-template <class T>
-class allocator {
-public:
-    allocator() {}
-    allocator(const allocator&) {}
-    T* allocate(unsigned int n);
-    void deallocate(T* p, unsigned int) { ::operator delete(p); }
-};
-
-template <class A, class B>
-class __compressed_pair : private A {
-public:
-    __compressed_pair(const A& a) : A(a) {}
-    __compressed_pair(const A& a, const B& b) : A(a), m_second(b) {}
-    B m_second;
-};
-
-template <class T, class Allocator>
-class __vec_base {
-public:
-    __vec_base(Allocator a) : m_capacity(a) {
-        m_capacity.m_second = 0;
-        m_size = 0;
-        m_data = 0;
-    }
-    ~__vec_base() {
-        if (m_data) {
-            Allocator().deallocate(m_data, m_capacity.m_second);
-        }
-    }
-
-    __compressed_pair<Allocator, unsigned int> m_capacity; // 0x0
-    unsigned int m_size;                                   // 0x4
-    T* m_data;                                             // 0x8
-};
-
-template <class T, class Allocator = allocator<T> >
-class vector : public __vec_base<T, Allocator> {
-public:
-    typedef T* iterator;
-    typedef unsigned int size_type;
-
-    vector(const Allocator& a = Allocator()) : __vec_base<T, Allocator>(a) {}
-    ~vector() {}
-
-    iterator begin() { return m_data; }
-    iterator end() { return begin() + size(); }
-    size_type size() const { return m_size; }
-    T& operator[](size_type n) { return m_data[n]; }
-
-    void push_back(const T& x);
-    void reserve(size_type n);
-};
-
-} // namespace std
+#include "msl/vector"
 
 // TODO(header): IRefCount (radcore)
 struct IRefCount {

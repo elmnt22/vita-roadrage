@@ -744,31 +744,41 @@ int main(int argc, char** argv) {
     return 0;
 }
 
-// TODO(header): unknown 12-byte type copied member-wise by the two functions below
-struct UnkTriple {
-    int a, b, c;
-};
-// end TODO(header)
-
-// 0x80014DE4
-void fn_80014DE4(UnkTriple* dst, const UnkTriple* src) {
-    dst->a = src->a;
-    dst->b = src->b;
-    dst->c = src->c;
-}
-
-// 0x80014E00
-void fn_80014E00(UnkTriple* dst, const UnkTriple* src) {
-    dst->a = src->a;
-    dst->b = src->b;
-    dst->c = src->c;
-}
-
 // @rename 0x80014E1C __sinit_GameLoopInfo_cpp
 
-// (merged from game/GameLoopInfo_2.cpp)
-// @rename 0x80014E70 __dt__Q23std13__cdeque<PUi>Fv
-// @rename 0x80014ECC __vc__Q23std13__cdeque<PUi>FUi
+// (merged from game/GameLoopInfo_2.cpp): weak MSL instantiations (include/msl/deque, cdeque, stack)
+// @rename 0x80014DE4 __ct__Q33std36__cdeque<PCv,Q23std14allocator<PCv>>8iteratorFRCQ33std36__cdeque<PCv,Q23std14allocator<PCv>>8iterator
+// @rename 0x80014E00 __ct__Q33std36__cdeque<PCv,Q23std14allocator<PCv>>14const_iteratorFRCQ33std36__cdeque<PCv,Q23std14allocator<PCv>>14const_iterator
+// @rename 0x80014E70 __dt__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x80014ECC __vc__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>FUl
+// @rename 0x80014EF4 __mm__Q33std36__cdeque<PCv,Q23std14allocator<PCv>>8iteratorFv
+// @rename 0x80014F34 __ct__Q33std36__cdeque<PCv,Q23std14allocator<PCv>>8iteratorFPQ23std36__cdeque<PCv,Q23std14allocator<PCv>>UlPPCv
+// @rename 0x80014F44 __pp__Q33std36__cdeque<PCv,Q23std14allocator<PCv>>14const_iteratorFv
+// @rename 0x80014F80 pop_front__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x80014FB4 push_back__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>FRCPCv
+// @rename 0x80015218 reserve__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>FUl
+// @rename 0x800153E8 resize__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>FUlPCv
+// @rename 0x800155B0 __apl__Q33std36__cdeque<PCv,Q23std14allocator<PCv>>8iteratorFl
+// @rename 0x8001568C __apl__Q33std36__cdeque<PCv,Q23std14allocator<PCv>>14const_iteratorFl
+// @rename 0x80015768 __ct__Q33std36__cdeque<PCv,Q23std14allocator<PCv>>14const_iteratorFPCQ23std36__cdeque<PCv,Q23std14allocator<PCv>>UlPCPCv
+// @rename 0x80015778 swap__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>FRQ23std36__cdeque<PCv,Q23std14allocator<PCv>>
+// @rename 0x800157E4 do_assign<Q33std36__cdeque<PCv,Q23std14allocator<PCv>>8iterator>__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>FQ33std36__cdeque<PCv,Q23std14allocator<PCv>>8iteratorQ33std36__cdeque<PCv,Q23std14allocator<PCv>>8iteratorQ23std20forward_iterator_tag
+// @rename 0x80015A34 erase__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>FQ33std36__cdeque<PCv,Q23std14allocator<PCv>>8iteratorQ33std36__cdeque<PCv,Q23std14allocator<PCv>>8iterator
+// @rename 0x80015D74 insert__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>FQ33std36__cdeque<PCv,Q23std14allocator<PCv>>8iteratorUlRCPCv
+// @rename 0x80016710 max_size__Q23std36__cdeque<PCv,Q23std14allocator<PCv>>CFv
+// @rename 0x8001672C empty__Q23std31deque<Ui,Q23std13allocator<Ui>>CFv
+// @rename 0x80016740 tear_down__Q23std31deque<Ui,Q23std13allocator<Ui>>Fv
+// @rename 0x80016900 pop_back__Q23std31deque<Ui,Q23std13allocator<Ui>>Fv
+// @rename 0x80016A58 push_back__Q23std31deque<Ui,Q23std13allocator<Ui>>FRCUi
+// @rename 0x80016C34 __ct__Q23std31deque<Ui,Q23std13allocator<Ui>>FRCQ23std31deque<Ui,Q23std13allocator<Ui>>
 // @rename 0x80016E60 __ct__Q23std31deque<Ui,Q23std13allocator<Ui>>FRCQ23std13allocator<Ui>
+// @rename 0x80016E88 grow_buf_back__Q23std31deque<Ui,Q23std13allocator<Ui>>FUlRQ23std36__cdeque<PCv,Q23std14allocator<PCv>>RUlUl
+// @rename 0x80017088 make_iterator__Q23std31deque<Ui,Q23std13allocator<Ui>>CFUl
+// @rename 0x800171A0 make_iterator__Q23std31deque<Ui,Q23std13allocator<Ui>>FUl
+// @rename 0x800172B8 destroy__Q23std31deque<Ui,Q23std13allocator<Ui>>FQ33std31deque<Ui,Q23std13allocator<Ui>>8iteratorQ33std31deque<Ui,Q23std13allocator<Ui>>8iterator
+// @rename 0x80017468 push__Q23std49stack<Ui,Q23std31deque<Ui,Q23std13allocator<Ui>>>FRCUi
+// @rename 0x80017530 swap<PPCv>__3stdFRPPCvRPPCv
+// @rename 0x80017544 swap<Ul>__3stdFRUlRUl
+// @rename 0x80017558 swap<Q23std44__compressed_pair<Q23std14allocator<PCv>,Ul>>__3stdFRQ23std44__compressed_pair<Q23std14allocator<PCv>,Ul>RQ23std44__compressed_pair<Q23std14allocator<PCv>,Ul>
 // @rename 0x80017488 __dt__12GameLoopInfoFv
 // @rename 0x800174E4 __dt__11IRenderableFv
