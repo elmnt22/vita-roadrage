@@ -48,3 +48,8 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - CGuiScreenOptions TU .rodata really starts at 0x801FC910 (header statics "EFGUDNISRJ", char[256],
   "Backgrnd", "spt_Cloud_%d", "LogoGlow"); current split starts it at 0x801FCA44. Defines lbl_802A1298.
 - CGameSettings::fn_80017AFC returns bool. CGuiMenuScroll needs GetSelection/GetTop accessors.
+- EventListener consolidation (tried, reverted): swapping the stand-ins in CGameControllerSystem.h /
+  CUserController.h for game/EventListener.h (HandleEvent(int, void*, unsigned int)) breaks
+  CUserController.cpp (its private std::allocator stand-in clashes with msl via msl/map) and grows
+  CGameControllerSystem::HandleEvent's frame by 8 (0x40 -> 0x48, unknown cause). Needs CUserController
+  moved to msl/vector first.
