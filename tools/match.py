@@ -26,7 +26,32 @@ RENAME_RE = re.compile(r"^\s*//\s*@rename\s+(?:0x)?(8[0-9A-Fa-f]{7})\s+(\S+)\s*$
 NUL = 0
 
 
-def ninja_edge(unit):
+def reconfigure():
+    """Re-run configure.py (new source files only get build edges after configuring)."""
+    import time
+    lock = os.path.join(ROOT, "build", ".configure.lock")
+    fd = None
+    for _ in range(600):
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL)
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lock) > 120:
+                    os.remove(lock)
+            except OSError:
+                pass
+            time.sleep(0.2)
+    if fd is None:
+        return
+    try:
+        subprocess.run([sys.executable, "configure.py"], cwd=ROOT, capture_output=True)
+    finally:
+        os.close(fd)
+        os.remove(lock)
+
+
+def ninja_edge(unit, retry=True):
     """Return (mw_version, cflags) for src/<unit> from build.ninja."""
     txt = open(os.path.join(ROOT, "build.ninja")).read().replace("$\n", "")
     src = "src\\" + unit.replace("/", "\\")
@@ -35,7 +60,10 @@ def ninja_edge(unit):
         if src in head and ": mwcc" in head:
             vars_ = dict(re.findall(r"^\s+(\w+) = (.*)$", block, re.M))
             return vars_["mw_version"], vars_["cflags"]
-    sys.exit(f"unit {unit} not found in build.ninja (run python configure.py)")
+    if retry:
+        reconfigure()
+        return ninja_edge(unit, retry=False)
+    sys.exit(f"unit {unit} not found in build.ninja (is it in config/GSPP69/units.json?)")
 
 
 def compile_unit(unit, out_obj):
