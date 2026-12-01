@@ -109,3 +109,12 @@ game/VehicleRender.cpp
 game/cDrawObject.cpp
 game/voiceDialogManager.cpp
 game/DialogQueue.cpp
+game/driverDialog.cpp
+game/passengerDialog.cpp
+game/pedestrianDialog.cpp
+game/QueueItem.cpp
+game/unk_800757A4.cpp
+game/unk_800757E0.cpp
+game/CameraSpline.cpp
+game/CameraSplineLoader.cpp
+game/CAIMessageRouter_2.cpp

@@ -188,3 +188,12 @@ A unit whose functions all match **and** whose data split is exact is flipped to
 - A secondary unit file's `__sinit` must be @renamed after that file (`__sinit_unk_8005E22C_cpp`).
 - Loops over `std::list<T*>` in the target call an out-of-line iterator ctor (0x800396EC) for
   begin() and end(); see header_todo.md (msl/list).
+- Loop-variable declaration order sets register order: function-scope `item; next;` vs
+  block-scoped per-loop declarations (or `next` before `item`) swap the registers.
+- `x == fn()` and `fn() == x` both give `cmplw x,r3`; for `cmplw r3,x` store the result in a
+  named local first.
+- `bool ok = true; if (x == 0) ok = false; return ok;` gives `li r3,1; cmplwi; bne; li r3,0`.
+- An unrolled zeroing loop that keeps a dead `cmplwi 0,N; bge` comes from
+  `i < sizeof(a)/sizeof(a[0])`; a literal bound drops it.
+- `a[type - 1]` folds into `type*4 + base-4`; `a[(unsigned)(type - 1)]` keeps the `subi`.
+- `add rX,rX,r0` read-modify-write comes from a reused temporary (`t = f; t += b; f = t;`).

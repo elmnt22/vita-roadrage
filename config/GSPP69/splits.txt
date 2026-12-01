@@ -441,10 +441,10 @@ game/pedestrianDialog.cpp:
 	.text       start:0x800744C4 end:0x800749F4
 
 game/QueueItem.cpp:
-	.text       start:0x800749F4 end:0x800757A4
+	.text       start:0x800749F4 end:0x80075560
 
 game/unk_800757A4.cpp:
-	.text       start:0x800757A4 end:0x800757E0
+	.text       start:0x80075560 end:0x800757E0
 	.ctors      start:0x801FC430 end:0x801FC434
 
 game/unk_800757E0.cpp:
@@ -512,39 +512,33 @@ pure3d/tSafeEntityCaster_TriggerLocator_.cpp:
 	.text       start:0x8007F878 end:0x8007F8AC
 
 game/CameraSpline.cpp:
-	.text       start:0x8007F8AC end:0x8007FD2C
+	.text       start:0x8007F8AC end:0x8007FCE4
 
 game/CameraSplineLoader.cpp:
-	.text       start:0x8007FD2C end:0x800800D0
-
-game/unk_800800D0.cpp:
-	.text       start:0x800800D0 end:0x8008010C
+	.text       start:0x8007FCE4 end:0x8008010C
 	.ctors      start:0x801FC450 end:0x801FC454
 
 game/CAIMessageRouter_2.cpp:
-	.text       start:0x8008010C end:0x80080230
-
-game/CAIMessageRouter_3.cpp:
-	.text       start:0x80080230 end:0x8008026C
+	.text       start:0x8008010C end:0x8008027C
 	.ctors      start:0x801FC454 end:0x801FC458
-
-game/CAIMessageRouter_4.cpp:
-	.text       start:0x8008026C end:0x8008027C
 
 pure3d/tAIMoveableObject.cpp:
 	.text       start:0x8008027C end:0x800826A8
 	.ctors      start:0x801FC458 end:0x801FC45C
 
 game/unk_800826A8.cpp:
-	.text       start:0x800826A8 end:0x800826E4
+	.text       start:0x800826A8 end:0x800827B0
 	.ctors      start:0x801FC45C end:0x801FC460
 
+game/tMoveableObject.cpp:
+	.text       start:0x800827B0 end:0x80082D44
+
 game/Passenger_2.cpp:
-	.text       start:0x800826E4 end:0x80086C50
+	.text       start:0x80082D44 end:0x8008696C
 	.ctors      start:0x801FC460 end:0x801FC464
 
 game/Pedestrian.cpp:
-	.text       start:0x80086C50 end:0x80087A28
+	.text       start:0x8008696C end:0x80087A28
 	.ctors      start:0x801FC464 end:0x801FC468
 
 game/PedestrianManager_3.cpp:

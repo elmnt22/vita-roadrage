@@ -828,15 +828,15 @@
  {
   "path": "game/QueueItem.cpp",
   "start": "800749F4",
-  "end": "800757A4",
-  "funcs": 36,
+  "end": "80075560",
+  "funcs": 31,
   "status": "NonMatching"
  },
  {
   "path": "game/unk_800757A4.cpp",
-  "start": "800757A4",
+  "start": "80075560",
   "end": "800757E0",
-  "funcs": 1,
+  "funcs": 6,
   "status": "NonMatching"
  },
  {
@@ -975,43 +975,22 @@
  {
   "path": "game/CameraSpline.cpp",
   "start": "8007F8AC",
-  "end": "8007FD2C",
-  "funcs": 7,
+  "end": "8007FCE4",
+  "funcs": 6,
   "status": "NonMatching"
  },
  {
   "path": "game/CameraSplineLoader.cpp",
-  "start": "8007FD2C",
-  "end": "800800D0",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800800D0.cpp",
-  "start": "800800D0",
+  "start": "8007FCE4",
   "end": "8008010C",
-  "funcs": 1,
+  "funcs": 4,
   "status": "NonMatching"
  },
  {
   "path": "game/CAIMessageRouter_2.cpp",
   "start": "8008010C",
-  "end": "80080230",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CAIMessageRouter_3.cpp",
-  "start": "80080230",
-  "end": "8008026C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CAIMessageRouter_4.cpp",
-  "start": "8008026C",
   "end": "8008027C",
-  "funcs": 3,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
@@ -1024,22 +1003,29 @@
  {
   "path": "game/unk_800826A8.cpp",
   "start": "800826A8",
-  "end": "800826E4",
-  "funcs": 1,
+  "end": "800827B0",
+  "funcs": 2,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/tMoveableObject.cpp",
+  "start": "800827B0",
+  "end": "80082D44",
+  "funcs": 20,
   "status": "NonMatching"
  },
  {
   "path": "game/Passenger_2.cpp",
-  "start": "800826E4",
-  "end": "80086C50",
-  "funcs": 78,
+  "start": "80082D44",
+  "end": "8008696C",
+  "funcs": 54,
   "status": "NonMatching"
  },
  {
   "path": "game/Pedestrian.cpp",
-  "start": "80086C50",
+  "start": "8008696C",
   "end": "80087A28",
-  "funcs": 8,
+  "funcs": 11,
   "status": "NonMatching"
  },
  {

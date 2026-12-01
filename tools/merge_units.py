@@ -22,11 +22,34 @@ def stem(p):
     return os.path.splitext(os.path.basename(p))[0]
 
 
-def write_splits(units):
+def write_splits(units, moved=None):
+    """Rewrite the unit sections of splits.txt from units.json, keeping each unit's non-.text
+    section lines (.ctors, .data, ...). `moved` maps a removed unit to the unit that absorbs
+    its extra section lines."""
+    NL = chr(10)
     p = os.path.join(CFG, "splits.txt")
-    head = open(p).read().split("\n\n")[0]
-    body = [head] + [f"{u['path']}:\n\t.text       start:0x{u['start']} end:0x{u['end']}" for u in units]
-    open(p, "w", newline="\n").write("\n\n".join(body) + "\n")
+    blocks = open(p).read().split(NL + NL)
+    head = blocks[0]
+    extra = {}
+    for b in blocks[1:]:
+        lines = [l for l in b.split(NL) if l.strip()]
+        if not lines:
+            continue
+        name = lines[0].rstrip(":")
+        extra[name] = [l for l in lines[1:] if not l.strip().startswith(".text")]
+    for src, dst in (moved or {}).items():
+        extra.setdefault(dst, []).extend(extra.pop(src, []))
+
+    def key(l):
+        m = re.search(r"start:0x([0-9A-Fa-f]+)", l)
+        return (l.split()[0], int(m.group(1), 16) if m else 0)
+
+    body = [head]
+    for u in units:
+        ex = sorted(extra.get(u["path"], []), key=key)
+        text = chr(9) + f".text       start:0x{u['start']} end:0x{u['end']}"
+        body.append(NL.join([u["path"] + ":", text] + ex))
+    open(p, "w", newline=NL).write((NL + NL).join(body) + NL)
 
 
 def main(main_unit, others):
@@ -59,7 +82,7 @@ def main(main_unit, others):
         open(msrc, "w", encoding="utf-8", newline="\n").write(text)
     units = [u for u in units if u["path"] not in others]
     json.dump(units, open(os.path.join(CFG, "units.json"), "w", newline="\n"), indent=1)
-    write_splits(units)
+    write_splits(units, {o: main_unit for o in others})
     dp = os.path.join(CFG, "done.txt")
     if os.path.exists(dp):
         keep = [l for l in open(dp).read().splitlines() if l.strip() not in others]
