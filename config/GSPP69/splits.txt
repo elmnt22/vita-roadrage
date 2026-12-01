@@ -95,57 +95,27 @@ game/CGuiHudIcon.cpp:
 	.ctors      start:0x801FC334 end:0x801FC338
 
 game/CGuiHudMissionCounter.cpp:
-	.text       start:0x8001D834 end:0x8001DEBC
-
-game/unk_8001DEBC.cpp:
-	.text       start:0x8001DEBC end:0x8001DEF8
+	.text       start:0x8001D834 end:0x8001DEF8
 	.ctors      start:0x801FC338 end:0x801FC33C
 
 game/CGuiHudTimer.cpp:
-	.text       start:0x8001DEF8 end:0x8001EB78
+	.text       start:0x8001DEF8 end:0x8001EBE0
 	.ctors      start:0x801FC33C end:0x801FC340
 
-pure3d/tSafeEntityCaster_tMultiController_.cpp:
-	.text       start:0x8001EB78 end:0x8001EBE0
-
 game/CGuiHudScore.cpp:
-	.text       start:0x8001EBE0 end:0x8001F56C
-
-game/unk_8001F56C.cpp:
-	.text       start:0x8001F56C end:0x8001F5A8
+	.text       start:0x8001EBE0 end:0x8001F5A8
 	.ctors      start:0x801FC340 end:0x801FC344
 
 game/CGuiManagerFrontEnd.cpp:
-	.text       start:0x8001F5A8 end:0x800205D4
-
-game/CGuiManagerFrontEnd_2.cpp:
-	.text       start:0x800205D4 end:0x80020638
+	.text       start:0x8001F5A8 end:0x80020650
 	.ctors      start:0x801FC344 end:0x801FC348
-
-game/CGuiManagerFrontEnd_3.cpp:
-	.text       start:0x80020638 end:0x80020650
 
 game/CGuiManagerInGame.cpp:
 	.text       start:0x80020650 end:0x80020EB0
 
 game/CGuiMenu.cpp:
-	.text       start:0x80020EB0 end:0x80022400
-
-game/unk_80022400.cpp:
-	.text       start:0x80022400 end:0x80022458
+	.text       start:0x80020EB0 end:0x80022CCC
 	.ctors      start:0x801FC348 end:0x801FC34C
-
-game/sr_CArray_bool_.cpp:
-	.text       start:0x80022458 end:0x800224B8
-
-game/sr_CArray_Scrooby_Drawable___.cpp:
-	.text       start:0x800224B8 end:0x80022C6C
-
-game/CGuiMenuScroll.cpp:
-	.text       start:0x80022C6C end:0x80022CC4
-
-game/CGuiMenuStatic.cpp:
-	.text       start:0x80022CC4 end:0x80022CCC
 
 game/CGuiOverlay.cpp:
 	.text       start:0x80022CCC end:0x80022DA0

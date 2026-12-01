@@ -163,64 +163,29 @@
  {
   "path": "game/CGuiHudMissionCounter.cpp",
   "start": "8001D834",
-  "end": "8001DEBC",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8001DEBC.cpp",
-  "start": "8001DEBC",
   "end": "8001DEF8",
-  "funcs": 1,
+  "funcs": 8,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiHudTimer.cpp",
   "start": "8001DEF8",
-  "end": "8001EB78",
-  "funcs": 11,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tMultiController_.cpp",
-  "start": "8001EB78",
   "end": "8001EBE0",
-  "funcs": 2,
+  "funcs": 13,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiHudScore.cpp",
   "start": "8001EBE0",
-  "end": "8001F56C",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8001F56C.cpp",
-  "start": "8001F56C",
   "end": "8001F5A8",
-  "funcs": 1,
+  "funcs": 10,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiManagerFrontEnd.cpp",
   "start": "8001F5A8",
-  "end": "800205D4",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiManagerFrontEnd_2.cpp",
-  "start": "800205D4",
-  "end": "80020638",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiManagerFrontEnd_3.cpp",
-  "start": "80020638",
   "end": "80020650",
-  "funcs": 3,
+  "funcs": 18,
   "status": "NonMatching"
  },
  {
@@ -233,43 +198,8 @@
  {
   "path": "game/CGuiMenu.cpp",
   "start": "80020EB0",
-  "end": "80022400",
-  "funcs": 33,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80022400.cpp",
-  "start": "80022400",
-  "end": "80022458",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/sr_CArray_bool_.cpp",
-  "start": "80022458",
-  "end": "800224B8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/sr_CArray_Scrooby_Drawable___.cpp",
-  "start": "800224B8",
-  "end": "80022C6C",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiMenuScroll.cpp",
-  "start": "80022C6C",
-  "end": "80022CC4",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiMenuStatic.cpp",
-  "start": "80022CC4",
   "end": "80022CCC",
-  "funcs": 1,
+  "funcs": 46,
   "status": "NonMatching"
  },
  {

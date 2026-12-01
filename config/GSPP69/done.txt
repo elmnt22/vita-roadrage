@@ -19,3 +19,16 @@ game/PedestrianManager_2.cpp
 game/CAIMessageRouter.cpp
 game/GameStateWatcher.cpp
 game/CMemoryCard.cpp
+game/CGuiUserInputHandler.cpp
+game/CGuiHudCtf.cpp
+game/CGuiHudIcon.cpp
+game/CGuiHudMissionCounter.cpp
+game/CGuiHudTimer.cpp
+game/CGuiHudScore.cpp
+game/CGuiManagerFrontEnd.cpp
+game/CGuiMenu.cpp
+game/CGuiManagerInGame.cpp
+game/CGuiOverlay.cpp
+game/CGuiOverlayAvoidCounter.cpp
+game/CGuiOverlayBurnsBonus.cpp
+game/CGuiOverlayCollisionCounter.cpp
