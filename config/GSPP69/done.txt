@@ -138,3 +138,6 @@ game/PedestrianManager_3.cpp
 game/DialogManager.cpp
 game/PhBasicObjParam.cpp
 game/tWorldObject.cpp
+game/PhizAICollSolver.cpp
+game/PhizSim.cpp
+game/Traffic.cpp

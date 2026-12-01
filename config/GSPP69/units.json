@@ -1017,29 +1017,15 @@
  {
   "path": "game/PhizAICollSolver.cpp",
   "start": "8008F350",
-  "end": "80090D0C",
-  "funcs": 5,
+  "end": "80090D14",
+  "funcs": 6,
   "status": "NonMatching"
  },
  {
   "path": "game/PhizSim.cpp",
-  "start": "80090D0C",
-  "end": "80091D9C",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PhEnv.cpp",
-  "start": "80091D9C",
-  "end": "80091DAC",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PhizSim_2.cpp",
-  "start": "80091DAC",
+  "start": "80090D14",
   "end": "80091DB8",
-  "funcs": 2,
+  "funcs": 17,
   "status": "NonMatching"
  },
  {
