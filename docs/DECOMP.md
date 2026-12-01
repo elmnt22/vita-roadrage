@@ -163,3 +163,13 @@ A unit whose functions all match **and** whose data split is exact is flipped to
   declaration order.
 - An inline with a local (`T* g = &x; return g;`) adds a stack slot; `return &x;` does not.
 - The original evaluates a call's target before its arguments: put the target in a local first.
+- No game/ TU uses fused multiply-add (no fmadds/fnmsubs anywhere in the target's game asm): use
+  `#pragma fp_contract off` (see header_todo.md about switching the project default).
+- Inline-local stack slots are sized by the local's type (a pointer local adds 4, not 8); each
+  inline nesting level with a local adds its own slot. Value-returning inlines called through a
+  *pointer* (`m_view->GetView()`) add a slot; calls whose result is discarded add none.
+- A switch's layout follows source case order; a one-case switch gives the `beq; b` shape.
+- Two TUs left in one provisional file auto-inline across the boundary and shift .data bases: split
+  them before chasing the remaining diffs.
+- match.py silently ignores an annotation that is not alone on its line (`}// 0x...`), and every
+  later function then pairs wrong.
