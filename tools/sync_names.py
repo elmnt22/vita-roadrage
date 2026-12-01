@@ -32,8 +32,12 @@ def unit_names(unit):
 
 
 def main():
+    # Only units listed in config/GSPP69/done.txt (finished, reviewed) are synced, so
+    # names from work-in-progress sources never leak into symbols.txt.
+    done_path = os.path.join(CFG, "done.txt")
+    done = set(l.strip() for l in open(done_path) if l.strip() and not l.startswith("#"))         if os.path.exists(done_path) else set()
     units = [u["path"] for u in json.load(open(os.path.join(CFG, "units.json")))
-             if os.path.exists(os.path.join(ROOT, "src", u["path"]))]
+             if u["path"] in done and os.path.exists(os.path.join(ROOT, "src", u["path"]))]
     names = {}
     with ThreadPoolExecutor(max_workers=os.cpu_count()) as ex:
         for unit, mapping in ex.map(unit_names, units):

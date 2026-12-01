@@ -1,0 +1,6 @@
+# units whose sources are finished (synced by tools/sync_names.py)
+game/CGameControllerWatcher.cpp
+game/CMappable.cpp
+game/CMapper.cpp
+game/CUserInputButton.cpp
+game/VehicleDB.cpp
