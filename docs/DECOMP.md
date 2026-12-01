@@ -1,0 +1,111 @@
+# Decompilation workflow
+
+Target: byte-matching C++ for `main.dol` of The Simpsons Road Rage (GameCube, PAL, `GSPP69`).
+See `PLAN.md` for goals. This file is the working handbook.
+
+## Setup (once)
+
+1. Put your own disc image (ISO/GCM/RVZ/CISO) in `orig/GSPP69/`.
+2. `python -m venv .venv && .venv/Scripts/pip install ninja`
+3. `python configure.py && ninja` downloads the tools and compilers, splits the DOL into
+   `build/GSPP69/obj/**.o` (the per-unit *targets*) and `build/GSPP69/asm/**.s`, links, and
+   checks the SHA-1.
+
+## Facts established so far
+
+| Fact | Evidence |
+|---|---|
+| Compiler: CodeWarrior GC 1.0–1.2.5 (2.3.3 core). We use `GC/1.2.5`. | `tools/cwprobe.py`: 1.3+ cannot produce the prologue/scheduling seen |
+| Optimisation `-O4,p`, `-Cpp_exceptions off`, `-RTTI on` | function matches; only 32 extabindex entries exist (library code) |
+| Prologue style `mflr r0; stw r0,4(r1); stwu r1,-N(r1)` | CW 1.x |
+| C++ STL is MSL's (`std::vector` with `max_size` check → `fprintf(stderr)`+`abort`) | e.g. `0x800065C4` |
+| CW vtable = `{ &__RTTI__X, this_offset, fn... }`; type_info = `{ name, bases }` | `tools/rtti.py`, `docs/re/classes.txt` |
+| Each TU has its own copy of every `__RTTI__X` it needs (in `.sdata`) | duplicates in `symbols.txt` have `$ADDR` suffixes for now |
+
+## Units
+
+`config/GSPP69/units.json` lists provisional translation units (TUs): `path`, `start`/`end`
+(`.text` range), function count, `status`. They come from `tools/tusplit.py` (class
+ownership + TU-private data glue + dtk auto splits) and are **provisional**: if a unit clearly
+contains two source files, or a 1-function unit is really the tail of its neighbour,
+note it in the unit's source header comment (`// UNIT-NOTE: ...`). The coordinator re-splits.
+
+Areas: `game/` (Road Rage game code), `radcore/` (Radical core: radObject, radFile, radSound...),
+`pure3d/` (Pure3D engine, `t*` classes), `scrooby/` (Scrooby front-end `Fe*`).
+The Nintendo SDK / MSL / TRK range (`0x800C9730`–`0x80104900`) is handled separately.
+
+## Matching a unit
+
+```
+python tools/match.py game/CGameControllerSystem.cpp          # per-function match %
+python tools/match.py game/CGameControllerSystem.cpp -v fn_80005CFC   # side-by-side diff
+```
+
+The assembly to decompile is in `build/GSPP69/asm/<unit>.s`. The tool compiles
+`src/<unit>` with the unit's exact flags (from `build.ninja`) into a temp dir, so many can run
+at once; it never runs ninja.
+
+### Source conventions (required)
+
+1. **Address annotation above every function definition**, on its own line, in address
+   order:
+   ```cpp
+   // 0x80005E50
+   void CGameControllerSystem::fn_80005E50(unsigned int index) { ... }
+   ```
+   The tool pairs annotations, in order, with the compiled non-weak functions and renames the
+   target's `fn_80005E50` to your mangled name. Define functions in **the same order** as
+   in the binary.
+2. **Weak / compiler-generated functions** placed in the unit's range (inline methods emitted
+   out of line, template instantiations such as `std::vector<T>::push_back`, MI thunks
+   `subi r3,r3,N; b fn`) are not paired automatically. Produce them the way the compiler
+   would (define the inline method in the class / use the template) and map them explicitly:
+   ```cpp
+   // @rename 0x800065C4 push_back__Q23std28vector<P8CMapper,Q23std11allocator<P8CMapper>>FRCP8CMapper
+   ```
+   Read the exact mangled name from `match.py` output (`[unpaired in source] ...`).
+   Thunks are generated automatically by the compiler for MI classes; just map them.
+3. **Names**: use a real name only when evidence supports it (strings, obvious behaviour,
+   the class's role, PS2/Xbox RTTI class names in `docs/re/classes.txt`). Otherwise use the
+   address: `CGameControllerSystem::fn_80005E50`. Constructors/destructors/operators are
+   always written as such (they are identifiable: ctors store the vtable first, dtors take
+   the `short` delete flag in r4 and store base vtables).
+4. **Calling functions in other units**: if the callee already has a name (check
+   `config/GSPP69/symbols.txt` / `config/GSPP69/names.txt`), include or declare it with that
+   exact name/signature. Otherwise declare it as `extern "C"` with its `fn_` name, e.g.
+   `extern "C" void fn_80009124(void*);`, which keeps the relocation name identical to the
+   target. Never invent a mangled name for another unit's function.
+5. **Headers**: a class's declaration lives in `include/<area>/<Class>.h`, owned by the unit
+   that implements the class (its majority class). If you need another class's layout and
+   its header does not exist yet, declare only what you need in your `.cpp` inside a block
+   marked `// TODO(header): <Class>` (do not create someone else's header).
+   Field names: real names when evident, otherwise `m_unk<offset>` (e.g. `m_unk20`).
+   Every field gets an offset comment: `unsigned int m_count; // 0x20`.
+6. **Data**: string literals, float constants, vtables and RTTI come out of the compiler; you
+   don't write them by hand. Global variables in other units: `extern` with the `lbl_` name
+   for now (`extern "C" unsigned int lbl_802A8C40;`).
+7. No game data (strings tables, art, audio) is ever copied into the repo beyond what the
+   code itself needs to compile (string literals used by the code).
+
+### Match etiquette
+
+- Goal per function: 100% (`match.py` shows `100.0%`). The "(ignoring reloc names)"
+  figure tells you the code is right but a referenced name differs. Fix by naming, not by
+  hacks.
+- Things that commonly matter in CW 1.x: declaration order of locals, `unsigned` vs `int`,
+  `!= 0` vs truthiness, early returns vs nested ifs, `for` vs `while`, inline helper
+  functions, `register` ordering, whether a temporary is named.
+- If a function won't reach 100% after reasonable effort, leave the best version and put
+  `// NONMATCHING: <reason>` on the line after its address annotation.
+- Inline asm is only acceptable where the original obviously used it (hand-written SDK/PS code).
+
+## Integration (coordinator)
+
+```
+python tools/sync_names.py   # push names from sources into symbols.txt / names.txt
+ninja                        # re-split targets with the new names, link, SHA-1 check
+python configure.py progress
+```
+
+A unit whose functions all match **and** whose data split is exact is flipped to
+`"status": "Matching"` in `units.json` and gets linked from source.

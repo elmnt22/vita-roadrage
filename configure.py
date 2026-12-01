@@ -285,13 +285,12 @@ def MatchingFor(*versions):
 
 config.warn_missing_config = True
 config.warn_missing_source = False
-# Game/engine code: CodeWarrior for GameCube 1.2.5-era (2.3.3 core), C++ with RTTI
-# and exceptions. Flags are refined as functions match (see docs/DECOMP.md).
+# Game/engine code: CodeWarrior for GameCube 1.2.5-era (2.3.3 core), C++ with RTTI. Flags are refined as functions match (see docs/DECOMP.md).
 GAME_MW_VERSION = "GC/1.2.5"
 cflags_game = [
     f for f in cflags_base if f not in ("-Cpp_exceptions off", "-RTTI off")
 ] + [
-    "-Cpp_exceptions on",
+    "-Cpp_exceptions off",  # only 32 extabindex entries exist, all in library code
     "-RTTI on",
 ]
 
