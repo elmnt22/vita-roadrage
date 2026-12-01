@@ -79,13 +79,13 @@
  {
   "path": "game/EventListener.cpp",
   "start": "80010B6C",
-  "end": "8001329C",
+  "end": "800127B0",
   "funcs": 42,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_8001329C.cpp",
-  "start": "8001329C",
+  "path": "game/FlowServer.cpp",
+  "start": "800127B0",
   "end": "800132D8",
   "funcs": 1,
   "status": "NonMatching"
@@ -93,15 +93,8 @@
  {
   "path": "game/GameLoopInfo.cpp",
   "start": "800132D8",
-  "end": "80014E70",
-  "funcs": 26,
-  "status": "NonMatching"
- },
- {
-  "path": "game/GameLoopInfo_2.cpp",
-  "start": "80014E70",
   "end": "8001757C",
-  "funcs": 29,
+  "funcs": 55,
   "status": "NonMatching"
  },
  {

@@ -11,3 +11,6 @@ game/unk_8000A244.cpp
 game/DBLoader.cpp
 game/DBLoader_3.cpp
 game/SimpleLoad.cpp
+game/EventListener.cpp
+game/FlowServer.cpp
+game/GameLoopInfo.cpp

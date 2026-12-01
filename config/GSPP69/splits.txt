@@ -54,18 +54,15 @@ game/VehicleDB.cpp:
 	.ctors      start:0x801FC320 end:0x801FC324
 
 game/EventListener.cpp:
-	.text       start:0x80010B6C end:0x8001329C
+	.text       start:0x80010B6C end:0x800127B0
 
-game/unk_8001329C.cpp:
-	.text       start:0x8001329C end:0x800132D8
+game/FlowServer.cpp:
+	.text       start:0x800127B0 end:0x800132D8
 	.ctors      start:0x801FC324 end:0x801FC328
 
 game/GameLoopInfo.cpp:
-	.text       start:0x800132D8 end:0x80014E70
+	.text       start:0x800132D8 end:0x8001757C
 	.ctors      start:0x801FC328 end:0x801FC32C
-
-game/GameLoopInfo_2.cpp:
-	.text       start:0x80014E70 end:0x8001757C
 
 game/CGameSettings.cpp:
 	.text       start:0x8001757C end:0x80018C60
