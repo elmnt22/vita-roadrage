@@ -1,9 +1,8 @@
 // UNIT-NOTE: the real TU (CGuiPauseMenu.cpp in the original) runs .text 0x8002A1B0-0x8002CCF4 and
-// .data 0x80207F18-0x80208368: this unit (CGuiPauseMenu + the CGuiPMMainMenu ctor), then the
-// provisional units CGuiPMMainMenu.cpp (rest of the submenus, 0x8002AE28-0x8002CC6C),
-// CGuiPauseMenu_2.cpp (the EventListener-in-CGuiPauseMenu thunks @36@HandleEvent 0x8002CC6C and
-// @36@__dt__ 0x8002CC74), CGuiPMControllerUnplugged.cpp / CGuiPMSubMenu.cpp / ... (the weak
-// inline submenu functions, 0x8002CC7C-0x8002CCF4). No __sinit.
+// .data 0x80207F18-0x80208368: CGuiPauseMenu, then the CGuiPM* submenus (MainMenu, SoundSettings,
+// Confirmation, ControllerUnplugged), the TU's __sinit at 0x8002CC18 (file-scope Vectors and a
+// handle in bss/sbss), the EventListener-in-CGuiPauseMenu thunks @36@HandleEvent 0x8002CC6C and
+// @36@__dt__ 0x8002CC74, and the weak inline submenu functions 0x8002CC7C-0x8002CCF4.
 #include "game/CGuiPauseMenu.h"
 #include "game/CGuiMenuStatic.h"
 #include "game/CGameSettings.h"
@@ -21,6 +20,9 @@ class TextC : public virtual BoundedDrawable {
 public:
     virtual void tvf08();
     virtual void SetColour(tColour colour); // +0xC
+    virtual void tvf10();
+    virtual void tvf14();
+    virtual void SetIndex(int index); // +0x18
 };
 class PageS : public virtual Drawable {
 public:
@@ -49,7 +51,113 @@ extern "C" EventManager lbl_80269D84;
 extern "C" GameLoop lbl_80269D14;
 extern "C" void fn_8006F3C8(int sound);         // play a front-end sound
 extern "C" void fn_8004C2D0(CGuiWindow* window); // CGuiWindow (0x8004C2D0, after AddSequencer)
+// (CGameControllerSystem.h redefines EventListener, so only the two methods used are declared)
+class CGameControllerSystem {
+public:
+    void fn_80006464(int index, bool on); // set vibration (Fib: the second parameter is a bool)
+    bool fn_800064B8(int index);        // vibration enabled (bool, unlike the int in its header)
+    unsigned char m_pad0[0x54];
+};
+extern "C" CGameControllerSystem lbl_8026A11C;
+extern "C" int sprintf(char* buf, const char* fmt, ...);
 // end TODO(header)
+
+// TODO(header): camera (the player's +0x10 object); camera mode index at +0x9C
+struct PMCamera {
+    unsigned char m_pad0[0x9C];
+    unsigned int m_mode; // 0x9C
+};
+extern "C" void fn_800A2674(PMCamera* camera);             // next camera mode
+extern "C" void fn_800A24C4(PMCamera* camera);             // previous camera mode
+extern "C" void fn_800A0458(PMCamera* camera, float time);
+// end TODO(header)
+
+// TODO(header): Player (lbl_8026AA48, size 0x30)
+struct PMPlayer {
+    unsigned char m_pad0[0x10];
+    PMCamera* m_camera; // 0x10
+    unsigned char m_pad14[0x1C];
+};
+extern "C" PMPlayer lbl_8026AA48[2];
+// end TODO(header)
+
+// TODO(header): PlayList (PlayList unit, 0x8006A870-)
+class PlayList {
+public:
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void Release(); // +0x4C
+};
+extern "C" void fn_8006B910(PlayList** out, int unk);   // get (create) the shared instance
+extern "C" void fn_8006AFB8(PlayList* playList);
+extern "C" void fn_8006B064(PlayList* playList);        // start song preview
+extern "C" void fn_8006B170(PlayList* playList);        // stop song preview
+extern "C" void fn_8006B51C(PlayList* playList);        // next song
+extern "C" void fn_8006B6D4(PlayList* playList);        // previous song
+extern "C" const char* fn_8006AC20(PlayList* playList); // current song name
+// end TODO(header)
+
+// TODO(header): message slot of CGuiEntity-derived classes (CGuiSequencer), front-end flow state
+struct CGuiPMEntity : public CGuiEntity {
+    CGuiPMEntity() : CGuiEntity(0) {}
+    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2); // +0xC
+};
+#ifndef GAME_GUIFLOW_TODO_OVL
+#define GAME_GUIFLOW_TODO_OVL
+struct GuiFlowView {
+    unsigned char m_pad0[0x54];
+    int m_nextScreen; // 0x54
+};
+extern "C" GuiFlowView lbl_8026A1E4;
+#endif
+// end TODO(header)
+
+// TODO(header): rmt::Vector (radmath) and the 8-byte handle of the header statics
+#ifndef RMT_VECTOR_TODO
+#define RMT_VECTOR_TODO
+namespace rmt {
+class Vector {
+public:
+    Vector() {}
+    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    float x, y, z;
+};
+}
+#endif
+struct UnkHandle {
+    UnkHandle() : m_id(-1) {}
+    int m_id;   // 0x0
+    int m_unk4; // 0x4
+};
+// end TODO(header)
+
+static inline int GetSettingsUnk4() {
+    return lbl_80269DA4.m_unk4;
+}
+
+
+static inline int GetSelection(CGuiMenuStatic* menu) {
+    return menu->m_selection;
+}
+
+static inline void SetTextIndex(Scrooby::Text* text, int index) {
+    ((Scrooby::TextC*)text)->SetIndex(index);
+}
 
 struct CGuiPMColour : public tColour {
     CGuiPMColour(unsigned int argb) { c = argb; }
@@ -198,6 +306,8 @@ void CGuiPauseMenu::Hide() {
 }
 
 // 0x8002A988
+// NONMATCHING: frame is 0x20 vs 0x28 in the target (8 bytes of unused locals, likely from an inline
+// that returns a value); the instructions are otherwise identical
 void CGuiPauseMenu::SetSubMenu(int subMenu, int unused) {
     m_subMenu = subMenu;
     m_unplugged->Hide();
@@ -261,6 +371,604 @@ CGuiPMMainMenu::CGuiPMMainMenu(CGuiPauseMenu* parent) : CGuiPMSubMenu(parent) {
     CGuiPMColour black(0xFF000000);
     ((Scrooby::TextC*)m_help)->SetColour(black);
 }
+
+// 0x8002AE28
+CGuiPMMainMenu::~CGuiPMMainMenu() {
+    delete m_menu;
+}
+
+// 0x8002AEC0
+void CGuiPMMainMenu::Reset() {
+    m_menu->SetSelection(0);
+    UpdateHelp();
+    UpdateCamera();
+    m_cameraArrows->SetVisible(false);
+    UpdateVibration();
+    m_vibrationArrows->SetVisible(false);
+}
+
+// 0x8002AF4C
+void CGuiPMMainMenu::Show() {
+    UpdateHelp();
+    m_layer->SetVisible(true);
+}
+
+// 0x8002AF94
+void CGuiPMMainMenu::Hide() {
+    m_layer->SetVisible(false);
+}
+
+static inline PMCamera* GetPlayerCamera(int player) {
+    return lbl_8026AA48[player].m_camera;
+}
+
+static inline unsigned int GetActivePlayer() {
+    return lbl_80269D14.m_unk58;
+}
+
+inline void CGuiPMMainMenu::NextCamera() {
+    PMCamera* camera = GetPlayerCamera(lbl_80269D14.m_unk58);
+    fn_800A2674(camera);
+    fn_800A0458(camera, 0.0f);
+    UpdateCamera();
+    fn_8006F3C8(0x24);
+}
+
+inline void CGuiPMMainMenu::PreviousCamera() {
+    PMCamera* camera = GetPlayerCamera(lbl_80269D14.m_unk58);
+    fn_800A24C4(camera);
+    fn_800A0458(camera, 0.0f);
+    UpdateCamera();
+    fn_8006F3C8(0x24);
+}
+
+inline void CGuiPMMainMenu::ToggleVibration() {
+    int player = GetActivePlayer();
+    lbl_8026A11C.fn_80006464(player, !lbl_8026A11C.fn_800064B8(player));
+    UpdateVibration();
+    fn_8006F3C8(0x24);
+}
+
+// 0x8002AFCC
+// NONMATCHING: register allocation only (selection and camera swap r29/r30); the
+// fn_80006464 relocation is Fib here (its second parameter is a bool) vs Fii in symbols.txt
+void CGuiPMMainMenu::HandleMessage(int message, unsigned int param1, unsigned int param2) {
+    if (m_menu) {
+        m_menu->HandleMessage(message, param1, param2);
+    }
+    switch (message) {
+    case 0xB:
+        Select();
+        break;
+    case 2:
+    case 4:
+        UpdateHelp();
+        break;
+    case 5: {
+        int selection = GetSelection(m_menu);
+        if (selection == 2) {
+            NextCamera();
+        }
+        if (selection == 3) {
+            ToggleVibration();
+        }
+        break;
+    }
+    case 3: {
+        int selection = GetSelection(m_menu);
+        if (selection == 2) {
+            PreviousCamera();
+        }
+        if (selection == 3) {
+            ToggleVibration();
+        }
+        break;
+    }
+    }
+}
+
+// 0x8002B1BC
+void CGuiPMMainMenu::UpdateHelp() {
+    int selection = GetSelection(m_menu);
+    m_cameraArrows->SetVisible(false);
+    m_vibrationArrows->SetVisible(false);
+    CGuiPauseMenu* parent = (CGuiPauseMenu*)m_parent;
+    switch (selection) {
+    case 0:
+    case 1:
+    case 4:
+    case 5:
+        parent->m_accept->SetVisible(false);
+        parent->m_back->SetVisible(false);
+        parent->m_acceptBack->SetVisible(false);
+        parent->m_accept->SetVisible(true);
+        break;
+    case 2:
+        m_cameraArrows->SetVisible(true);
+        parent->m_accept->SetVisible(false);
+        parent->m_back->SetVisible(false);
+        parent->m_acceptBack->SetVisible(false);
+        break;
+    case 3:
+        m_vibrationArrows->SetVisible(true);
+        parent->m_accept->SetVisible(false);
+        parent->m_back->SetVisible(false);
+        parent->m_acceptBack->SetVisible(false);
+        break;
+    }
+    SetTextIndex(m_help, selection);
+    fn_8006F3C8(0x24);
+}
+
+// 0x8002B410
+void CGuiPMMainMenu::Select() {
+    CGuiPauseMenu* parent = (CGuiPauseMenu*)m_parent;
+    switch (m_menu->m_selection) {
+    case 0:
+        fn_8006F3C8(0x25);
+        lbl_80269D14.PopState(true);
+        break;
+    case 1:
+        fn_8006F3C8(0x25);
+        parent->SetSubMenu(CGuiPauseMenu::kSoundSettings, 0);
+        break;
+    case 4:
+        fn_8006F3C8(0x25);
+        parent->SetSubMenu(CGuiPauseMenu::kConfirmRestart, 0);
+        break;
+    case 5:
+        fn_8006F3C8(0x25);
+        parent->SetSubMenu(CGuiPauseMenu::kConfirmQuit, 0);
+        break;
+    }
+}
+
+// 0x8002B4DC
+void CGuiPMMainMenu::UpdateCamera() {
+    switch (lbl_8026AA48[lbl_80269D14.m_unk58].m_camera->m_mode) {
+    case 0:
+        SetTextIndex(m_camera, 0);
+        break;
+    case 1:
+        SetTextIndex(m_camera, 1);
+        break;
+    case 2:
+        SetTextIndex(m_camera, 2);
+        break;
+    case 3:
+        SetTextIndex(m_camera, 3);
+        break;
+    case 4:
+        SetTextIndex(m_camera, 4);
+        break;
+    case 5:
+        SetTextIndex(m_camera, 5);
+        break;
+    case 6:
+        SetTextIndex(m_camera, 6);
+        break;
+    default:
+        SetTextIndex(m_camera, 7);
+        break;
+    }
+}
+
+// 0x8002B618
+void CGuiPMMainMenu::UpdateVibration() {
+    if (!lbl_8026A11C.fn_800064B8(lbl_80269D14.m_unk58)) {
+        SetTextIndex(m_vibration, 0);
+    } else {
+        SetTextIndex(m_vibration, 1);
+    }
+}
+
+// 0x8002B698
+CGuiPMSoundSettings::CGuiPMSoundSettings(CGuiPauseMenu* parent) : CGuiPMSubMenu(parent) {
+    m_levelLights = 0;
+    m_rightArrow = 0;
+    m_leftArrow = 0;
+    m_songTitle = 0;
+    m_help = 0;
+    fn_8006B910(&m_playList, 0);
+    Scrooby::PageS* page = (Scrooby::PageS*)parent->m_project->GetPage("PauzMenu");
+    m_layer = page->GetLayer("SoundSettings");
+    m_levelLights = page->GetGroup("grpLevelLights");
+    const char* lights[9] = {"Gre1", "Gre2", "Gre3", "Yel1", "Yel2", "Yel3", "Red1", "Red2", "Red3"};
+    for (int i = 0; i < 9; i++) {
+        m_lights[i] = 0;
+        m_lights[i] = page->GetSprite(lights[i]);
+    }
+    m_rightArrow = page->GetSprite("msptRightArrow");
+    m_leftArrow = page->GetSprite("msptLeftArrow");
+    m_songTitle = page->GetText("txtSongTitle");
+    m_help = page->GetText("mtxtSoundSettingsHelp");
+    m_menu = new CGuiMenuStatic(this);
+    Scrooby::Text* item = page->GetText("txtMusicVolume");
+    m_menu->AddItem(item);
+    m_menu->AddItem(page->GetText("txtEffectVolume"));
+    m_menu->AddItem(page->GetText("txtDialogueVolume"));
+    Scrooby::Text* selectSong = page->GetText("txtSelectSong");
+    if (GetSettingsUnk4() == 3) {
+        selectSong->SetVisible(false);
+    } else {
+        m_menu->AddItem(selectSong);
+    }
+    CGuiPMColour white(0xFFFFFFFF);
+    m_menu->SetColour(white);
+    CGuiPMColour yellow(0xFFF6DA00);
+    m_menu->SetSelectedColour(yellow);
+    CGuiPMColour black(0xFF000000);
+    ((Scrooby::TextC*)m_help)->SetColour(black);
+}
+
+// 0x8002BA14
+CGuiPMSoundSettings::~CGuiPMSoundSettings() {
+    m_playList->Release();
+    delete m_menu;
+}
+
+// 0x8002BAC0
+void CGuiPMSoundSettings::Reset() {
+    m_layer->SetVisible(false);
+    m_menu->SetSelection(0);
+    UpdateHelp();
+    fn_8006AFB8(m_playList);
+}
+
+// 0x8002BB20
+void CGuiPMSoundSettings::Show() {
+    UpdateSongTitle();
+    UpdateHelp();
+    CGuiPauseMenu* parent = (CGuiPauseMenu*)m_parent;
+    parent->m_accept->SetVisible(false);
+    parent->m_back->SetVisible(false);
+    parent->m_acceptBack->SetVisible(false);
+    parent->m_back->SetVisible(true);
+    m_layer->SetVisible(true);
+}
+
+// 0x8002BBFC
+void CGuiPMSoundSettings::Hide() {
+    m_layer->SetVisible(false);
+}
+
+// 0x8002BC34
+void CGuiPMSoundSettings::HandleMessage(int message, unsigned int param1, unsigned int param2) {
+    if (m_menu) {
+        m_menu->HandleMessage(message, param1, param2);
+    }
+    switch (message) {
+    case 0:
+        m_songTimer += param1;
+        break;
+    case 8:
+        fn_8006B170(m_playList);
+        fn_8006F3C8(0x26);
+        ((CGuiPauseMenu*)m_parent)->SetSubMenu(CGuiPauseMenu::kMainMenu, 0);
+        break;
+    case 2:
+    case 4:
+        UpdateHelp();
+        break;
+    case 3:
+        DecreaseSelected();
+        break;
+    case 5:
+        IncreaseSelected();
+        break;
+    }
+}
+
+// 0x8002BD0C
+void CGuiPMSoundSettings::UpdateHelp() {
+    int selection = GetSelection(m_menu);
+    m_levelLights->SetVisible(false);
+    m_songTitle->SetVisible(false);
+    switch (selection) {
+    case 0:
+        fn_8006B064(m_playList);
+        ShowLevel(lbl_80269DA4.GetVolume1());
+        m_levelLights->SetVisible(true);
+        break;
+    case 1:
+        fn_8006B170(m_playList);
+        ShowLevel(lbl_80269DA4.GetVolume0());
+        m_levelLights->SetVisible(true);
+        break;
+    case 2:
+        fn_8006B170(m_playList);
+        ShowLevel(lbl_80269DA4.GetVolume2());
+        m_levelLights->SetVisible(true);
+        break;
+    case 3:
+        m_songTimer = 0;
+        UpdateSongTitle();
+        fn_8006B064(m_playList);
+        m_songTitle->SetVisible(true);
+        m_leftArrow->SetIndex(1);
+        m_rightArrow->SetIndex(1);
+        break;
+    default:
+        fn_8006B170(m_playList);
+        break;
+    }
+    SetTextIndex(m_help, selection);
+    fn_8006F3C8(0x24);
+}
+
+// 0x8002BF0C
+void CGuiPMSoundSettings::DecreaseSelected() {
+    switch (m_menu->m_selection) {
+    case 0: {
+        int volume = lbl_80269DA4.GetVolume1();
+        if (volume > 0) {
+            lbl_80269DA4.SetVolume1(--volume);
+            ShowLevel(volume);
+            fn_8006F3C8(0x27);
+        }
+        break;
+    }
+    case 1: {
+        int volume = lbl_80269DA4.GetVolume0();
+        if (volume > 0) {
+            lbl_80269DA4.SetVolume0(--volume);
+            ShowLevel(volume);
+            fn_8006F3C8(0x28);
+        }
+        break;
+    }
+    case 2: {
+        int volume = lbl_80269DA4.GetVolume2();
+        if (volume > 0) {
+            lbl_80269DA4.SetVolume2(--volume);
+            int saved = lbl_80269DA4.GetVolume0();
+            lbl_80269DA4.SetVolume0(volume);
+            ShowLevel(volume);
+            fn_8006F3C8(0x29);
+            lbl_80269DA4.SetVolume0(saved);
+        }
+        break;
+    }
+    case 3:
+        if (m_songTimer > 750) {
+            m_songTimer = 0;
+            fn_8006F3C8(0x2A);
+            fn_8006B170(m_playList);
+            fn_8006B6D4(m_playList);
+            fn_8006B064(m_playList);
+            UpdateSongTitle();
+        }
+        break;
+    }
+}
+
+// 0x8002C09C
+void CGuiPMSoundSettings::IncreaseSelected() {
+    switch (m_menu->m_selection) {
+    case 0: {
+        int volume = lbl_80269DA4.GetVolume1();
+        if (volume < 9) {
+            lbl_80269DA4.SetVolume1(volume + 1);
+            ShowLevel(volume + 1);
+            fn_8006F3C8(0x27);
+        }
+        break;
+    }
+    case 1: {
+        int volume = lbl_80269DA4.GetVolume0();
+        if (volume < 9) {
+            lbl_80269DA4.SetVolume0(volume + 1);
+            ShowLevel(volume + 1);
+            fn_8006F3C8(0x28);
+        }
+        break;
+    }
+    case 2: {
+        int volume = lbl_80269DA4.GetVolume2();
+        if (volume < 9) {
+            lbl_80269DA4.SetVolume2(volume + 1);
+            int saved = lbl_80269DA4.GetVolume0();
+            lbl_80269DA4.SetVolume0(volume + 1);
+            ShowLevel(volume + 1);
+            fn_8006F3C8(0x29);
+            lbl_80269DA4.SetVolume0(saved);
+        }
+        break;
+    }
+    case 3:
+        if (m_songTimer > 750) {
+            m_songTimer = 0;
+            fn_8006F3C8(0x2A);
+            fn_8006B170(m_playList);
+            fn_8006B51C(m_playList);
+            fn_8006B064(m_playList);
+            UpdateSongTitle();
+        }
+        break;
+    }
+}
+
+// 0x8002C22C
+void CGuiPMSoundSettings::ShowLevel(int level) {
+    for (int i = 0; i < 9; i++) {
+        bool visible = false;
+        if (i < level) {
+            visible = true;
+        }
+        m_lights[i]->SetVisible(visible);
+    }
+    if (level > 0) {
+        m_leftArrow->SetIndex(1);
+    } else {
+        m_leftArrow->SetIndex(0);
+    }
+    if (level < 9) {
+        m_rightArrow->SetIndex(1);
+    } else {
+        m_rightArrow->SetIndex(0);
+    }
+}
+
+// 0x8002C330
+void CGuiPMSoundSettings::UpdateSongTitle() {
+    char title[64];
+    sprintf(title, "%s", fn_8006AC20(m_playList));
+    m_songTitle->SetString(0, title);
+}
+
+// 0x8002C390
+CGuiPMConfirmation::CGuiPMConfirmation(CGuiPauseMenu* parent) : CGuiPMSubMenu(parent) {
+    m_layer = 0;
+    m_line1 = 0;
+    m_line2 = 0;
+    m_bulb = 0;
+    CGuiPauseMenu* pauseMenu = GetPauseMenu();
+    Scrooby::PageS* page = (Scrooby::PageS*)pauseMenu->m_project->GetPage("PauzMenu");
+    m_layer = page->GetLayer("Confirmation");
+    m_menu = new CGuiMenuStatic(this);
+    m_menu->m_vertical = false;
+    Scrooby::Text* item = page->GetText("txtConfirmNo");
+    m_menu->AddItem(item);
+    m_menu->AddItem(page->GetText("txtConfirmYes"));
+    CGuiPMColour white(0xFFFFFFFF);
+    m_menu->SetColour(white);
+    CGuiPMColour yellow(0xFFF6DA00);
+    m_menu->SetSelectedColour(yellow);
+    m_line1 = page->GetText("mtxtConfirmLine1");
+    m_line2 = page->GetText("mtxtConfirmLine2");
+    m_bulb = page->GetSprite("sptErrorLightBulb");
+    m_sequencer = new CGuiSequencer((CGuiWindow*)this);
+    CGuiSequencerStep* step = new CGuiSequencerStep(m_bulb, 600, m_sequencer);
+    step->SetVisible(false);
+    m_sequencer->AddStep(step);
+    step = new CGuiSequencerStep(m_bulb, 300, m_sequencer);
+    step->SetVisible(true);
+    m_sequencer->AddStep(step);
+    CGuiSequencer* seq = m_sequencer;
+    seq->m_unk24 = -1;
+    seq->m_unk20 = -1;
+}
+
+// 0x8002C664
+CGuiPMConfirmation::~CGuiPMConfirmation() {
+    delete m_menu;
+    delete (CGuiEntity*)m_sequencer; // CGuiSequencer is a CGuiEntity (RTTI)
+}
+
+// 0x8002C71C
+void CGuiPMConfirmation::Reset() {
+    m_layer->SetVisible(false);
+}
+
+// 0x8002C754
+void CGuiPMConfirmation::Show() {
+    m_bulb->SetIndex(0);
+    if (m_quit == true) {
+        SetTextIndex(m_line1, 0);
+        SetTextIndex(m_line2, 0);
+    } else {
+        SetTextIndex(m_line1, 1);
+        SetTextIndex(m_line2, 1);
+    }
+    m_menu->SetSelection(0);
+    CGuiPauseMenu* parent = (CGuiPauseMenu*)m_parent;
+    parent->m_accept->SetVisible(false);
+    parent->m_back->SetVisible(false);
+    parent->m_acceptBack->SetVisible(false);
+    parent->m_acceptBack->SetVisible(true);
+    m_layer->SetVisible(true);
+}
+
+// 0x8002C8B8
+void CGuiPMConfirmation::Hide() {
+    m_layer->SetVisible(false);
+}
+
+// 0x8002C8F0
+void CGuiPMConfirmation::HandleMessage(int message, unsigned int param1, unsigned int param2) {
+    if (m_menu) {
+        m_menu->HandleMessage(message, param1, param2);
+    }
+    if (m_sequencer) {
+        ((CGuiPMEntity*)m_sequencer)->HandleMessage(message, param1, param2);
+    }
+    switch (message) {
+    case 8:
+        fn_8006F3C8(0x26);
+        ((CGuiPauseMenu*)m_parent)->SetSubMenu(CGuiPauseMenu::kMainMenu, 0);
+        break;
+    case 0xB:
+        switch (GetSelection(m_menu)) {
+        case 0:
+            fn_8006F3C8(0x26);
+            ((CGuiPauseMenu*)m_parent)->SetSubMenu(CGuiPauseMenu::kMainMenu, 0);
+            break;
+        case 1:
+            fn_8006F3C8(0x25);
+            if (m_quit == true) {
+                lbl_8026A1E4.m_nextScreen = 2;
+                ((CGuiWindow*)m_parent)->HandleMessage(0x1A, 0, 0);
+            } else {
+                ((CGuiWindow*)m_parent)->HandleMessage(0x28, 0, 0);
+            }
+            break;
+        }
+        break;
+    case 3:
+    case 5:
+        fn_8006F3C8(0x24);
+        break;
+    }
+}
+
+// 0x8002CA7C
+void CGuiPMConfirmation::SetRestart() {
+    m_quit = false;
+}
+
+// 0x8002CA88
+void CGuiPMConfirmation::SetQuit() {
+    m_quit = true;
+}
+
+// 0x8002CA94
+CGuiPMControllerUnplugged::CGuiPMControllerUnplugged(CGuiPauseMenu* parent) : CGuiPMSubMenu(parent) {
+    m_layer = 0;
+    m_layer = parent->m_project->GetPage("PauzMenu")->GetLayer("ControllerUnplugged");
+}
+
+// 0x8002CB30
+CGuiPMControllerUnplugged::~CGuiPMControllerUnplugged() {
+}
+
+// 0x8002CBA4
+void CGuiPMControllerUnplugged::Reset() {
+}
+
+// 0x8002CBA8
+void CGuiPMControllerUnplugged::Show() {
+    m_layer->SetVisible(true);
+}
+
+// 0x8002CBE0
+void CGuiPMControllerUnplugged::Hide() {
+    m_layer->SetVisible(false);
+}
+
+// Header-level statics seen in many game TUs (each TU has its own copy); their constructors
+// are this TU's __sinit.
+// 0x8002CC18
+static rmt::Vector s_unkVector0(0.0f, 1.0f, 0.0f);
+static UnkHandle s_unkHandle;
+static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
+static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
+static rmt::Vector s_unkVector3(4.3f, 1.4f, -9.08f);
+
 // @rename 0x8002CC6C @36@HandleEvent__13CGuiPauseMenuFiPvUi
 // @rename 0x8002CC74 @36@__dt__13CGuiPauseMenuFv
+// @rename 0x8002CC7C HandleMessage__25CGuiPMControllerUnpluggedFiUiUi
 // @rename 0x8002CC80 __dt__13CGuiPMSubMenuFv
+// @rename 0x8002CCE4 vf14__25CGuiPMControllerUnpluggedFv
+// @rename 0x8002CCE8 vf14__18CGuiPMConfirmationFv
+// @rename 0x8002CCEC vf14__19CGuiPMSoundSettingsFv
+// @rename 0x8002CCF0 vf14__14CGuiPMMainMenuFv

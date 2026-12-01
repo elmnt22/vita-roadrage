@@ -22,6 +22,7 @@ public:
     virtual void vf14() = 0;  // +0x14 (empty inline in every subclass)
     virtual void Show() = 0;  // +0x18
     virtual void Hide() = 0;  // +0x1C
+    CGuiPauseMenu* GetPauseMenu() { return (CGuiPauseMenu*)m_parent; }
 };
 
 // "Controller unplugged" page. size 0xC
@@ -29,13 +30,13 @@ class CGuiPMControllerUnplugged : public CGuiPMSubMenu {
 public:
     CGuiPMControllerUnplugged(CGuiPauseMenu* parent); // 0x8002CA94
     virtual ~CGuiPMControllerUnplugged();
-    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2);
+    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2) {}
     virtual void Reset();
     virtual void vf14() {}
     virtual void Show();
     virtual void Hide();
 
-    unsigned char m_pad8[0x4];
+    Scrooby::Layer* m_layer; // 0x8 "ControllerUnplugged"
 };
 
 // Main pause page: continue / sound settings / camera / vibration / restart / quit. size 0x24
@@ -48,6 +49,13 @@ public:
     virtual void vf14() {}
     virtual void Show();
     virtual void Hide();
+    void UpdateHelp();      // 0x8002B1BC
+    void Select();          // 0x8002B410
+    void UpdateCamera();    // 0x8002B4DC
+    void UpdateVibration(); // 0x8002B618
+    void NextCamera();      // inline
+    void PreviousCamera();  // inline
+    void ToggleVibration(); // inline
 
     Scrooby::Layer* m_layer;          // 0x8 "MainMenu"
     Scrooby::Group* m_cameraArrows;   // 0xC
@@ -58,7 +66,9 @@ public:
     CGuiMenuStatic* m_menu;           // 0x20
 };
 
-// Sound settings page. size 0x50
+class PlayList;
+
+// Sound settings page: music / effect / dialogue volume and song select. size 0x50
 class CGuiPMSoundSettings : public CGuiPMSubMenu {
 public:
     CGuiPMSoundSettings(CGuiPauseMenu* parent); // 0x8002B698
@@ -68,9 +78,25 @@ public:
     virtual void vf14() {}
     virtual void Show();
     virtual void Hide();
+    void UpdateHelp();               // 0x8002BD0C
+    void DecreaseSelected();         // 0x8002BF0C
+    void IncreaseSelected();         // 0x8002C09C
+    void ShowLevel(int level);       // 0x8002C22C
+    void UpdateSongTitle();          // 0x8002C330
 
-    unsigned char m_pad8[0x48];
+    PlayList* m_playList;            // 0x8
+    Scrooby::Layer* m_layer;         // 0xC "SoundSettings"
+    Scrooby::Group* m_levelLights;   // 0x10
+    Scrooby::Sprite* m_lights[9];    // 0x14 "Gre1".."Red3"
+    Scrooby::Sprite* m_rightArrow;   // 0x38
+    Scrooby::Sprite* m_leftArrow;    // 0x3C
+    Scrooby::Text* m_songTitle;      // 0x40
+    Scrooby::Text* m_help;           // 0x44
+    CGuiMenuStatic* m_menu;          // 0x48
+    unsigned int m_songTimer;        // 0x4C ms since the last song change
 };
+
+class CGuiSequencer;
 
 // "Are you sure?" page for restart / quit. size 0x24
 class CGuiPMConfirmation : public CGuiPMSubMenu {
@@ -85,8 +111,13 @@ public:
     void SetRestart(); // 0x8002CA7C (m_quit = false)
     void SetQuit();    // 0x8002CA88 (m_quit = true)
 
-    bool m_quit; // 0x8
-    unsigned char m_pad9[0x1B];
+    bool m_quit;                 // 0x8
+    Scrooby::Layer* m_layer;     // 0xC "Confirmation"
+    Scrooby::Text* m_line1;      // 0x10
+    Scrooby::Text* m_line2;      // 0x14
+    Scrooby::Sprite* m_bulb;     // 0x18 "sptErrorLightBulb" (blinks)
+    CGuiMenuStatic* m_menu;      // 0x1C no / yes
+    CGuiSequencer* m_sequencer;  // 0x20
 };
 
 // The in-game pause menu window (page "PauzMenu"). Listens for controller unplug (0x3E) and

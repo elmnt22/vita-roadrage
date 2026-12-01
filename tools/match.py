@@ -261,10 +261,10 @@ def run(unit, verbose_symbol=None, show_all=False, quiet=False):
             if pct == 100.0 or loose_pct.get(s["name"]) == 100.0:
                 code_ok += 1
         if (has or show_all) and not quiet:
-            shown = ("%.1f%%" % pct) if has and pct is not None else "missing"
+            shown = ("%.2f%%" % pct) if has and pct is not None else "missing"
             lp = loose_pct.get(s["name"])
             if has and lp is not None and pct is not None and lp > pct:
-                shown += f"  (ignoring reloc names: {lp:.1f}%)"
+                shown += f"  (ignoring reloc names: {lp:.2f}%)"
             print(f"  {s['name']:52} size={size:5}  {shown}")
         rows.append((s["name"], size, pct if has else None))
         if verbose_symbol and s["name"] == verbose_symbol and has:

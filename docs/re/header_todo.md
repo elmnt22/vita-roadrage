@@ -27,3 +27,7 @@ cleanup pass, re-running match.py on every unit that includes the header.
   provisional CGuiHudCtf unit); CGuiManager is its own TU at 0x8001F5A8-0x8001F9A8 (inside
   CGuiManagerFrontEnd). The CGameSettings TU tail (PedestrianManager*.cpp, CAIMessageRouter.cpp)
   must be folded into CGameSettings.cpp.
+- CGameControllerSystem.h: fn_80006464 takes (int, bool); fn_800064B8 returns bool. It cannot be
+  included alongside the GUI headers (EventListener redefined) - switch it to game/EventListener.h.
+- CGuiOverlay.h CGuiSequencer stand-in: it is a CGuiEntity with a virtual dtor and HandleMessage at
+  vtable +0xC (see src/game/CGuiPauseMenu.cpp). PlayList singleton getter is fn_8006B910(PlayList**, int).
