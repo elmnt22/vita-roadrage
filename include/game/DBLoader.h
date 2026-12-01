@@ -14,7 +14,7 @@ public:
     virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state) = 0;
     virtual void fn_80006978() = 0;
     virtual void fn_80005E4C() = 0;
-    virtual bool fn_8000697C() = 0;
+    virtual bool fn_8000697C(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) = 0;
     virtual void fn_80005E88(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) = 0;
     virtual const char* GetName() { return 0; }
 };
@@ -25,6 +25,8 @@ class CharacterDB {
 public:
     CharacterDB();
     virtual ~CharacterDB();
+
+    unsigned char m_pad4[0x50]; // 0x4
 };
 
 // size 0x128
@@ -36,11 +38,13 @@ public:
     virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state) {}
     virtual void fn_80006978() {}
     virtual void fn_80005E4C();
-    virtual bool fn_8000697C();
+    virtual bool fn_8000697C(unsigned int, unsigned int, unsigned int newState, unsigned int oldState);
     virtual void fn_80005E88(unsigned int, unsigned int, unsigned int newState, unsigned int oldState);
     virtual const char* GetName() { return "DB Loader"; }
 
+    void PrintDatabases();
     void LoadVehicleDB(int pos, const char* file);
+    void ReloadVehicleDB(int pos);
     void FreeVehicles();
     const char* fn_8000B33C(int index);
     VehicleDB* GetVehiclePtr(int pos);
@@ -50,6 +54,7 @@ public:
     CharacterDB* GetCharacterDBPtr(int pos);
     void SetCurrentCharacterDBPosition(int pos);
     bool fn_8000B5C8(int id);
+    int GetCurrentVehicleDBPosition() { return m_currentVehicle; }
 
     void* m_console;                 // 0x4
     char m_vehicleFiles[4][25];      // 0x8

@@ -38,34 +38,16 @@ game/unk_8000A244.cpp:
 	.ctors      start:0x801FC310 end:0x801FC314
 
 game/DBLoader.cpp:
-	.text       start:0x8000A880 end:0x8000B6D4
-
-game/DBLoader_2.cpp:
-	.text       start:0x8000B6D4 end:0x8000B710
+	.text       start:0x8000A880 end:0x8000B724
 	.ctors      start:0x801FC314 end:0x801FC318
 
 game/DBLoader_3.cpp:
-	.text       start:0x8000B710 end:0x8000C590
-
-game/unk_8000C590.cpp:
-	.text       start:0x8000C590 end:0x8000C5CC
+	.text       start:0x8000B724 end:0x8000C5CC
 	.ctors      start:0x801FC318 end:0x801FC31C
 
 game/SimpleLoad.cpp:
-	.text       start:0x8000C5CC end:0x8000E3B4
-
-game/SimpleLoad_2.cpp:
-	.text       start:0x8000E3B4 end:0x8000E3F0
+	.text       start:0x8000C5CC end:0x8000E4A8
 	.ctors      start:0x801FC31C end:0x801FC320
-
-game/SimpleLoad_3.cpp:
-	.text       start:0x8000E3F0 end:0x8000E3F8
-
-pure3d/tFileFTT.cpp:
-	.text       start:0x8000E3F8 end:0x8000E418
-
-game/SimpleLoad_4.cpp:
-	.text       start:0x8000E418 end:0x8000E4A8
 
 game/VehicleDB.cpp:
 	.text       start:0x8000E4A8 end:0x80010B6C

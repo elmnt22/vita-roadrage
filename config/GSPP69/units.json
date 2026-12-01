@@ -51,64 +51,22 @@
  {
   "path": "game/DBLoader.cpp",
   "start": "8000A880",
-  "end": "8000B6D4",
-  "funcs": 17,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DBLoader_2.cpp",
-  "start": "8000B6D4",
-  "end": "8000B710",
-  "funcs": 1,
+  "end": "8000B724",
+  "funcs": 18,
   "status": "NonMatching"
  },
  {
   "path": "game/DBLoader_3.cpp",
-  "start": "8000B710",
-  "end": "8000C590",
-  "funcs": 41,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8000C590.cpp",
-  "start": "8000C590",
+  "start": "8000B724",
   "end": "8000C5CC",
-  "funcs": 1,
+  "funcs": 42,
   "status": "NonMatching"
  },
  {
   "path": "game/SimpleLoad.cpp",
   "start": "8000C5CC",
-  "end": "8000E3B4",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SimpleLoad_2.cpp",
-  "start": "8000E3B4",
-  "end": "8000E3F0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SimpleLoad_3.cpp",
-  "start": "8000E3F0",
-  "end": "8000E3F8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tFileFTT.cpp",
-  "start": "8000E3F8",
-  "end": "8000E418",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SimpleLoad_4.cpp",
-  "start": "8000E418",
   "end": "8000E4A8",
-  "funcs": 7,
+  "funcs": 22,
   "status": "NonMatching"
  },
  {
