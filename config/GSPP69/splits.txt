@@ -130,40 +130,22 @@ game/CGuiOverlayCollisionCounter.cpp:
 	.text       start:0x800239FC end:0x80024204
 
 game/CGuiOverlayCtfDestination.cpp:
-	.text       start:0x80024204 end:0x80024F64
-
-game/CGuiOverlayCtfDestination_2.cpp:
-	.text       start:0x80024F64 end:0x80024FA0
+	.text       start:0x80024204 end:0x80024FFC
 	.ctors      start:0x801FC34C end:0x801FC350
-
-game/CGuiOverlayCtfDestination_3.cpp:
-	.text       start:0x80024FA0 end:0x80024FC8
-
-pure3d/tSafeEntityCaster_tSprite_.cpp:
-	.text       start:0x80024FC8 end:0x80024FFC
 
 game/CGuiOverlayCtfGameOver.cpp:
 	.text       start:0x80024FFC end:0x80025618
 
 game/CGuiOverlayDestination.cpp:
-	.text       start:0x80025618 end:0x80026240
-
-game/CGuiOverlayDestination_2.cpp:
-	.text       start:0x80026240 end:0x8002627C
+	.text       start:0x80025618 end:0x800262A4
 	.ctors      start:0x801FC350 end:0x801FC354
 
-game/CGuiOverlayDestination_3.cpp:
-	.text       start:0x8002627C end:0x800262A4
-
 game/CGuiOverlayMissionOver.cpp:
-	.text       start:0x800262A4 end:0x8002735C
-
-game/CGuiOverlayMissionOver_2.cpp:
-	.text       start:0x8002735C end:0x80027398
+	.text       start:0x800262A4 end:0x8002740C
 	.ctors      start:0x801FC354 end:0x801FC358
 
 game/CGuiOverlayOnePlayerCountdown.cpp:
-	.text       start:0x80027398 end:0x80027A98
+	.text       start:0x8002740C end:0x80027A98
 
 game/CGuiOverlayOnePlayerGameOver.cpp:
 	.text       start:0x80027A98 end:0x80027FF8

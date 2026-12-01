@@ -233,29 +233,8 @@
  {
   "path": "game/CGuiOverlayCtfDestination.cpp",
   "start": "80024204",
-  "end": "80024F64",
-  "funcs": 11,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiOverlayCtfDestination_2.cpp",
-  "start": "80024F64",
-  "end": "80024FA0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiOverlayCtfDestination_3.cpp",
-  "start": "80024FA0",
-  "end": "80024FC8",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tSprite_.cpp",
-  "start": "80024FC8",
   "end": "80024FFC",
-  "funcs": 1,
+  "funcs": 18,
   "status": "NonMatching"
  },
  {
@@ -268,41 +247,20 @@
  {
   "path": "game/CGuiOverlayDestination.cpp",
   "start": "80025618",
-  "end": "80026240",
-  "funcs": 11,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiOverlayDestination_2.cpp",
-  "start": "80026240",
-  "end": "8002627C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiOverlayDestination_3.cpp",
-  "start": "8002627C",
   "end": "800262A4",
-  "funcs": 5,
+  "funcs": 17,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiOverlayMissionOver.cpp",
   "start": "800262A4",
-  "end": "8002735C",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CGuiOverlayMissionOver_2.cpp",
-  "start": "8002735C",
-  "end": "80027398",
-  "funcs": 1,
+  "end": "8002740C",
+  "funcs": 9,
   "status": "NonMatching"
  },
  {
   "path": "game/CGuiOverlayOnePlayerCountdown.cpp",
-  "start": "80027398",
+  "start": "8002740C",
   "end": "80027A98",
   "funcs": 10,
   "status": "NonMatching"

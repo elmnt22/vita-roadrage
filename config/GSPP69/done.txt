@@ -38,3 +38,9 @@ game/CGuiOverlayTripBonus.cpp
 game/CGuiOverlayTripStyle.cpp
 game/CGuiOverlayTripTimer.cpp
 game/CGuiPauseMenu.cpp
+game/CGuiOverlayCtfDestination.cpp
+game/CGuiOverlayCtfGameOver.cpp
+game/CGuiOverlayDestination.cpp
+game/CGuiOverlayMissionOver.cpp
+game/CGuiOverlayOnePlayerCountdown.cpp
+game/CGuiOverlayOnePlayerGameOver.cpp
