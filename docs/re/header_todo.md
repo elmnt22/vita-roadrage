@@ -74,3 +74,7 @@ cleanup pass, re-running match.py on every unit that includes the header.
   differently in CGuiSaveLoad.h and CGuiScreenLoad.h - consolidate.
 - src/game/CNis.cpp holds TWO TUs: CGuiWindow (0x8004BFA8-0x8004C6C4, .data 0x8020B348-0x8020B3B0, no
   __sinit) and CNis (0x8004C6C4-0x8004CD18). Split into game/CGuiWindow.cpp before linking from source.
+- src/game/DrawTraffic.cpp holds TWO TUs: DrawPassenger (0x80052A8C-0x80053090, __sinit 0x80052FCC,
+  weak MSL sqrtf) and DrawTraffic (0x80053090-0x800538F0, __sinit 0x80053858 not reproduced). Split.
+- DrawTrigger TU ends with 3 weak TriggerLocator inlines (0x800545F8/600/604); reproduce once
+  TriggerLocator is decompiled. cGridCell range is probably the start of the cGridLoader TU.

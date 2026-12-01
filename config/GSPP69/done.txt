@@ -75,3 +75,7 @@ game/unk_8004B7BC.cpp
 game/CNis.cpp
 game/CNisPlayer.cpp
 game/CNisManager.cpp
+game/DrawTraffic.cpp
+game/DrawTrigger.cpp
+game/GeoSorter.cpp
+game/cGridCell.cpp

@@ -339,28 +339,19 @@ pure3d/tSafeEntityCaster_tTypeFace_.cpp:
 	.text       start:0x800527D0 end:0x80052A8C
 
 game/DrawTraffic.cpp:
-	.text       start:0x80052A8C end:0x80053894
+	.text       start:0x80052A8C end:0x800538F0
 	.ctors      start:0x801FC3E4 end:0x801FC3EC
 
-game/DrawTraffic_2.cpp:
-	.text       start:0x80053894 end:0x800538F0
-
 game/DrawTrigger.cpp:
-	.text       start:0x800538F0 end:0x800545F8
+	.text       start:0x800538F0 end:0x8005460C
 	.ctors      start:0x801FC3EC end:0x801FC3F0
 
 game/GeoSorter.cpp:
-	.text       start:0x800545F8 end:0x800546B8
-
-game/unk_800546B8.cpp:
-	.text       start:0x800546B8 end:0x800546F4
+	.text       start:0x8005460C end:0x8005479C
 	.ctors      start:0x801FC3F0 end:0x801FC3F4
 
 game/cGridCell.cpp:
-	.text       start:0x800546F4 end:0x80054870
-
-game/CellObject.cpp:
-	.text       start:0x80054870 end:0x80054B5C
+	.text       start:0x8005479C end:0x80054B5C
 
 game/cGridLoader.cpp:
 	.text       start:0x80054B5C end:0x80059A68
