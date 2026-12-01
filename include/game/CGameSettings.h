@@ -43,6 +43,14 @@ struct GameSettingsSave {
     int m_unk100[2];          // 0x100
 };
 
+struct CGameSettingsPlayer {
+    int m_unk0; // 0x0
+};
+
+struct CGameSettingsChar {
+    bool m_unlocked; // 0x0
+};
+
 // size 0x2FC; the global instance is lbl_80269DA4.
 class CGameSettings : public GlobalSoundCallback {
 public:
@@ -91,6 +99,13 @@ public:
     void fn_80018A74();
     virtual void fn_slot0();
 
+    bool TestFlag(unsigned int flag) {
+        if (m_flags & flag) {
+            return true;
+        }
+        return false;
+    }
+
     void ClearFlags() {
         m_flags = 0;
         for (int i = 0; i < sizeof(m_flagValues) / sizeof(m_flagValues[0]); i++) {
@@ -119,11 +134,11 @@ public:
     int m_unkD4;              // 0xD4
     int m_volume[3];          // 0xD8
     unsigned char m_unkE4;    // 0xE4
-    int m_unkE8[2];           // 0xE8
+    CGameSettingsPlayer m_players[2]; // 0xE8
     int m_unkF0[12];          // 0xF0
     int m_unk120[2];          // 0x120
     char m_name[4];           // 0x128
-    bool m_unlocked[17];      // 0x12C
+    CGameSettingsChar m_chars[17]; // 0x12C
     int m_unk140;             // 0x140
     MemCardInfo m_memCard;    // 0x144
     LevelSound* m_sound;      // 0x264

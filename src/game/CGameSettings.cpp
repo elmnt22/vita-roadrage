@@ -8,9 +8,9 @@
 // TODO(header): MSL C library
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" unsigned long strlen(const char* s);
-extern "C" char* fn_80100EB8(char* dst, const char* src);  // strcpy
+extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* fn_80100E48(char* dst, const char* src);  // strcat
-extern "C" int fn_800FDD18(char* dst, const char* fmt, ...); // sprintf
+extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" void fn_80101ED4(void* t);                       // time
 struct tm {
     int tm_sec;   // 0x0
@@ -64,12 +64,6 @@ static const unsigned int lbl_801FC678[8] = {
     0x1, 0x4, 0x20, 0x40, 0x800, 0x1000, 0x2000, 0x4000,
 };
 
-static inline void ToTm(tm* out, const OSCalendarTime* ct) {
-    out->tm_mon = ct->mon;
-    out->tm_mday = ct->mday;
-    out->tm_wday = ct->wday;
-}
-
 // 0x8001757C
 CGameSettings::CGameSettings() {}
 
@@ -87,30 +81,30 @@ void CGameSettings::fn_80017634(bool keep) {
         m_unk10 = 26;
         m_unk14 = 26;
         m_unk18 = 0;
-        fn_80100EB8(m_hsNames[0], "KUL");
+        strcpy(m_hsNames[0], "KUL");
         m_hsScores[0] = 10000;
-        fn_80100EB8(m_hsNames[1], "DAR");
+        strcpy(m_hsNames[1], "DAR");
         m_hsScores[1] = 9000;
-        fn_80100EB8(m_hsNames[2], "TBJ");
+        strcpy(m_hsNames[2], "TBJ");
         m_hsScores[2] = 8000;
-        fn_80100EB8(m_hsNames[3], "PRD");
+        strcpy(m_hsNames[3], "PRD");
         m_hsScores[3] = 7000;
-        fn_80100EB8(m_hsNames[4], "DJE");
+        strcpy(m_hsNames[4], "DJE");
         m_hsScores[4] = 6500;
-        fn_80100EB8(m_hsNames[5], "JVC");
+        strcpy(m_hsNames[5], "JVC");
         m_hsScores[5] = 6000;
-        fn_80100EB8(m_hsNames[6], "DCL");
+        strcpy(m_hsNames[6], "DCL");
         m_hsScores[6] = 5500;
-        fn_80100EB8(m_hsNames[7], "RND");
+        strcpy(m_hsNames[7], "RND");
         m_hsScores[7] = 5000;
-        fn_80100EB8(m_hsNames[8], "DME");
+        strcpy(m_hsNames[8], "DME");
         m_hsScores[8] = 4500;
-        fn_80100EB8(m_hsNames[9], "EJH");
+        strcpy(m_hsNames[9], "EJH");
         m_hsScores[9] = 4000;
         m_unkD0 = 0;
         m_unkD4 = 0;
-        m_unkE8[0] = 0;
-        m_unkE8[1] = 0;
+        m_players[0].m_unk0 = 0;
+        m_players[1].m_unk0 = 0;
         for (i = 0; i < 12; i++) {
             m_unkF0[i] = 0;
         }
@@ -130,8 +124,8 @@ void CGameSettings::fn_80017634(bool keep) {
     m_name[1] = 0;
     m_name[2] = 0;
     m_name[3] = 0;
-    memset(m_unlocked, 0, 17);
-    memset(m_unlocked, 1, 5);
+    memset(m_chars, 0, 17);
+    memset(m_chars, 1, 5);
     m_unk140 = 1;
     m_unkCC = 0;
     m_thresholds[0] = 1000;
@@ -304,7 +298,7 @@ void CGameSettings::fn_80017EEC() {
 // 0x80017F80
 void CGameSettings::fn_80017F80(char names[][4], int* scores) {
     for (int i = 0; i < 10; i++) {
-        fn_80100EB8(names[i], m_hsNames[i]);
+        strcpy(names[i], m_hsNames[i]);
         scores[i] = m_hsScores[i];
     }
 }
@@ -312,7 +306,7 @@ void CGameSettings::fn_80017F80(char names[][4], int* scores) {
 // 0x80017FFC
 void CGameSettings::fn_80017FFC(char names[][4], int* scores) {
     for (int i = 0; i < 10; i++) {
-        fn_80100EB8(m_hsNames[i], names[i]);
+        strcpy(m_hsNames[i], names[i]);
         m_hsScores[i] = scores[i];
     }
 }
@@ -320,7 +314,7 @@ void CGameSettings::fn_80017FFC(char names[][4], int* scores) {
 // 0x80018078
 bool CGameSettings::IsUnlocked(int index) {
     if (index < 17) {
-        return m_unlocked[index];
+        return m_chars[index].m_unlocked;
     }
     return GetHoliday() != 26;
 }
@@ -328,7 +322,7 @@ bool CGameSettings::IsUnlocked(int index) {
 // 0x800180B8
 void CGameSettings::SetUnlocked(int index, bool unlocked) {
     if (index < 17) {
-        m_unlocked[index] = unlocked;
+        m_chars[index].m_unlocked = unlocked;
     }
 }
 
@@ -336,20 +330,24 @@ void CGameSettings::SetUnlocked(int index, bool unlocked) {
 int CGameSettings::GetHoliday() {
     int t;
     fn_80101ED4(&t);
+    tm lt;
     OSCalendarTime ct;
     fn_800D24D4(OSGetTime(), &ct);
-    tm now;
-    ToTm(&now, &ct);
-    if (now.tm_mon == 9 && now.tm_mday == 31) {
+    lt.tm_mon = ct.mon;
+    lt.tm_mday = ct.mday;
+    lt.tm_wday = ct.wday;
+    tm& now = lt;
+    int month = now.tm_mon;
+    if (month == 9 && now.tm_mday == 31) {
         return 17;
     }
-    if (now.tm_mon == 10 && now.tm_wday == 4 && now.tm_mday >= 22 && now.tm_mday <= 28) {
+    if (month == 10 && now.tm_wday == 4 && now.tm_mday >= 22 && now.tm_mday <= 28) {
         return 18;
     }
-    if (now.tm_mon == 11 && now.tm_mday == 25) {
+    if (month == 11 && now.tm_mday == 25) {
         return 19;
     }
-    if (now.tm_mon == 0 && now.tm_mday == 1) {
+    if (month == 0 && now.tm_mday == 1) {
         return 20;
     }
     return 26;
@@ -426,19 +424,19 @@ void CGameSettings::fn_80018340(unsigned char v) {
 
 // 0x80018370
 int CGameSettings::fn_80018370(int index) {
-    return m_unkE8[index];
+    return m_players[index].m_unk0;
 }
 
 // 0x80018380
 void CGameSettings::fn_80018380(int index, int v) {
-    if (fn_80017A8C(0x10)) {
+    if (TestFlag(0x10)) {
         return;
     }
     switch (v) {
     case 0:
     case 1:
     case 3:
-        m_unkE8[index] = v;
+        m_players[index].m_unk0 = v;
         break;
     }
 }
@@ -500,18 +498,17 @@ void CGameSettings::fn_800184B8() {}
 
 // 0x800184BC
 void CGameSettings::fn_800184BC(GameSettingsSave* save) {
-    int i;
-    CGameSettings& s = lbl_80269DA4;
-    s.m_unk24 = save->m_unk0;
-    fn_80100EB8(s.m_name, save->m_name);
-    for (i = 0; i < 17; i++) {
-        s.SetUnlocked(i, save->m_unlocked[i]);
+    CGameSettings* gs = &lbl_80269DA4;
+    gs->m_unk24 = save->m_unk0;
+    strcpy(gs->m_name, save->m_name);
+    for (int i = 0; i < 17; i++) {
+        gs->SetUnlocked(i, save->m_unlocked[i]);
     }
     lbl_80269DA4.m_unk140 = save->m_unk1C;
     lbl_80269DA4.m_unkC4 = save->m_unk20;
     lbl_80269DA4.m_unkC8 = save->m_unk20;
     lbl_80269DA4.m_unkC = save->m_unk24;
-    for (i = 0; i < 17; i++) {
+    for (int i = 0; i < 17; i++) {
         lbl_80269DA4.m_thresholds[i] = save->m_thresholds[i];
     }
     lbl_80269DA4.fn_80017FFC(save->m_hsNames, save->m_hsScores);
@@ -519,25 +516,26 @@ void CGameSettings::fn_800184BC(GameSettingsSave* save) {
     lbl_80269DA4.SetVolume1(save->m_volume[1]);
     lbl_80269DA4.SetVolume2(save->m_volume[2]);
     lbl_80269DA4.fn_80018340(save->m_unkCC);
-    for (i = 0; i < 12; i++) {
+    for (int i = 0; i < 12; i++) {
         lbl_80269DA4.m_unkF0[i] = save->m_unkD0[i];
     }
-    lbl_80269DA4.fn_80018380(0, save->m_unk100[0]);
-    lbl_80269DA4.fn_80018380(1, save->m_unk100[1]);
+    for (int i = 0; i < 2; i++) {
+        lbl_80269DA4.fn_80018380(i, save->m_unk100[i]);
+    }
 }
 
 // 0x800187CC
 void CGameSettings::fn_800187CC(GameSettingsSave* save) {
-    int i;
-    save->m_unk0 = lbl_80269DA4.m_unk24;
-    fn_80100EB8(save->m_name, lbl_80269DA4.m_name);
-    for (i = 0; i < 17; i++) {
-        save->m_unlocked[i] = lbl_80269DA4.IsUnlocked(i);
+    CGameSettings* gs = &lbl_80269DA4;
+    save->m_unk0 = gs->m_unk24;
+    strcpy(save->m_name, gs->m_name);
+    for (int i = 0; i < 17; i++) {
+        save->m_unlocked[i] = gs->IsUnlocked(i);
     }
     save->m_unk1C = lbl_80269DA4.m_unk140;
     save->m_unk20 = lbl_80269DA4.m_unkC8;
     save->m_unk24 = lbl_80269DA4.m_unkC;
-    for (i = 0; i < 17; i++) {
+    for (int i = 0; i < 17; i++) {
         save->m_thresholds[i] = lbl_80269DA4.m_thresholds[i];
     }
     lbl_80269DA4.fn_80017F80(save->m_hsNames, save->m_hsScores);
@@ -546,11 +544,12 @@ void CGameSettings::fn_800187CC(GameSettingsSave* save) {
     save->m_volume[1] = lbl_80269DA4.GetVolume1();
     save->m_volume[2] = lbl_80269DA4.GetVolume2();
     save->m_unkCC = lbl_80269DA4.fn_80018308();
-    for (i = 0; i < 12; i++) {
+    for (int i = 0; i < 12; i++) {
         save->m_unkD0[i] = lbl_80269DA4.m_unkF0[i];
     }
-    save->m_unk100[0] = lbl_80269DA4.fn_80018370(0);
-    save->m_unk100[1] = lbl_80269DA4.fn_80018370(1);
+    for (int i = 0; i < 2; i++) {
+        save->m_unk100[i] = lbl_80269DA4.fn_80018370(i);
+    }
 }
 
 // 0x80018A70
@@ -574,16 +573,17 @@ int fn_80018A7C() {
 }
 
 // 0x80018AF0
+#pragma dont_inline on
 void fn_80018AF0(int value, char* out, bool dollar, char sep) {
     if (lbl_80269DA4.GetLanguage() == 3) {
         sep = ' ';
     }
-    fn_80100EB8(out, "");
+    strcpy(out, "");
     if (dollar) {
         fn_80100E48(out, "$");
     }
     char buf[256];
-    fn_800FDD18(buf, "%d", value);
+    sprintf(buf, "%d", value);
     int group = strlen(buf) % 3;
     int len = strlen(out);
     for (unsigned int i = 0; i < strlen(buf); i++) {
@@ -598,6 +598,8 @@ void fn_80018AF0(int value, char* out, bool dollar, char sep) {
         }
     }
 }
+
+#pragma dont_inline reset
 
 // 0x80018C18
 int fn_80018C18() {

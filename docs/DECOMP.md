@@ -89,7 +89,13 @@ Python scripts, not shell arguments, to edit comment lines.)
    `config/GSPP69/symbols.txt` / `config/GSPP69/names.txt`), include or declare it with that
    exact name/signature. Otherwise declare it as `extern "C"` with its `fn_` name, e.g.
    `extern "C" void fn_80009124(void*);`, which keeps the relocation name identical to the
-   target. Never invent a mangled name for another unit's function.
+   target. Never invent a mangled name for another unit's function, with one exception:
+   when the callee's identity is certain (a constructor/destructor that stores an RTTI-named
+   class's vtable, a vtable slot of a known class), you may declare it with its real C++
+   name and add `// @rename 0xADDR <mangled>` for it in your file; the coordinator's sync then
+   names it globally. `__sinit_<file>_cpp` is non-weak and needs its own `// 0xADDR`.
+   Score: `code_ok` counts functions whose code is identical ignoring reference names; that
+   is the bar for a finished unit until all names exist.
 5. **Headers**: a class's declaration lives in `include/<area>/<Class>.h`, owned by the unit
    that implements the class (its majority class). If you need another class's layout and
    its header does not exist yet, declare only what you need in your `.cpp` inside a block
