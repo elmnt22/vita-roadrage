@@ -4,6 +4,8 @@ Your assignment is the units listed below (ranges in `config/GSPP69/units.json`,
 
 Ownership: you own only the source files of your units, plus `include/<area>/<Class>.h` for the classes your units implement. Other workers are running concurrently on other units. Do not edit headers you don't own (declare what you need in a `// TODO(header): <Class>` block in your .cpp; if the header exists, prefer including it). Do NOT edit `config/`, `configure.py`, `build.ninja`, `tools/`, `docs/`, or run `ninja` or `git`. Never put game data (asset contents, text tables) in the repo.
 
+Shared code you must reuse rather than re-declare: the MSL C++ library is reconstructed in `include/msl/` (read `include/msl/README.txt`; use `#include "msl/vector"` etc., never a private std stand-in). Read the "Codegen lessons" section of docs/DECOMP.md before starting. Before writing a `TODO(header)` block, grep `include/` for an existing declaration of that class and include it if it fits.
+
 Loop: `python tools/match.py game/<unit>.cpp` (add `-v <fn>` for a diff), and iterate. Aim for 100% on every function, or 100% "ignoring reloc names" when the only difference is a callee or data label in another unit that has no name yet. If a function resists after several distinct attempts, leave the best version marked `// NONMATCHING: <reason>`. Work through all your units; don't stop after the first.
 
 Final report, concise: the `SUMMARY` line for each unit, NONMATCHING functions with reasons, real TU boundaries you found, notable compiler/codegen discoveries, and any friction with the tools or handbook.
