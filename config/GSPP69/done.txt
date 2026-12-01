@@ -133,3 +133,5 @@ game/tMoveableObject.cpp
 game/Passenger_2.cpp
 game/BurnsAi.cpp
 game/AvoidObstacles.cpp
+game/Pedestrian.cpp
+game/PedestrianManager_3.cpp

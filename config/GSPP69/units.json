@@ -968,22 +968,15 @@
  {
   "path": "game/Pedestrian.cpp",
   "start": "8008696C",
-  "end": "80087A28",
-  "funcs": 11,
+  "end": "80087A54",
+  "funcs": 14,
   "status": "NonMatching"
  },
  {
   "path": "game/PedestrianManager_3.cpp",
-  "start": "80087A28",
-  "end": "80088B10",
-  "funcs": 13,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PedestrianManager_4.cpp",
-  "start": "80088B10",
+  "start": "80087A54",
   "end": "80088B54",
-  "funcs": 5,
+  "funcs": 15,
   "status": "NonMatching"
  },
  {
