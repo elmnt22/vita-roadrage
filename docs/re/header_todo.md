@@ -72,3 +72,5 @@ cleanup pass, re-running match.py on every unit that includes the header.
   (CGuiSaveLoad.h, 0x120); CMemoryCardSlotInfo (Load/Save) == CMemoryCardInfo (CGuiSaveLoad.h, 0x110,
   has user ctors -> memberwise copy in list insert). CGuiSaveLoad/CGuiSaveLoadCallback are declared
   differently in CGuiSaveLoad.h and CGuiScreenLoad.h - consolidate.
+- src/game/CNis.cpp holds TWO TUs: CGuiWindow (0x8004BFA8-0x8004C6C4, .data 0x8020B348-0x8020B3B0, no
+  __sinit) and CNis (0x8004C6C4-0x8004CD18). Split into game/CGuiWindow.cpp before linking from source.

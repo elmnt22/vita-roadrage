@@ -284,31 +284,16 @@ game/CMappable_2.cpp:
 	.text       start:0x8004B7F8 end:0x8004BFA8
 
 game/CNis.cpp:
-	.text       start:0x8004BFA8 end:0x8004CD00
+	.text       start:0x8004BFA8 end:0x8004CD18
 	.ctors      start:0x801FC3C8 end:0x801FC3CC
 
-game/CNis_2.cpp:
-	.text       start:0x8004CD00 end:0x8004CD10
-
-pure3d/tEventOrigin.cpp:
-	.text       start:0x8004CD10 end:0x8004CD18
-
 game/CNisPlayer.cpp:
-	.text       start:0x8004CD18 end:0x8004D890
+	.text       start:0x8004CD18 end:0x8004D8E0
 	.ctors      start:0x801FC3CC end:0x801FC3D0
 
-game/CNisPlayer_2.cpp:
-	.text       start:0x8004D890 end:0x8004D8E0
-
 game/CNisManager.cpp:
-	.text       start:0x8004D8E0 end:0x8004E3F4
+	.text       start:0x8004D8E0 end:0x8004E470
 	.ctors      start:0x801FC3D0 end:0x801FC3D4
-
-game/CNisManager_2.cpp:
-	.text       start:0x8004E3F4 end:0x8004E408
-
-pure3d/tSafeEntityCaster_tCameraAnimationController_.cpp:
-	.text       start:0x8004E408 end:0x8004E470
 
 game/FMVPlayer.cpp:
 	.text       start:0x8004E470 end:0x8004ED10

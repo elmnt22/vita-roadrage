@@ -520,57 +520,22 @@
  {
   "path": "game/CNis.cpp",
   "start": "8004BFA8",
-  "end": "8004CD00",
-  "funcs": 17,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CNis_2.cpp",
-  "start": "8004CD00",
-  "end": "8004CD10",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tEventOrigin.cpp",
-  "start": "8004CD10",
   "end": "8004CD18",
-  "funcs": 1,
+  "funcs": 19,
   "status": "NonMatching"
  },
  {
   "path": "game/CNisPlayer.cpp",
   "start": "8004CD18",
-  "end": "8004D890",
-  "funcs": 21,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CNisPlayer_2.cpp",
-  "start": "8004D890",
   "end": "8004D8E0",
-  "funcs": 10,
+  "funcs": 31,
   "status": "NonMatching"
  },
  {
   "path": "game/CNisManager.cpp",
   "start": "8004D8E0",
-  "end": "8004E3F4",
-  "funcs": 18,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CNisManager_2.cpp",
-  "start": "8004E3F4",
-  "end": "8004E408",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tCameraAnimationController_.cpp",
-  "start": "8004E408",
   "end": "8004E470",
-  "funcs": 2,
+  "funcs": 22,
   "status": "NonMatching"
  },
  {
