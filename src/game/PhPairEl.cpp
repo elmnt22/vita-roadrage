@@ -9,44 +9,7 @@
 #include "game/PhContact.h"
 #include "game/PhPairEl.h"
 
-// TODO(header): PhObj (pure3d physics object; only what this TU uses)
-class PhObj {
-public:
-    virtual ~PhObj();                                 // 0x08
-    virtual void vf0C();
-    virtual void vf10();
-    virtual rmt::Vector* GetCentre() { return &m_position; } // 0x14
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual short GetType();                          // 0x30 (2: static)
-    virtual float GetMass() { return 0.0f; }          // 0x34
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual bool CanCollide(PhObj* other) { return true; } // 0x54
-    virtual void vf58();
-    virtual PhObj* GetParent();                       // 0x5C
-
-    unsigned char m_pad4[0x28];
-    rmt::Vector m_position; // 0x2C
-    short m_flags;          // 0x38
-    unsigned char m_pad3A[0x1A];
-    bool m_touched;         // 0x54
-};
-class PhBasicObj : public PhObj {};
-// end TODO(header)
-
-// TODO(header): VoidPList::RemoveAt (game/VoidPList.cpp)
-extern "C" void fn_8013FAD0(VoidPList* list, int index);
-// end TODO(header)
+#include "game/PhBasicObj.h"
 
 // @rename 0x8013BE24 __ct__8PhSymMatFv
 // @rename 0x8013F83C __ct__9VoidPListFi
@@ -67,7 +30,6 @@ PhContact::PhContact(PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1, rmt::Vec
 }
 
 // 0x8012257C
-// NONMATCHING: frame is 0x48 in the target, 0x30 here; code identical.
 void PhContact::Set(PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1, rmt::Vector* point1,
                     rmt::Vector* normal, float depth) {
     m_el0 = el0;
@@ -85,9 +47,9 @@ void PhContact::Set(PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1, rmt::Vect
     m_active = false;
     m_unk19 = true;
     m_valid = false;
-    m_obj0 = m_el0->m_owner;
+    m_obj0 = m_el0->GetOwner();
     AddBody(m_obj0, &m_point0);
-    m_obj1 = !m_el1 ? 0 : m_el1->m_owner;
+    m_obj1 = !m_el1 ? 0 : m_el1->GetOwner();
     AddBody(m_obj1, &m_point1);
     if (m_obj0) {
         m_valid = m_obj0->CanCollide(m_obj1);
@@ -99,19 +61,19 @@ void PhContact::Set(PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1, rmt::Vect
         }
     }
 }
-// @rename 0x801226FC CanCollide__5PhObjFP5PhObj
+// @rename 0x801226FC CanCollide__10PhBasicObjFP10PhBasicObj
 
 // 0x80122704
-void PhContact::AddBody(PhObj* obj, rmt::Vector* point) {
+void PhContact::AddBody(PhBasicObj* obj, rmt::Vector* point) {
     if (obj) {
-        obj->m_touched = true;
-        if (obj->GetMass() > 0.0f) {
+        obj->m_unk54 = true;
+        if (obj->GetInvMass() > 0.0f) {
             m_active = true;
             rmt::Vector* centre = obj->GetCentre();
             point->x -= centre->x;
             point->y -= centre->y;
             point->z -= centre->z;
-            if ((obj->m_flags & 0x50) || (obj->m_flags & 0x208)) {
+            if ((obj->m_class & 0x50) || (obj->m_class & 0x208)) {
                 m_unk24 = false;
             }
             if (obj->GetType() == 0) {
@@ -120,12 +82,12 @@ void PhContact::AddBody(PhObj* obj, rmt::Vector* point) {
         }
     }
 }
-// @rename 0x80122800 GetCentre__5PhObjFv
-// @rename 0x80122808 GetMass__5PhObjFv
+// @rename 0x80122800 GetCentre__10PhBasicObjFv
+// @rename 0x80122808 GetInvMass__10PhBasicObjFv
 
 // 0x80122810
 rmt::Vector PhContact::GetPoint0() {
-    if (m_obj0 && m_obj0->GetMass() > 0.0f) {
+    if (m_obj0 && m_obj0->GetInvMass() > 0.0f) {
         rmt::Vector r = *m_obj0->GetCentre();
         r.x += m_point0.x;
         r.y += m_point0.y;
@@ -137,7 +99,7 @@ rmt::Vector PhContact::GetPoint0() {
 
 // 0x801228D0
 rmt::Vector PhContact::GetPoint1() {
-    if (m_obj1 && m_obj1->GetMass() > 0.0f) {
+    if (m_obj1 && m_obj1->GetInvMass() > 0.0f) {
         rmt::Vector r = *m_obj1->GetCentre();
         r.x += m_point1.x;
         r.y += m_point1.y;
@@ -164,7 +126,7 @@ void PhPairEl::Set(PhCollEl* a, PhCollEl* b) {
     }
 }
 
-static inline bool IsStatic(PhObj* obj) {
+static inline bool IsStatic(PhBasicObj* obj) {
     if (!obj) {
         return true;
     }
@@ -175,12 +137,11 @@ static inline bool IsStatic(PhObj* obj) {
 }
 
 // 0x80122A60
-// NONMATCHING: frame is 0x28 in the target, 0x18 here; code identical.
 bool PhPairEl::BothStatic() {
     if (s_skipStatic) {
-        bool r = IsStatic(m_a->m_owner);
+        bool r = IsStatic(m_a->GetOwner());
         if (r) {
-            r = IsStatic(m_b->m_owner);
+            r = IsStatic(m_b->GetOwner());
         }
         return r;
     }
@@ -196,8 +157,8 @@ PhPairEl* PhPairEl::Create(PhCollEl* a, PhCollEl* b) {
     PhPairEl* pair;
     if (s_pool->GetNum() > 0) {
         int last = s_pool->GetNum() - 1;
-        pair = (PhPairEl*)s_pool->Get(last);
-        fn_8013FAD0(s_pool, last);
+        pair = s_pool->GetPair(last);
+        s_pool->RemoveAt(last);
         pair->Set(a, b);
     } else {
         pair = new PhPairEl(a, b);

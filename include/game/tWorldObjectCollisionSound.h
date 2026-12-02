@@ -5,23 +5,7 @@
 // Real TU: src/pure3d/tWorldObjectPrimaryCollisionSound.cpp, .text 0x8006F614-0x80070364.
 #include "radmath/radmath.hpp"
 
-// TODO(header): tRefCounted / tEntity (pure3d)
-class tRefCounted {
-public:
-    virtual ~tRefCounted();
-    void AddRef() { m_refCount++; }
-    int m_refCount; // 0x4
-};
-extern "C" void fn_8015A4C0(tRefCounted* object); // tRefCounted::Release
-
-class tEntity : public tRefCounted {
-public:
-    tEntity();
-    virtual ~tEntity();
-    unsigned int m_uid[2]; // 0x8 (tUID)
-};
-extern "C" void fn_80146EEC(tEntity* entity, const char* name); // tEntity::SetName
-// end TODO(header)
+#include "pure3d/tEntity.h"
 
 #include "game/GlobalSound.h" // IRefCount, radSoundVector
 

@@ -10,80 +10,12 @@
 
 #include "scrooby/FeAllocatesMemory.h"
 #include "scrooby/Project.h"
+#include "scrooby/FeStringBuffer.h"
+#include "scrooby/AsyncFileLoader.h"
 
-// TODO(header): Scrooby string class (out of line in the provisional unit game/AsyncFileLoader.cpp,
-// 0x8011C720..; buffer, length, capacity, grow size 0x10). Name unknown; not the 8-byte FeStringBuffer of
-// scrooby/FeString.h (0x8011D2F0..). Same guard and stand-in name as scrooby/FeScreen.h, plus the
-// members this TU needs (include this header first).
-#ifndef TODO_HEADER_FESTRINGBUFFER
-#define TODO_HEADER_FESTRINGBUFFER
-extern "C" int fn_8011D7F8(const char* a, const char* b); // string compare (0 = equal)
-class FeStringBuffer;
-extern "C" void fn_8011C720(FeStringBuffer* s); // FeStringBuffer()
-
-class FeStringBuffer {
-public:
-    FeStringBuffer() { fn_8011C720(this); }
-    FeStringBuffer(const char* str);                     // 0x8011C7CC
-    FeStringBuffer(const FeStringBuffer& other);         // 0x8011C850
-    ~FeStringBuffer();                                   // 0x8011C780
-    void operator=(const FeStringBuffer& other);         // 0x8011C8B4
-    void operator=(const char* str);                     // 0x8011C92C
-    void operator+=(const FeStringBuffer& other);        // 0x8011CA2C
-    void Append(const char* str);                        // 0x8011CADC
-    bool operator==(const FeStringBuffer& other) const;  // 0x8011CC54
-    bool operator==(const char* str) const;              // 0x8011CCA0
-    char* At(int index) const;                           // 0x8011CD2C
-    int Length() const;                                  // 0x8011CD38
-    char* GetBuffer();                                   // 0x8011CDC8
-    const char* c_str() const;                           // 0x8011CDD0
-    FeStringBuffer SubString(int start, int length) const; // 0x8011CDD8
-    void Replace(const FeStringBuffer& from, const FeStringBuffer& to); // 0x8011D0F4
-    void ToUpper();                                      // 0x8011D298 (guessed)
-
-    char* m_buffer;  // 0x0
-    int m_length;    // 0x4
-    int m_capacity;  // 0x8
-    int m_grow;      // 0xC
-};
-#endif
-// end TODO(header)
-
-// TODO(header): radcore IRefCount
-#ifndef TODO_HEADER_IREFCOUNT_FERM
-#define TODO_HEADER_IREFCOUNT_FERM
-class IRefCount {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-};
-#endif
-// end TODO(header)
-
-// TODO(header): AsyncFileLoader / AsyncFileLoaderCallback (provisional unit game/AsyncFileLoader.cpp;
-// same stand-in as scrooby/FeProjectLoader.h). The callback gets the file size and the buffer,
-// which it owns.
-#ifndef TODO_HEADER_ASYNCFILELOADER
-#define TODO_HEADER_ASYNCFILELOADER
-class AsyncFileLoaderCallback {
-public:
-    virtual void OnLoadComplete(int size, char* buffer) = 0;
-};
-class AsyncFileLoader;
-class AsyncFileLoader : public FeAllocatesMemory {
-public:
-    AsyncFileLoader(); // 0x8011D890
-    virtual void AddRef();  // +0x08 (IRefCount)
-    virtual void Release(); // +0x0C
-    void Load(const char* filename, AsyncFileLoaderCallback* callback, int arg3 = 0,
-              int arg4 = 0); // 0x8011D948
-
-    unsigned char m_unk4[0x1C];
-};
-#endif
-extern "C" void fn_8011DBC4(AsyncFileLoader* loader); // service pending reads
-// end TODO(header)
-
+// 0x8011DBC4 AsyncFileLoader::LoadCementLibrary, called by FeResourceManager::Update without a
+// file name (r4 is not set); kept as a plain call for that reason.
+extern "C" void fn_8011DBC4(AsyncFileLoader* loader);
 
 // TODO(header): Scrooby::ResourceManager (interface, vtable 0x8024B2F8: three pure slots, no dtor)
 namespace Scrooby {

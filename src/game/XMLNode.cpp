@@ -1,18 +1,12 @@
-// UNIT-NOTE: the real TU is Scrooby's XML parser, .text 0x8011DF58-0x8011EC3C, .data
-// 0x8024B680-0x8024B710 (RTTI names and the vtables of XMLParser, XMLNode and the two rVectors),
-// .sdata 0x802A4D50-0x802A4D90 ("", "Root" and RTTI). It covers the end of the provisional unit
-// game/AsyncFileLoader.cpp (0x8011DF58-0x8011E240), game/rVector_XMLNode___.cpp,
-// game/rVector_XMLAttribute___.cpp, this unit and the start of game/Console_tFunction.cpp
-// (0x8011E55C-0x8011EC3C); those units include this file. XMLTree (0x8011EC3C-0x8011F438) is a
-// TU of its own (it re-pools "" at 0x802A4D90), kept in game/Console_tFunction.cpp.
+// The Scrooby XML parser TU: .text 0x8011DF58-0x8011EC3C, .data 0x8024B680-0x8024B710 (RTTI
+// names and the vtables of XMLParser, XMLNode and the two rVectors), .sdata 0x802A4D50-0x802A4D90
+// ("", "Root" and RTTI). XMLTree (0x8011EC3C-0x8011F438) is a TU of its own (game/XMLTree.cpp;
+// it re-pools "" at 0x802A4D90).
 // Built optimised for size like the scrooby/ TUs.
-#ifndef XMLNODE_CPP_INCLUDED
-#define XMLNODE_CPP_INCLUDED
 #pragma optimize_for_size on
 
-// FeAllocatesMemory::operator new(size_t, int) (0x8011DEE0) is a real out-of-line function here
-// (the null check after `new` uses its result register directly).
-#define FEALLOCATESMEMORY_OUT_OF_LINE_NEW
+// @rename 0x8011DEE0 __nw__17FeAllocatesMemoryFUli
+
 #include "scrooby/XMLTree.h"
 
 // TODO(header): MSL C
@@ -23,8 +17,7 @@ extern "C" int atoi(const char* s);
 
 extern "C" int lbl_802A4D48; // Scrooby heap for the XML nodes (game/AsyncFileLoader.cpp)
 
-// Every function of this TU is paired by @rename (it is included by several units, in
-// different places).
+// Weak functions:
 // @rename 0x8011DF9C GetSize__24rVector<P12XMLAttribute>Fv
 // @rename 0x8011DFA4 Insert__24rVector<P12XMLAttribute>FRCP12XMLAttributei
 // @rename 0x8011E094 __vc__24rVector<P12XMLAttribute>Fi
@@ -37,7 +30,7 @@ extern "C" int lbl_802A4D48; // Scrooby heap for the XML nodes (game/AsyncFileLo
 // @rename 0x8011E2A8 __dt__24rVector<P12XMLAttribute>Fv
 // @rename 0x8011E8E0 __ct__12XMLAttributeFv
 
-// The XMLTree TU (below) calls these out of line.
+// The XMLTree TU (game/XMLTree.cpp) calls these out of line.
 #pragma auto_inline off
 
 // @rename 0x8011DF58 GetName__12XMLAttributeFv
@@ -58,6 +51,14 @@ int rVector<T>::GetSize() {
 template <class T>
 T rVector<T>::operator[](int index) {
     return m_data[index];
+}
+
+// The XMLTree TU (game/XMLTree.cpp) calls these out of line; their copies are instantiated here
+// by a function the linker dead-stripped (stand-in below; the original is unknown).
+// @stripped
+void XMLNode_UseVectors(rVector<XMLAttribute*>& attributes, rVector<XMLNode*>& children) {
+    attributes[attributes.GetSize()];
+    children[children.GetSize()];
 }
 
 // ~XMLNode reads the vectors through inline accessors.
@@ -240,181 +241,3 @@ XMLNode* XMLParser::CreateNode(FeStringBuffer& tag) {
     }
     return node;
 }
-
-// ---------------------------------------------------------------------------------------------
-// XMLTree TU: .text 0x8011EC3C-0x8011F438, .data 0x8024B708-0x8024B738, .sdata 0x802A4D90-0x802A4DB8.
-// Its users (FeTextStyle and the other scrooby TUs) call it out of line.
-#pragma auto_inline off
-
-// @rename 0x8011EC3C __ct__7XMLTreeFv
-XMLTree::XMLTree() {
-    m_root = 0;
-    m_current = m_root;
-    m_child = m_current;
-}
-
-// @rename 0x8011EC94 __ct__7XMLTreeFP7XMLNode
-XMLTree::XMLTree(XMLNode* node) {
-    m_root = 0;
-    m_current = node;
-    m_child = m_current;
-}
-
-// @rename 0x8011ECEC __dt__7XMLTreeFv
-XMLTree::~XMLTree() {
-    m_current = 0;
-    m_child = 0;
-    if (m_root) {
-        delete m_root;
-    }
-    m_root = 0;
-}
-
-// @rename 0x8011ED80 Parse__7XMLTreeFPciPCc
-bool XMLTree::Parse(char* buffer, int size, const char* root) {
-    if (m_root) {
-        delete m_root;
-    }
-    XMLParser parser;
-    m_root = parser.Parse(buffer, size);
-    m_unk10 = "";
-    return SetRoot(root);
-}
-
-// @rename 0x8011EE20 SetRoot__7XMLTreeFPCc
-bool XMLTree::SetRoot(const char* name) {
-    m_current = 0;
-    if (m_root) {
-        rVector<XMLNode*>* children = m_root->GetChildren();
-        int count = children->GetSize();
-        for (int i = 0; i < count; i++) {
-            if ((*children)[i]->GetName().EqualsNoCase(name)) {
-                m_current = (*children)[i];
-                m_child = m_current;
-                return true;
-            }
-        }
-    }
-    m_current = 0;
-    m_child = m_current;
-    return false;
-}
-
-// @rename 0x8011EEF4 Find__7XMLTreeFPCc
-bool XMLTree::Find(const char* name) {
-    if (m_current == 0) {
-        m_child = 0;
-        return false;
-    }
-    rVector<XMLNode*>* children = m_current->GetChildren();
-    int count = children->GetSize();
-    for (int i = 0; i < count; i++) {
-        if ((*children)[i]->GetName().EqualsNoCase(name)) {
-            m_child = (*children)[i];
-            return true;
-        }
-    }
-    m_child = 0;
-    return false;
-}
-
-// @rename 0x8011EFC0 Select__7XMLTreeFi
-bool XMLTree::Select(int index) {
-    if (m_current == 0) {
-        m_child = 0;
-        return false;
-    }
-    rVector<XMLNode*>* children = m_current->GetChildren();
-    if (index < children->GetSize()) {
-        m_child = (*children)[index];
-        return true;
-    }
-    m_child = 0;
-    return false;
-}
-
-// @rename 0x8011F040 GetName__7XMLTreeFR14FeStringBuffer
-int XMLTree::GetName(FeStringBuffer& name) {
-    name = m_child->GetName();
-    return name.Length();
-}
-
-// @rename 0x8011F094 GetAttribute__7XMLTreeFPCcR14FeStringBuffer
-int XMLTree::GetAttribute(const char* name, FeStringBuffer& value) {
-    if (m_child == 0) {
-        value = "";
-        return 0;
-    }
-    rVector<XMLAttribute*>* attributes = m_child->GetAttributes();
-    if (attributes == 0) {
-        value = "";
-        return 0;
-    }
-    int count = attributes->GetSize();
-    for (int i = 0; i < count; i++) {
-        XMLAttribute* attribute = (*attributes)[i];
-        if (attribute->GetName().EqualsNoCase(name)) {
-            value = attribute->GetValue();
-            return value.Length();
-        }
-    }
-    value = "";
-    return 0;
-}
-
-// @rename 0x8011F1A0 GetAttribute__7XMLTreeFPCcRi
-bool XMLTree::GetAttribute(const char* name, int& value) {
-    FeStringBuffer text;
-    if (GetAttribute(name, text) == 0) {
-        value = 0;
-        return false;
-    }
-    value = atoi(text.c_str());
-    return true;
-}
-
-// @rename 0x8011F22C GetAttribute__7XMLTreeFPCcRb
-bool XMLTree::GetAttribute(const char* name, bool& value) {
-    FeStringBuffer text;
-    if (GetAttribute(name, text) == 0) {
-        return false;
-    }
-    text.ToUpper();
-    if (strcmp(text.c_str(), "TRUE") == 0) {
-        value = true;
-    } else {
-        value = false;
-    }
-    return true;
-}
-
-// @rename 0x8011F2D4 GetChildren__7XMLTreeFPCc
-XMLTree* XMLTree::GetChildren(const char* name) {
-    if (m_current == 0) {
-        return 0;
-    }
-    rVector<XMLNode*>* children = m_current->GetChildren();
-    int count = children->GetSize();
-    for (int i = 0; i < count; i++) {
-        if ((*children)[i]->GetName().EqualsNoCase(name)) {
-            return new (lbl_802A4D48) XMLTree((*children)[i]);
-        }
-    }
-    return 0;
-}
-
-// @rename 0x8011F3AC GetChild__7XMLTreeFi
-XMLTree* XMLTree::GetChild(int index) {
-    if (m_current == 0) {
-        return 0;
-    }
-    rVector<XMLNode*>* children = m_current->GetChildren();
-    if (index < children->GetSize()) {
-        return new (lbl_802A4D48) XMLTree((*children)[index]);
-    }
-    return 0;
-}
-
-#pragma auto_inline reset
-
-#endif

@@ -18,6 +18,7 @@
 #include "game/PhBBox.h"
 #include "game/PhPairEl.h"
 #include "game/PhOneDOFData.h"
+#include "game/PhSTreeObj.h"
 #include "pure3d/tExportInfo.h"
 
 extern "C" unsigned long strlen(const char* s);
@@ -44,16 +45,6 @@ inline PhMessage& PhWarning() { return *fn_8013FE4C(0); }
 extern "C" bool lbl_802A9878;
 // end TODO(header)
 
-// TODO(header): PhSTreeObj (game/PhSTreeObj.cpp): a physics skeleton (size 0x1E0)
-class PhPairElList;
-class PhSTreeObj : public PhRgdBody {
-public:
-    PhSTreeObj(float mass, float radius, PhSubSTreeObj* links, int count); // 0x80139708
-    void SetPairs(PhPairElList* pairs);                                   // 0x8013A364
-    unsigned char m_pad188[0x58];
-};
-// end TODO(header)
-
 // TODO(header): PhComposite (the PhComposite TU in game/PhOneDOFData.cpp)
 class tCompositeDrawable;
 class tInventory;
@@ -68,10 +59,6 @@ public:
     PhSTreeObj* m_tree;             // 0x18
     unsigned char m_pad1C[0x24];
 };
-// end TODO(header)
-
-// TODO(header): PhBasicObj::GetCollEl (inline accessor; adds the frame slot GetCollEl has)
-inline PhCollEl* PhGetCollEl(PhBasicObj* obj) { return obj->m_collEl; }
 // end TODO(header)
 
 // The name a physics object keeps (24 characters).
@@ -387,9 +374,9 @@ PhCollEl* PhLoader::GetCollEl(tChunkFile* file) {
     bool child = file->GetUWord() == 0 ? false : true;
     file->EndChunk();
     if (child) {
-        return PhGetCollEl(&m_links[index])->fn_80128674();
+        return m_links[index].GetCollEl()->fn_80128674();
     }
-    return PhGetCollEl(&m_links[index]);
+    return m_links[index].GetCollEl();
 }
 
 // NONMATCHING: local stack offsets 4 bytes off (frame size matches); code identical otherwise

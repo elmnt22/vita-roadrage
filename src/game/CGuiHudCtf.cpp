@@ -8,6 +8,7 @@
 // Both are kept in this file because the tool compiles one object per unit.
 #include "game/CGameSettings.h"
 #include "game/EventListener.h"
+#include "game/TextBible.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -176,14 +177,7 @@ inline CGuiSequencer::CGuiSequencer(void* owner) {
 
 // end TODO(header)
 
-// TODO(header): text bible (lbl_8027ADAC), CTF manager (lbl_8026A4B8), sound
-struct TextBible;
-extern "C" const char* fn_800C91C0(TextBible* bible, int id);
-struct TextBible {
-    const char* GetString(int id) { return fn_800C91C0(this, id); }
-    unsigned char m_pad[0x100];
-};
-extern "C" TextBible lbl_8027ADAC;
+// TODO(header): CTF manager (lbl_8026A4B8), sound
 struct CtfManagerView {
     unsigned char m_pad0[0x30];
     int m_scores[2];      // 0x30

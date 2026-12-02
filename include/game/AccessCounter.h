@@ -1,5 +1,6 @@
 #ifndef GAME_ACCESSCOUNTER_H
 #define GAME_ACCESSCOUNTER_H
+#define GAME_ACCESSCOUNTER_TODO // the stand-ins in other files
 
 // Intrusive reference count used by the physics library (vtable 0x8024D958, size 0x8).
 // Release() deletes the object when the count drops to zero.

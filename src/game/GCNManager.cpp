@@ -11,6 +11,7 @@
 #include "game/GameLoopInfo.h"
 #include "game/FMVPlayer.h"
 #include "radmath/radmath.hpp"
+#include "game/TextBible.h"
 
 // TODO(header): Dolphin SDK (os, dvd, pad, vi), called by address
 extern "C" void* fn_800D0414(void (*callback)(void)); // OSSetResetCallback
@@ -46,15 +47,12 @@ extern "C" unsigned long __OSBusClock : 0x800000F8;
 #define OSTicksToMilliseconds(ticks) ((ticks) / (OS_TIMER_CLOCK / 1000))
 // end TODO(header)
 
-// TODO(header): radcore drive open, text bible (lbl_8027ADAC, LanguageSelect area)
+// TODO(header): radcore drive open
 extern "C" void fn_801DA98C(IRadDrive** drive, const char* name, int, int);
-struct TextBible;
-extern "C" TextBible lbl_8027ADAC;
-extern "C" const char* fn_800C91C0(TextBible* bible, int id);
 // end TODO(header)
 
-// TODO(header): CSoundWrapper (game/CSoundWrapper.h clashes with game/CMemoryCard.h over the
-// IRefCount stand-in; only the member used here)
+// TODO(header): CSoundWrapper (game/CSoundWrapper.h pulls in game/LevelSound.h, which clashes with
+// the unguarded LevelSound stand-in in game/CGameSettings.h; only the member used here)
 class CSoundWrapper {
 public:
     void Pause(bool pause);
@@ -183,17 +181,17 @@ void GCNManager::HandleDiscError() {
     }
     switch (m_discStatus) {
     case 5:
-        fn_800C78CC(1, fn_800C91C0(&lbl_8027ADAC, 0x83), 3, 1.5f);
+        fn_800C78CC(1, lbl_8027ADAC.GetString(0x83), 3, 1.5f);
         break;
     case 4:
     case 6:
-        fn_800C78CC(1, fn_800C91C0(&lbl_8027ADAC, 0x84), 3, 1.5f);
+        fn_800C78CC(1, lbl_8027ADAC.GetString(0x84), 3, 1.5f);
         break;
     case 11:
-        fn_800C78CC(1, fn_800C91C0(&lbl_8027ADAC, 0x85), 3, 1.5f);
+        fn_800C78CC(1, lbl_8027ADAC.GetString(0x85), 3, 1.5f);
         break;
     case -1:
-        fn_800C78CC(1, fn_800C91C0(&lbl_8027ADAC, 0x86), 3, 1.5f);
+        fn_800C78CC(1, lbl_8027ADAC.GetString(0x86), 3, 1.5f);
         break;
     default:
         return;
@@ -321,7 +319,7 @@ void GCNManager::WaitForController() {
             }
         }
         if (tries > 2 && !found && !shown) {
-            fn_800C78CC(1, fn_800C91C0(&lbl_8027ADAC, 0x87), 3, 1.5f);
+            fn_800C78CC(1, lbl_8027ADAC.GetString(0x87), 3, 1.5f);
             shown = true;
         }
     } while (!found);

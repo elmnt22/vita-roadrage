@@ -1,6 +1,3 @@
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s): stmw/lmw prologues
-#pragma optimize_for_size on
-
 #include "scrooby/FeMovie.h"
 
 // 0x80109830
@@ -96,10 +93,6 @@ int FeMovie::vf14() {
 // 0x80109C7C
 void FeMovie::vf18() {
 }
-
-
-
-
 
 // Virtual-base thunks (emitted at the end of the TU).
 // @rename 0x80109C80 @228@8@vf18__7FeMovieFv

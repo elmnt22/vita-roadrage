@@ -1,49 +1,4 @@
-// UNIT-NOTE: this provisional unit holds two TUs. FeEntity.cpp is .text 0x80108AB0-0x80108C48
-// (.data 0x80246900-0x80246970); FeGroup.cpp is .text 0x80108C48-0x80109430 (.data from
-// 0x80246970). They are compiled together here, with the FeEntity part kept out of line.
-#pragma optimize_for_size on
-#pragma fp_contract off
-#include "scrooby/FeEntity.h"
-
-extern "C" unsigned int strlen(const char* s);
-extern "C" char* strcpy(char* dst, const char* src);
-
-// ---- FeEntity.cpp ----
-
-// 0x80108AB0
-FeEntity::FeEntity() {
-    m_uid = 0;
-    m_name = 0;
-}
-
-// 0x80108B10
-FeEntity::~FeEntity() {
-    delete[] m_name;
-    m_name = 0;
-}
-
-// 0x80108B7C
-void FeEntity::SetName(const char* name) {
-    m_uid = MakeUID(name);
-    delete[] m_name;
-    m_name = 0;
-    m_name = (char*)fn_8011DE6C(lbl_802A4D4C, strlen(name) + 1);
-    strcpy(m_name, name);
-}
-
-// 0x80108BF0
-tUID FeEntity::MakeUID(const char* name) {
-    tUID uid = 0;
-    while (*name != 0) {
-        uid = uid * 65599;
-        uid ^= *name;
-        name++;
-    }
-    return uid;
-}
-
-// ---- FeGroup.cpp ----
-
+// The FeGroup TU: .text 0x80108C48-0x80109430, .data from 0x80246970.
 #include "scrooby/FeGroup.h"
 
 // TODO(header): the Scrooby core object returned by fn_80104900 (FeApp / Fe2DCore; slots used here)
@@ -54,21 +9,6 @@ public:
     virtual void* vf10(FeDrawable* drawable) = 0; // +0x10 (create the drawable's resource)
 };
 extern "C" FeCore* fn_80104900();
-// end TODO(header)
-
-// TODO(header): tLinearTable iterator (ctor 0x8011492C, dtor 0x8011494C, First 0x80114998,
-// Next 0x801149FC; see the extern "C" declarations in scrooby/FeParent.h)
-class FeTableIterator {
-public:
-    FeTableIterator(tLinearTable* table);
-    ~FeTableIterator();
-    FeEntity* First();
-    FeEntity* Next();
-
-    tLinearTable* m_table; // 0x0
-    int m_index;           // 0x4
-    tUID m_key;            // 0x8
-};
 // end TODO(header)
 
 // 0x80108C48
@@ -147,7 +87,7 @@ void FeGroup::GetBoundingBoxSize(int& width, int& height) {
 void FeGroup::NormalisePosition() {
     int minX = 0xFFFF;
     int minY = minX;
-    FeTableIterator it(m_children);
+    tLinearTableIterator it(m_children);
     for (FeDrawable* child = dynamic_cast<FeDrawable*>(it.First()); child != 0;
          child = dynamic_cast<FeDrawable*>(it.Next())) {
         int x1;
@@ -162,7 +102,7 @@ void FeGroup::NormalisePosition() {
             minY = y1;
         }
     }
-    FeTableIterator it2(m_children);
+    tLinearTableIterator it2(m_children);
     for (FeDrawable* child = dynamic_cast<FeDrawable*>(it2.First()); child != 0;
          child = dynamic_cast<FeDrawable*>(it2.Next())) {
         child->fn_80108840(-minX, -minY);

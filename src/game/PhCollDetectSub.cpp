@@ -10,72 +10,17 @@
 #include "game/PhCollDetectSub.h"
 #include "game/PhCollData.h"
 
-// TODO(header): the collision elements (game/PhCyl.cpp)
-class PhCollEl {
-public:
-    virtual ~PhCollEl();
-    rmt::Vector m_position;      // 0x4
-    unsigned char m_pad10[0x30]; // 0x10
-};
+#include "game/PhOBBox.h"
+#include "game/PhCyl.h"
+#include "game/PhContact.h"
+#include "game/PhSymMat.h"
 
-// oriented box
-class PhOBBox : public PhCollEl {
-public:
-    rmt::Vector m_axis[3]; // 0x40
-    float m_extent[3];     // 0x64 (half extents)
-};
-
-class PhCyl : public PhCollEl {
-public:
-    rmt::Vector m_axis;  // 0x40
-    float m_halfLength;  // 0x4C
-    float m_radius;      // 0x50
-    bool m_unk54;        // 0x54
-};
-
-extern "C" float fn_8012A5B8(PhOBBox* box, rmt::Vector* axis);              // projected radius
-extern "C" float fn_8012A6A4(PhOBBox* box, rmt::Vector* axis, int skip);    // projected radius
-extern "C" void fn_8012A7B0(PhOBBox* box, rmt::Vector* out, int index);     // corner offset
-extern "C" void fn_8012A874(PhOBBox* box, rmt::Vector* out, int axis, int index); // edge offset
-// end TODO(header)
-
-// TODO(header): PhSymMat (symmetric 3x3 matrix, vtable 0x8024D3B4, dtor 0x8013BE34)
-#ifndef GAME_PHSYMMAT_TODO
-#define GAME_PHSYMMAT_TODO
-class PhSymMat {
-public:
-    virtual ~PhSymMat();
-    float m_xx, m_yy, m_zz, m_xy, m_xz, m_yz; // 0x4
-};
-#endif
 // @rename 0x8013BE34 __dt__8PhSymMatFv
-// end TODO(header)
-
-// TODO(header): PhContact (one contact between two PhCollEls, size 0x94)
-struct PhContact {
-    PhContact(PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1, rmt::Vector* point1,
-              rmt::Vector* normal, float depth);
-    ~PhContact() {}
-    PhCollEl* m_el0;               // 0x0
-    PhCollEl* m_el1;               // 0x4
-    rmt::Vector m_normal;          // 0x8
-    float m_depth;                 // 0x14
-    unsigned char m_unk18[0x10];   // 0x18
-    PhSymMat m_mat0;               // 0x28
-    PhSymMat m_mat1;               // 0x44
-    PhSymMat m_mat2;               // 0x60
-    float m_unk7C[6];              // 0x7C
-};
-extern "C" void fn_8012257C(PhContact* contact, PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1,
-                            rmt::Vector* point1, rmt::Vector* normal, float depth); // Set
 // @rename 0x801224EC __ct__9PhContactFP8PhCollElPQ23rmt6VectorP8PhCollElPQ23rmt6VectorPQ23rmt6Vectorf
-// end TODO(header)
 
 // @rename 0x8013F83C __ct__9VoidPListFi
 // @rename 0x8013F894 __dt__9VoidPListFv
 
-extern "C" void fn_801A3E64(rmt::Vector* out, const rmt::Vector* a, const rmt::Vector* b); // CrossProduct
-extern "C" rmt::Vector* fn_801A3EA0(rmt::Vector* v);                                     // Normalize
 
 // @data 0x802A9848 s_allContacts__15PhCollDetectSub
 // @data 0x802A9854 s_freeContacts__10PhCollData
@@ -171,37 +116,37 @@ void PhCollDetectSub::fn_80124F30(PhOBBox* a, PhOBBox* b) {
     rmt::Vector normal;
     int i;
 
-    m_delta.Sub(b->m_position, a->m_position);
-    proj[0] = m_delta.DotProduct(a->m_axis[0]);
-    proj[1] = m_delta.DotProduct(a->m_axis[1]);
-    proj[2] = m_delta.DotProduct(a->m_axis[2]);
+    m_delta.Sub(b->m_pos, a->m_pos);
+    proj[0] = m_delta.DotProduct(a->m_axes[0]);
+    proj[1] = m_delta.DotProduct(a->m_axes[1]);
+    proj[2] = m_delta.DotProduct(a->m_axes[2]);
     for (i = 0; i < 4; i++) {
-        fn_8012A7B0(b, &corner, i);
+        b->GetCorner(&corner, i);
         for (int k = 0; k < 3; k++) {
-            dots[i][k] = corner.DotProduct(a->m_axis[k]);
-            sep[i][k] = rmt::Abs(proj[k]) - (a->m_extent[k] + rmt::Abs(dots[i][k]));
+            dots[i][k] = corner.DotProduct(a->m_axes[k]);
+            sep[i][k] = rmt::Abs(proj[k]) - (a->m_halfExtents[k] + rmt::Abs(dots[i][k]));
         }
     }
     for (i = 0; i < 4; i++) {
         fn_801264C0(sep[i][0], sep[i][1], sep[i][2], order);
         for (int j = 0; j < 3; j++) {
             int k = order[j];
-            if (rmt::Abs(proj[k]) > a->m_extent[k]) {
+            if (rmt::Abs(proj[k]) > a->m_halfExtents[k]) {
                 float s = sep[i][k];
-                if (s <= m_tolerance && s > -a->m_extent[k]) {
+                if (s <= m_tolerance && s > -a->m_halfExtents[k]) {
                     float sign = Sign(-proj[k] * dots[i][k]);
                     int k1 = NextAxis(k);
-                    float e1 = rmt::Abs(proj[k1] + sign * dots[i][k1]) - a->m_extent[k1];
+                    float e1 = rmt::Abs(proj[k1] + sign * dots[i][k1]) - a->m_halfExtents[k1];
                     if (e1 <= (s > 0.0f ? m_tolerance : 0.0f)) {
                         int k2 = NextAxis(k1);
-                        float e2 = rmt::Abs(proj[k2] + sign * dots[i][k2]) - a->m_extent[k2];
+                        float e2 = rmt::Abs(proj[k2] + sign * dots[i][k2]) - a->m_halfExtents[k2];
                         if (e2 <= (s > 0.0f ? m_tolerance : 0.0f)) {
-                            fn_8012A7B0(b, &corner, i);
-                            corner.x = b->m_position.x + corner.x * sign;
-                            corner.y = b->m_position.y + corner.y * sign;
-                            corner.z = b->m_position.z + corner.z * sign;
+                            b->GetCorner(&corner, i);
+                            corner.x = b->m_pos.x + corner.x * sign;
+                            corner.y = b->m_pos.y + corner.y * sign;
+                            corner.z = b->m_pos.z + corner.z * sign;
                             float t = s * -Sign(proj[k]);
-                            ScaleAdd(point, corner, t, a->m_axis[k]);
+                            ScaleAdd(point, corner, t, a->m_axes[k]);
                             if (s > 0.0f && (e1 > 0.0f || e2 > 0.0f)) {
                                 fn_8012561C(a, &point, k, e1, e2);
                                 normal.Sub(point, corner);
@@ -210,7 +155,7 @@ void PhCollDetectSub::fn_80124F30(PhOBBox* a, PhOBBox* b) {
                                     normal.Scale(-1.0f);
                                 }
                             } else {
-                                normal = a->m_axis[k];
+                                normal = a->m_axes[k];
                                 normal.Scale(-Sign(proj[k]));
                             }
                             fn_80127E44(a, &point, b, &corner, &normal, s);
@@ -233,11 +178,11 @@ void PhCollDetectSub::fn_80125620(PhOBBox* a, PhOBBox* b) {
     rmt::Vector edgeA;
     rmt::Vector edgeB;
 
-    m_delta.Sub(b->m_position, a->m_position);
+    m_delta.Sub(b->m_pos, a->m_pos);
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            fn_801A3E64(&cross, &a->m_axis[i], &b->m_axis[j]);
-            cross.Scale(a->m_extent[i] * b->m_extent[j]);
+            cross.CrossProduct(a->m_axes[i], b->m_axes[j]);
+            cross.Scale(a->m_halfExtents[i] * b->m_halfExtents[j]);
             float len = cross.MagnitudeSqr();
             if (len > 1e-6f) {
                 float d = m_delta.DotProduct(cross);
@@ -246,10 +191,10 @@ void PhCollDetectSub::fn_80125620(PhOBBox* a, PhOBBox* b) {
                     float inv = 1.0f / len;
                     float dist = d * inv;
                     for (int k = 0; k < 2; k++) {
-                        fn_8012A874(a, &edgeA, i, k);
+                        a->GetEdge(&edgeA, i, k);
                         float pa = inv * edgeA.DotProduct(cross);
                         for (int l = 0; l < 2; l++) {
-                            fn_8012A874(b, &edgeB, j, l);
+                            b->GetEdge(&edgeB, j, l);
                             float pb = inv * edgeB.DotProduct(cross);
                             float sep = rmt::Abs(dist) - (rmt::Abs(pa) + rmt::Abs(pb));
                             float m = Max(rmt::Abs(pa), rmt::Abs(pb));
@@ -261,8 +206,8 @@ void PhCollDetectSub::fn_80125620(PhOBBox* a, PhOBBox* b) {
                                 if (-dist * pb < 0.0f) {
                                     edgeB.Scale(-1.0f);
                                 }
-                                fn_80125C8C(&edgeA, &a->m_axis[i], &edgeB, &b->m_axis[j], &cross,
-                                            a->m_extent[i], b->m_extent[j], len, sep, a, b);
+                                fn_80125C8C(&edgeA, &a->m_axes[i], &edgeB, &b->m_axes[j], &cross,
+                                            a->m_halfExtents[i], b->m_halfExtents[j], len, sep, a, b);
                             }
                         }
                     }
@@ -279,23 +224,23 @@ bool PhCollDetectSub::fn_80125A58(PhOBBox* a, PhOBBox* b) {
     int i;
 
     for (i = 0; i < 3; i++) {
-        float r = fn_8012A5B8(b, &a->m_axis[i]);
-        if (rmt::Abs(m_delta.DotProduct(a->m_axis[i])) > m_tolerance + (a->m_extent[i] + r)) {
+        float r = b->ProjectedRadius(a->m_axes[i]);
+        if (rmt::Abs(m_delta.DotProduct(a->m_axes[i])) > m_tolerance + (a->m_halfExtents[i] + r)) {
             return true;
         }
-        r = fn_8012A5B8(a, &b->m_axis[i]);
-        if (rmt::Abs(m_delta.DotProduct(b->m_axis[i])) > m_tolerance + (b->m_extent[i] + r)) {
+        r = a->ProjectedRadius(b->m_axes[i]);
+        if (rmt::Abs(m_delta.DotProduct(b->m_axes[i])) > m_tolerance + (b->m_halfExtents[i] + r)) {
             return true;
         }
     }
     for (i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            fn_801A3E64(&cross, &a->m_axis[i], &b->m_axis[j]);
+            cross.CrossProduct(a->m_axes[i], b->m_axes[j]);
             if (m_tolerance > 0.0f) {
-                fn_801A3EA0(&cross);
+                cross.Normalize();
             }
-            float rb = fn_8012A6A4(b, &cross, j);
-            float ra = fn_8012A6A4(a, &cross, i);
+            float rb = b->ProjectedRadius(cross, j);
+            float ra = a->ProjectedRadius(cross, i);
             if (rmt::Abs(m_delta.DotProduct(cross)) > m_tolerance + (ra + rb)) {
                 return true;
             }
@@ -317,19 +262,19 @@ bool PhCollDetectSub::fn_80125C8C(rmt::Vector* pointA, rmt::Vector* dirA, rmt::V
     w.x += m_delta.x;
     w.y += m_delta.y;
     w.z += m_delta.z;
-    fn_801A3E64(&c, &w, axis);
+    c.CrossProduct(w, *axis);
     length = 1.0f / (length * length);
     float ta = length * (extentA * c.DotProduct(*dirA));
     if (rmt::Abs(ta) <= 1.0f) {
         float tb = length * (extentB * c.DotProduct(*dirB));
         if (rmt::Abs(tb) <= 1.0f) {
             if (elA != 0 && elB != 0) {
-                pointA->x += elA->m_position.x;
-                pointA->y += elA->m_position.y;
-                pointA->z += elA->m_position.z;
-                pointB->x += elB->m_position.x;
-                pointB->y += elB->m_position.y;
-                pointB->z += elB->m_position.z;
+                pointA->x += elA->m_pos.x;
+                pointA->y += elA->m_pos.y;
+                pointA->z += elA->m_pos.z;
+                pointB->x += elB->m_pos.x;
+                pointB->y += elB->m_pos.y;
+                pointB->z += elB->m_pos.z;
                 float sa = -tb * extentA;
                 float sb = -ta * extentB;
                 pointA->x += dirA->x * sa;
@@ -364,32 +309,32 @@ bool PhCollDetectSub::fn_80126074(PhOBBox* box, rmt::Vector* point, float* depth
     int order[3];
 
     float limit = radius + m_tolerance;
-    rmt::Vector d = *point - box->m_position;
+    rmt::Vector d = *point - box->m_pos;
     for (int k = 0; k < 3; k++) {
-        proj[k] = d.DotProduct(box->m_axis[k]);
-        sep[k] = rmt::Abs(proj[k]) - radius - box->m_extent[k];
+        proj[k] = d.DotProduct(box->m_axes[k]);
+        sep[k] = rmt::Abs(proj[k]) - radius - box->m_halfExtents[k];
     }
     fn_801264C0(sep[0], sep[1], sep[2], order);
-    float m = Min(radius, box->m_extent[order[0]]);
+    float m = Min(radius, box->m_halfExtents[order[0]]);
     if (sep[order[0]] < m_tolerance && sep[order[0]] < -m) {
         if (push) {
             float t = (radius + sep[order[0]]) * -Sign(proj[order[0]]);
-            point->x += box->m_axis[order[0]].x * t;
-            point->y += box->m_axis[order[0]].y * t;
-            point->z += box->m_axis[order[0]].z * t;
+            point->x += box->m_axes[order[0]].x * t;
+            point->y += box->m_axes[order[0]].y * t;
+            point->z += box->m_axes[order[0]].z * t;
         }
         return true;
     }
     for (int j = 0; j < 3; j++) {
         int k = order[j];
         *depth = sep[k];
-        m = Min(radius, box->m_extent[k]);
+        m = Min(radius, box->m_halfExtents[k]);
         if (*depth < m_tolerance && *depth > -m) {
             int k1 = NextAxis(k);
-            float e1 = Max(0.0f, rmt::Abs(proj[k1]) - box->m_extent[k1]);
+            float e1 = Max(0.0f, rmt::Abs(proj[k1]) - box->m_halfExtents[k1]);
             if (e1 <= limit) {
                 int k2 = NextAxis(k1);
-                float e2 = Max(0.0f, rmt::Abs(proj[k2]) - box->m_extent[k2]);
+                float e2 = Max(0.0f, rmt::Abs(proj[k2]) - box->m_halfExtents[k2]);
                 if (e2 <= limit) {
                     if (e1 > 0.0f || e2 > 0.0f) {
                         float a = *depth + radius;
@@ -398,9 +343,9 @@ bool PhCollDetectSub::fn_80126074(PhOBBox* box, rmt::Vector* point, float* depth
                     if (*depth < m_tolerance) {
                         if (push) {
                             float t = (radius + sep[k]) * -Sign(proj[k]);
-                            point->x += box->m_axis[k].x * t;
-                            point->y += box->m_axis[k].y * t;
-                            point->z += box->m_axis[k].z * t;
+                            point->x += box->m_axes[k].x * t;
+                            point->y += box->m_axes[k].y * t;
+                            point->z += box->m_axes[k].z * t;
                         }
                         return true;
                     }
@@ -426,14 +371,14 @@ void PhCollDetectSub::fn_801264C0(float a, float b, float c, int* order) {
 }
 
 // 0x80126614
-// NONMATCHING: target hoists cyl->m_radius and three copies of 0.0f into FPRs (3 more saved FPRs) and has an unused 12-byte slot (94.6% under 1.2.5n)
+// NONMATCHING: target hoists cyl->m_cylRadius and three copies of 0.0f into FPRs (3 more saved FPRs) and has an unused 12-byte slot (94.6% under 1.2.5n)
 void PhCollDetectSub::fn_80126614(PhOBBox* box, PhCyl* cyl) {
     rmt::Vector corner;
     rmt::Vector point;
     bool found = false;
 
     for (int i = 0; i < 4; i++) {
-        fn_8012A7B0(box, &corner, i);
+        box->GetCorner(&corner, i);
         float d = corner.DotProduct(m_delta);
         if (rmt::Abs(d) > 1e-6f) {
             if (d > 0.0f) {
@@ -444,7 +389,7 @@ void PhCollDetectSub::fn_80126614(PhOBBox* box, PhCyl* cyl) {
             float qz = m_delta.z + corner.z;
             float h = qx * cyl->m_axis.x + qy * cyl->m_axis.y + qz * cyl->m_axis.z;
             float over = rmt::Abs(h) - cyl->m_halfLength;
-            if (over - cyl->m_radius <= m_tolerance) {
+            if (over - cyl->m_cylRadius <= m_tolerance) {
                 float t = -h;
                 m_normal.x = cyl->m_axis.x * t;
                 m_normal.y = cyl->m_axis.y * t;
@@ -452,7 +397,7 @@ void PhCollDetectSub::fn_80126614(PhOBBox* box, PhCyl* cyl) {
                 m_normal.x += qx;
                 m_normal.y += qy;
                 m_normal.z += qz;
-                float depth = m_normal.Magnitude() - cyl->m_radius;
+                float depth = m_normal.Magnitude() - cyl->m_cylRadius;
                 if (depth <= m_tolerance) {
                     if (rmt::Abs(h) >= cyl->m_halfLength) {
                         t = cyl->m_halfLength * -Sign(h);
@@ -462,12 +407,12 @@ void PhCollDetectSub::fn_80126614(PhOBBox* box, PhCyl* cyl) {
                         m_normal.x += qx;
                         m_normal.y += qy;
                         m_normal.z += qz;
-                        depth = Normalize(m_normal) - cyl->m_radius;
+                        depth = Normalize(m_normal) - cyl->m_cylRadius;
                         if (depth <= m_tolerance) {
                             found = true;
-                            corner.x += box->m_position.x;
-                            corner.y += box->m_position.y;
-                            corner.z += box->m_position.z;
+                            corner.x += box->m_pos.x;
+                            corner.y += box->m_pos.y;
+                            corner.z += box->m_pos.z;
                             point.x = m_normal.x * depth;
                             point.y = m_normal.y * depth;
                             point.z = m_normal.z * depth;
@@ -476,12 +421,12 @@ void PhCollDetectSub::fn_80126614(PhOBBox* box, PhCyl* cyl) {
                             point.z += corner.z;
                         }
                     } else {
-                        corner.x += box->m_position.x;
-                        corner.y += box->m_position.y;
-                        corner.z += box->m_position.z;
-                        if (depth != -cyl->m_radius) {
+                        corner.x += box->m_pos.x;
+                        corner.y += box->m_pos.y;
+                        corner.z += box->m_pos.z;
+                        if (depth != -cyl->m_cylRadius) {
                             found = true;
-                            m_normal.Scale(-1.0f / (depth + cyl->m_radius));
+                            m_normal.Scale(-1.0f / (depth + cyl->m_cylRadius));
                             point.x = m_normal.x * depth;
                             point.y = m_normal.y * depth;
                             point.z = m_normal.z * depth;
@@ -513,10 +458,10 @@ void PhCollDetectSub::fn_80126C14(PhOBBox* box, PhCyl* cyl) {
     rmt::Vector cross;
     rmt::Vector edge;
 
-    m_delta.Sub(cyl->m_position, box->m_position);
+    m_delta.Sub(cyl->m_pos, box->m_pos);
     for (int i = 0; i < 3; i++) {
-        fn_801A3E64(&cross, &box->m_axis[i], &cyl->m_axis);
-        cross.Scale(box->m_extent[i] * cyl->m_halfLength);
+        cross.CrossProduct(box->m_axes[i], cyl->m_axis);
+        cross.Scale(box->m_halfExtents[i] * cyl->m_halfLength);
         float len = cross.MagnitudeSqr();
         if (len > 1e-6f) {
             float d = m_delta.DotProduct(cross);
@@ -525,23 +470,23 @@ void PhCollDetectSub::fn_80126C14(PhOBBox* box, PhCyl* cyl) {
                 float inv = 1.0f / len;
                 float dist = d * inv;
                 for (int k = 0; k < 2; k++) {
-                    fn_8012A874(box, &edge, i, k);
+                    box->GetEdge(&edge, i, k);
                     float pa = inv * edge.DotProduct(cross);
-                    float sep = rmt::Abs(dist) - (cyl->m_radius + rmt::Abs(pa));
-                    float m = Max(rmt::Abs(pa), cyl->m_radius);
+                    float sep = rmt::Abs(dist) - (cyl->m_cylRadius + rmt::Abs(pa));
+                    float m = Max(rmt::Abs(pa), cyl->m_cylRadius);
                     if (rmt::Abs(pa) > 1e-6f && sep < m_tolerance && sep > -m) {
                         if (dist * pa < 0.0f) {
                             edge.Scale(-1.0f);
                         }
                         float t;
                         if (dist > 0.0f) {
-                            t = -cyl->m_radius * inv;
+                            t = -cyl->m_cylRadius * inv;
                         } else {
-                            t = cyl->m_radius * inv;
+                            t = cyl->m_cylRadius * inv;
                         }
                         rmt::Vector p = cross * t;
-                        fn_80125C8C(&edge, &box->m_axis[i], &p, &cyl->m_axis, &cross,
-                                    box->m_extent[i], cyl->m_halfLength, len, sep, box, cyl);
+                        fn_80125C8C(&edge, &box->m_axes[i], &p, &cyl->m_axis, &cross,
+                                    box->m_halfExtents[i], cyl->m_halfLength, len, sep, box, cyl);
                     }
                 }
             }
@@ -562,45 +507,45 @@ bool PhCollDetectSub::fn_80126F84(PhOBBox* box, PhCyl* cyl) {
     p.x = cyl->m_axis.x * h;
     p.y = cyl->m_axis.y * h;
     p.z = cyl->m_axis.z * h;
-    p.x += cyl->m_position.x;
-    p.y += cyl->m_position.y;
-    p.z += cyl->m_position.z;
-    if (fn_80126074(box, &p, &depth, false, cyl->m_radius)) {
+    p.x += cyl->m_pos.x;
+    p.y += cyl->m_pos.y;
+    p.z += cyl->m_pos.z;
+    if (fn_80126074(box, &p, &depth, false, cyl->m_cylRadius)) {
         return false;
     }
     h = -cyl->m_halfLength;
     p.x = cyl->m_axis.x * h;
     p.y = cyl->m_axis.y * h;
     p.z = cyl->m_axis.z * h;
-    p.x += cyl->m_position.x;
-    p.y += cyl->m_position.y;
-    p.z += cyl->m_position.z;
-    if (fn_80126074(box, &p, &depth, false, cyl->m_radius)) {
+    p.x += cyl->m_pos.x;
+    p.y += cyl->m_pos.y;
+    p.z += cyl->m_pos.z;
+    if (fn_80126074(box, &p, &depth, false, cyl->m_cylRadius)) {
         return false;
     }
-    float r = fn_8012A5B8(box, &cyl->m_axis);
+    float r = box->ProjectedRadius(cyl->m_axis);
     float d = m_delta.DotProduct(cyl->m_axis);
     r = cyl->m_halfLength + r;
     if (rmt::Abs(d) > m_tolerance + r) {
         return true;
     }
     for (i = 0; i < 3; i++) {
-        float c = rmt::Abs(box->m_axis[i].DotProduct(cyl->m_axis));
+        float c = rmt::Abs(box->m_axes[i].DotProduct(cyl->m_axis));
         float s = rmt::Sqrt(1.0f - c * c);
-        d = m_delta.DotProduct(box->m_axis[i]);
-        r = box->m_extent[i] + (c * cyl->m_halfLength + cyl->m_radius * s);
+        d = m_delta.DotProduct(box->m_axes[i]);
+        r = box->m_halfExtents[i] + (c * cyl->m_halfLength + cyl->m_cylRadius * s);
         if (rmt::Abs(d) > m_tolerance + r) {
             return true;
         }
     }
     for (i = 0; i < 3; i++) {
-        fn_801A3E64(&cross, &box->m_axis[i], &cyl->m_axis);
+        cross.CrossProduct(box->m_axes[i], cyl->m_axis);
         if (m_tolerance > 0.0f) {
-            fn_801A3EA0(&cross);
+            cross.Normalize();
         }
-        float rb = fn_8012A6A4(box, &cross, i);
+        float rb = box->ProjectedRadius(cross, i);
         d = m_delta.DotProduct(cross);
-        r = cyl->m_radius + rb;
+        r = cyl->m_cylRadius + rb;
         if (rmt::Abs(d) > m_tolerance + r) {
             return true;
         }
@@ -640,19 +585,19 @@ bool PhCollDetectSub::fn_80127468(PhCyl* a, PhCyl* b) {
     float c = rmt::Abs(a->m_axis.DotProduct(b->m_axis));
     float s = sqrtf(1.0f - c * c);
     float d = m_delta.DotProduct(a->m_axis);
-    float r = a->m_halfLength + (c * b->m_halfLength + s * b->m_radius);
+    float r = a->m_halfLength + (c * b->m_halfLength + s * b->m_cylRadius);
     if (rmt::Abs(d) > m_tolerance + r) {
         return true;
     }
     d = m_delta.DotProduct(b->m_axis);
-    r = b->m_halfLength + (c * a->m_halfLength + s * a->m_radius);
+    r = b->m_halfLength + (c * a->m_halfLength + s * a->m_cylRadius);
     if (rmt::Abs(d) > m_tolerance + r) {
         return true;
     }
-    fn_801A3E64(&cross, &a->m_axis, &b->m_axis);
+    cross.CrossProduct(a->m_axis, b->m_axis);
     float len = cross.Magnitude();
     d = m_delta.DotProduct(cross);
-    r = a->m_radius + b->m_radius;
+    r = a->m_cylRadius + b->m_cylRadius;
     if (rmt::Abs(d) > len * (m_tolerance + r)) {
         return true;
     }
@@ -676,10 +621,10 @@ bool PhCollDetectSub::fn_801276CC(PhCyl* a, PhCyl* b, bool flag, bool add) {
         p1 = 0;
         p0 = 0;
     }
-    ScaleAdd(end, b->m_position, b->m_halfLength, b->m_axis);
-    m_delta.Sub(a->m_position, end);
+    ScaleAdd(end, b->m_pos, b->m_halfLength, b->m_axis);
+    m_delta.Sub(a->m_pos, end);
     distSq = m_delta.MagnitudeSqr();
-    if (fn_8012793C(a, &end, &m_normal, &distSq, p0, p1, flag, b->m_radius)) {
+    if (fn_8012793C(a, &end, &m_normal, &distSq, p0, p1, flag, b->m_cylRadius)) {
         found = true;
         if (add) {
             fn_80127E10(m_data->fn_8012830C(a, &point0, b, &point1, &m_normal, distSq));
@@ -687,10 +632,10 @@ bool PhCollDetectSub::fn_801276CC(PhCyl* a, PhCyl* b, bool flag, bool add) {
             return true;
         }
     }
-    ScaleAdd(end, b->m_position, -b->m_halfLength, b->m_axis);
-    m_delta.Sub(a->m_position, end);
+    ScaleAdd(end, b->m_pos, -b->m_halfLength, b->m_axis);
+    m_delta.Sub(a->m_pos, end);
     distSq = m_delta.MagnitudeSqr();
-    if (fn_8012793C(a, &end, &m_normal, &distSq, p0, p1, flag, b->m_radius)) {
+    if (fn_8012793C(a, &end, &m_normal, &distSq, p0, p1, flag, b->m_cylRadius)) {
         found = true;
         if (add) {
             fn_80127E10(m_data->fn_8012830C(a, &point0, b, &point1, &m_normal, distSq));
@@ -702,30 +647,30 @@ bool PhCollDetectSub::fn_801276CC(PhCyl* a, PhCyl* b, bool flag, bool add) {
 }
 
 // 0x8012793C
-// NONMATCHING: frame 8 bytes larger in target, cyl->m_radius cached early, *normal Normalize loads x,y,z (93.4% under 1.2.5n)
+// NONMATCHING: frame 8 bytes larger in target, cyl->m_cylRadius cached early, *normal Normalize loads x,y,z (93.4% under 1.2.5n)
 bool PhCollDetectSub::fn_8012793C(PhCyl* cyl, rmt::Vector* centre, rmt::Vector* normal,
                                   float* depth, rmt::Vector* point0, rmt::Vector* point1,
                                   bool flag, float radius) {
     bool result = false;
     float h = m_delta.DotProduct(cyl->m_axis);
     float r = *depth - h * h;
-    if (rmt::Abs(h) < m_tolerance + (cyl->m_halfLength + radius) + cyl->m_radius &&
-        r < (m_tolerance + (cyl->m_radius + radius)) * (m_tolerance + (cyl->m_radius + radius))) {
+    if (rmt::Abs(h) < m_tolerance + (cyl->m_halfLength + radius) + cyl->m_cylRadius &&
+        r < (m_tolerance + (cyl->m_cylRadius + radius)) * (m_tolerance + (cyl->m_cylRadius + radius))) {
         if (point0 == 0 || point1 == 0) {
             return true;
         }
         r = PhSqrt(r);
-        if (!cyl->m_unk54 && rmt::Abs(h) >= cyl->m_halfLength) {
+        if (!cyl->m_flat && rmt::Abs(h) >= cyl->m_halfLength) {
             if (!flag) {
                 return false;
             }
             float t = -cyl->m_halfLength * Sign(h);
-            ScaleAdd(*point0, cyl->m_position, t, cyl->m_axis);
+            ScaleAdd(*point0, cyl->m_pos, t, cyl->m_axis);
             normal->Sub(*point0, *centre);
-            *depth = Normalize(*normal) - cyl->m_radius - radius;
+            *depth = Normalize(*normal) - cyl->m_cylRadius - radius;
             if (*depth < m_tolerance) {
                 result = true;
-                ScaleAdd(*point0, *point0, -cyl->m_radius, *normal);
+                ScaleAdd(*point0, *point0, -cyl->m_cylRadius, *normal);
                 ScaleAdd(*point1, *point0, -*depth, *normal);
             }
         } else if (r > 1e-6f) {
@@ -733,7 +678,7 @@ bool PhCollDetectSub::fn_8012793C(PhCyl* cyl, rmt::Vector* centre, rmt::Vector* 
             float ax = cyl->m_axis.x * s;
             float ay = cyl->m_axis.y * s;
             float az = cyl->m_axis.z * s;
-            float d = r - cyl->m_radius - radius;
+            float d = r - cyl->m_cylRadius - radius;
             normal->x = m_delta.x + ax;
             normal->y = m_delta.y + ay;
             normal->z = m_delta.z + az;
@@ -745,11 +690,11 @@ bool PhCollDetectSub::fn_8012793C(PhCyl* cyl, rmt::Vector* centre, rmt::Vector* 
                 ay *= scale;
                 az *= scale;
             }
-            float m = -cyl->m_radius;
+            float m = -cyl->m_cylRadius;
             point0->x = ax + normal->x * m;
             point0->y = ay + normal->y * m;
             point0->z = az + normal->z * m;
-            *point0 += cyl->m_position;
+            *point0 += cyl->m_pos;
             if (rmt::Abs(h) <= cyl->m_halfLength) {
                 result = true;
                 ScaleAdd(*point1, *centre, radius, *normal);
@@ -762,7 +707,7 @@ bool PhCollDetectSub::fn_8012793C(PhCyl* cyl, rmt::Vector* centre, rmt::Vector* 
 // 0x80127E10
 void PhCollDetectSub::fn_80127E10(PhContact* contact) {
     m_contactCount++;
-    fn_8013F9B4(&m_data->m_list4, contact);
+    m_data->m_list4.Add(contact);
 }
 
 // 0x80127E44
@@ -774,7 +719,7 @@ void PhCollDetectSub::fn_80127E44(PhCollEl* el0, rmt::Vector* point0, PhCollEl* 
         m_contact = m_data->fn_8012830C(el0, point0, el1, point1, normal, depth);
     } else if (rmt::Abs(m_contact->m_normal.DotProduct(*normal)) < 0.7f) {
         if (m_contact->m_depth < depth) {
-            fn_8012257C(m_contact, el0, point0, el1, point1, normal, depth);
+            m_contact->Set(el0, point0, el1, point1, normal, depth);
         }
     } else {
         fn_80127E10(m_data->fn_8012830C(el0, point0, el1, point1, normal, depth));
@@ -793,19 +738,19 @@ PhCollData::PhCollData() : m_list4(2), m_list18(2) {}
 PhCollData::~PhCollData() {
     if (m_list18.GetCount() > 0) {
         for (int i = 0; i < m_list18.GetCount(); i++) {
-            delete m_list18.Get(i);
+            delete m_list18[i];
         }
         m_list18.Clear();
     }
     if (m_list4.GetCount() > 0) {
         for (int i = 0; i < m_list4.GetCount(); i++) {
-            delete m_list4.Get(i);
+            delete m_list4[i];
         }
         m_list4.Clear();
     }
     if (s_freeContacts != 0 && s_freeContacts->GetCount() > 0) {
         for (int i = 0; i < s_freeContacts->GetCount(); i++) {
-            delete s_freeContacts->Get(i);
+            delete (*s_freeContacts)[i];
         }
         s_freeContacts->Clear();
         delete s_freeContacts;
@@ -815,23 +760,23 @@ PhCollData::~PhCollData() {
 
 // 0x80128240
 void PhCollData::fn_80128240() {
-    fn_8013FB98(&m_list18, &m_list4);
-    fn_8013FAC4(&m_list4);
+    m_list18.Append(&m_list4);
+    m_list4.Clear();
 }
 
 // 0x8012827C
 void PhCollData::fn_8012827C() {
     if (m_list18.m_count > 0) {
-        fn_8013FB98(s_freeContacts, &m_list18);
-        fn_8013FAC4(&m_list18);
+        s_freeContacts->Append(&m_list18);
+        m_list18.Clear();
     }
 }
 
 // 0x801282C4
 void PhCollData::fn_801282C4() {
     if (m_list4.m_count > 0) {
-        fn_8013FB98(s_freeContacts, &m_list4);
-        fn_8013FAC4(&m_list4);
+        s_freeContacts->Append(&m_list4);
+        m_list4.Clear();
     }
 }
 
@@ -845,9 +790,9 @@ PhContact* PhCollData::fn_8012830C(PhCollEl* el0, rmt::Vector* point0, PhCollEl*
     }
     if (s_freeContacts->m_count > 0) {
         int last = s_freeContacts->m_count - 1;
-        contact = (PhContact*)s_freeContacts->m_items[last];
-        fn_8013FAD0(s_freeContacts, last);
-        fn_8012257C(contact, el0, point0, el1, point1, normal, depth);
+        contact = (PhContact*)s_freeContacts->m_data[last];
+        s_freeContacts->RemoveAt(last);
+        contact->Set(el0, point0, el1, point1, normal, depth);
     } else {
         contact = new PhContact(el0, point0, el1, point1, normal, depth);
     }

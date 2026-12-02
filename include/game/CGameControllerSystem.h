@@ -4,11 +4,7 @@
 #include "msl/vector"
 #include "game/EventListener.h"
 
-// TODO(header): IRefCount (radcore)
-struct IRefCount {
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-};
+#include "radcore/IRefCount.h"
 
 // TODO(header): ref<T> (radcore smart pointer)
 template <class T>

@@ -1,8 +1,5 @@
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s): stmw/lmw prologues
-#pragma optimize_for_size on
 
-// @rename 0x8011492C __ct__20tLinearTableIteratorFP12tLinearTable
-// @rename 0x8011494C __dt__20tLinearTableIteratorFv
+// @rename 0x8011DEE0 __nw__17FeAllocatesMemoryFUli
 
 #include "scrooby/FePage.h"
 #include "scrooby/FeProject.h"

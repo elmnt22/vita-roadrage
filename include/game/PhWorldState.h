@@ -3,7 +3,7 @@
 
 // PhWorldState: a saved snapshot of a PhWorld (one PhBasicObjState per object). Its own TU
 // (src/game/PhWorldState.cpp): .text 0x80139624-0x80139708, .data 0x8024CFF4-0x8024D010
-// (name string + vtable). Created by PhWorld (0x8013DAD4, game/PhSTreeObj.cpp).
+// (name string + vtable). Created by PhWorld (0x8013DAD4, game/PhWorld.cpp).
 
 class PhBasicObjState;
 

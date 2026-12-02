@@ -8,23 +8,7 @@
 #include "game/EventListener.h"
 #include "game/tWorldObject.h"
 
-// TODO(header): script token reader handed to tScriptLoader::Process (pure3d; class name unknown)
-#ifndef GAME_SCRIPTREADER_TODO
-#define GAME_SCRIPTREADER_TODO
-class ScriptReader {
-public:
-    bool More() const { return m_pos < m_count; }
-
-    unsigned char m_pad0[0x4];
-    int m_count; // 0x4 number of tokens
-    int m_pos;   // 0x8 current token
-};
-extern "C" void fn_800BC4C0(ScriptReader* s);                         // advance one token
-extern "C" void fn_800BC710(ScriptReader* s, char* buf, int size);    // copy the current token
-extern "C" bool fn_800BC690(ScriptReader* s, const char* token);      // expect a token
-extern "C" int fn_800BC908(ScriptReader* s, const char* token);       // count a token
-#endif
-// end TODO(header)
+#include "game/ScriptReader.h"
 
 // TODO(header): Mission (game/Mission.h; the TripMission TU 0x8009CE10-0x8009DB7C)
 #ifndef GAME_MISSION_TODO_MM

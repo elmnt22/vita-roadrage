@@ -1,8 +1,6 @@
-// UNIT-NOTE: a small physics maths TU found inside the provisional game/Console_ObjectScripter.cpp
-// range: .text 0x80122020-0x801224EC, .sdata2 0x802AB570-0x802AB590 (its own 1.0f and 0.0f;
-// the next TU repeats both), .sbss 0x802A9838-0x802A9840 (one guarded function-local static).
-// No .data. Not a unit yet: it is scored through game/Console_ObjectScripter.cpp, which
-// #includes this file at its end (coordinator: add a unit 0x80122020-0x801224EC for it).
+// UNIT-NOTE: a small physics maths TU: .text 0x80122020-0x801224EC, .sdata2
+// 0x802AB570-0x802AB590 (its own 1.0f and 0.0f; the next TU repeats both), .sbss 0x802A9838-0x802A9840 (one guarded function-local static).
+// No .data.
 // Callers: PhOneDOFData, PhParticle, PhSubSTreeObj, PhRgdBody, tWorldObject.
 #include "radmath/radmath.hpp"
 

@@ -114,11 +114,11 @@ public:
     __tree(const Compare& comp, const __tree_allocator& a);
     __tree(const __tree& x);
     ~__tree() {
-        node_base* r = root();
-        if (r)
-            destroy((node*)root());
+        if (__root())
+            destroy((node*)__root());
     }
     void clear();
+    node_base*& __root() { return header_.left_; }
     node_base* root() const { return header_.left_; }
 
     node_base* leftmost() const { return leftmost_.second_; }
@@ -137,6 +137,8 @@ public:
     size_type erase(const K& k);
 
     void destroy(node* x);
+    void __clear_destroy(node* x);
+    void __clear_destroy2(node* x);
     node* copy(const node* x);
     node* create_node(node_base* parent, bool left, bool leftmost, const T& v);
 
@@ -479,15 +481,41 @@ void __tree<T, Compare>::destroy(node* x) {
     ::operator delete(x);
 }
 
+// clear() inlines destroy() two recursion levels deep in the target (tIntersectMesh 0x80059C40),
+// although the out-of-line ~__tree calls it; our CW only auto-inlines destroy() into clear() when
+// it is marked inline, which also inlines it into ~__tree. These copies reproduce the two levels.
+template <class T, class Compare>
+inline void __tree<T, Compare>::__clear_destroy2(node* x) {
+    if (x->left_) {
+        destroy((node*)x->left_);
+    }
+    if (x->right_) {
+        destroy((node*)x->right_);
+    }
+    __tree_destroy(&x->value_);
+    ::operator delete(x);
+}
+
+template <class T, class Compare>
+inline void __tree<T, Compare>::__clear_destroy(node* x) {
+    if (x->left_) {
+        __clear_destroy2((node*)x->left_);
+    }
+    if (x->right_) {
+        __clear_destroy2((node*)x->right_);
+    }
+    __tree_destroy(&x->value_);
+    ::operator delete(x);
+}
+
 // Out of line (weak): frees every node and resets the tree to empty.
 template <class T, class Compare>
 void __tree<T, Compare>::clear() {
-    node_base* r = header_.left_;
-    if (r) {
-        destroy((node*)r);
+    if (root()) {
+        __clear_destroy((node*)root());
         size_.n_ = 0;
         header_.left_ = 0;
-        leftmost_.second_ = (node_base*)&header_;
+        leftmost_.second_ = end().node_;
     }
 }
 

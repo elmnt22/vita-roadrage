@@ -2,67 +2,22 @@
 #define GAME_PHWORLD_H
 
 // PhWorld: the physics simulation (objects, collision pairs, skeletons, time stepping).
-// TU game/PhSTreeObj.cpp (third of the four TUs in that file): .text 0x8013C65C-0x8013DBD4,
+// TU game/PhWorld.cpp: .text 0x8013C65C-0x8013DBD4,
 // .data 0x8024D3C0-0x8024D508 (iPhLength / PhLength / PhSTreeObjList / PhWorld RTTI and
 // vtables; PhWorld vtable 0x8024D458), .sdata 0x802A5418 (0.4f static),
 // .sdata2 0x802AB7A8-0x802AB7E0, .sbss 0x802A98C8-0x802A98D4. Physics library: GC/1.2.5n.
 
 #include "radmath/vector.hpp"
+#include "game/iPhEnv.h"
+#include "game/PhUnits.h"
+#include "game/PhCollSolver.h"
+#include "game/iPhBasicObjParam.h"
 #include "game/PhSTreeObj.h"
 #include "game/PhWorldState.h"
 
 class PhCollData;
 class PhCollDetect;
 class PhCollisionList;
-
-// TODO(header): iPhEnv (game/iPhEnv.h includes game/PhUnits.h, whose unguarded PhUnits /
-// iPhTime clash with game/PhRgdBody.h's stand-ins). vtable 0x8024DA84, size 0x28.
-#ifndef GAME_IPHENV_TODO
-#define GAME_IPHENV_TODO
-class iPhEnv : public AccessCounter, public PhUnits {
-public:
-    iPhEnv();          // 0x8013EF6C
-    virtual ~iPhEnv(); // 0x8013F034
-
-    rmt::Vector m_gravity;         // 0xC  user units
-    rmt::Vector m_gravityInternal; // 0x18
-    float m_gravityMagnitude;      // 0x24
-};
-#endif
-// end TODO(header)
-
-// TODO(header): PhCollSolver (game/PhizAICollSolver.h's stand-in pulls in the AI headers)
-class PhCollSolver : public AccessCounter {
-public:
-    PhCollSolver();
-    virtual void Solve(iPhEnv* env, PhCollisionList* contacts); // 0xC
-    unsigned char m_pad8[0x58];
-};
-// end TODO(header)
-
-// TODO(header): iPhLength / PhLength (game/PhUnits.cpp; iPhLength ctor 0x8013F6A4)
-class iPhLength : public PhUnits {
-public:
-    iPhLength(float v); // 0x8013F6A4
-    virtual ~iPhLength() {}
-    float m_value; // 0x4 (internal units)
-};
-class PhLength : public iPhLength {
-public:
-    PhLength(float v) : iPhLength(v) {}
-    virtual ~PhLength() {}
-};
-// end TODO(header)
-
-// TODO(header): PhBasicObj methods (game/PhBasicObj.h)
-extern "C" void fn_80133238(PhBasicObj* obj); // bring the collision volume up to date
-// end TODO(header)
-
-// the per-object parameters (PhBasicObj::m_param)
-struct PhWorldObjParam {
-    unsigned char m_pad0[0x18];
-    float m_size; // 0x18 (smallest dimension, for the time step)
-};
 
 // A list of PhSTreeObj* (vtable in this TU; weak dtor 0x8013C864)
 class PhSTreeObjList : public VoidPList {

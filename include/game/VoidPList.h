@@ -1,6 +1,6 @@
 #ifndef GAME_VOIDPLIST_H
 #define GAME_VOIDPLIST_H
-// Also suppresses the older VoidPList stand-in in game/PhCollEl.h when this header comes first.
+// Suppresses the remaining VoidPList stand-ins in other files.
 #define GAME_VOIDPLIST_TODO
 
 class PhCollisionList;

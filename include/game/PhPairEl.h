@@ -16,7 +16,7 @@ class PhPairElList : public VoidPList {
 public:
     PhPairElList(int capacity) : VoidPList(capacity) {}
     int GetCount() { return m_count; }
-    PhPairEl* GetPair(int i) { return (PhPairEl*)m_data[i]; }
+    PhPairEl*& GetPair(int i) { return (PhPairEl*&)m_data[i]; }
 };
 
 // size 0x18

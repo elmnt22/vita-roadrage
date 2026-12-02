@@ -25,6 +25,10 @@ inline bool Epsilon(float x, float eps) {
     }
     return result;
 }
+// Small helpers the physics library uses (all inline; no out-of-line copies exist).
+inline float Sqr(float x) { return x * x; }
+inline float Min(float a, float b) { return a < b ? a : b; }
+inline float Max(float a, float b) { return a < b ? b : a; }
 
 // 0x801A3830: r = |(x, y)|, theta = atan2 (fn_801A3770)
 void CartesianToPolar(float x, float y, float* r, float* theta);
@@ -85,6 +89,29 @@ public:
         x *= s;
         y *= s;
         z *= s;
+    }
+    // Component-wise in-place helpers (the physics library writes every component separately;
+    // operator+ / operator* temporaries cost frame space and scheduling there).
+    void Add(const Vector& v) {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+    }
+    void Add(const Vector& a, const Vector& b) {
+        x = a.x + b.x;
+        y = a.y + b.y;
+        z = a.z + b.z;
+    }
+    void Scale(const Vector& v, float s) {
+        x = v.x * s;
+        y = v.y * s;
+        z = v.z * s;
+    }
+    // *this = a + b * s
+    void ScaleAdd(const Vector& a, float s, const Vector& b) {
+        x = a.x + b.x * s;
+        y = a.y + b.y * s;
+        z = a.z + b.z * s;
     }
     float DotProduct(const Vector& v) const { return x * v.x + y * v.y + z * v.z; }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }

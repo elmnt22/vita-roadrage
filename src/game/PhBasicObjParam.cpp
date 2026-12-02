@@ -1,10 +1,10 @@
 // UNIT-NOTE: the PhizObjectManager TU: .text 0x80088B54-0x8008AB38 (PhBasicObjParam's dtor
-// 0x8008AA80 and __sinit 0x8008AAEC; the MI thunks 0x8008AB28-0x8008AB38 are the provisional unit
-// game/PhBasicObjParam_2.cpp), .data 0x80212138-0x802121E0 (RTTI names, the PhBasicObjParam and
-// PhizObjectManager vtables), .sdata2 0x802AA728-0x802AA74C, .bss 0x8027BF88-0x8027C118 (header
+// 0x8008AA80 and __sinit 0x8008AAEC, then the MI thunks 0x8008AB28-0x8008AB38),
+// .data 0x80212138-0x802121E0 (RTTI names, the PhBasicObjParam and PhizObjectManager vtables), .sdata2 0x802AA728-0x802AA74C, .bss 0x8027BF88-0x8027C118 (header
 // statics, then the 100 pose controllers lbl_8027BFAC), .sbss lbl_802A91D0.
 #include "game/PhizObjectManager.h"
 #include "game/cGridManager.h"
+#include "game/iPhBasicObjParam.h"
 
 extern "C" cGridManager lbl_8026A92C;
 extern "C" float lbl_802A2D74; // 2.0, PhizSim's .sdata
@@ -28,31 +28,6 @@ public:
     unsigned char m_pad4C[0xC];
 };
 extern "C" void fn_801285C4(PhVolume* volume, int mode);
-class AccessCounter {
-public:
-    virtual ~AccessCounter();
-    void AddRef() { m_count++; }
-    int m_count; // 0x4
-};
-extern "C" void fn_8013E7F8(AccessCounter* counter); // AccessCounter::Release
-class PhUnits {
-public:
-    virtual ~PhUnits();
-    virtual void vf0C();
-    virtual void vf10();
-};
-// the out-of-line part (ctor 0x8013F230, dtor 0x8013F300)
-class iPhBasicObjParam : public AccessCounter, public PhUnits {
-public:
-    iPhBasicObjParam();
-    virtual ~iPhBasicObjParam();
-    virtual void vf0C(); // 0x8013F3C0 (PhUnits slot)
-    void SetUnk1C(float value); // 0x8013F3DC
-    void SetUnk20(float value); // 0x8013F3EC
-    void SetUnk18(float value); // 0x8013F3F4
-    unsigned char m_padC[0x18];
-};
-class PhBasicObjParam : public iPhBasicObjParam {};
 class PhObj : public tEntity {
 public:
     virtual PhObj* GetObject(); // 0xC
@@ -760,9 +735,9 @@ PhizPose::PhizPose() {
     rmt::Vector normal(0.0f, 1.0f, 0.0f);
     m_param = new PhBasicObjParam;
     m_param->AddRef();
-    m_param->SetUnk18(lbl_802A2D74);
-    m_param->SetUnk1C(0.8f);
-    m_param->SetUnk20(1.5f);
+    m_param->SetMargin(lbl_802A2D74);
+    m_param->SetFriction(0.8f);
+    m_param->SetRestitution(1.5f);
     m_object = new PhBasicObj;
     m_object->AddRef();
     m_object->SetParam(m_param);
@@ -775,7 +750,7 @@ PhizPose::PhizPose() {
 
 // 0x8008A864
 PhizPose::~PhizPose() {
-    fn_8013E7F8(m_param);
+    m_param->Release();
     fn_8015A4C0(m_object);
 }
 
@@ -825,6 +800,6 @@ void PhizPose::SnapToGround(tMoveableObject* object) {
 // @rename 0x8008AA80 __dt__15PhBasicObjParamFv
 // @rename 0x8008AAEC __sinit_PhBasicObjParam_cpp
 
-// (merged from game/PhBasicObjParam_2.cpp)
-// @rename 0x8008AB28 @8@vf0C__16iPhBasicObjParamFv
+// the MI thunks
+// @rename 0x8008AB28 @8@UpdateUnits__16iPhBasicObjParamFv
 // @rename 0x8008AB30 @8@__dt__15PhBasicObjParamFv

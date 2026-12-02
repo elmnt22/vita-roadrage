@@ -270,8 +270,8 @@ static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
 // Prototypes the per-object stacks are copied from (so they start with some capacity).
-static tAIStack<unsigned int> s_stateStack(10, 0);
-static tAIStack<unsigned long long> s_animStack(4, 0);
+static std::vector<unsigned int> s_stateStack(10, 0);
+static std::vector<unsigned long long> s_animStack(4, 0);
 
 
 // 0x8008027C
@@ -707,26 +707,23 @@ void tAIMoveableObject::SetSpeed(float speed) {
 }
 
 // NONMATCHING (weak/sinit, no inline annotation possible):
-//   __sinit 0x80081AB8 (~41%): the real msl/vector (n, value) ctor zero-inits cap/size/data
-//     inline and constructs the allocator on the stack; tAIStack's ctor (msl/vector not editable
-//     from this unit) cannot reproduce that.
-//   tAIStack dtors 0x80081B84/0x80081BD8 (95%): call the std::vector dtor instead of __free.
-//   tAIStack copy ctors 0x80081E14/0x800820E4 (~80%): the base default ctor zeroes the members first.
-//   push_back / __init (~99%): string-label and register-order differences.
-//   All of these go away once msl/vector gets the copy ctor, (n, value) ctor, __init and pop_back.
+//   __sinit 0x80081AB8: frame 0x70 vs 0x20 (the original's vector(n, value) ctor keeps allocator
+//     temporaries on the stack).
+//   vector copy ctors 0x80081E14/0x800820E4: frame 8 bytes too big.
+//   push_back / __init (~99%): register-order differences.
 // @rename 0x80081AB8 __sinit_tAIMoveableObject_cpp
-// @rename 0x80081B84 __dt__12tAIStack<Ux>Fv
-// @rename 0x80081BD8 __dt__12tAIStack<Ui>Fv
+// @rename 0x80081B84 __dt__Q23std32vector<Ux,Q23std13allocator<Ux>>Fv
+// @rename 0x80081BD8 __dt__Q23std32vector<Ui,Q23std13allocator<Ui>>Fv
 // @rename 0x80081C2C __free__Q23std32vector<Ui,Q23std13allocator<Ui>>Fv
-// @rename 0x80081C84 pop_back__12tAIStack<Ui>Fv
+// @rename 0x80081C84 pop_back__Q23std32vector<Ui,Q23std13allocator<Ui>>Fv
 // @rename 0x80081C94 push_back__Q23std32vector<Ui,Q23std13allocator<Ui>>FRCUi
-// @rename 0x80081E14 __ct__12tAIStack<Ui>FRC12tAIStack<Ui>
+// @rename 0x80081E14 __ct__Q23std32vector<Ui,Q23std13allocator<Ui>>FRCQ23std32vector<Ui,Q23std13allocator<Ui>>
 // @rename 0x80081EE4 __free__Q23std32vector<Ux,Q23std13allocator<Ux>>Fv
-// @rename 0x80081F3C pop_back__12tAIStack<Ux>Fv
+// @rename 0x80081F3C pop_back__Q23std32vector<Ux,Q23std13allocator<Ux>>Fv
 // @rename 0x80081F4C push_back__Q23std32vector<Ux,Q23std13allocator<Ux>>FRCUx
-// @rename 0x800820E4 __ct__12tAIStack<Ux>FRC12tAIStack<Ux>
-// @rename 0x800821BC __init__12tAIStack<Ui>FUlRCUi
-// @rename 0x8008229C __init__12tAIStack<Ux>FUlRCUx
+// @rename 0x800820E4 __ct__Q23std32vector<Ux,Q23std13allocator<Ux>>FRCQ23std32vector<Ux,Q23std13allocator<Ux>>
+// @rename 0x800821BC __init__Q23std32vector<Ui,Q23std13allocator<Ui>>FUlRCUi
+// @rename 0x8008229C __init__Q23std32vector<Ux,Q23std13allocator<Ux>>FUlRCUx
 // @rename 0x80082384 GetType__5PhObjFv
 // @rename 0x8008238C GetPositionPtr__5PhObjFv
 // @rename 0x80082394 GetCentre__9PhRgdBodyFv

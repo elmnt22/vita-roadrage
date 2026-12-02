@@ -184,7 +184,20 @@ public:
 #endif
 // end TODO(header)
 
+// game/CGuiOverlay.h's GAME_GLOBALS_OVERLAY_TODO_GUI2 block holds a TextBible stand-in (and the
+// game timer view, unused here): skip it and take the real TextBible header.
+#include "game/TextBible.h"
+#ifndef GAME_GLOBALS_OVERLAY_TODO_GUI2
+#define GAME_GLOBALS_OVERLAY_TODO_GUI2
+#endif
 #include "game/CGuiOverlay.h"
+
+// TODO(header): CGuiOverlayCtfGameOver.cpp and CGuiOverlayDestination.cpp (which include this
+// header) still call TextBible::GetString / GetDestinationName by address; drop these once they
+// call lbl_8027ADAC.GetString(...) / GetDestinationName(...).
+extern "C" const char* fn_800C91C0(TextBible* bible, int id); // TextBible::GetString
+extern "C" const char* fn_800C9288(TextBible* bible, int id); // TextBible::GetDestinationName
+// end TODO(header)
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -192,12 +205,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8006F3C8(int sound);
 // end TODO(header)
 
-// TODO(header): text bible (lbl_8027ADAC)
-struct TextBible;
-extern "C" const char* fn_800C91C0(TextBible* bible, int id);
-extern "C" const char* fn_800C9288(TextBible* bible, int id);
-extern "C" TextBible lbl_8027ADAC;
-// end TODO(header)
 
 // TODO(header): pure3d (tRefCounted/tEntity/tDrawable/tSprite, inventory, load manager, context)
 class tRefCounted {

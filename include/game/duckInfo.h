@@ -11,11 +11,7 @@ extern "C" void* fn_801D1564(radMemoryAllocator allocator, unsigned long size); 
 extern "C" void fn_801D1508(radMemoryAllocator allocator, void* p);            // radMemoryFree
 extern "C" radMemoryAllocator lbl_802A9A10; // radObject::s_Allocator
 
-class IRefCount {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-};
+#include "radcore/IRefCount.h"
 
 class radObject {
 public:

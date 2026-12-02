@@ -283,8 +283,11 @@ game/unk_8004B7BC.cpp:
 game/CMappable_2.cpp:
 	.text       start:0x8004B7F8 end:0x8004BFA8
 
+game/CGuiWindow.cpp:
+	.text       start:0x8004BFA8 end:0x8004C6C4
+
 game/CNis.cpp:
-	.text       start:0x8004BFA8 end:0x8004CD18
+	.text       start:0x8004C6C4 end:0x8004CD18
 	.ctors      start:0x801FC3C8 end:0x801FC3CC
 
 game/CNisPlayer.cpp:
@@ -320,9 +323,13 @@ game/DebugInfo.cpp:
 pure3d/tSafeEntityCaster_tTypeFace_.cpp:
 	.text       start:0x800527D0 end:0x80052A8C
 
+game/DrawPassenger.cpp:
+	.text       start:0x80052A8C end:0x80053090
+	.ctors      start:0x801FC3E4 end:0x801FC3E8
+
 game/DrawTraffic.cpp:
-	.text       start:0x80052A8C end:0x800538F0
-	.ctors      start:0x801FC3E4 end:0x801FC3EC
+	.text       start:0x80053090 end:0x800538F0
+	.ctors      start:0x801FC3E8 end:0x801FC3EC
 
 game/DrawTrigger.cpp:
 	.text       start:0x800538F0 end:0x8005460C
@@ -455,8 +462,11 @@ game/CCarEngineSoundRender.cpp:
 game/CarSound.cpp:
 	.text       start:0x800786F0 end:0x80078EF0
 
+game/ClipInfo.cpp:
+	.text       start:0x80078EF0 end:0x80079714
+
 game/fCarPlayer.cpp:
-	.text       start:0x80078EF0 end:0x8007B550
+	.text       start:0x80079714 end:0x8007B550
 
 game/CGameTimer.cpp:
 	.text       start:0x8007B550 end:0x8007B690
@@ -678,11 +688,11 @@ pure3d/tScriptLoader.cpp:
 	.ctors      start:0x801FC504 end:0x801FC508
 
 game/CPrimGroupShadow.cpp:
-	.text       start:0x800BC38C end:0x800BF0A0
+	.text       start:0x800BC38C end:0x800BE7D0
 	.ctors      start:0x801FC508 end:0x801FC50C
 
-game/unk_800BF0A0.cpp:
-	.text       start:0x800BF0A0 end:0x800BF0DC
+game/AnimatingObject.cpp:
+	.text       start:0x800BE7D0 end:0x800BF0DC
 	.ctors      start:0x801FC50C end:0x801FC510
 
 game/CameraChain.cpp:
@@ -749,8 +759,11 @@ scrooby/FeDrawable.cpp:
 	.text       start:0x8010788C end:0x80108AB0
 	.ctors      start:0x801FC538 end:0x801FC53C
 
+scrooby/FeEntity.cpp:
+	.text       start:0x80108AB0 end:0x80108C48
+
 scrooby/FeGroup.cpp:
-	.text       start:0x80108AB0 end:0x80109430
+	.text       start:0x80108C48 end:0x80109430
 
 scrooby/FeLayer.cpp:
 	.text       start:0x80109430 end:0x80109830
@@ -764,8 +777,11 @@ scrooby/FeOwner.cpp:
 scrooby/FePage.cpp:
 	.text       start:0x8010AA6C end:0x8010B50C
 
+scrooby/FeParent.cpp:
+	.text       start:0x8010B50C end:0x8010C164
+
 scrooby/FePolygon.cpp:
-	.text       start:0x8010B50C end:0x8010CE20
+	.text       start:0x8010C164 end:0x8010CE20
 
 scrooby/FeProject.cpp:
 	.text       start:0x8010CE20 end:0x8010DD24
@@ -792,7 +808,16 @@ scrooby/FeText.cpp:
 	.text       start:0x80112B2C end:0x801142A0
 
 scrooby/FeResourceTextBible.cpp:
-	.text       start:0x801142A0 end:0x80117114
+	.text       start:0x801142A0 end:0x8011492C
+
+scrooby/tLinearTable.cpp:
+	.text       start:0x8011492C end:0x8011513C
+
+scrooby/FeTextBibleTable.cpp:
+	.text       start:0x8011513C end:0x80115628
+
+scrooby/Pure2D_Core.cpp:
+	.text       start:0x80115628 end:0x80117114
 
 pure3d/tDrawable.cpp:
 	.text       start:0x80117114 end:0x80117528
@@ -801,11 +826,38 @@ scrooby/FeResourceManager.cpp:
 	.text       start:0x80117528 end:0x8011C350
 	.ctors      start:0x801FC53C end:0x801FC540
 
+scrooby/FeTextStyle.cpp:
+	.text       start:0x8011C350 end:0x8011C50C
+
+scrooby/App.cpp:
+	.text       start:0x8011C50C end:0x8011C5D0
+
+scrooby/UnicodeChar.cpp:
+	.text       start:0x8011C5D0 end:0x8011C720
+
+scrooby/FeStringBuffer.cpp:
+	.text       start:0x8011C720 end:0x8011D2F0
+
+scrooby/FeString.cpp:
+	.text       start:0x8011D2F0 end:0x8011D890
+
 game/AsyncFileLoader.cpp:
-	.text       start:0x8011C350 end:0x8011DF58
+	.text       start:0x8011D890 end:0x8011DD8C
+
+scrooby/FeDebug.cpp:
+	.text       start:0x8011DD8C end:0x8011DD98
+
+scrooby/FeJustification.cpp:
+	.text       start:0x8011DD98 end:0x8011DE4C
+
+scrooby/FeAllocatesMemory.cpp:
+	.text       start:0x8011DE4C end:0x8011DF58
 
 game/XMLNode.cpp:
-	.text       start:0x8011DF58 end:0x8011F438
+	.text       start:0x8011DF58 end:0x8011EC3C
+
+game/XMLTree.cpp:
+	.text       start:0x8011EC3C end:0x8011F438
 
 game/Console_tFunction.cpp:
 	.text       start:0x8011F438 end:0x8011FC64
@@ -828,11 +880,17 @@ game/PhCollDetect.cpp:
 game/PhCollDetectSub.cpp:
 	.text       start:0x80124EB8 end:0x80128404
 
-game/PhCyl.cpp:
+game/PhCollEl.cpp:
 	.text       start:0x80128404 end:0x8012BA5C
 
+game/PhCollSolver.cpp:
+	.text       start:0x8012BA5C end:0x8012C930
+
+game/PhComposite.cpp:
+	.text       start:0x8012C930 end:0x8012D808
+
 game/PhOneDOFData.cpp:
-	.text       start:0x8012BA5C end:0x8012FD3C
+	.text       start:0x8012D808 end:0x8012FD3C
 
 game/PhLoader.cpp:
 	.text       start:0x8012FD3C end:0x80131B9C
@@ -840,8 +898,14 @@ game/PhLoader.cpp:
 game/PhLRgdBody.cpp:
 	.text       start:0x80131B9C end:0x8013263C
 
+game/PhMovObj.cpp:
+	.text       start:0x8013263C end:0x80132E98
+
+game/PhBasicObj.cpp:
+	.text       start:0x80132E98 end:0x80133F54
+
 game/PhParticle.cpp:
-	.text       start:0x8013263C end:0x801348B8
+	.text       start:0x80133F54 end:0x801348B8
 
 game/PhRgdBody.cpp:
 	.text       start:0x801348B8 end:0x80136414
@@ -853,7 +917,16 @@ game/PhWorldState.cpp:
 	.text       start:0x80139624 end:0x80139708
 
 game/PhSTreeObj.cpp:
-	.text       start:0x80139708 end:0x8013E678
+	.text       start:0x80139708 end:0x8013BE24
+
+game/PhSymMat.cpp:
+	.text       start:0x8013BE24 end:0x8013C65C
+
+game/PhWorld.cpp:
+	.text       start:0x8013C65C end:0x8013DBD4
+
+game/PhCollElDraw.cpp:
+	.text       start:0x8013DBD4 end:0x8013E678
 	.ctors      start:0x801FC540 end:0x801FC544
 
 game/Scenegraph_Drawable.cpp:

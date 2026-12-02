@@ -5,10 +5,7 @@
 //     game/Singleton_FeScreenResolution_.cpp and scrooby/FeScreen_2.cpp), .data from 0x80249378.
 
 // ---- FeScreen TU (0x80111A38-0x801121DC) ----
-// (In the real build this is a separate TU; it has its own pragma/includes so it can be split out.)
-
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s gives the stmw/lmw prologues).
-#pragma optimize_for_size on
+// (In the real build this is a separate TU; it has its own includes so it can be split out.)
 
 #include "scrooby/FeScreen.h"
 #include "scrooby/FeScreenResolution.h"

@@ -6,11 +6,7 @@
 // TODO(header): radcore file system interfaces (only the slots used by CMemoryCard are named)
 #ifndef RADCORE_FILE_TODO_DECLARED
 #define RADCORE_FILE_TODO_DECLARED
-class IRefCount {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-};
+#include "radcore/IRefCount.h"
 
 class IRadDriveCompletionCallback : public IRefCount {
 public:
@@ -193,7 +189,7 @@ public:
     virtual void Update();
 
     void Init();
-    void FindCard(CMemoryCardSelectCardCallback* cb);
+    bool FindCard(CMemoryCardSelectCardCallback* cb); // no return statement: yields SelectFirstCard's result
     bool GetStatus(bool* noCard);
     bool CanSave(bool* noCard);
     const char* GetFileName(unsigned int index);
@@ -217,6 +213,10 @@ public:
     void BuildIcon(void* icon);
     bool IsSystemFile(const char* name);
     bool IsSaveFile(const char* name);
+    bool HasSaveFile() { return m_hasSaveFile; }
+    int GetUnk1214() { return m_unk1214; }
+    int GetChannel() { return m_channel; }
+    char* GetCardName() { return m_cardName; }
 
     int m_state;                                    // 0x8
     IRadDrive* m_drive;                             // 0xc

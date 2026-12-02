@@ -12,30 +12,7 @@
 // OnResourceLoadComplete, OnGotoScreenComplete).
 
 #include "scrooby/FeAllocatesMemory.h"
-
-// TODO(header): AsyncFileLoader / AsyncFileLoaderCallback (provisional unit game/AsyncFileLoader.cpp;
-// scrooby/FeResourceManager.h has its own stand-in). The callback gets the file size and the
-// buffer, which it owns.
-#ifndef TODO_HEADER_ASYNCFILELOADER
-#define TODO_HEADER_ASYNCFILELOADER
-class AsyncFileLoaderCallback {
-public:
-    virtual void OnLoadComplete(int size, char* buffer) = 0;
-};
-class AsyncFileLoader;
-class AsyncFileLoader : public FeAllocatesMemory {
-public:
-    AsyncFileLoader(); // 0x8011D890
-    virtual void AddRef();  // +0x08 (IRefCount)
-    virtual void Release(); // +0x0C
-    void Load(const char* filename, AsyncFileLoaderCallback* callback, int arg3 = 0,
-              int arg4 = 0); // 0x8011D948
-
-    unsigned char m_unk4[0x1C];
-};
-#endif
-// end TODO(header)
-
+#include "scrooby/AsyncFileLoader.h"
 #include "scrooby/Project.h"
 
 class XmlNode;
@@ -43,7 +20,7 @@ class FeProject;
 class FePage;
 class FeScreen;
 class FeOwner;
-struct FeTableIterator;
+struct tLinearTableIterator;
 
 class FeProjectLoader : public AsyncFileLoaderCallback,
                         public Scrooby::ResourceManagerCallback,
@@ -81,8 +58,8 @@ public:
     int m_isPure3dFile;               // 0x14 (-1 until known)
     AsyncFileLoader* m_loader;        // 0x18
     FeProject* m_project;             // 0x1C
-    FeTableIterator* m_screens;       // 0x20 (screen being loaded)
-    FeTableIterator* m_pages;         // 0x24 (page being loaded)
+    tLinearTableIterator* m_screens;       // 0x20 (screen being loaded)
+    tLinearTableIterator* m_pages;         // 0x24 (page being loaded)
     void (*m_callback)(bool loading); // 0x28 (called around each file)
 };
 

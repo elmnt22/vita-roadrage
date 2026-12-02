@@ -8,7 +8,8 @@
 // rVector<T> and entry members are emitted right after the first function that needs an
 // out-of-line copy, not at the end of the TU.
 
-#pragma optimize_for_size on
+// @rename 0x8011DEE0 __nw__17FeAllocatesMemoryFUli
+
 #include "pure3d/Pure2DPoly.h"
 #include "scrooby/FeResourceManager.h"
 #include "scrooby/FeParent.h"
@@ -20,6 +21,8 @@
 #include "scrooby/FeText.h"
 #include "scrooby/FeTextChildTextBibleString.h"
 #include "scrooby/FeProject.h"
+#include "scrooby/FeTextStyle.h"
+#include "scrooby/FeResourceTextBible.h"
 
 // TODO(header): C library
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -136,39 +139,10 @@ public:
 extern "C" FeFontLoader* fn_80104900(); // font loader of the app
 // end TODO(header)
 
-// TODO(header): text style (code in the provisional unit game/AsyncFileLoader.cpp)
-class FeTextStyle : public FeAllocatesMemory {
-public:
-    // FeAllocatesMemory::operator new(heap) called directly (fn_8011DEE0), not through its inline.
-    static void* operator new(size_t size, int heap);
-    FeTextStyle(char* data, int size); // 0x8011C350
-    ~FeTextStyle();                    // 0x8011C4B0
-    int GetFont();                     // 0x8011C504
-
-    float m_unk0; // 0x0
-    int m_unk4;   // 0x4
-    int m_font;   // 0x8
-};
-// end TODO(header)
-
 // TODO(header): movie clip resource (class unknown; deleted through its virtual dtor)
 class FeMovieClip : public FeAllocatesMemory {
 public:
     virtual ~FeMovieClip();
-};
-// end TODO(header)
-
-// TODO(header): FeResourceTextBible (scrooby/FeResourceTextBible.h declares the ctor with an int
-// first argument; this TU passes a name string)
-class FeResourceTextBible : public FeAllocatesMemory {
-public:
-    static void* operator new(size_t size, int heap); // fn_8011DEE0, see FeTextStyle
-    FeResourceTextBible(const char* name, const char* fileName); // 0x801142A0
-    virtual ~FeResourceTextBible();                               // 0x801143A0
-    bool Load();                                                  // 0x8011446C
-    void SetLanguage(int language);                               // 0x8011471C
-
-    unsigned char m_pad4[0x220];
 };
 // end TODO(header)
 
@@ -912,7 +886,7 @@ void FeResourceManager::LoadMemoryBuffer(int index) {
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_MEMORY_BUFFER;
-    m_loader->Load(path.c_str(), this, 0, 0);
+    m_loader->LoadFile(path.c_str(), this, 0, 0);
 }
 
 // 0x8011AAA0
@@ -925,7 +899,7 @@ void FeResourceManager::LoadSprite(int index) {
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_SPRITE;
-    m_loader->Load(path.c_str(), this, 0, 0);
+    m_loader->LoadFile(path.c_str(), this, 0, 0);
 }
 
 // 0x8011AB40
@@ -955,7 +929,7 @@ void FeResourceManager::LoadTextStyle(int index) {
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_TEXT_STYLE;
-    m_loader->Load(path.c_str(), this, 0, 0);
+    m_loader->LoadFile(path.c_str(), this, 0, 0);
 }
 
 // 0x8011AC8C
@@ -967,7 +941,7 @@ void FeResourceManager::LoadMovieClip(int index) {
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_MOVIE_CLIP;
-    m_loader->Load(path.c_str(), this, 0, 0);
+    m_loader->LoadFile(path.c_str(), this, 0, 0);
 }
 
 // 0x8011AD28
@@ -979,7 +953,7 @@ void FeResourceManager::LoadThreeDModel(int index) {
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_3D_MODEL;
-    m_loader->Load(path.c_str(), this, 0, 0);
+    m_loader->LoadFile(path.c_str(), this, 0, 0);
 }
 
 // 0x8011ADC4

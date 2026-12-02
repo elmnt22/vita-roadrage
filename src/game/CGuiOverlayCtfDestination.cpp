@@ -58,7 +58,7 @@ void CGuiOverlayCtfDestination::HandleMessage(int message, unsigned int param1, 
 // NONMATCHING: original reserves 0x38 more bytes of dead stack, which shifts the GetBounds outputs and changes scheduling
 void CGuiOverlayCtfDestination::Reset() {
     if (!lbl_80269DA4.fn_80017A8C(0x80)) {
-        const char* name = fn_800C9288(&lbl_8027ADAC, lbl_8026A4B8.m_flag->m_unk10);
+        const char* name = lbl_8027ADAC.GetDestinationName(lbl_8026A4B8.m_flag->m_unk10);
         m_name->SetString(0, name);
         m_nameShadow->SetString(0, name);
         m_name2->SetString(0, name);

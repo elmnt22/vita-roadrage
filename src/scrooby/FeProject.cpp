@@ -1,5 +1,4 @@
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s): stmw/lmw prologues
-#pragma optimize_for_size on
+// @rename 0x8011DEE0 __nw__17FeAllocatesMemoryFUli
 
 #include "scrooby/FeProject.h"
 #include "scrooby/FeResourceTextBible.h" // TODO(header): lPath
@@ -73,17 +72,17 @@ FeScreen* FeProject::AddScreen(const char* name) {
 // NONMATCHING: 95% ignoring reloc names; same lPath stack-slot and operator-new load-order differences as the ctor
 FePage* FeProject::GetPage(const char* name) {
     lPath path(name);
-    FePage* page = dynamic_cast<FePage*>(fn_80114E14(m_pages, MakeUID(path.m_name)));
+    FePage* page = dynamic_cast<FePage*>(m_pages->Find(MakeUID(path.m_name)));
     if (page == 0) {
         page = new (lbl_802A4D4C) FePage(name, this);
-        fn_80114F68(m_pages, page);
+        m_pages->Add(page);
     }
     return page;
 }
 
 // 0x8010D1CC
 FePage* FeProject::AddPage(FePage* page) {
-    fn_80114F68(m_pages, page);
+    m_pages->Add(page);
     return page;
 }
 
@@ -115,7 +114,7 @@ void FeProject::GotoScreenByIndex(int index, Scrooby::GotoScreenCallback* callba
 // 0x8010D2C8
 void FeProject::GotoScreen(const char* name, Scrooby::GotoScreenCallback* callback) {
     tUID uid = MakeUID(name);
-    FeScreen* screen = dynamic_cast<FeScreen*>(fn_80114E14(m_children, uid));
+    FeScreen* screen = dynamic_cast<FeScreen*>(m_children->Find(uid));
     if (!screen) {
         char message[80];
         sprintf(message, "FeProject::GotoScreen failed - screenname == %s\n", name);
@@ -126,7 +125,7 @@ void FeProject::GotoScreen(const char* name, Scrooby::GotoScreenCallback* callba
 
 // 0x8010D378
 void FeProject::GotoScreen(tUID uid, Scrooby::GotoScreenCallback* callback) {
-    FeScreen* screen = dynamic_cast<FeScreen*>(fn_80114E14(m_children, uid));
+    FeScreen* screen = dynamic_cast<FeScreen*>(m_children->Find(uid));
     if (screen) {
         SetScreen(screen, callback);
     }

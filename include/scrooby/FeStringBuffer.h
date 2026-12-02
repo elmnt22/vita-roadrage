@@ -4,15 +4,9 @@
 // FeStringBuffer: Scrooby's growable char string (real name unknown; the stand-in name used by the
 // Fe* headers is kept). Heap buffer allocated on the Scrooby heap lbl_802A4D4C through
 // fn_8011DE6C, capacity grown to at least m_grow (16) bytes.
-// TU .text 0x8011C720-0x8011D2F0 (inside the provisional unit game/AsyncFileLoader.cpp),
-// .sdata 0x802A4CE8 (""). No vtable, 0x10 bytes.
-//
-// Also defines the TODO(header) guard TODO_HEADER_FESTRINGBUFFER, so that a TU including this
-// header first skips the stand-ins in scrooby/FeScreen.h, FeResourceManager.h and friends.
+// TU src/scrooby/FeStringBuffer.cpp: .text 0x8011C720-0x8011D2F0, .sdata 0x802A4CE8 (""). No vtable, 0x10 bytes.
 
-#define TODO_HEADER_FESTRINGBUFFER
-
-// Case-insensitive strcmp (1, -1 or 0), 0x8011D7F8 (game/AsyncFileLoader.cpp).
+// Case-insensitive strcmp (1, -1 or 0), 0x8011D7F8 (scrooby/FeString.cpp).
 extern "C" int fn_8011D7F8(const char* a, const char* b);
 
 class FeStringBuffer {

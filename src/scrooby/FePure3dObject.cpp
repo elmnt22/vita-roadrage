@@ -1,6 +1,4 @@
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s gives the stmw/lmw prologues);
-// configure.py builds them with -O4,p. Remove the pragma once the flags are fixed.
-#pragma optimize_for_size on
+// @rename 0x8011DEE0 __nw__17FeAllocatesMemoryFUli
 
 #include "scrooby/FePure3dObject.h"
 #include "scrooby/FeResourceEntry.h"

@@ -1,6 +1,3 @@
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s): stmw/lmw prologues
-#pragma optimize_for_size on
-
 #include "scrooby/FeSprite.h"
 
 // TODO(header): pddi colour (packed ARGB)
@@ -87,7 +84,6 @@ extern "C" void* fn_80105090(void* app);                 // app -> resource mana
 extern "C" tSprite* fn_8011A1B4(void* manager, int id);  // resource manager: image
 extern "C" void fn_8011DD94(const char* message);        // debug print (empty)
 // end TODO(header)
-
 
 // 0x801121DC
 FeSprite::FeSprite(const char* name, int x, int y) : FeBoundedDrawable(name) {

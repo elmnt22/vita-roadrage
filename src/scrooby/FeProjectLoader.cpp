@@ -1,6 +1,4 @@
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s gives the stmw/lmw prologues);
-// configure.py builds them with -O4,p. Remove the pragma once the flags are fixed.
-#pragma optimize_for_size on
+// @rename 0x8011DEE0 __nw__17FeAllocatesMemoryFUli
 
 #include "scrooby/FeProjectLoader.h"
 #include "scrooby/FeScreen.h"
@@ -53,20 +51,6 @@ public:
 extern "C" unsigned int strlen(const char* s);
 extern "C" void fn_8011DD8C(const char* message);      // debug print (empty)
 extern "C" int fn_8011DD98(const char* justification); // "left"/"centre"/... to a justification
-// end TODO(header)
-
-// TODO(header): FeTableIterator, a heap-allocated tLinearTableIterator (scrooby/FeParent.h)
-#ifndef TODO_HEADER_FETABLEITERATOR
-#define TODO_HEADER_FETABLEITERATOR
-extern "C" FeEntity* fn_80114AD8(tLinearTableIterator* it); // current
-struct FeTableIterator : public tLinearTableIterator {
-    FeTableIterator(tLinearTable* table); // 0x8011492C
-    ~FeTableIterator();                   // 0x8011494C
-    static void* operator new(size_t size, int heap); // 0x8011DEE0
-    static void operator delete(void* p);
-    FeEntity* Current() { return fn_80114AD8(this); }
-};
-#endif
 // end TODO(header)
 
 #include "scrooby/FePage.h"
@@ -142,7 +126,7 @@ void FeProjectLoader::LoadProjectFile(const char* filename) {
     } else {
         m_isPure3dFile = 0;
     }
-    m_loader->Load(filename, this);
+    m_loader->LoadFile(filename, this);
 }
 
 // 0x8010DF54
@@ -650,7 +634,7 @@ void FeProjectLoader::LoadPage(FePage* page) {
     filename.Append(m_project->m_unk44.c_str());
     filename.Append(page->GetFileName());
     m_state = LOADING_PAGES;
-    m_loader->Load(filename.c_str(), this);
+    m_loader->LoadFile(filename.c_str(), this);
 }
 
 // 0x8010FB5C
@@ -677,7 +661,7 @@ void FeProjectLoader::OnScreenLoaded(int size, char* buffer) {
     if (next == 0) {
         delete m_screens;
         m_screens = 0;
-        m_pages = new (lbl_802A4D4C) FeTableIterator(m_project->m_pages);
+        m_pages = new (lbl_802A4D4C) tLinearTableIterator(m_project->m_pages);
         FePage* page = dynamic_cast<FePage*>(m_pages->First());
         if (page) {
             LoadPage(page);
@@ -693,7 +677,7 @@ void FeProjectLoader::LoadScreen(FeScreen* screen) {
     filename.Append(m_project->m_unk74.c_str());
     filename.Append(screen->GetFileName());
     m_state = LOADING_SCREENS;
-    m_loader->Load(filename.c_str(), this);
+    m_loader->LoadFile(filename.c_str(), this);
 }
 
 // 0x8010FE30
@@ -733,7 +717,7 @@ void FeProjectLoader::LoadProject(char* buffer, int size) {
 void FeProjectLoader::OnProjectLoaded(int size, char* buffer) {
     if (m_isPure3dFile == 0) {
         LoadProject(buffer, size);
-        m_screens = new (lbl_802A4D4C) FeTableIterator(m_project->m_children);
+        m_screens = new (lbl_802A4D4C) tLinearTableIterator(m_project->m_children);
         LoadScreen(dynamic_cast<FeScreen*>(m_screens->First()));
     } else {
         tFileMem* file = new tFileMem(buffer, size, 0);

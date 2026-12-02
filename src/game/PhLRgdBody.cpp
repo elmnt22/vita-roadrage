@@ -1,7 +1,5 @@
-// UNIT-NOTE: the PhLRgdBody TU is .text 0x80131B9C-0x8013263C: it continues past this unit's end
-// (0x80132234) into the provisional unit game/PhParticle.cpp, whose first functions up to
-// 0x8013263C (PhMovObj's ctor) are PhLRgdBody's virtual overrides followed by the weak inline
-// virtuals its vtable references (PhRgdBody::ClearForce 0x801325A8, PhParticle::GetInvMass
+// UNIT-NOTE: the PhLRgdBody TU, .text 0x80131B9C-0x8013263C: PhLRgdBody's code, then the weak
+// inline virtuals its vtable references (PhRgdBody::ClearForce 0x801325A8, PhParticle::GetInvMass
 // 0x801325C8, PhBasicObj::fn_801325D0 0x801325D0). The weak PhSubSTreeObj::GetParentJoint
 // (0x8013222C) is emitted right after its first user, IsNear.
 // .data 0x8024C560-0x8024C710 (RTTI, vtable 0x8024C65C), .sdata2 0x802AB6B8-0x802AB6C0

@@ -17,53 +17,6 @@ class tPose;
 class tAnimPlayer;
 class tFrameController;
 
-// Helper for the two state/animation stacks: std::vector plus the members include/msl/vector
-// does not have yet (copy ctor 0x80081E14/0x800820E4, (n, value) ctor through the out-of-line
-// __init 0x800821BC/0x8008229C, out-of-line pop_back 0x80081C84/0x80081F3C).
-// TODO(header): msl vector (these belong in include/msl/vector)
-template <class T>
-class tAIStack : public std::vector<T> {
-public:
-    typedef std::vector<T> base;
-    typedef typename base::size_type size_type;
-    tAIStack(size_type n, const T& value) { __init(n, value); }
-    tAIStack(const tAIStack& x);
-    T& back() { return *(this->data_ + this->size_ - 1); } // pointer form: end() - 1 adds a frame slot
-    void pop_back();
-    void __init(size_type n, const T& value);
-};
-
-template <class T>
-tAIStack<T>::tAIStack(const tAIStack& x) {
-    this->cap_.second() = x.size_;
-    this->size_ = x.size_;
-    this->data_ = 0;
-    if (this->cap_.second()) {
-        this->data_ = std::allocator<T>().allocate(this->cap_.second());
-        base::__uninitialized_copy(x.data_, x.data_ + x.size_, this->data_);
-    }
-}
-
-template <class T>
-void tAIStack<T>::__init(size_type n, const T& value) {
-    if (n > std::allocator<T>().max_size())
-        __msl_error("vector::construction length error\n");
-    if (n) {
-        this->cap_.second() = n;
-        this->size_ = n;
-        this->data_ = std::allocator<T>().allocate(n);
-        T* p = this->data_;
-        for (size_type i = this->size_; i != 0; --i, ++p)
-            new (p) T(value);
-    }
-}
-
-template <class T>
-void tAIStack<T>::pop_back() {
-    --this->size_;
-}
-// end TODO(header)
-
 // A tMoveableObject driven by an AI state machine (states pushed on a stack, messages through
 // CAIMessageRouter lbl_8026A6D8), a skeleton pose and an animation player, and a simple
 // walk-to-target / turn-to-heading mover. HandleMessage (0x68) and slot 0x6C are pure.
@@ -120,7 +73,7 @@ public:
     tFrameController* m_controller90;  // 0x90
     int m_unk94;                       // 0x94
     tRefCounted* m_unk98;              // 0x98 owned
-    tAIStack<unsigned int> m_states;   // 0x9C
+    std::vector<unsigned int> m_states; // 0x9C
     unsigned int m_state;              // 0xA8
     unsigned int m_nextState;          // 0xAC
     float m_lastDt;                    // 0xB0
@@ -131,7 +84,7 @@ public:
     float m_unkBC;                     // 0xBC
     float m_animTime;                  // 0xC0
     tAnimPlayer* m_player;             // 0xC4
-    tAIStack<unsigned long long> m_anims; // 0xC8
+    std::vector<unsigned long long> m_anims; // 0xC8
     tRefCounted* m_unkD4;              // 0xD4
     bool m_unkD8;                      // 0xD8
     bool m_unkD9;                      // 0xD9

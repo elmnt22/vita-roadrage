@@ -3,8 +3,8 @@
 
 // PhBasicObj: the base of every pure3d physics object (a named entity with a position, a
 // collision volume tree and a shared parameter block), size 0x58, vtable 0x8024C9B8.
-// Its TU (with PhObj, see game/PhObj.h): .text 0x80132E98-0x80133F54 (provisional unit
-// game/PhParticle.cpp). Physics library: built with GC/1.2.5n.
+// Its TU (with PhObj, see game/PhObj.h): game/PhBasicObj.cpp, .text 0x80132E98-0x80133F54.
+// Physics library: built with GC/1.2.5n.
 // Include radmath with RMT_VECTOR_ASSIGN defined (every Vector copy in the physics library is
 // float-wise).
 //
@@ -18,7 +18,26 @@
 
 class PhCollEl;
 class PhSymMat;
+class PhWorld;
 class iPhBasicObjParam;
+
+// TODO(header): pddiColour (pddi) and the physics debug draw helpers. The helpers live in the
+// game/AccessCounter.cpp TU (line 0x8013E848, arrow 0x8013EA0C, box 0x8013EA64, cross 0x8013EC40).
+#ifndef PDDI_PDDICOLOUR_TODO
+#define PDDI_PDDICOLOUR_TODO
+struct pddiColour {
+    pddiColour(unsigned int c) : m_colour(c) {}
+    pddiColour(int r, int g, int b, int a) { m_colour = (a << 24) | (r << 16) | (g << 8) | b; }
+    unsigned int m_colour;
+};
+#endif
+void fn_8013E848(const rmt::Vector& a, const rmt::Vector& b, const pddiColour& colourA,
+                 const pddiColour& colourB);                                                 // line
+void fn_8013EA0C(const rmt::Vector& pos, const rmt::Vector& u, const rmt::Vector& v,
+                 const pddiColour& colour); // arrow (v is unused)
+void fn_8013EA64(const rmt::Vector& centre, const rmt::Vector& extent, const pddiColour& colour); // box
+void fn_8013EC40(const rmt::Vector& pos, float size, const pddiColour& colour);              // cross
+// end TODO(header)
 
 // TODO(header): pure3d tRefCounted / tEntity (tEntity ctor 0x80146E40, dtor 0x80146E88)
 #ifndef PURE3D_TREFCOUNTED_TODO
@@ -101,6 +120,11 @@ public:
     void fn_801332B8();
     void fn_80133310(PhBasicObj* clone); // the rest of Clone: collision volume and name
 
+    short GetClass() { return m_class; }
+    PhCollEl* GetCollEl() { return m_collEl; }
+    iPhBasicObjParam* GetParam() { return m_param; }
+    PhWorld* GetWorld() { return m_world; }
+
     int m_unk10;                // 0x10
     char m_name[0x18];          // 0x14
     rmt::Vector m_position;     // 0x2C
@@ -108,7 +132,7 @@ public:
     short m_type;               // 0x3A
     PhCollEl* m_collEl;         // 0x3C
     bool m_unk40;               // 0x40 (m_collEl is up to date)
-    void* m_env;                // 0x44 (the environment: gravity at 0x18)
+    PhWorld* m_world;           // 0x44 (the world it was added to)
     iPhBasicObjParam* m_param;  // 0x48
     bool m_marked;              // 0x4C
     bool m_unk4D;               // 0x4D

@@ -237,15 +237,6 @@ public:
 extern "C" DBLoader lbl_8026A5A4;
 // end TODO(header)
 
-// TODO(header): msl vector<T*>::erase (see game/unk_800826A8.cpp)
-struct PtrVector {
-    unsigned int m_cap;   // 0x0
-    unsigned int m_size;  // 0x4
-    void** m_data;        // 0x8
-    void** erase(void** pos);
-};
-// end TODO(header)
-
 // TODO(header): globals of other TUs
 extern "C" EventManager lbl_80269D84;
 extern "C" GameLoop lbl_80269D14;
@@ -830,7 +821,7 @@ void TripManager::SpawnPassengers() {
         Passenger* passenger = new Passenger(query.m_character);
         AddPassenger(passenger, pickup, query.m_destination);
         TL(pickup)->m_flags |= 1;
-        ((PtrVector*)&pickups)->erase((void**)(pickups.begin() + index));
+        pickups.erase(pickups.begin() + index);
     }
 }
 

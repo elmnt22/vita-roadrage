@@ -9,21 +9,11 @@
 #include "game/PhRgdBody.h"
 #include "game/PhRgdBodyState.h"
 
-// TODO(header): PhCollEl (game/PhCollEl.h has it, but its PhBasicObj forward declaration is fine)
 #include "game/PhCollEl.h"
-// end TODO(header)
 
 // TODO(header): physics maths helpers (game/unk_80122020.cpp)
 bool fn_80122340(const rmt::Vector* w, rmt::Quaternion* q); // rotation vector -> quaternion
 void fn_801224B4(float x);                                   // finite check (result unused)
-// end TODO(header)
-
-// TODO(header): debug drawing (game/AccessCounter.cpp TU)
-struct tColour {
-    tColour(unsigned int c) : m_colour(c) {}
-    unsigned int m_colour;
-};
-extern "C" void fn_8013EA64(rmt::Vector* centre, rmt::Vector* extents, const tColour& colour);
 // end TODO(header)
 
 static float s_maxAngularVelocity = 5.0f;
@@ -33,17 +23,20 @@ static inline bool NonZero(const rmt::Vector& v) {
     return v.x != 0.0f || v.y != 0.0f || v.z != 0.0f;
 }
 
-static inline void ScaleVec(rmt::Vector& out, const rmt::Vector& in, float s) {
-    out.x = in.x * s;
-    out.y = in.y * s;
-    out.z = in.z * s;
-}
-
-static inline float Max(float a, float b) { return a < b ? b : a; }
-
-static inline void ClampAngularVelocity(rmt::Vector& w) {
+// two spellings of the same clamp: fn_8012C104 keeps the squared length in a local
+static inline void ClampAngularVelocity2(rmt::Vector& w) {
     if (w.MagnitudeSqr() > s_maxAngularVelocity * s_maxAngularVelocity) {
         float scale = s_maxAngularVelocity / sqrtf(w.MagnitudeSqr());
+        w.x *= scale;
+        w.y *= scale;
+        w.z *= scale;
+    }
+}
+
+static inline void ClampAngularVelocity(rmt::Vector& w) {
+    float m = w.MagnitudeSqr();
+    if (m > s_maxAngularVelocity * s_maxAngularVelocity) {
+        float scale = s_maxAngularVelocity / sqrtf(m);
         w.x *= scale;
         w.y *= scale;
         w.z *= scale;
@@ -54,11 +47,11 @@ static inline void ClampAngularVelocity(rmt::Vector& w) {
 // NONMATCHING: code identical, but the PhTime temporary sits 4 bytes lower in the frame (0x28 vs 0x2C)
 PhRgdBody::PhRgdBody(const rmt::Vector& centre, const PhSymMat& inertia, float a, float b)
     : PhParticle(a, b) {
-    m_type = 0x50;
+    m_class = 0x50;
     m_centre = centre;
     m_centreOffset = centre;
     m_hasOffset = NonZero(m_centre);
-    fn_8013BF94(&m_inertia, &inertia, m_dynParam->GetUnkC() / b);
+    m_inertia.Scale(inertia, m_dynParam->GetDensity() / b);
     fn_80135674();
     fn_801A2E08(&m_orientation);
     if (s_damping == 0.0f) {
@@ -70,9 +63,9 @@ PhRgdBody::PhRgdBody(const rmt::Vector& centre, const PhSymMat& inertia, float a
 
 // 0x80134AB0
 PhRgdBody::PhRgdBody(float a, float b) : PhParticle(a, b) {
-    m_type = 0x50;
-    fn_8013C618(&m_inertia);
-    fn_8013BF48(&m_inertia, m_mass);
+    m_class = 0x50;
+    m_inertia.Identity();
+    m_inertia.Scale(m_mass);
     m_hasOffset = false;
     fn_80135674();
     fn_801A2E08(&m_orientation);
@@ -82,7 +75,7 @@ PhRgdBody::PhRgdBody(float a, float b) : PhParticle(a, b) {
 PhRgdBody::~PhRgdBody() {}
 
 // 0x80134BC8
-void PhRgdBody::vf64() {
+void PhRgdBody::Stop() {
     m_angVelocity.x = 0.0f;
     m_angVelocity.y = 0.0f;
     m_angVelocity.z = 0.0f;
@@ -92,7 +85,7 @@ void PhRgdBody::vf64() {
     m_torque.x = 0.0f;
     m_torque.y = 0.0f;
     m_torque.z = 0.0f;
-    PhParticle::vf64();
+    PhParticle::Stop();
 }
 
 // 0x80134C10
@@ -100,18 +93,18 @@ PhBasicObj* PhRgdBody::Clone() {
     PhRgdBody* clone = new PhRgdBody(1.0f, 1.0f);
     clone->SetParam(m_param);
     clone->SetDynParam(m_dynParam);
-    void* unk50 = clone->m_unk50;
+    int id = clone->m_id;
     int refCount = clone->m_refCount;
     *clone = *this;
-    clone->m_unk50 = unk50;
+    clone->m_id = id;
     clone->m_refCount = refCount;
     fn_80134F0C(clone);
     return clone;
 }
 
 // 0x80134F0C
-void PhRgdBody::fn_80134F0C(PhBasicObj* to) {
-    PhParticle::fn_80134274(to);
+void PhRgdBody::fn_80134F0C(PhBasicObj* clone) {
+    PhParticle::fn_80134274((PhParticle*)clone);
 }
 
 // 0x80134F2C
@@ -129,7 +122,7 @@ void PhRgdBody::GetCentreOffset(rmt::Vector* out) {
 
 // 0x80134F68
 void PhRgdBody::SetCentreOffset(const rmt::Vector* offset) {
-    if (m_type == 0x50) {
+    if (m_class == 0x50) {
         rmt::Matrix transform = m_transform;
         rmt::Vector position = m_position;
         m_transform.Identity();
@@ -137,7 +130,7 @@ void PhRgdBody::SetCentreOffset(const rmt::Vector* offset) {
         m_position.y = 0.0f;
         m_position.z = 0.0f;
         SetTransform(&m_position, &m_transform);
-        fn_801332B8(this);
+        fn_801332B8();
         if (offset->MagnitudeSqr() < 0.00001f) {
             m_hasOffset = false;
         } else {
@@ -163,15 +156,15 @@ void PhRgdBody::Scale(float s) {
     m_centreOffset.y *= ratio;
     m_centreOffset.z *= ratio;
     UpdateCentre();
-    fn_8013BF48(&m_inertia, ratio * ratio);
+    m_inertia.Scale(ratio * ratio);
     PhParticle::Scale(s);
 }
 
 // 0x801352E8
-void PhRgdBody::vf8C() {
+void PhRgdBody::UpdateMass() {
     float mass = m_mass;
-    PhParticle::vf8C();
-    fn_8013BF48(&m_inertia, m_mass / mass);
+    PhParticle::UpdateMass();
+    m_inertia.Scale(m_mass / mass);
     UpdateInertia();
 }
 
@@ -187,7 +180,7 @@ void PhRgdBody::Translate(const rmt::Vector* d) {
 }
 
 // 0x801353A4
-void PhRgdBody::Translate2(const rmt::Vector* d, const rmt::Matrix* rot) {
+void PhRgdBody::Move(const rmt::Vector* d, const rmt::Matrix* rot) {
     rmt::Matrix transform = m_transform;
     m_transform.Mult(*rot, transform);
     m_position.x += d->x;
@@ -205,26 +198,26 @@ void PhRgdBody::SetTransform(const rmt::Vector* pos, const rmt::Matrix* m) {
     m_position.z = pos->z;
     m_transform = *m;
     UpdateCentre();
-    vf98();
+    ClearForce();
     UpdateInertia();
     fn_801A3134(&m_orientation, &m_transform);
 }
 
 // 0x80135674
 void PhRgdBody::fn_80135674() {
-    vf64();
+    Stop();
     UpdateInertia();
 }
 
 // 0x801356B4
 void PhRgdBody::UpdateInertia() {
     m_worldInertia = m_inertia;
-    fn_8013BFE0(&m_worldInertia, &m_transform);
-    fn_8013C3F0(&m_invWorldInertia, &m_worldInertia);
+    m_worldInertia.Rotate(m_transform);
+    m_invWorldInertia.Invert(m_worldInertia);
 }
 
 // 0x80135724
-bool PhRgdBody::fn_8012C028(const rmt::Vector* point, const rmt::Vector* impulse, PhSymMat* mat,
+bool PhRgdBody::fn_8012C028(rmt::Vector* point, rmt::Vector* impulse, PhSymMat* mat,
                             PhBasicObj* other) {
     m_angImpulse.x = point->x - m_centre.x;
     m_angImpulse.y = point->y - m_centre.y;
@@ -235,8 +228,8 @@ bool PhRgdBody::fn_8012C028(const rmt::Vector* point, const rmt::Vector* impulse
 }
 
 // 0x801357B4
-void PhRgdBody::fn_8012C104() {
-    if (!m_unk4C) {
+void PhRgdBody::fn_8012C104(unsigned char flag) {
+    if (!m_marked) {
         if (!(GetType() & 2)) {
             m_angMomentum.x += m_angImpulse.x;
             m_angMomentum.y += m_angImpulse.y;
@@ -244,28 +237,28 @@ void PhRgdBody::fn_8012C104() {
             m_velocity.x += m_impulse.x;
             m_velocity.y += m_impulse.y;
             m_velocity.z += m_impulse.z;
-            fn_8013C35C(&m_invWorldInertia, &m_angMomentum, &m_angVelocity);
+            m_invWorldInertia.Transform(&m_angMomentum, &m_angVelocity);
             ClampAngularVelocity(m_angVelocity);
         }
     }
-    m_unk4C = true;
+    m_marked = true;
 }
 
 // 0x801358DC
-bool PhRgdBody::vfA4(rmt::Vector* impulse, rmt::Vector* angular) {
-    if (m_unk4C) {
+bool PhRgdBody::fn_801358DC(rmt::Vector* impulse, rmt::Vector* angular) {
+    if (m_marked) {
         return false;
     }
     impulse->x = m_impulse.x;
     impulse->y = m_impulse.y;
     impulse->z = m_impulse.z;
-    fn_8013C35C(&m_invWorldInertia, &m_angImpulse, angular);
+    m_invWorldInertia.Transform(&m_angImpulse, angular);
     return true;
 }
 
 // 0x80135938
 // NONMATCHING: same ops, different scheduling/register allocation of the angular terms
-float PhRgdBody::vf50() {
+float PhRgdBody::fn_80132E8C() {
     float linear = m_mass * m_velocity.MagnitudeSqr();
     PhSymMat* I = &m_worldInertia;
     rmt::Vector* w = &m_angVelocity;
@@ -273,7 +266,7 @@ float PhRgdBody::vf50() {
 }
 
 // 0x801359A0
-void PhRgdBody::fn_8012C8EC(const rmt::Vector* point, rmt::Vector* out) {
+void PhRgdBody::fn_8012C8EC(rmt::Vector* point, rmt::Vector* out) {
     rmt::Vector r;
     r.x = point->x - m_centre.x;
     r.y = point->y - m_centre.y;
@@ -285,24 +278,24 @@ void PhRgdBody::fn_8012C8EC(const rmt::Vector* point, rmt::Vector* out) {
 }
 
 // 0x80135A44
-void PhRgdBody::fn_80135A44(const rmt::Vector* point, PhSymMat* out) {
+void PhRgdBody::fn_80135A44(rmt::Vector* point, PhSymMat* out) {
     rmt::Vector r;
     r.x = point->x - m_centre.x;
     r.y = point->y - m_centre.y;
     r.z = point->z - m_centre.z;
     *out = m_invWorldInertia;
-    fn_8013C1E8(out, &r);
+    out->CrossMult(r);
 }
 
 // 0x80135ACC
-void PhRgdBody::fn_8012C004(const rmt::Vector* point, PhSymMat* out, PhBasicObj* other) {
-    if (m_flags & 8) {
+void PhRgdBody::fn_8012C004(rmt::Vector* point, PhSymMat* out, PhBasicObj* other) {
+    if (m_type & 8) {
         fn_80135A44(point, out);
         out->m_xx += m_invMass;
         out->m_yy += m_invMass;
         out->m_zz += m_invMass;
     } else {
-        fn_8013C63C(out);
+        out->Zero();
     }
 }
 
@@ -311,7 +304,7 @@ void PhRgdBody::SetAngularVelocity(float x, float y, float z) {
     m_angVelocity.x = x;
     m_angVelocity.y = y;
     m_angVelocity.z = z;
-    fn_8013C35C(&m_worldInertia, &m_angVelocity, &m_angMomentum);
+    m_worldInertia.Transform(&m_angVelocity, &m_angMomentum);
 }
 
 // 0x80135BF0
@@ -342,7 +335,7 @@ void PhRgdBody::AddTorque(const rmt::Vector* t) {
 // 0x80135D48
 // NONMATCHING: 0.5f constant register swap and the rotated-offset temporary at 0x24 instead of 0x18
 void PhRgdBody::Integrate(float dt) {
-    float damp = Max(0.0f, 1.0f - dt * s_damping);
+    float damp = rmt::Max(0.0f, 1.0f - dt * s_damping);
     m_angMomentum.x *= damp;
     m_angMomentum.y *= damp;
     m_angMomentum.z *= damp;
@@ -361,8 +354,8 @@ void PhRgdBody::Integrate(float dt) {
     m_angMomentum.x += m_torque.x * dt;
     m_angMomentum.y += m_torque.y * dt;
     m_angMomentum.z += m_torque.z * dt;
-    fn_8013C35C(&m_invWorldInertia, &m_angMomentum, &m_angVelocity);
-    ClampAngularVelocity(m_angVelocity);
+    m_invWorldInertia.Transform(&m_angMomentum, &m_angVelocity);
+    ClampAngularVelocity2(m_angVelocity);
     rmt::Vector rot = m_angVelocity;
     rot.x += m_angVelocity.x;
     rot.y += m_angVelocity.y;
@@ -379,11 +372,11 @@ void PhRgdBody::Integrate(float dt) {
     }
     UpdateInertia();
     if (0.0f == m_torque.x && 0.0f == m_torque.y && 0.0f == m_torque.z) {
-        fn_8013C35C(&m_invWorldInertia, &m_angMomentum, &m_angVelocity);
+        m_invWorldInertia.Transform(&m_angMomentum, &m_angVelocity);
     } else {
-        fn_8013C35C(&m_worldInertia, &m_angVelocity, &m_angMomentum);
+        m_worldInertia.Transform(&m_angVelocity, &m_angMomentum);
     }
-    ClampAngularVelocity(m_angVelocity);
+    ClampAngularVelocity2(m_angVelocity);
     if (m_hasOffset) {
         float ox = m_centre.x - m_position.x;
         float oy = m_centre.y - m_position.y;
@@ -404,39 +397,41 @@ void PhRgdBody::Integrate(float dt) {
 }
 
 // 0x801361AC
-void PhRgdBody::SetMode(int mode) {
+void PhRgdBody::DebugDraw(int mode) {
     if (mode == 2) {
         rmt::Vector extents;
         if (m_collEl) {
-            ScaleVec(extents, m_collEl->m_extents, 0.2f);
+            extents.Scale(m_collEl->m_extents, 0.2f);
         } else {
             extents.x = extents.y = extents.z = 0.1f;
         }
-        fn_8013EA64(&m_centre, &extents, tColour(0xFFFF0000));
+        fn_8013EA64(m_centre, extents, pddiColour(0xFFFF0000));
     }
-    PhBasicObj::SetMode(mode);
+    PhBasicObj::DebugDraw(mode);
 }
 
 // 0x80136254
-void PhRgdBody::RestoreState(PhRgdBodyState* state) {
+void PhRgdBody::RestoreState(PhBasicObjState* state) {
     PhParticle::RestoreState(state);
-    m_angVelocity.x = state->m_angVelocity.x;
-    m_angVelocity.y = state->m_angVelocity.y;
-    m_angVelocity.z = state->m_angVelocity.z;
-    fn_8013C35C(&m_worldInertia, &m_angVelocity, &m_angMomentum);
+    PhRgdBodyState* s = (PhRgdBodyState*)state;
+    m_angVelocity.x = s->m_angVelocity.x;
+    m_angVelocity.y = s->m_angVelocity.y;
+    m_angVelocity.z = s->m_angVelocity.z;
+    m_worldInertia.Transform(&m_angVelocity, &m_angMomentum);
 }
 
 // 0x801362B4
-void PhRgdBody::SaveState(PhRgdBodyState* state) {
+void PhRgdBody::SaveState(PhBasicObjState* state) {
     PhParticle::SaveState(state);
-    state->m_angVelocity.x = m_angVelocity.x;
-    state->m_angVelocity.y = m_angVelocity.y;
-    state->m_angVelocity.z = m_angVelocity.z;
+    PhRgdBodyState* s = (PhRgdBodyState*)state;
+    s->m_angVelocity.x = m_angVelocity.x;
+    s->m_angVelocity.y = m_angVelocity.y;
+    s->m_angVelocity.z = m_angVelocity.z;
 }
 
 // 0x80136304
-PhRgdBodyState* PhRgdBody::CreateState() {
-    PhRgdBodyState* state = new PhRgdBodyState(m_type);
+PhBasicObjState* PhRgdBody::CreateState() {
+    PhRgdBodyState* state = new PhRgdBodyState(m_class);
     SaveState(state);
     return state;
 }

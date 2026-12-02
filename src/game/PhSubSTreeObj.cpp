@@ -1,68 +1,14 @@
-// UNIT-NOTE: one TU, .text 0x80136414-0x80139624: this unit plus game/PhSubSTreeObj_2.cpp
-// (the three weak inline virtuals GetType, GetTransform, CanCollide emitted at the TU end).
+// UNIT-NOTE: one TU, .text 0x80136414-0x80139624 (the three weak inline virtuals GetType,
+// GetTransform, CanCollide are emitted at the TU end).
 // .data 0x8024CE70-0x8024CFF4 (RTTI names, base lists, vtables of PhSubSTreeState,
 // PhSubSTreeObjList, PhSubSTreeObj), .sdata 0x802A52C0-0x802A533F (class statics + RTTI),
 // .sbss 0x802A9898-0x802A98BF (guarded function-local statics), .sdata2 0x802AB708-0x802AB75F.
 // Built with GC/1.2.5n (physics library). No static constructors.
 #define RMT_VECTOR_ASSIGN
 #include "game/PhSubSTreeObj.h"
+#include "game/PhSTreeObj.h"
 #include "game/PhBBox.h"
 
-// TODO(header): PhSTreeObj (game/PhSTreeObj.cpp, a PhRgdBody owning the joint array)
-struct PhSTreeObjParams {
-    float GetDensity() { return m_density; }
-    unsigned char m_pad0[0xC];
-    float m_density; // 0xC
-};
-struct PhSTreeObjUnk188 {
-    float GetUnk24() { return m_unk24; }
-    unsigned char m_pad0[0x24];
-    float m_unk24; // 0x24
-};
-class PhSTreeObj : public PhBasicObj {
-public:
-    float GetScale() { return m_scale; }
-    PhSubSTreeObj* GetRoot() { return m_root; }
-    int GetCount() { return m_count; }
-    PhCollEl* GetCollEl() { return m_collEl; }
-    PhSubSTreeObj* GetObj(int i) { return &m_objs[i]; }
-    PhSTreeObjParams* GetParams() { return m_stParams; }
-    float GetDt() { return m_dt; }
-    PhSTreeObjUnk188* GetUnk188() { return m_unk188; }
-    PhSubSTreeObj* GetUnk1BC() {
-        PhSubSTreeObj* obj = m_unk1BC;
-        return obj;
-    }
-    float GetMaxStep() {
-        float step;
-        if (m_unk188) {
-            step = GetDt() * GetUnk188()->GetUnk24();
-        } else {
-            step = 0.0f;
-        }
-        return step;
-    }
-    unsigned char m_pad58[0x40];
-    float m_scale;                  // 0x98
-    unsigned char m_pad9C[0x20];
-    PhSTreeObjParams* m_stParams;   // 0xBC
-    unsigned char m_padC0[0xC8];
-    PhSTreeObjUnk188* m_unk188;     // 0x188
-    unsigned char m_pad18C[0x4];
-    PhSubSTreeObj* m_objs;          // 0x190
-    int m_count;                    // 0x194
-    float m_dt;                     // 0x198
-    unsigned char m_pad19C[0x10];
-    float m_restVelSqr;             // 0x1AC
-    unsigned char m_pad1B0[0xC];
-    PhSubSTreeObj* m_unk1BC;        // 0x1BC
-    PhSubSTreeObj* m_root;          // 0x1C0
-};
-extern "C" void fn_8013AECC(PhSTreeObj* tree);
-extern "C" bool fn_8013B41C(PhSTreeObj* tree, PhSubSTreeObj* obj, PhBasicObj* other);
-extern "C" void fn_8013B5B0(PhSTreeObj* tree, PhSubSTreeObj* obj);
-extern "C" void fn_80135A44(PhSTreeObj* tree, rmt::Vector* point, PhSymMat* mat); // PhRgdBody
-// end TODO(header)
 
 // PhBasicObj ctor/dtor are unnamed in symbols.txt
 // @rename 0x80132E98 __ct__10PhBasicObjFv
@@ -75,14 +21,6 @@ extern "C" void fn_80135A44(PhSTreeObj* tree, rmt::Vector* point, PhSymMat* mat)
 // @rename 0x8013C3F0 Invert__8PhSymMatFRC8PhSymMat
 // @rename 0x8013C63C Zero__8PhSymMatFv
 
-// TODO(header): physics debug drawing (TU after 0x8013E678)
-extern "C" void fn_8013E848(rmt::Vector* a, rmt::Vector* b, unsigned int* colourA,
-                            unsigned int* colourB);                              // line
-extern "C" void fn_8013EA0C(rmt::Vector* pos, rmt::Vector* u, rmt::Vector* v, unsigned int* colour);
-extern "C" void fn_8013EA64(rmt::Vector* pos, rmt::Vector* size, unsigned int* colour); // box
-extern "C" void fn_8013EC40(rmt::Vector* pos, float radius, unsigned int* colour);   // sphere
-// end TODO(header)
-
 // TODO(header): radmath out-of-line (game/pddiObject.cpp)
 // @rename 0x801A1FE4 IdentityTranslation__Q23rmt6MatrixFv
 // @rename 0x801A24CC FillTranslate__Q23rmt6MatrixFRCQ23rmt6Vector
@@ -94,13 +32,8 @@ extern "C" void fn_8013EC40(rmt::Vector* pos, float radius, unsigned int* colour
 void fn_801222D0(const rmt::Matrix* a, float s, rmt::Matrix* out); // game/unk_80122020.cpp
 // end TODO(header)
 
-// TODO(header): PhCollEl inline accessors (stand-ins for PhCollEl::GetChildren/GetOwner; each
-// call adds the 8-byte frame slot the original has)
-static inline PhCollElList* GetChildren(PhCollEl* el) { return el->m_children; }
-static inline PhBasicObj* GetOwner(PhCollEl* el) { return el->m_owner; }
-static inline int GetElType(PhCollEl* el) { return el->m_type; }
+// TODO(header): a PhSubSTreeObjList accessor returning the value
 static inline PhSubSTreeObj* GetChild(PhSubSTreeObjList* l, int i) { return (PhSubSTreeObj*)l->m_data[i]; }
-static inline rmt::Vector* GetExtents(PhCollEl* el) { return &el->m_extents; }
 // end TODO(header)
 
 extern "C" float lbl_802A9880; // PhBasicObj: minimum speed
@@ -162,7 +95,7 @@ inline bool PhSubSTreeObj::CanCollide(PhBasicObj* other) { return m_tree->CanCol
 
 // 0x80136414
 PhSubSTreeObj::PhSubSTreeObj()
-    : m_index(0), m_parentIndex(0), m_parent(0), m_tree(0), m_children(0), m_hasMass(true),
+    : m_index(0), m_parentIndex(0), m_parent(0), m_tree(0), m_children(0), m_hasColl(true),
       m_centerDist(1.0f), m_unkAC(0.0f), m_unkB0(0.0f), m_unkB4(0.0f), m_dof(0), m_unk120(0.0f),
       m_invInertia(0.0f), m_unk12C(0.0f) {
     m_class = 0x208;
@@ -231,7 +164,7 @@ void PhSubSTreeObj::SetParent(PhSubSTreeObj* parent) {
         if (m_collEl) {
             PhSubSTreeObj* p = m_parent;
             while (p && !p->m_collEl && p->m_index != p->m_parentIndex) {
-                p = m_tree->GetObj(p->m_parentIndex);
+                p = m_tree->GetNode(p->m_parentIndex);
             }
             if (p && p->m_collEl) {
                 p->m_collEl->RemoveChild(m_collEl);
@@ -266,7 +199,7 @@ void PhSubSTreeObj::SetParent(PhSubSTreeObj* parent) {
 
 // 0x801368AC
 void PhSubSTreeObj::ComputeInvInertia() {
-    m_invInertia = m_mass * m_tree->GetParams()->GetDensity();
+    m_invInertia = m_mass * m_tree->GetDynParam()->GetDensity();
     m_invInertia = 1.0f / (m_invInertia * (m_centerDist * m_centerDist));
 }
 
@@ -305,7 +238,7 @@ void PhSubSTreeObj::fn_8013691C() {
 
 // 0x80136A74
 void PhSubSTreeObj::fn_80136A74(rmt::Vector a, rmt::Vector b) {
-    if (m_hasMass) {
+    if (m_hasColl) {
         rmt::Vector t;
         rmt::Vector d;
         rmt::Vector imp;
@@ -342,7 +275,7 @@ void PhSubSTreeObj::fn_80136A74(rmt::Vector a, rmt::Vector b) {
 
 // 0x80136CA4
 void PhSubSTreeObj::fn_80136CA4(rmt::Vector a, rmt::Vector b, bool flag) {
-    if (m_hasMass) {
+    if (m_hasColl) {
         rmt::Vector t;
         rmt::Vector d;
         rmt::Vector pivot;
@@ -360,7 +293,7 @@ void PhSubSTreeObj::fn_80136CA4(rmt::Vector a, rmt::Vector b, bool flag) {
         m_vel.y = m_vel.y + a.y;
         m_vel.z = m_vel.z + a.z;
         if (flag == true) {
-            flag = IsAncestorOf(m_tree->GetUnk1BC());
+            flag = IsAncestorOf(m_tree->GetGrabbed());
         }
         if (m_unkAC > 0.0f && !flag) {
             t.CrossProduct(b, m_center);
@@ -368,7 +301,7 @@ void PhSubSTreeObj::fn_80136CA4(rmt::Vector a, rmt::Vector b, bool flag) {
             t.y = t.y + a.y;
             t.z = t.z + a.z;
             t.Scale(m_unkAC * m_unkB4);
-            float lim = s_unkE0 * m_tree->GetMaxStep();
+            float lim = s_unkE0 * m_tree->GetGravityStep();
             if (t.MagnitudeSqr() > lim * lim) {
                 if (fn_8013703C(&t, &imp)) {
                     b.x = b.x + imp.x;
@@ -416,7 +349,7 @@ bool PhSubSTreeObj::fn_8013703C(rmt::Vector* v, rmt::Vector* out) {
         }
     }
     result = false;
-    m_dof->GetAxis((PhVector*)out, (PhVector*)v, (PhDOFLink*)this);
+    m_dof->GetAxis((PhVector*)out, (PhVector*)v, this);
     c.CrossProduct(*out, m_center);
     rel = *v;
     float len = NormalizeLength(rel);
@@ -474,7 +407,7 @@ void PhSubSTreeObj::fn_8012C8EC(rmt::Vector* point, rmt::Vector* out) {
 // NONMATCHING: frame 0x50 vs 0x58 and f28-f31 allocation of total/weight/1e-6 differ
 void PhSubSTreeObj::fn_8012C004(rmt::Vector* point, PhSymMat* mat, PhBasicObj* other) {
     float total;
-    fn_8013B41C(m_tree, this, other);
+    m_tree->Grab(this, other);
     static bool s_useTree = true;
     if (s_useTree) {
         mat->Zero();
@@ -486,7 +419,7 @@ void PhSubSTreeObj::fn_8012C004(rmt::Vector* point, PhSymMat* mat, PhBasicObj* o
         PhSubSTreeObj* obj = this;
         total = 0.0f;
         float weight = 1.0f;
-        if (!m_tree->GetRoot()) {
+        if (!m_tree->GetCommon()) {
             while (obj->m_parent && weight > 1e-6f) {
                 float mass = obj->GetJointMass();
                 float k = obj->m_unk120;
@@ -496,7 +429,7 @@ void PhSubSTreeObj::fn_8012C004(rmt::Vector* point, PhSymMat* mat, PhBasicObj* o
             }
             if (weight > 1e-6f) {
                 total += weight * m_tree->GetMass();
-                fn_80135A44(m_tree, point, mat);
+                m_tree->fn_80135A44(point, mat);
                 mat->Scale(weight);
                 float inv = 1.0f / total;
                 mat->m_xx += inv;
@@ -518,12 +451,12 @@ void PhSubSTreeObj::fn_8012C004(rmt::Vector* point, PhSymMat* mat, PhBasicObj* o
             mat->m_xy = mat->m_xz = mat->m_yz = 0.0f;
         }
     }
-    fn_8013B5B0(m_tree, this);
+    m_tree->Release(this);
 }
 
 // 0x80137774
 void PhSubSTreeObj::fn_80137774(rmt::Vector* point, PhSymMat* mat) {
-    if (this != m_tree->GetRoot()) {
+    if (this != m_tree->GetCommon()) {
         if (m_parent) {
             m_parent->fn_80137774(point, mat);
         } else {
@@ -542,14 +475,14 @@ void PhSubSTreeObj::fn_80137774(rmt::Vector* point, PhSymMat* mat) {
 
 // 0x801378EC
 void PhSubSTreeObj::fn_8012C0C4(rmt::Vector* point, rmt::Vector* normal, PhBasicObj* other) {
-    fn_8013B41C(m_tree, this, other);
-    if (!m_tree->GetRoot()) {
+    m_tree->Grab(this, other);
+    if (!m_tree->GetCommon()) {
         m_tree->fn_8012C0C4(point, normal, other);
     }
     for (PhSubSTreeObj* obj = this; obj; obj = obj->m_parent) {
         obj->fn_801379A4(point, normal);
     }
-    fn_8013B5B0(m_tree, this);
+    m_tree->Release(this);
 }
 
 static inline float PhSqr(float x) { return x * x; }
@@ -560,13 +493,13 @@ void PhSubSTreeObj::fn_801379A4(rmt::Vector* point, rmt::Vector* normal) {
     rmt::Vector d;
     m_unk120 = 0.0f;
     m_unk130 = false;
-    if (this != m_tree->GetRoot() && m_unkAC > 0.0f && m_mass > 0.0f) {
+    if (this != m_tree->GetCommon() && m_unkAC > 0.0f && m_mass > 0.0f) {
         d.Sub(*point, m_position);
-        if (!fn_8013B41C(m_tree, this, 0) ||
+        if (!m_tree->Grab(this, 0) ||
             (d.DotProduct(m_center) > s_unkD0 * PhSqr(m_centerDist) &&
              d.MagnitudeSqr() > PhSqr(s_unkCC * m_centerDist))) {
             d.Normalize();
-            if (GetParentSub() && GetParentSub() == m_tree->GetRoot()) {
+            if (GetParentSub() && GetParentSub() == m_tree->GetCommon()) {
                 m_unk120 = 1.0f;
             } else if (PhAbs(d.DotProduct(*normal)) >= s_unkD4) {
                 m_unk120 = 0.0f;
@@ -580,18 +513,18 @@ void PhSubSTreeObj::fn_801379A4(rmt::Vector* point, rmt::Vector* normal) {
 
 // 0x80137B70
 void PhSubSTreeObj::fn_8012C104(unsigned char flag) {
-    fn_8013B41C(m_tree, this, 0);
+    m_tree->Grab(this, 0);
     m_tree->fn_8012C104(flag);
-    fn_8013B5B0(m_tree, this);
+    m_tree->Release(this);
 }
 
 // 0x80137BD8
 bool PhSubSTreeObj::fn_8012C028(rmt::Vector* point, rmt::Vector* impulse, PhSymMat* mat,
                                 PhBasicObj* other) {
-    fn_8013B41C(m_tree, this, other);
+    m_tree->Grab(this, other);
     rmt::Vector imp = *impulse;
     bool result = fn_80137C68(point, &imp, mat, other);
-    fn_8013B5B0(m_tree, this);
+    m_tree->Release(this);
     return result;
 }
 
@@ -599,7 +532,7 @@ bool PhSubSTreeObj::fn_8012C028(rmt::Vector* point, rmt::Vector* impulse, PhSymM
 // NONMATCHING: frame 0xF0 vs 0x100 (missing inline temp slots)
 bool PhSubSTreeObj::fn_80137C68(rmt::Vector* point, rmt::Vector* impulse, PhSymMat* mat,
                                 PhBasicObj* other) {
-    if (this == m_tree->GetRoot()) {
+    if (this == m_tree->GetCommon()) {
         return true;
     }
     if (m_unk120 > 0.0f && !m_unk131) {
@@ -684,7 +617,7 @@ bool PhSubSTreeObj::fn_80137C68(rmt::Vector* point, rmt::Vector* impulse, PhSymM
     if (m_parent) {
         m_parent->fn_80138310();
     } else {
-        fn_8013AECC(m_tree);
+        m_tree->ClearImpulse();
     }
     return true;
 }
@@ -716,7 +649,7 @@ void PhSubSTreeObj::fn_80138310() {
     if (m_parent) {
         m_parent->fn_80138310();
     } else {
-        fn_8013AECC(m_tree);
+        m_tree->ClearImpulse();
     }
 }
 
@@ -726,14 +659,14 @@ float PhSubSTreeObj::fn_80132E8C() {
     for (PhSubSTreeObj* obj = this; obj; obj = obj->GetParentSub()) {
         e += m_mass * (m_vel.x * m_vel.x + m_vel.y * m_vel.y + m_vel.z * m_vel.z);
     }
-    e *= m_tree->GetParams()->GetDensity();
+    e *= m_tree->GetDynParam()->GetDensity();
     e += m_tree->fn_80132E8C();
     return e;
 }
 
 // 0x80138418
 float PhSubSTreeObj::GetJointMass() {
-    return m_mass * m_tree->GetParams()->GetDensity();
+    return m_mass * m_tree->GetDynParam()->GetDensity();
 }
 
 // TODO(header): rmt::Vector -- radmath's ScaleAdd (out = a + b * s) is not in vector.hpp yet
@@ -757,7 +690,7 @@ void PhSubSTreeObj::DebugDraw(int mode) {
         tip.x = m_position.x + m_center.x;
         tip.y = m_position.y + m_center.y;
         tip.z = m_position.z + m_center.z;
-        ScaleVec(ext, *GetExtents(m_collEl), 0.05f);
+        ScaleVec(ext, *m_collEl->GetExtents(), 0.05f);
         static float s_rowHeight = 0.3f;
         static float s_barHeight = 0.15f;
         int depth = 0;
@@ -766,24 +699,24 @@ void PhSubSTreeObj::DebugDraw(int mode) {
         }
         rmt::Vector u(0.0f, 0.0f, 0.0f);
         rmt::Vector v(0.0f, 0.0f, 0.0f);
-        unsigned int c74 = 0xFF00C832;
-        unsigned int c70 = 0xFF004B7D;
-        unsigned int c6C = 0xFF00197D;
-        unsigned int c68 = 0xFFC80064;
-        unsigned int c64 = 0xFF00197D;
-        unsigned int c60 = 0xFF969696;
-        unsigned int c5C = 0xFFFAF050;
-        unsigned int c58 = 0xFF64FF96;
+        pddiColour c74(0xFF00C832);
+        pddiColour c70(0xFF004B7D);
+        pddiColour c6C(0xFF00197D);
+        pddiColour c68(0xFFC80064);
+        pddiColour c64(0xFF00197D);
+        pddiColour c60(0xFF969696);
+        pddiColour c5C(0xFFFAF050);
+        pddiColour c58(0xFF64FF96);
         if (m_unkAC > 0.0f) {
-            fn_8013EA64(&m_position, &ext, &c74);
-            fn_8013EC40(&tip, ext.x, &c70);
+            fn_8013EA64(m_position, ext, c74);
+            fn_8013EC40(tip, ext.x, c70);
             if (m_dof->m_numDOF == 1) {
-                m_dof->GetAxis((PhVector*)&p, (PhVector*)&p, (PhDOFLink*)this);
+                m_dof->GetAxis((PhVector*)&p, (PhVector*)&p, this);
                 float k = 100.0f * ext.x;
                 p.x = m_position.x + p.x * k;
                 p.y = m_position.y + p.y * k;
                 p.z = m_position.z + p.z * k;
-                fn_8013E848(&m_position, &p, &c5C, &c5C);
+                fn_8013E848(m_position, p, c5C, c5C);
             }
             static float s_posScale = 0.1f;
             static float s_velScale = 6.0f;
@@ -794,18 +727,18 @@ void PhSubSTreeObj::DebugDraw(int mode) {
             p.x += s_barHeight * (float)depth;
             u.x = 2.0f * s_barHeight;
             v.y = 2.0f * s_barHeight;
-            fn_8013EA0C(&p, &u, &v, &c6C);
+            fn_8013EA0C(p, u, v, c6C);
             tip.x += 12.0f * s_barHeight;
             p = tip;
             u.x = s_posScale * m_dof->GetVelMagnitude(); // slot 0x5C
             v.y = s_barHeight;
-            fn_8013EA0C(&tip, &u, &v, &c68);
+            fn_8013EA0C(tip, u, v, c68);
             tip.y += s_barHeight;
             u.x = s_velScale * m_dof->GetPosMagnitude(); // slot 0x58
-            fn_8013EA0C(&tip, &u, &v, &c64);
+            fn_8013EA0C(tip, u, v, c64);
         } else {
-            fn_8013EA64(&m_position, &ext, &c60);
-            fn_8013EC40(&tip, ext.x, &c60);
+            fn_8013EA64(m_position, ext, c60);
+            fn_8013EC40(tip, ext.x, c60);
             m_tree->GetPosition(&tip);
             tip.y += m_tree->GetCollEl()->m_extents.y +
                      s_rowHeight * (float)(m_tree->GetCount() - m_index);
@@ -813,15 +746,15 @@ void PhSubSTreeObj::DebugDraw(int mode) {
             p.x += s_barHeight * (float)depth;
             u.x = 2.0f * s_barHeight;
             v.y = 2.0f * s_barHeight;
-            fn_8013EA0C(&p, &u, &v, &c60);
+            fn_8013EA0C(p, u, v, c60);
         }
         if (m_children) {
             for (int i = 0; i < m_children->GetNum(); i++) {
-                fn_8013E848(&m_position, &GetChild(m_children, i)->m_position, &c58, &c58);
+                fn_8013E848(m_position, GetChild(m_children, i)->m_position, c58, c58);
             }
         } else {
             ScaleAdd(p, m_position, m_center, 2.0f);
-            fn_8013E848(&m_position, &p, &c58, &c58);
+            fn_8013E848(m_position, p, c58, c58);
         }
     }
 }
@@ -865,7 +798,7 @@ void PhSubSTreeObj::GetScaledTransform(rmt::Matrix* out) {
 // 0x80138AC4
 // NONMATCHING: f3/f4 swapped for 1/dt and 0.5f in the angular-velocity scale
 void PhSubSTreeObj::SetMatrix(rmt::Matrix* m, float scale, bool integrate) {
-    if (!integrate || !m_hasMass) {
+    if (!integrate || !m_hasColl) {
         m_matrix = *m;
         m_matrix.IdentityTranslation();
         m_position.x = m->m[3][0] * scale;
@@ -876,7 +809,7 @@ void PhSubSTreeObj::SetMatrix(rmt::Matrix* m, float scale, bool integrate) {
     }
     rmt::Vector oldCenter = m_center;
     if (m_unkAC != 0.0f) {
-        m_dof->Integrate(m_tree->GetDt(), m, (PhDOFLink*)this);
+        m_dof->Integrate(m_tree->GetDt(), m, this);
     }
     rmt::Matrix old = m_matrix;
     old.Transpose();
@@ -924,15 +857,15 @@ void PhSubSTreeObj::SetMatrix(rmt::Matrix* m, float scale, bool integrate) {
 }
 
 // 0x80138F5C
-void PhSubSTreeObj::fn_80138F5C(rmt::Matrix* m) {
-    m->IdentityTranslation();
-    m->Rotate(m_localCenter, &m_center);
+void PhSubSTreeObj::fn_80138F5C(rmt::Matrix m) {
+    m.IdentityTranslation();
+    m.Rotate(m_localCenter, &m_center);
 }
 
 // 0x80138FA8
 void PhSubSTreeObj::fn_80138FA8(rmt::Vector* unused) {
     m_unk124 = false;
-    bool moving = m_vel.x * m_vel.x + m_vel.y * m_vel.y + m_vel.z * m_vel.z > m_tree->m_restVelSqr;
+    bool moving = m_vel.x * m_vel.x + m_vel.y * m_vel.y + m_vel.z * m_vel.z > m_tree->m_maxSpeedSqr;
     if (m_angVel.x * m_angVel.x + m_angVel.y * m_angVel.y + m_angVel.z * m_angVel.z > s_unkC0 ||
         moving) {
         m_unk124 = true;
@@ -954,42 +887,42 @@ void PhSubSTreeObj::RemoveCollEl(PhCollEl* el) {
             } else {
                 p = this;
             }
-            if (GetChildren(el)) {
-                for (int i = 0; i < GetChildren(el)->GetNum(); i++) {
-                    PhCollEl* child = (*GetChildren(el))[i];
-                    if (GetOwner(child) != GetOwner(el)) {
+            if (el->GetChildren()) {
+                for (int i = 0; i < el->GetChildren()->GetNum(); i++) {
+                    PhCollEl* child = (*el->GetChildren())[i];
+                    if (child->GetOwner() != el->GetOwner()) {
                         if (!p->m_collEl) {
                             p->AddCollEl(new PhBBox, true);
                         }
-                        GetChildren(el)->Set(i, 0);
+                        el->GetChildren()->Set(i, 0);
                         p->m_collEl->AddChild(child);
                     }
                 }
-                GetChildren(el)->Compact();
+                el->GetChildren()->Compact();
             }
-        } else if (GetChildren(m_collEl)) {
+        } else if (m_collEl->GetChildren()) {
             {
-                VoidPListLock lock((PhCollisionList*)GetChildren(m_collEl));
-                for (int i = 0; i < GetChildren(m_collEl)->GetNum(); i++) {
-                    if ((*GetChildren(m_collEl))[i] == el) {
-                        GetChildren(m_collEl)->Set(i, 0);
+                VoidPListLock lock((PhCollisionList*)m_collEl->GetChildren());
+                for (int i = 0; i < m_collEl->GetChildren()->GetNum(); i++) {
+                    if ((*m_collEl->GetChildren())[i] == el) {
+                        m_collEl->GetChildren()->Set(i, 0);
                         break;
                     }
                 }
             }
-            GetChildren(m_collEl)->Compact();
-            if (GetChildren(el)) {
+            m_collEl->GetChildren()->Compact();
+            if (el->GetChildren()) {
                 {
-                    VoidPListLock lock((PhCollisionList*)GetChildren(el));
-                    for (int i = 0; i < GetChildren(el)->GetNum(); i++) {
-                        PhCollEl* child = (*GetChildren(el))[i];
-                        if (GetOwner(child) != GetOwner(el)) {
-                            GetChildren(el)->Set(i, 0);
+                    VoidPListLock lock((PhCollisionList*)el->GetChildren());
+                    for (int i = 0; i < el->GetChildren()->GetNum(); i++) {
+                        PhCollEl* child = (*el->GetChildren())[i];
+                        if (child->GetOwner() != el->GetOwner()) {
+                            el->GetChildren()->Set(i, 0);
                             m_collEl->AddChild(child);
                         }
                     }
                 }
-                GetChildren(el)->Compact();
+                el->GetChildren()->Compact();
             }
         }
     }
@@ -1007,14 +940,14 @@ void PhSubSTreeObj::AddCollEl(PhCollEl* el, bool setOwner) {
                 p = p->GetParentSub();
             }
             if (p->m_collEl) {
-                PhCollElList* list = GetChildren(p->m_collEl);
+                PhCollElList* list = p->m_collEl->GetChildren();
                 if (list) {
                     {
                         VoidPListLock lock((PhCollisionList*)list);
                         for (int i = 0; i < list->GetNum(); i++) {
                             PhCollEl* child = (*list)[i];
-                            if (GetOwner(child)->GetGroup() > m_index &&
-                                IsAncestorOf((PhSubSTreeObj*)GetOwner(child))) {
+                            if (child->GetOwner()->GetGroup() > m_index &&
+                                IsAncestorOf((PhSubSTreeObj*)child->GetOwner())) {
                                 list->Set(i, 0);
                                 m_collEl->AddChild(child);
                             }
@@ -1030,7 +963,7 @@ void PhSubSTreeObj::AddCollEl(PhCollEl* el, bool setOwner) {
     if (setOwner) {
         el->SetOwner(this, false);
     }
-    if (GetChildren(m_collEl) || GetElType(m_collEl) == 6) {
+    if (m_collEl->GetChildren() || m_collEl->GetType() == 6) {
         m_collEl->AddChild(el);
         return;
     }
@@ -1052,17 +985,17 @@ PhCollEl* PhSubSTreeObj::CloneCollEl() {
     if (!m_collEl) {
         return 0;
     }
-    if (!GetChildren(m_collEl)) {
+    if (!m_collEl->GetChildren()) {
         return m_collEl->Clone();
     }
     PhBBox* box = new PhBBox;
-    for (int i = 0; i < GetChildren(m_collEl)->GetNum(); i++) {
-        PhCollEl* child = (*GetChildren(m_collEl))[i];
-        if (GetOwner(child) == this) {
+    for (int i = 0; i < m_collEl->GetChildren()->GetNum(); i++) {
+        PhCollEl* child = (*m_collEl->GetChildren())[i];
+        if (child->GetOwner() == this) {
             box->AddChild(child->Clone());
         }
     }
-    if (!GetChildren(box)) {
+    if (!box->GetChildren()) {
         delete box;
         return 0;
     }
@@ -1072,7 +1005,7 @@ PhCollEl* PhSubSTreeObj::CloneCollEl() {
 // 0x80139560
 PhSubSTreeState::~PhSubSTreeState() {}
 
-// (merged from game/PhSubSTreeObj_2.cpp)
+// the weak inline virtuals
 // 0x801395BC
 // @rename 0x801395BC GetType__13PhSubSTreeObjFv
 // 0x801395EC

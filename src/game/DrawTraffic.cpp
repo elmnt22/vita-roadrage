@@ -1,31 +1,10 @@
-// UNIT-NOTE: the provisional unit DrawTraffic.cpp (0x80052A8C-0x80053894) is two TUs:
-//   * the DrawPassenger TU, .text 0x80052A8C-0x80053090: DrawPassenger::Display, the non-weak
-//     ~DrawPassenger, its __sinit (0x80052FCC) and the weak MSL sqrtf (0x80053020);
-//   * the DrawTraffic TU, .text 0x80053090-0x800538F0: DrawTraffic::Display and the traffic /
-//     lane drawing helpers, its __sinit (0x80053858) and the weak implicit ~DrawTraffic
-//     (0x80053894, the provisional unit DrawTraffic_2.cpp).
-// Both are reproduced here. Only the DrawPassenger TU's file statics are, so the single __sinit
-// compiled from this file matches 0x80052FCC; the DrawTraffic TU's __sinit (0x80053858, its own
-// copies of the header statics) shows as missing.
-#include "game/DrawPassenger.h"
+// UNIT-NOTE: the DrawTraffic TU, .text 0x80053090-0x800538F0: DrawTraffic::Display and the traffic /
+// lane drawing helpers, its __sinit (0x80053858) and the weak implicit ~DrawTraffic (0x80053894).
 #include "game/DrawTraffic.h"
 #include "game/CGameSettings.h"
 
-// TODO(header): MSL math.h sqrtf (the inline copy every TU using it gets as a weak function;
-// its body follows DrawPassenger::Display, which calls it out of line)
-extern "C" inline float sqrtf(float x);
-// end TODO(header)
-
 // TODO(header): rmt::Vector / rmt::Matrix / rmt::Box / rmt::Sphere (radmath)
 #include "radmath/radmath.hpp"
-// (the Vector members DrawPassenger uses)
-inline void VectorSub(rmt::Vector& a, const rmt::Vector& b) {
-    a.x -= b.x;
-    a.y -= b.y;
-    a.z -= b.z;
-}
-inline float VectorMagnitudeSqr(const rmt::Vector& a) { return a.x * a.x + a.y * a.y + a.z * a.z; }
-inline float VectorMagnitude(const rmt::Vector& a) { return sqrtf(VectorMagnitudeSqr(a)); }
 namespace rmt {
 class Box {
 public:
@@ -214,12 +193,6 @@ extern "C" void fn_8005BB64(VehicleShadowGeometry* geometry, CPrimGroupShadow* s
 extern "C" void fn_8005BE38(VehicleShadowGeometry* geometry);
 // end TODO(header)
 
-// ---------------------------------------------------------------------------------------------
-// The DrawPassenger TU
-// ---------------------------------------------------------------------------------------------
-
-static rmt::Vector s_unkVectorDP(4.3f, 1.4f, -9.08f);
-
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): unknown 8-byte type whose constructor sets its first word to -1
 struct UnkHandle {
@@ -232,90 +205,6 @@ static rmt::Vector s_unkVector0(0.0f, 1.0f, 0.0f);
 static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
-
-// 0x80052A8C
-// NONMATCHING: stack frame 0xF0 vs 0x190 (0xA0 of unidentified inline temporaries below the by-value argument copies); code and registers otherwise match
-void DrawPassenger::Display() {
-    if (!m_vehicle->m_visible) {
-        return;
-    }
-    Vehicle* current = lbl_8026A434.fn_8009A1BC();
-    if (current && current == m_vehicle) {
-        TripUnk* unk = lbl_8026A434.fn_8009A200();
-        if (unk != 0 && !fn_800A3374(unk->m_unk10)) {
-            fn_80081154(current);
-            return;
-        }
-    }
-
-    tCamera* camera = (tCamera*)fn_80018C18();
-    rmt::Vector position = *m_vehicle->GetPosition();
-    rmt::Vector delta;
-    fn_801558CC(camera, &delta);
-    VectorSub(delta, position);
-    float distance = VectorMagnitude(delta);
-
-    float farPlane = camera->GetFarPlane();
-    camera->SetFarPlane(200.0f);
-    if (current == m_vehicle || m_vehicle->m_unk152 || camera->PointVisible(position)) {
-        bool noShadow = m_vehicle->m_unk168 || m_vehicle->m_type == 14;
-        if (!noShadow && distance < 50.0f) {
-            rmt::Matrix m;
-            m.Identity();
-            m.m[3][0] = position.x;
-            m.m[3][2] = position.z;
-            float height;
-            rmt::Vector normal;
-            fn_8005CF48(&lbl_8026A92C, this, &height, &normal, 0, m.m[3][0], m.m[3][2]);
-            fn_800BE434(m, lbl_802A9184, normal, 0, height);
-        }
-
-        p3dStack()->Push();
-        p3dStack()->Multiply(*fn_8008B434(m_vehicle));
-        p3dStack()->Translate(rmt::Vector(0.0f, m_vehicle->GetPassengerHeight(), 0.0f));
-        fn_80081154(m_vehicle);
-        fn_80081448(m_vehicle);
-        m_vehicle->SetCameraDistance(distance);
-
-        bool zWrite = p3dPddi()->GetZWrite();
-        int unkD4 = p3dPddi()->vfD4();
-        if (lbl_80269DA4.fn_80017A8C(0x100)) {
-            p3dPddi()->vfD0(1);
-        }
-        p3dPddi()->SetZWrite(false);
-        m_vehicle->m_drawable->Display();
-        p3dPddi()->SetZWrite(zWrite);
-        if (lbl_80269DA4.fn_80017A8C(0x100)) {
-            p3dPddi()->vfD0(unkD4);
-        }
-        p3dStack()->Pop();
-    }
-    camera->SetFarPlane(farPlane);
-}
-
-// TODO(header): MSL math.h sqrtf body
-extern "C" {
-inline float sqrtf(float x) {
-    static const double _half = .5;
-    static const double _three = 3.0;
-    volatile float y;
-    if (x > 0.0f) {
-        double guess = __frsqrte((double)x);
-        guess = _half * guess * (_three - guess * guess * x);
-        guess = _half * guess * (_three - guess * guess * x);
-        guess = _half * guess * (_three - guess * guess * x);
-        y = (float)(x * guess);
-        return y;
-    }
-    return x;
-}
-}
-// end TODO(header)
-// 0x80052F70
-DrawPassenger::~DrawPassenger() {}
-
-// @rename 0x80052FCC __sinit_DrawTraffic_cpp
-// @rename 0x80053020 sqrtf
 
 // ---------------------------------------------------------------------------------------------
 // The DrawTraffic TU
@@ -489,6 +378,9 @@ void Lane::fn_80053540() {
     }
     p3dPddi()->SetZWrite(s_zWrite);
 }
+
+// 0x80053858
+// (__sinit_DrawTraffic_cpp: the header statics above)
 
 // (merged from game/DrawTraffic_2.cpp)
 // @rename 0x80053894 __dt__11DrawTrafficFv

@@ -354,3 +354,55 @@ Codegen: typed list accessors T*& operator[] + GetNum() in loops; switch jump ta
 Header: PhCollEl.h VoidPList stand-in (GAME_VOIDPLIST_TODO) should include VoidPList.h; PhCollEl.h needs inline GetChildren/GetOwner/GetType/GetExtents; PhOneDOFData.h PhDOFLink stand-in = PhSubSTreeObj; PhVector vs rmt::Vector; PhDOFData slots 0x58/0x5C names maybe swapped; PhBasicObjState vtable 0x18 bytes (null slots?); PhSTreeObj inlines needed (GetScale, GetRoot, GetObj(i), GetParams, GetDt...); VoidPListLock ctor takes PhCollisionList*.
 Codegen: inline accessor called through pointer adds a stack slot (not on this); unused named pointer local adds slot; Max if-form; RMT_VECTOR_ASSIGN for by-value vectors.
 Tool: workers should use per-worker scratchpad subdirs; match.py -v needs mangled name.
+
+## Round 12 (header cleanup + TU splits) results and follow-ups
+Done: scrooby/ area flags (-O4,s, fp_contract off) in configure.py, pragmas dropped; splits CGuiWindow/CNis,
+DrawPassenger/DrawTraffic, ClipInfo/fCarPlayer, CPrimGroupShadow/AnimatingObject (+unk_800BF0A0 merged),
+FeEntity/FeGroup, FeParent/FePolygon, FeResourceTextBible/tLinearTable/FeTextBibleTable/Pure2D_Core,
+AsyncFileLoader -> 8 scrooby TUs, XMLNode/XMLTree, PhCollSolver/PhComposite/PhOneDOFData,
+PhMovObj/PhBasicObj/PhParticle, PhSTreeObj/PhSymMat/PhWorld/PhCollElDraw; PhCyl.cpp renamed PhCollEl.cpp.
+One VoidPList, PhCollisionList (PhCollData.h), PhCollSolver.h, unified Ph object headers, PhUnits (value 0x4,
+user value 0x8), iPhBasicObjParam (0xC restitution, 0x14 friction, 0x18 margin), radmath Sqr/Min/Max/Add/
+Scale/ScaleAdd, radcore/IRefCount.h, pure3d/tRefCounted.h, pure3d/tEntity.h (UID as two words), msl/vector
+(n,value ctor, copy ctor, out-of-line pop_back, erase), msl/tree (__root() ref, clear inlines destroy 2 levels),
+FeAllocatesMemory out-of-line new by default, scrooby/tLinearTable.h, FeDrawableTodo.h deleted.
+Left:
+- tEntity UID: tWorldObject.h and PURE3D_TENTITY_PE_TODO copies use u64 m_uid (DriverScript, DynamicDataObj
+  read it as u64); needs a GetUID() accessor before switching to pure3d/tEntity.h. Other old tRefCounted/
+  tEntity copies to switch. CUserController.h/CUserInputButton.h -> radcore/IRefCount.h.
+- CGameSettings.h unguarded LevelSound stand-in blocks GCNManager from including CSoundWrapper.h.
+- CGuiOverlay.h GAME_GLOBALS_OVERLAY_TODO_GUI2: include TextBible.h; CGuiOverlayCtfGameOver,
+  CGuiOverlayDestination, CGuiScreenLoad/Save/Progress/HighScores, GameLoopInfo, PedestrianManager call
+  fn_800C91C0/fn_800C9288 instead of lbl_8027ADAC.GetString/GetDestinationName (TextBible declared extern
+  before the class body on purpose: complete type switches to sda21 addressing).
+- CCarEngineSoundRender: fn_8006FAD0 -> m_collisionSounds->PlayPrimary; then drop the extern in CSoundWrapper.h.
+- VehicleAIRenderData (fn_800BCD6C), cRenderEngine (fn_800BCD88), DrawPassenger/DrawTraffic -> CPrimGroupShadow.h;
+  cGridLoader -> AnimatingObject.h. ScriptReader tokenizer (0x800BC38C-0x800BCAA8) may be its own TU (no data
+  evidence). AnimatingObject Normalize frame 0x18 vs 0x10.
+- msl: vector copy ctor frame 0x38 vs 0x30; tAIMoveableObject __sinit frame 0x70 vs 0x20; cdeque iterators
+  need user copy ctors (target calls them out of line) but that cost GameLoopInfo 91->81; assign helper
+  0x8006E76C; cdeque max_size via std::max on temporaries; list FadeIn/FadeOut need by-value end() (0x800396E0)
+  + const_iterator copy ctor (0x8003924C); list<int> ctor 0x8005C718; msl/string weak bodies in cGridLoader.s
+  0x80057D1C-0x8005879C (refcounted rep {size,cap,refs,data}, cap multiple of 4). tIntersectMesh.cpp ~line 532
+  NONMATCHING comment for clear is stale.
+- scrooby: rVector (FeResourceManager.h unguarded inline copy vs scrooby/rVector.h out-of-line); prune the
+  copied preludes in the files split from AsyncFileLoader (FeTextStyle.cpp/App.cpp should include their headers);
+  FeResourceTextBible.cpp FeNameString stand-in + extern fn_80118408 calls; FeProjectLoader fn_8010B620 extern;
+  Pure2D_Core local Poly; FeResourceManager tInventory/tLoadManager/FeApp/FeMovieClip stand-ins; XMLNode needs a
+  @stripped XMLNode_UseVectors stand-in. Round 9 items not done: Project.h GotoScreenCallback ctor, FeDrawable.h
+  signatures, FeMovie.h fn_80109AEC(int), FeProject.h method names, tColour packing, FeOwner vtable size,
+  Console_tFunction.h. Names: 0x8011DF1C operator new[] on a heap; RTTI $addr suffix / __dynamic_cast reloc noise.
+- physics: PhComposite.cpp local PhBasicObj/PhSubSTreeObj/PhSTreeObj/PhCollObjLite(=PhCollEl)/pure3d stand-ins
+  (m_coll->m_collEl, GetUnk58/64->GetGroup/GetParent, m_massValid->m_hasColl, m_center->m_localCenter,
+  fn_8012AC50/801295DC/8012913C/801286D0 = PhCollEl ctor/SetGroup/AddChild/Clone); PhVector stand-in in
+  PhOneDOFData.h/.cpp (-> rmt::Vector, then drop PhDOFLink typedef); PhCollSolver.cpp m_unkC -> m_restitution;
+  PhizAICollSolver.h int at 0x60 (PhizSim sets 2); PhizSim's PhObj is PhCollEl (coordinate with PhizAICollSolver
+  casts); PhBasicObjParam.cpp game-side stand-ins; PhLoader.h pure3d stand-ins; tPose stand-in in PhSTreeObj.h;
+  VoidPListLock should take VoidPList*; AccessCounter fn_8013EA0C 3rd param const rmt::Vector&.
+  Game-side PhObj stand-ins: tMoveableObject.h, tWorldObject.h, Vehicle, VehicleWheel, SuperCam,
+  tAIMoveableObject, DynamicDataObj, cGridLoader, CameraChain, CPrimGroupShadow (unguarded pddiColour),
+  CCarEngineSoundRender, AiPlayer, Player, unk_800AE3EC, tWorldObject; PhUnits/iPhDynObjParam stand-ins in
+  Passenger_2, TrafficManager, Vehicle, VehicleWheel.
+- symbols.txt mislabels: GetMass__9PhRgdBodyFv 0x800B0D1C / AddForce__9PhRgdBody 0x800B0D24 are PhParticle's;
+  GetMass__5PhObj 0x80122808 = GetInvMass; GetGroup__6PhBody 0x80090D0C = GetParent; 0x80057944 = SetType;
+  0x800786E8 = PhObj::GetTransform; 0x8010B5FC = FeParent::ReplaceChild(old,new); 0x8010B620 takes no args.

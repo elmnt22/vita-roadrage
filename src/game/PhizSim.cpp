@@ -1,9 +1,8 @@
 // The PhizSim TU: .text 0x80090D14-0x80091DB8, .data 0x802131C0-0x80213284,
 // .sdata 0x802A2D70-0x802A2DD0.
-// UNIT-NOTE: the real TU is 0x80090D14-0x80091DB8. It absorbs the provisional units
-// game/PhEnv.cpp (0x80091D9C-0x80091DAC: PhEnv's two weak MI thunks) and game/PhizSim_2.cpp
-// (0x80091DAC-0x80091DB8: the weak inlines PhizSim::OnUpdate2 and PhizSim::GetName), which
-// #include this file. The first function of the provisional range, 0x80090D0C (`li r3,0; blr`,
+// UNIT-NOTE: the real TU is 0x80090D14-0x80091DB8, ending with PhEnv's two weak MI thunks
+// (0x80091D9C-0x80091DAC) and the weak inlines PhizSim::OnUpdate2 and PhizSim::GetName
+// (0x80091DAC-0x80091DB8). The first function before it, 0x80090D0C (`li r3,0; blr`,
 // PhBasicObj-family vtable slot 21, called through vtable offset 0x5C by PhizAICollSolver), is a
 // weak inline emitted by the preceding game/PhizAICollSolver.cpp TU, after its __sinit.
 #include "game/PhizSim.h"
@@ -11,48 +10,10 @@
 #include "game/CGameTimer.h"
 #include "game/EventListener.h"
 #include "game/VehicleRender.h"
+#include "game/iPhEnv.h"
 
-// TODO(header): AccessCounter (vtable 0x8024D958): intrusive reference count at 0x4
-class AccessCounter {
-public:
-    virtual ~AccessCounter();
-    void AddRef() { m_count++; }
-    int m_count; // 0x4
-};
-extern "C" void fn_8013E7F8(void* counter); // release
-// end TODO(header)
-
-// TODO(header): PhUnits / PhUnitsManager (vtables 0x8024DAD0 / 0x8024DAC0)
-class PhUnits {
-public:
-    PhUnits();
-    virtual ~PhUnits();
-    virtual void fn_8013F0F4(); // slot named after the iPhEnv override; PhUnits' own is 0x80133F50
-    int m_unk4; // 0x4
-};
-
-class PhUnitsManager;
-extern "C" void fn_8013EF54(PhUnitsManager* units, float a, float b, float c);
-class PhUnitsManager : public PhUnits {
-public:
-    PhUnitsManager() {}
-    virtual ~PhUnitsManager() {}
-    virtual void fn_8013F0F4(); // 0x8013EF50
-};
-// end TODO(header)
-
-// TODO(header): iPhEnv / PhEnv (physics environment; PhEnv vtable 0x80213200, size 0x28)
-class iPhEnv : public AccessCounter, public PhUnits {
-public:
-    iPhEnv();
-    virtual ~iPhEnv();
-    virtual void fn_8013F0F4();
-    unsigned char m_pad10[0x18];
-};
-
-class PhEnv : public iPhEnv {};
-extern "C" void fn_8013F1A0(iPhEnv* env, float x, float y, float z); // gravity
-// end TODO(header)
+// AccessCounter::Release taking any counter (PhizAICollSolver's stand-in below has no base)
+extern "C" void fn_8013E7F8(void* counter);
 
 // TODO(header): PhWorld (physics world, vtable 0x8024DA..., size 0x78)
 class PhWorld {
@@ -240,7 +201,7 @@ PhizSim::~PhizSim() {}
 // 0x80090DB0
 void PhizSim::fn_80090DB0() {
     PhUnitsManager units;
-    fn_8013EF54(&units, 0.01f, 1.0f, 1.0f);
+    units.SetUnits(0.01f, 1.0f, 1.0f);
     void* handler = fn_80152B44(PhizLoadManager());
     if (handler) {
         fn_80151FF8(handler, new PhizLoaderA);
@@ -466,7 +427,7 @@ void PhizSim::OnEnter(FlowServer* server, int id, unsigned int oldState, unsigne
     if (!(oldState & 0x13F0) && (newState & 0x13F0)) {
         m_env = new PhEnv;
         m_env->AddRef();
-        fn_8013F1A0(m_env, 0.0f, -4000.0f, 0.0f);
+        m_env->SetGravity(0.0f, -4000.0f, 0.0f);
         m_solver = new PhizAICollSolver;
         m_solver->AddRef();
         m_solver->m_sim = this;
@@ -509,7 +470,7 @@ void PhizSim::OnLeave(FlowServer* server, int id, unsigned int oldState, unsigne
         fn_8013C65C(0);
         fn_8013C9C0(m_world);
         fn_8013E7F8(m_solver);
-        fn_8013E7F8(m_env);
+        m_env->Release();
         delete m_world;
         fn_8013C6B8();
         for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
@@ -527,7 +488,7 @@ void PhizSim::OnLeave(FlowServer* server, int id, unsigned int oldState, unsigne
 
 // @rename 0x80091CF4 __dt__5PhEnvFv
 // 0x80091D60
-// @rename 0x80091D9C @8@fn_8013F0F4__6iPhEnvFv
+// @rename 0x80091D9C @8@UpdateUnits__6iPhEnvFv
 // @rename 0x80091DA4 @8@__dt__5PhEnvFv
 // @rename 0x80091DAC OnUpdate2__7PhizSimFP10FlowServeriUiUiUiUii
 // @rename 0x80091DB0 GetName__7PhizSimFv
@@ -536,15 +497,13 @@ void PhizSim::OnLeave(FlowServer* server, int id, unsigned int oldState, unsigne
 // @rename 0x8013EE54 __dt__7PhUnitsFv
 // @rename 0x8013EF6C __ct__6iPhEnvFv
 // @rename 0x8013F034 __dt__6iPhEnvFv
-// @rename 0x8013F0F4 fn_8013F0F4__6iPhEnvFv
+// @rename 0x8013F0F4 UpdateUnits__6iPhEnvFv
 // @rename 0x8013C6C8 __ct__7PhWorldFv
 // @rename 0x8008F350 __ct__16PhizAICollSolverFv
 
-// (merged from game/PhEnv.cpp)
-// @rename 0x80091D9C @8@fn_8013F0F4__6iPhEnvFv
+// @rename 0x80091D9C @8@UpdateUnits__6iPhEnvFv
 // @rename 0x80091DA4 @8@__dt__5PhEnvFv
 // @rename 0x80091CF4 __dt__5PhEnvFv
-// @rename 0x8013F0F4 fn_8013F0F4__6iPhEnvFv
-// (merged from game/PhizSim_2.cpp)
+// @rename 0x8013F0F4 UpdateUnits__6iPhEnvFv
 // @rename 0x80091DAC OnUpdate2__7PhizSimFP10FlowServeriUiUiUiUii
 // @rename 0x80091DB0 GetName__7PhizSimFv

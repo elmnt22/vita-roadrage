@@ -3,7 +3,7 @@
 
 // The pure3d physics collision volumes: PhCollEl (base, a tree of elements) and its shapes
 // PhSphere, PhCyl, PhOBBox, PhWall, PhBBox (headers game/PhSphere.h ...). One TU
-// (provisional units game/PhCyl.cpp + game/PhBBox.cpp): .text 0x80128404-0x8012BA5C,
+// (unit game/PhCollEl.cpp): .text 0x80128404-0x8012BA5C,
 // .data 0x8024BAE0-0x8024BCBF (Clone's jump table, RTTI names, base lists, vtables).
 // Include radmath (with RMT_VECTOR_ASSIGN: every Vector copy in this TU is float-wise) first.
 
@@ -13,27 +13,7 @@
 class PhBasicObj;
 class PhSymMat;
 
-// TODO(header): VoidPList (game/VoidPList.cpp, 0x8013F83C-): a growable array of void*.
-#ifndef GAME_VOIDPLIST_TODO
-#define GAME_VOIDPLIST_TODO
-class VoidPList {
-public:
-    VoidPList(int capacity);          // 0x8013F83C
-    virtual ~VoidPList();             // 0x8013F894
-    void Remove(void* p);             // 0x8013F8F4 (every occurrence)
-    bool Contains(void* p);           // 0x8013F978
-    void Add(void* p);                // 0x8013F9B4
-    void Clear();                     // 0x8013FAC4
-    int GetNum() { return m_count; }
-    void*& Get(int i) { return m_data[i]; }
-
-    bool m_locked;   // 0x4
-    int m_count;     // 0x8
-    int m_capacity;  // 0xC
-    void** m_data;   // 0x10
-};
-#endif
-// end TODO(header)
+#include "game/VoidPList.h"
 
 class PhCollEl;
 
@@ -80,6 +60,11 @@ public:
     rmt::Vector VolumeMoment();
     void fn_8012B52C(PhSymMat* inertia, rmt::Vector* centre);
 
+    // Called through a pointer, each of these adds the 8-byte frame slot the original has.
+    PhCollElList* GetChildren() { return m_children; }
+    PhBasicObj* GetOwner() { return m_owner; }
+    int GetType() { return m_type; }
+    rmt::Vector* GetExtents() { return &m_extents; }
 
     rmt::Vector m_pos;        // 0x04
     rmt::Vector m_extents;    // 0x10 (axis-aligned half extents)

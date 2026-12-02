@@ -1,8 +1,5 @@
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s): stmw/lmw prologues
-#pragma optimize_for_size on
 
-// @rename 0x8011492C __ct__20tLinearTableIteratorFP12tLinearTable
-// @rename 0x8011494C __dt__20tLinearTableIteratorFv
+// @rename 0x8011DEE0 __nw__17FeAllocatesMemoryFUli
 
 #include "scrooby/FeOwner.h"
 #include "scrooby/FeSprite.h"
@@ -11,7 +8,6 @@
 #include "scrooby/FeGroup.h"
 #include "scrooby/FeText.h"
 #include "scrooby/FePure3dObject.h"
-
 
 // TODO(header): the Scrooby core object returned by fn_80104900 (FeApp; slots used here)
 class FeCore {
@@ -50,7 +46,6 @@ extern "C" tContext** fn_801402F0();                             // p3d::context
 extern "C" tMatrixStack* fn_80143198(tContext* context, int i); // tContext::GetMatrixStack
 inline tMatrixStack* p3dStack() { return fn_80143198(*fn_801402F0(), 0); }
 // end TODO(header)
-
 
 // Re-resolves a drawable's resource through the core (inlined into fn_8010842C and Refresh).
 inline void UpdateResource(FeDrawable* drawable, void* resource) {

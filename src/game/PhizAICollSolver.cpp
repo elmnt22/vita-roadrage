@@ -1,68 +1,24 @@
 // The PhizAICollSolver TU: .text 0x8008F350-0x80090D0C, .data 0x80213148-0x802131CF.
+#define RMT_VECTOR_COPY_CTOR
+#define RMT_VECTOR_ASSIGN
 #include "game/PhizAICollSolver.h"
 #include "game/PhizSim.h"
 
-extern "C" float sqrtf(float x);
+#include "game/PhCollData.h"
+#include "game/PhContact.h"
+#include "game/PhOBBox.h"
+#include "game/PhParticle.h"
+#include "game/PhSymMat.h"
+#include "game/iPhBasicObjParam.h"
 
-// TODO(header): VoidPList's lock (0x8013FC70 / 0x8013FC84, in VoidPList.s): sets the list's
-// byte at 0x4 for the lifetime of the scope.
-class VoidPListLock {
-public:
-    VoidPListLock(PhCollisionList* list);
-    ~VoidPListLock();
-    PhCollisionList* m_list; // 0x0
-};
 // @rename 0x8013FC70 __ct__13VoidPListLockFP15PhCollisionList
 // @rename 0x8013FC84 __dt__13VoidPListLockFv
+
+// TODO(header): PhVector (the physics library's vectors are rmt::Vector; local alias)
+typedef rmt::Vector PhVector;
 // end TODO(header)
 
-// TODO(header): the physics objects the solver looks at
-struct PhMatrix {
-    float m[4][4]; // rows: 0 right, 1 up, 2 forward, 3 position
-};
-
-// PhObj::m_user (also PhizCar::m_dyn): the object's simulation side
-class PhizCollUser {
-public:
-    virtual void vf08() = 0;
-    virtual void vf0C() = 0;
-    virtual void GetPosition(PhVector* out) = 0; // 0x10
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void GetTransform(PhMatrix* out) = 0; // 0x28
-    virtual void SetFlags(int flags) = 0;         // 0x2C
-    virtual unsigned int GetFlags() = 0;          // 0x30
-    unsigned char m_pad4[0x38];
-    PhObj* m_obj;            // 0x3C
-    unsigned char m_pad40[0x70];
-    PhVector m_velocity;     // 0xB0
-};
-
-// A collision element: 1 static world, 2 car, 4 box (wall/building), 5 breakable, 6 dynamic
-class PhObj {
-public:
-    unsigned char m_pad0[0x4];
-    PhVector m_pos;          // 0x4
-    unsigned char m_pad10[0x10];
-    int m_subType;           // 0x20
-    unsigned char m_pad24[0x4];
-    PhizCollUser* m_user;    // 0x28
-    unsigned char m_pad2C[0x10];
-    int m_type;              // 0x3C
-    PhVector m_axes[3];      // 0x40 (box axes)
-    float m_extents[3];      // 0x64 (box half extents)
-};
-extern "C" void fn_801285C4(PhObj* obj, int state);
-
-struct PhizCarMass {
-    unsigned char m_pad0[0x18];
-    float m_mass; // 0x18
-};
-
-// The game's car physics object (PhBody::m_car)
+// TODO(header): the game's car physics object (PhBasicObj::m_unk10 of a car's body)
 struct PhizCar {
     unsigned char m_pad0[0x4];
     bool m_touched;          // 0x4
@@ -73,7 +29,7 @@ struct PhizCar {
     unsigned char m_pad34[0x50];
     float m_height;          // 0x84
     unsigned char m_pad88[0xA0];
-    PhizCollUser* m_dyn;     // 0x128
+    PhParticle* m_dyn;       // 0x128
     unsigned char m_pad12C[0x1AD];
     bool m_pushed;           // 0x2D9
     unsigned char m_pad2DA[0x78];
@@ -88,51 +44,7 @@ struct PhizCar {
 };
 extern "C" void fn_800B29B4(PhizCar* car, PhVector* out); // car position
 extern "C" void fn_800B54AC(PhizCar* car, PhVector* normal, PhVector* point0, PhVector* point1,
-                            int type, float depth, float mass0, float mass1); // hit a static
-
-// The PhBasicObj family (the contact's bodies)
-class PhBody {
-public:
-    virtual void vf08() = 0;
-    virtual void vf0C() = 0;
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void vf3C() = 0;
-    virtual void vf40() = 0;
-    virtual void vf44() = 0;
-    virtual void vf48() = 0;
-    virtual void vf4C() = 0;
-    virtual void vf50() = 0;
-    virtual void vf54() = 0;
-    virtual void vf58() = 0;
-    virtual void* GetGroup() { return 0; } // 0x5C (weak copy at 0x80090D0C)
-    unsigned char m_pad4[0xC];
-    PhizCar* m_car;          // 0x10
-    unsigned char m_pad14[0x34];
-    PhizCarMass* m_mass;     // 0x48
-};
-
-extern "C" PhVector fn_80122810(PhContact* contact); // contact point on obj0
-extern "C" PhVector fn_801228D0(PhContact* contact); // contact point on obj1
-extern "C" void fn_8012257C(PhContact* contact, PhObj* obj0, PhVector* point0, PhObj* obj1,
-                            PhVector* point1, PhVector* normal, float depth);
-extern "C" rmt::Vector* fn_801A3EA0(rmt::Vector* v); // Vector::Normalize
-
-// PhCollSolver's non-virtual helpers
-extern "C" PhVector fn_8012C874(PhCollSolver* self, PhBody* body, PhVector* point); // velocity
-extern "C" void fn_8012C030(PhCollSolver* self, PhBody* a, PhBody* b, PhVector* point,
-                            PhSymMat* mat);
-extern "C" float fn_8012C850(PhCollSolver* self);
-extern "C" void fn_8012C108(PhCollSolver* self, PhVector* impulse, float* depth);
+                            int type, float depth, float margin0, float margin1); // hit a static
 // end TODO(header)
 
 inline float Dot(const PhVector& a, const PhVector& b) {
@@ -186,7 +98,7 @@ PhizAICollSolver::~PhizAICollSolver() {}
 // 0x8008F418
 // NONMATCHING: frame 0x60 vs 0x40 and the item load (target add+lwz, here lwzx); likely an
 // inline list accessor not reproduced
-void PhizAICollSolver::Solve(void* env, PhCollisionList* list) {
+void PhizAICollSolver::Solve(iPhEnv* env, PhCollisionList* list) {
     VoidPListLock lock(list);
     if (list->m_count == 0) {
         return;
@@ -203,7 +115,7 @@ void PhizAICollSolver::Solve(void* env, PhCollisionList* list) {
     do {
         m_done = true;
         for (i = 0; i < count; i++) {
-            PhContact* contact = m_list->m_items[i];
+            PhContact* contact = (*m_list)[i];
             if (contact->m_active) {
                 m_contact = contact;
                 SolveContact();
@@ -226,61 +138,61 @@ void PhizAICollSolver::SolveContact() {
         return;
     }
 
-    PhObj* obj0 = m_contact->m_obj0;
-    PhObj* obj1 = m_contact->m_obj1;
+    PhCollEl* obj0 = m_contact->m_el0;
+    PhCollEl* obj1 = m_contact->m_el1;
     bool static0 = false;
     bool static1 = false;
-    if (obj0->m_type == 1) {
+    if (obj0->m_unk3C == 1) {
         static0 = true;
     }
-    if (obj1->m_type == 1) {
+    if (obj1->m_unk3C == 1) {
         static1 = true;
     }
-    if (obj0->m_type == 6) {
-        PhizCollUser* user = obj0->m_user;
-        if (user->GetFlags() & 2) {
-            user->SetFlags(0xC);
+    if (obj0->m_unk3C == 6) {
+        PhBasicObj* user = obj0->m_owner;
+        if (user->GetType() & 2) {
+            user->SetType(0xC);
         }
     }
-    if (obj1->m_type == 6) {
-        PhizCollUser* user = obj1->m_user;
-        if (user->GetFlags() & 2) {
-            user->SetFlags(0xC);
+    if (obj1->m_unk3C == 6) {
+        PhBasicObj* user = obj1->m_owner;
+        if (user->GetType() & 2) {
+            user->SetType(0xC);
         }
     }
 
-    if ((obj0->m_type == 2 && obj1->m_type == 4) || (obj1->m_type == 2 && obj0->m_type == 4)) {
-        PhVector point0 = fn_80122810(m_contact);
-        PhVector point1 = fn_801228D0(m_contact);
+    if ((obj0->m_unk3C == 2 && obj1->m_unk3C == 4) || (obj1->m_unk3C == 2 && obj0->m_unk3C == 4)) {
+        PhVector point0 = m_contact->GetPoint0();
+        PhVector point1 = m_contact->GetPoint1();
         PhVector carPos;
-        if (obj0->m_type == 2) {
-            fn_800B29B4(m_contact->m_body0->m_car, &carPos);
+        if (obj0->m_unk3C == 2) {
+            fn_800B29B4(((PhizCar*)m_contact->m_obj0->m_unk10), &carPos);
         } else {
-            fn_800B29B4(m_contact->m_body1->m_car, &carPos);
+            fn_800B29B4(((PhizCar*)m_contact->m_obj1->m_unk10), &carPos);
         }
     }
 
     // a car against a dynamic object: ignore hits on the far side of the object
-    if ((obj0->m_type == 2 && obj1->m_type == 6) || (obj1->m_type == 2 && obj0->m_type == 6)) {
+    if ((obj0->m_unk3C == 2 && obj1->m_unk3C == 6) || (obj1->m_unk3C == 2 && obj0->m_unk3C == 6)) {
         bool pushable = false;
-        if (obj0->m_type == 2) {
-            if (obj1->m_subType == 1 || obj1->m_subType == 2) {
+        if (obj0->m_unk3C == 2) {
+            if (obj1->m_type == 1 || obj1->m_type == 2) {
                 pushable = true;
             }
         } else {
-            if (obj0->m_subType == 1 || obj0->m_subType == 2) {
+            if (obj0->m_type == 1 || obj0->m_type == 2) {
                 pushable = true;
             }
         }
         if (pushable) {
             float normalY = m_contact->m_normal.y;
-            PhVector point0 = fn_80122810(m_contact);
-            PhVector point1 = fn_801228D0(m_contact);
+            PhVector point0 = m_contact->GetPoint0();
+            PhVector point1 = m_contact->GetPoint1();
             PhVector carPos;
             float px, py, pz;
             float ox, oy, oz;
-            if (obj0->m_type == 2) {
-                fn_800B29B4(m_contact->m_body0->m_car, &carPos);
+            if (obj0->m_unk3C == 2) {
+                fn_800B29B4(((PhizCar*)m_contact->m_obj0->m_unk10), &carPos);
                 px = point1.x - carPos.x;
                 py = point1.y - carPos.y;
                 pz = point1.z - carPos.z;
@@ -288,7 +200,7 @@ void PhizAICollSolver::SolveContact() {
                 oy = obj1->m_pos.y - carPos.y;
                 oz = obj1->m_pos.z - carPos.z;
             } else {
-                fn_800B29B4(m_contact->m_body1->m_car, &carPos);
+                fn_800B29B4(((PhizCar*)m_contact->m_obj1->m_unk10), &carPos);
                 px = point0.x - carPos.x;
                 py = point0.y - carPos.y;
                 pz = point0.z - carPos.z;
@@ -307,30 +219,30 @@ void PhizAICollSolver::SolveContact() {
 
     // obj0 is the static world, obj1 a car
     if (static0) {
-        PhVector point0 = fn_80122810(m_contact);
-        PhVector point1 = fn_801228D0(m_contact);
+        PhVector point0 = m_contact->GetPoint0();
+        PhVector point1 = m_contact->GetPoint1();
         float depth = m_contact->m_depth;
         PhVector normal = m_contact->m_normal;
-        PhizCar* car = m_contact->m_body0->m_car;
+        PhizCar* car = ((PhizCar*)m_contact->m_obj0->m_unk10);
         car->m_touched = true;
         float carX = car->m_pos.x;
         float carY = car->m_pos.y;
         float carZ = car->m_pos.z;
-        PhizCollUser* dyn = car->m_owner->m_dyn;
-        PhMatrix mat;
-        dyn->GetTransform(&mat);
+        PhParticle* dyn = car->m_owner->m_dyn;
+        rmt::Matrix mat;
+        dyn->GetScaledTransform(&mat);
         bool above = true;
         bool floor = normal.x * mat.m[1][0] + normal.y * mat.m[1][1] + normal.z * mat.m[1][2] <
                      0.259f;
-        if (obj1->m_type == 4 && obj1->m_subType == 4) {
+        if (obj1->m_unk3C == 4 && obj1->m_type == 4) {
             float best = 0.0f;
             PhVector worldUp(0.0f, 1.0f, 0.0f);
             float top = obj1->m_pos.y;
             float bestY;
             int bestAxis;
             for (int i = 0; i < 3; i++) {
-                PhVector axis = obj1->m_axes[i];
-                fn_801A3EA0((rmt::Vector*)&axis);
+                PhVector axis = ((PhOBBox*)obj1)->m_axes[i];
+                axis.Normalize();
                 float up = Dot(axis, worldUp);
                 if (up < 0.0f) {
                     up *= -1.0f;
@@ -344,7 +256,7 @@ void PhizAICollSolver::SolveContact() {
                     bestAxis = i;
                 }
             }
-            bestY *= ((float*)&obj1->m_extents)[bestAxis];
+            bestY *= ((float*)&((PhOBBox*)obj1)->m_halfExtents)[bestAxis];
             top += bestY;
             if (top < carY + car->m_height) {
                 above = false;
@@ -352,7 +264,7 @@ void PhizAICollSolver::SolveContact() {
         }
         if (floor && above) {
             if (!m_staticHit) {
-                PhObj* carObj = dyn->m_obj;
+                PhCollEl* carObj = dyn->m_collEl;
                 PhVector pos;
                 dyn->GetPosition(&pos);
                 if (normal.x * (pos.x - carX) + normal.y * (pos.y - carY) +
@@ -361,7 +273,7 @@ void PhizAICollSolver::SolveContact() {
                     m_contact->m_valid = false;
                     return;
                 }
-                fn_8012257C(m_contact, carObj, &pos, obj1, &point1, &normal, depth);
+                m_contact->Set(carObj, &pos, obj1, &point1, &normal, depth);
                 m_staticHit = true;
                 keep = false;
             } else {
@@ -369,12 +281,12 @@ void PhizAICollSolver::SolveContact() {
                 return;
             }
         } else {
-            if (obj1->m_type == 4) {
+            if (obj1->m_unk3C == 4) {
                 fn_800B54AC(car, &normal, &point0, &point1, 4, depth,
-                            m_contact->m_body0->m_mass->m_mass, m_contact->m_body1->m_mass->m_mass);
+                            m_contact->m_obj0->m_param->m_margin, m_contact->m_obj1->m_param->m_margin);
             } else {
                 fn_800B54AC(car, &normal, &point0, &point1, 6, depth,
-                            m_contact->m_body0->m_mass->m_mass, m_contact->m_body1->m_mass->m_mass);
+                            m_contact->m_obj0->m_param->m_margin, m_contact->m_obj1->m_param->m_margin);
             }
             m_contact->m_valid = false;
             return;
@@ -383,12 +295,12 @@ void PhizAICollSolver::SolveContact() {
 
     // obj1 is the static world, obj0 a car
     if (static1) {
-        PhObj* other = m_contact->m_obj0;
-        PhVector point0 = fn_80122810(m_contact);
-        PhVector point1 = fn_801228D0(m_contact);
+        PhCollEl* other = m_contact->m_el0;
+        PhVector point0 = m_contact->GetPoint0();
+        PhVector point1 = m_contact->GetPoint1();
         float depth = m_contact->m_depth;
         PhVector normal = m_contact->m_normal;
-        PhizCar* car = m_contact->m_body1->m_car;
+        PhizCar* car = ((PhizCar*)m_contact->m_obj1->m_unk10);
         car->m_touched = true;
         float carX = car->m_pos.x;
         float carY = car->m_pos.y;
@@ -397,20 +309,20 @@ void PhizAICollSolver::SolveContact() {
         n.x *= -1.0f;
         n.y *= -1.0f;
         n.z *= -1.0f;
-        PhizCollUser* dyn = car->m_owner->m_dyn;
-        PhMatrix mat;
-        dyn->GetTransform(&mat);
+        PhParticle* dyn = car->m_owner->m_dyn;
+        rmt::Matrix mat;
+        dyn->GetScaledTransform(&mat);
         bool above = true;
         bool floor = n.x * mat.m[1][0] + n.y * mat.m[1][1] + n.z * mat.m[1][2] < 0.259f;
-        if (obj0->m_type == 4 && obj0->m_subType == 4) {
+        if (obj0->m_unk3C == 4 && obj0->m_type == 4) {
             float best = 0.0f;
             PhVector worldUp(0.0f, 1.0f, 0.0f);
             float top = obj0->m_pos.y;
             float bestY;
             int bestAxis;
             for (int i = 0; i < 3; i++) {
-                float axisY = obj0->m_axes[i].y;
-                float up = Dot(obj0->m_axes[i], worldUp);
+                float axisY = ((PhOBBox*)obj0)->m_axes[i].y;
+                float up = Dot(((PhOBBox*)obj0)->m_axes[i], worldUp);
                 if (up < 0.0f) {
                     up *= -1.0f;
                     axisY *= -1.0f;
@@ -421,7 +333,7 @@ void PhizAICollSolver::SolveContact() {
                     bestAxis = i;
                 }
             }
-            bestY *= ((float*)&obj0->m_extents)[bestAxis];
+            bestY *= ((float*)&((PhOBBox*)obj0)->m_halfExtents)[bestAxis];
             top += bestY;
             if (top < carY + car->m_height) {
                 above = false;
@@ -429,14 +341,14 @@ void PhizAICollSolver::SolveContact() {
         }
         if (floor && above) {
             if (!m_staticHit) {
-                PhObj* carObj = dyn->m_obj;
+                PhCollEl* carObj = dyn->m_collEl;
                 PhVector pos;
                 dyn->GetPosition(&pos);
                 if (n.x * (pos.x - carX) + n.y * (pos.y - carY) + n.z * (pos.z - carZ) < 0.0f) {
                     m_contact->m_valid = false;
                     return;
                 }
-                fn_8012257C(m_contact, other, &point0, carObj, &pos, &normal, depth);
+                m_contact->Set(other, &point0, carObj, &pos, &normal, depth);
                 m_staticHit = true;
                 keep = false;
             } else {
@@ -444,12 +356,12 @@ void PhizAICollSolver::SolveContact() {
                 return;
             }
         } else {
-            if (obj0->m_type == 4) {
+            if (obj0->m_unk3C == 4) {
                 fn_800B54AC(car, &n, &point1, &point0, 4, depth,
-                            m_contact->m_body1->m_mass->m_mass, m_contact->m_body0->m_mass->m_mass);
+                            m_contact->m_obj1->m_param->m_margin, m_contact->m_obj0->m_param->m_margin);
             } else {
                 fn_800B54AC(car, &n, &point1, &point0, 6, depth,
-                            m_contact->m_body1->m_mass->m_mass, m_contact->m_body0->m_mass->m_mass);
+                            m_contact->m_obj1->m_param->m_margin, m_contact->m_obj0->m_param->m_margin);
             }
             m_contact->m_valid = false;
             return;
@@ -457,30 +369,30 @@ void PhizAICollSolver::SolveContact() {
     }
 
     // a car against a box: push the car off walls it scrapes or glances
-    PhObj* a = m_contact->m_obj0;
-    PhObj* b = m_contact->m_obj1;
-    if ((a->m_type == 2 && b->m_type == 4) || (a->m_type == 4 && b->m_type == 2)) {
-        PhObj* box;
+    PhCollEl* a = m_contact->m_el0;
+    PhCollEl* b = m_contact->m_el1;
+    if ((a->m_unk3C == 2 && b->m_unk3C == 4) || (a->m_unk3C == 4 && b->m_unk3C == 2)) {
+        PhOBBox* box;
         int boxType;
         PhizCar* car;
         float nx, ny, nz;
-        if (a->m_type == 2) {
-            box = b;
-            boxType = b->m_subType;
-            car = m_contact->m_body0->m_car;
+        if (a->m_unk3C == 2) {
+            box = (PhOBBox*)b;
+            boxType = b->m_type;
+            car = ((PhizCar*)m_contact->m_obj0->m_unk10);
             nx = m_contact->m_normal.x;
             ny = m_contact->m_normal.y;
             nz = m_contact->m_normal.z;
         } else {
-            box = a;
+            box = (PhOBBox*)a;
             nx = m_contact->m_normal.x * -1.0f;
             ny = m_contact->m_normal.y * -1.0f;
             nz = m_contact->m_normal.z * -1.0f;
-            car = m_contact->m_body1->m_car;
-            boxType = a->m_subType;
+            car = ((PhizCar*)m_contact->m_obj1->m_unk10);
+            boxType = a->m_type;
         }
-        PhMatrix mat;
-        car->m_dyn->GetTransform(&mat);
+        rmt::Matrix mat;
+        car->m_dyn->GetScaledTransform(&mat);
         float rx = mat.m[0][0];
         float ry = mat.m[0][1];
         float rz = mat.m[0][2];
@@ -505,7 +417,7 @@ void PhizAICollSolver::SolveContact() {
                 float dy = carPos.y - box->m_pos.y;
                 float dz = carPos.z - box->m_pos.z;
                 if (PhAbs(dx * box->m_axes[axis].x + dy * box->m_axes[axis].y +
-                          dz * box->m_axes[axis].z) > box->m_extents[axis]) {
+                          dz * box->m_axes[axis].z) > box->m_halfExtents[axis]) {
                     if (rx * dx + ry * dy + rz * dz < 0.0f) {
                         rx *= -1.0f;
                         ry *= -1.0f;
@@ -542,28 +454,28 @@ void PhizAICollSolver::SolveContact() {
 
     // breakables: break them, and give a slow car a little hop
     bool boost = false;
-    if (a->m_type == 5 || b->m_type == 5) {
+    if (a->m_unk3C == 5 || b->m_unk3C == 5) {
         float nx = m_contact->m_normal.x;
         float ny = m_contact->m_normal.y;
         float nz = m_contact->m_normal.z;
         bool breakable1 = true;
-        if (a->m_type == 5) {
-            a->m_user->SetFlags(0xC);
-            fn_801285C4(a, 6);
+        if (a->m_unk3C == 5) {
+            a->m_owner->SetType(0xC);
+            a->fn_801285C4(6);
             nx *= -1.0f;
             ny *= -1.0f;
             nz *= -1.0f;
         } else {
-            b->m_user->SetFlags(0xC);
-            fn_801285C4(b, 6);
+            b->m_owner->SetType(0xC);
+            b->fn_801285C4(6);
             breakable1 = false;
         }
-        if (a->m_type == 2 || b->m_type == 2) {
+        if (a->m_unk3C == 2 || b->m_unk3C == 2) {
             PhizCar* car;
-            if (a->m_type == 2) {
-                car = m_contact->m_body0->m_car;
+            if (a->m_unk3C == 2) {
+                car = ((PhizCar*)m_contact->m_obj0->m_unk10);
             } else {
-                car = m_contact->m_body1->m_car;
+                car = ((PhizCar*)m_contact->m_obj1->m_unk10);
             }
             PhVector& vel = car->m_dyn->m_velocity;
             if (sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z) < 13.0f) {
@@ -585,10 +497,10 @@ void PhizAICollSolver::SolveContact() {
                 boost = true;
             }
         } else {
-            PhizCollUser* user0 = a->m_user;
-            user0->SetFlags(0xC);
-            PhizCollUser* user1 = b->m_user;
-            user1->SetFlags(0xC);
+            PhParticle* user0 = (PhParticle*)a->m_owner;
+            user0->SetType(0xC);
+            PhParticle* user1 = (PhParticle*)b->m_owner;
+            user1->SetType(0xC);
             nx *= 30.0f;
             ny *= 30.0f;
             nz *= 30.0f;
@@ -604,26 +516,26 @@ void PhizAICollSolver::SolveContact() {
         }
     }
 
-    m_point0 = fn_80122810(m_contact);
-    m_point1 = fn_801228D0(m_contact);
+    m_point0 = m_contact->GetPoint0();
+    m_point1 = m_contact->GetPoint1();
     bool sameGroup = false;
     bool grouped = false;
     bool bodies = false;
-    if (m_contact->m_body0 && m_contact->m_body1) {
+    if (m_contact->m_obj0 && m_contact->m_obj1) {
         bodies = true;
     }
-    if (bodies && m_contact->m_body0->GetGroup()) {
+    if (bodies && m_contact->m_obj0->GetParent()) {
         grouped = true;
     }
     if (grouped) {
-        void* group = m_contact->m_body1->GetGroup();
-        if (m_contact->m_body0->GetGroup() == group) {
+        PhBasicObj* group = m_contact->m_obj1->GetParent();
+        if (m_contact->m_obj0->GetParent() == group) {
             sameGroup = true;
         }
     }
     m_sameGroup = sameGroup;
-    m_vel0 = fn_8012C874(this, m_contact->m_body0, &m_point0);
-    m_vel1 = fn_8012C874(this, m_contact->m_body1, &m_point1);
+    m_vel0 = fn_8012C874(m_contact->m_obj0, &m_point0);
+    m_vel1 = fn_8012C874(m_contact->m_obj1, &m_point1);
     m_relVel.x = m_vel0.x - m_vel1.x;
     m_relVel.y = m_vel0.y - m_vel1.y;
     m_relVel.z = m_vel0.z - m_vel1.z;
@@ -635,37 +547,37 @@ void PhizAICollSolver::SolveContact() {
         return;
     }
 
-    fn_8012C030(this, m_contact->m_body0, m_contact->m_body1, &m_point0, &m_contact->m_mat1);
-    fn_8012C030(this, m_contact->m_body1, m_contact->m_body0, &m_point1, &m_contact->m_mat2);
-    m_unk54 = fn_8012C850(this);
+    fn_8012C030(m_contact->m_obj0, m_contact->m_obj1, &m_point0, &m_contact->m_mat1);
+    fn_8012C030(m_contact->m_obj1, m_contact->m_obj0, &m_point1, &m_contact->m_mat2);
+    m_unk54 = fn_8012C850();
     bool boosted = boost;
     m_done = false;
     bool done1 = false;
     bool done0;
     do {
         PhVector impulse;
-        fn_8012C108(this, &impulse, &m_contact->m_depth);
+        fn_8012C108(&impulse, &m_contact->m_depth);
         if (boosted) {
             impulse.x *= 1.3f;
             impulse.y *= 1.3f;
             impulse.z *= 1.3f;
         }
-        done0 = PhCollSolver::fn_8012BF64(m_contact->m_body0, m_contact->m_body1, &m_point0,
+        done0 = PhCollSolver::fn_8012BF64(m_contact->m_obj0, m_contact->m_obj1, &m_point0,
                                           &m_contact->m_mat1, &impulse);
         if (done0) {
             impulse.x *= -1.0f;
             impulse.y *= -1.0f;
             impulse.z *= -1.0f;
-            done1 = PhCollSolver::fn_8012BF64(m_contact->m_body1, m_contact->m_body0, &m_point1,
+            done1 = PhCollSolver::fn_8012BF64(m_contact->m_obj1, m_contact->m_obj0, &m_point1,
                                               &m_contact->m_mat2, &impulse);
         }
     } while (!done0 || !done1);
-    fn_8012C0D0(m_contact->m_body0, m_unk5A);
-    fn_8012C0D0(m_contact->m_body1, m_unk5A);
+    fn_8012C0D0(m_contact->m_obj0, m_unk5A);
+    fn_8012C0D0(m_contact->m_obj1, m_unk5A);
     if (m_firstPass && m_normalVel < -0.5f) {
-        PhVector point = fn_80122810(m_contact);
+        PhVector point = m_contact->GetPoint0();
         rmt::Vector pos = *(rmt::Vector*)&point;
-        m_sim->OnCollision(a, b, &pos, m_normalVel);
+        m_sim->OnCollision((PhObj*)a, (PhObj*)b, &pos, m_normalVel);
     }
     *m_contact = saved;
     m_contact->m_valid = keep;
@@ -673,4 +585,4 @@ void PhizAICollSolver::SolveContact() {
 
 // 0x80090CD0
 // @rename 0x80090CD0 __sinit_PhizAICollSolver_cpp
-// @rename 0x80090D0C GetGroup__6PhBodyFv
+// @rename 0x80090D0C GetParent__10PhBasicObjFv

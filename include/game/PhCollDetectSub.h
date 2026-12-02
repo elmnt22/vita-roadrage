@@ -11,6 +11,7 @@ class PhCollEl;
 class PhOBBox;
 class PhCyl;
 class PhCollData;
+class PhPairElList;
 struct PhContact;
 
 class PhCollDetectSub {
@@ -56,14 +57,17 @@ public:
     // lbl_802A9848: keep every contact instead of the deepest one per normal
     static bool s_allContacts;
 
-    int m_unk4;               // 0x4
+    union {
+        PhPairElList* m_pairs;  // 0x4 (the element pairs to test; set by PhWorld)
+        int m_unk4;             // old name, still used by game/PhSTreeObj.cpp: remove
+    };
     PhCollData* m_data;       // 0x8
     PhContact* m_contact;     // 0xC
     int m_unk10;              // 0x10 (10000)
     float m_tolerance;        // 0x14
     rmt::Vector m_delta;      // 0x18 (second element's position - first's)
     rmt::Vector m_normal;     // 0x24
-    unsigned char m_pad30[4]; // 0x30
+    float m_dist;             // 0x30 (squared centre distance, then depth / distance)
     int m_contactCount;       // 0x34
 };
 

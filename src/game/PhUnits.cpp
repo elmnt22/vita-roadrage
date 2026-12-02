@@ -87,8 +87,8 @@ void iPhEnv::SetGravity(float x, float y, float z) {
 
 // 0x8013F230
 iPhBasicObjParam::iPhBasicObjParam() {
-    m_unk1C = 0.0f;
-    m_unkC = 1.5f;
+    m_frictionUser = 0.0f;
+    m_restitution = 1.5f;
     m_unk10 = 0.0f;
     m_marginUser = 1.0f;
     UpdateUnits();
@@ -99,19 +99,19 @@ iPhBasicObjParam::~iPhBasicObjParam() {}
 
 // 0x8013F3C0
 void iPhBasicObjParam::UpdateUnits() {
-    m_unk14 = m_unk1C;
+    m_friction = m_frictionUser;
     m_margin = m_marginUser * s_length;
 }
 
 // 0x8013F3DC
-void iPhBasicObjParam::SetUnk1C(float value) {
-    m_unk1C = value;
-    m_unk14 = m_unk1C;
+void iPhBasicObjParam::SetFriction(float value) {
+    m_frictionUser = value;
+    m_friction = m_frictionUser;
 }
 
 // 0x8013F3EC
-void iPhBasicObjParam::SetUnkC(float value) {
-    m_unkC = value;
+void iPhBasicObjParam::SetRestitution(float value) {
+    m_restitution = value;
 }
 
 // 0x8013F3F4
@@ -144,6 +144,10 @@ void iPhDynObjParam::SetMass(float mass) {
 // a stack frame 8 bytes larger in the target (one extra unused local slot); code is otherwise identical.
 // Stand-in for the stripped code that instantiated the weak iPhSpeed/iPhLength/iPhTime
 // constructors (CW emits weak copies in reverse order of instantiation).
+inline iPhSpeed::iPhSpeed(float value) { Set(value); }
+inline iPhLength::iPhLength(float value) { Set(value); }
+inline iPhTime::iPhTime(float value) { Set(value); }
+
 // @stripped
 #pragma dont_inline on
 void PhUnits_EmitWeakInlines() {
@@ -189,8 +193,8 @@ inline void iPhTime::Set(float value) {
 // @rename 0x8013F230 __ct__16iPhBasicObjParamFv
 // @rename 0x8013F300 __dt__16iPhBasicObjParamFv
 // @rename 0x8013F3C0 UpdateUnits__16iPhBasicObjParamFv
-// @rename 0x8013F3DC SetUnk1C__16iPhBasicObjParamFf
-// @rename 0x8013F3EC SetUnkC__16iPhBasicObjParamFf
+// @rename 0x8013F3DC SetFriction__16iPhBasicObjParamFf
+// @rename 0x8013F3EC SetRestitution__16iPhBasicObjParamFf
 // @rename 0x8013F3F4 SetMargin__16iPhBasicObjParamFf
 // @rename 0x8013F40C __ct__14iPhDynObjParamFf
 // @rename 0x8013F4D0 __dt__14iPhDynObjParamFv

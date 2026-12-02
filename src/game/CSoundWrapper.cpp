@@ -108,30 +108,7 @@ public:
 extern "C" SoundMixer* fn_801EE980();
 // end TODO(header)
 
-// TODO(header): pure3d tRefCounted (ctor 0x8015A45C, dtor 0x8015A474, Release 0x8015A4C0)
-#ifndef PURE3D_TREFCOUNTED_TODO
-#define PURE3D_TREFCOUNTED_TODO
-class tRefCounted {
-public:
-    tRefCounted();
-    virtual ~tRefCounted();
-    void AddRef() { m_refCount++; }
-    int m_refCount; // 0x4
-};
-extern "C" void fn_8015A4C0(tRefCounted* obj); // tRefCounted::Release
-#endif
-// end TODO(header)
-
-// TODO(header): pure3d entities, inventory sections and iterators
-class tEntity : public tRefCounted {
-public:
-    virtual ~tEntity();
-};
-
-class tWorldObjectCollisionSound : public tEntity {
-public:
-    virtual void vf0C();
-};
+// TODO(header): pure3d inventory sections and iterators
 
 struct tEntityTable;
 struct tEntityTableIterator {
@@ -372,9 +349,9 @@ void CSoundWrapper::HandleEvent(int id, void* data, unsigned int userData) {
             if (lbl_80269DA4.m_unk4 == 4) {
                 rmt::Vector pos;
                 lbl_8026AA48[0].m_view->m_camera->Transform(&collision->m_pos, &pos);
-                fn_8006FAD0(m_collisionSounds, MakeUID("bigPlayer"), collision->m_volume, &pos);
+                m_collisionSounds->PlayPrimary(MakeUID("bigPlayer"), collision->m_volume, &pos);
             } else {
-                fn_8006FAD0(m_collisionSounds, MakeUID("bigPlayer"), collision->m_volume,
+                m_collisionSounds->PlayPrimary(MakeUID("bigPlayer"), collision->m_volume,
                             &collision->m_pos);
             }
         }
@@ -563,10 +540,7 @@ bool CSoundWrapper::OnInput(FlowServer* server, int id, unsigned int oldState, u
             return false;
         m_loading = false;
         m_playList = m_inGamePlayList;
-        CollisionSoundPlayer* player = (CollisionSoundPlayer*)::operator new(0x30);
-        if (player)
-            fn_8006F7C0(player);
-        m_collisionSounds = player;
+        m_collisionSounds = new CollisionSoundPlayer;
         fn_80150674(p3dInventory(), "CollisionSounds");
         tInventoryIterator<tWorldObjectCollisionSound> it;
         for (tWorldObjectCollisionSound* sound = it.First(); sound; sound = it.Next())
@@ -596,7 +570,7 @@ void CSoundWrapper::OnLeave(FlowServer* server, int id, unsigned int oldState, u
         fn_801503B8(p3dInventory(), "CollisionSounds");
         fn_80150154(p3dInventory(), "CollisionSounds");
         if (m_collisionSounds) {
-            fn_8006FA04(m_collisionSounds, 1);
+            delete m_collisionSounds;
             m_collisionSounds = 0;
         }
         if (m_playList) {

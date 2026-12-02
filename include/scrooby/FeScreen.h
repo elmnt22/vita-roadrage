@@ -13,36 +13,7 @@
 
 #include "scrooby/FeOwner.h"
 #include "scrooby/Screen.h"
-
-
-// TODO(header): Scrooby string class (out of line in the provisional unit game/AsyncFileLoader.cpp,
-// 0x8011C720..; buffer, length, capacity, grow size 0x10). Name unknown; not the 8-byte FeString of
-// scrooby/FeString.h (0x8011D2F0..), hence the different stand-in name.
-#ifndef TODO_HEADER_FESTRINGBUFFER
-#define TODO_HEADER_FESTRINGBUFFER
-extern "C" int fn_8011D7F8(const char* a, const char* b); // string compare (0 = equal)
-class FeStringBuffer;
-extern "C" void fn_8011C720(FeStringBuffer* s); // FeStringBuffer()
-
-class FeStringBuffer {
-public:
-    FeStringBuffer() { fn_8011C720(this); }
-    FeStringBuffer(const char* str);            // 0x8011C7CC
-    ~FeStringBuffer();                          // 0x8011C780
-    void operator=(const char* str);            // 0x8011C92C
-    void Append(const char* str);               // 0x8011CADC
-    bool operator==(const char* str) const;     // 0x8011CCA0
-    char* GetBuffer();                          // 0x8011CDC8
-    const char* c_str() const;                  // 0x8011CDD0
-    void ToUpper();                             // 0x8011D298 (guessed)
-
-    char* m_buffer;  // 0x0
-    int m_length;    // 0x4
-    int m_capacity;  // 0x8
-    int m_grow;      // 0xC
-};
-#endif
-// end TODO(header)
+#include "scrooby/FeStringBuffer.h"
 
 class FePage;
 class FeProject;

@@ -1,7 +1,5 @@
 // The FeProjectChunkHandler TU: .text 0x80105C2C-0x8010788C, .rodata 0x801FEE80-0x80200690
 // (zero templates of the local name buffers), .data vtable 0x802466F0.
-#pragma optimize_for_size on
-#pragma fp_contract off
 #include "scrooby/FeProjectChunkHandler.h"
 #include "scrooby/FeGroup.h"
 #include "scrooby/FeLayer.h"

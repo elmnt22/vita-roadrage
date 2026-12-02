@@ -4,39 +4,11 @@
 // src/game/EventLocator_2.cpp); the last function (0x800C5960, the BlackMagicLoader ctor)
 // starts the BlackMagicLoader TU (src/game/BlackMagicLoader.cpp).
 #include "game/CMemoryCardManager.h"
+#include "game/CMemoryCard.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n); // fn_80100E74
 
-// TODO(header): CMemoryCard (game/CMemoryCard.h declares FindCard as void, but its result is
-// tested here: the real FindCard returns bool). Only what this TU uses.
-class CMemoryCardSelectCardCallback {
-public:
-    virtual void OnMemoryCardSelectCard(int result) = 0;
-};
-class CMemoryCard {
-public:
-    bool FindCard(CMemoryCardSelectCardCallback* cb);
-    bool GetStatus(bool* noCard);
-    const char* GetFileName(unsigned int index);
-    int GetNumFiles();
-    bool HasSaveFile() { return m_hasSaveFile; }
-    int GetUnk1214() { return m_unk1214; }
-    int GetChannel() { return m_channel; }
-    char* GetCardName() { return m_cardName; }
-    bool SelectFirstCard(CMemoryCardSelectCardCallback* cb);
-    bool SelectNextCard(CMemoryCardSelectCardCallback* cb);
-    void Reset();
-
-    unsigned char m_pad0[0x1213];
-    bool m_hasSaveFile;   // 0x1213
-    int m_unk1214;        // 0x1214
-    int m_channel;        // 0x1218
-    char m_cardName[0x19]; // 0x121C
-    unsigned char m_pad1235[0x32B0 - 0x1235];
-};
-extern "C" CMemoryCard lbl_802778AC;
-// end TODO(header)
 
 // TODO(header): the manager's client callbacks (implemented by the load/save screens)
 class CMemoryCardFileListCallback {

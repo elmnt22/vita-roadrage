@@ -1,6 +1,4 @@
 // The FeLayer TU: .text 0x80109430-0x80109830 (ending with the compiler-generated thunks).
-#pragma optimize_for_size on
-#pragma fp_contract off
 #include "scrooby/FeLayer.h"
 
 // TODO(header): the Scrooby core object returned by fn_80104900 (FeApp / Fe2DCore)

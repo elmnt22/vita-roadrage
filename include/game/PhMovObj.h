@@ -2,8 +2,8 @@
 #define GAME_PHMOVOBJ_H
 
 // PhMovObj: a kinematic (scripted) PhObj; moving it with a time step derives its linear and
-// angular velocity. Size 0xC0, vtable 0x8024C804. Its TU: .text 0x8013263C-0x80132E98
-// (provisional unit game/PhParticle.cpp). Physics library: built with GC/1.2.5n.
+// angular velocity. Size 0xC0, vtable 0x8024C804. Its TU: game/PhMovObj.cpp,
+// .text 0x8013263C-0x80132E98. Physics library: built with GC/1.2.5n.
 
 #include "game/PhObj.h"
 

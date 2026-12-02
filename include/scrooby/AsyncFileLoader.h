@@ -3,11 +3,9 @@
 
 // AsyncFileLoader: reads a whole file asynchronously through radFile (size first, then the data)
 // and hands the buffer to an AsyncFileLoaderCallback. One request at a time.
-// TU .text 0x8011D890-0x8011DD8C (inside the provisional unit game/AsyncFileLoader.cpp),
+// TU src/game/AsyncFileLoader.cpp: .text 0x8011D890-0x8011DD8C,
 // .data 0x8024B4C8-0x8024B680 (vtable 0x8024B640), .sdata 0x802A4CF0-0x802A4D18,
 // .rodata 0x80200EC0 (the zeroed message buffer template).
-// Replaces the TODO_HEADER_ASYNCFILELOADER stand-ins of scrooby/FeProjectLoader.h and
-// scrooby/FeResourceManager.h (include this header first).
 
 #include "scrooby/FeAllocatesMemory.h"
 
@@ -40,8 +38,6 @@ public:
 };
 #endif
 // end TODO(header)
-
-#define TODO_HEADER_ASYNCFILELOADER
 
 // Told when a file has been read: the size and the buffer (owned by the callback), or (0, 0).
 class AsyncFileLoaderCallback {

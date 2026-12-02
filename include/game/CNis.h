@@ -13,18 +13,7 @@ extern "C" void fn_801A24CC(rmt::Matrix* matrix, const rmt::Vector& v); // FillT
 // TODO(header): pure3d stand-ins used by the NIS code
 #ifndef NIS_PURE3D_TODO
 #define NIS_PURE3D_TODO
-class tRefCounted;
-extern "C" void fn_8015A4C0(tRefCounted* obj); // tRefCounted::Release
-
-class tRefCounted {
-public:
-    tRefCounted();          // 0x8015A45C
-    virtual ~tRefCounted(); // 0x8015A474
-    void AddRef() { m_refCount++; }
-    void Release() { fn_8015A4C0(this); }
-
-    int m_refCount; // 0x4
-};
+#include "pure3d/tRefCounted.h"
 
 class tEntity : public tRefCounted {
 public:

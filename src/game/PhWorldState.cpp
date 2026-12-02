@@ -1,13 +1,8 @@
 // UNIT-NOTE: one small TU: .text 0x80139624-0x80139708 (ctor, dtor), .data 0x8024CFF4-0x8024D010
 // ("PhWorldState" + vtable), .sdata __RTTI__12PhWorldState. Physics library (GC/1.2.5n).
+#define RMT_VECTOR_ASSIGN
 #include "game/PhWorldState.h"
-
-// TODO(header): PhBasicObjState (game/PhParticle.cpp TU; vtable 0x8024C774, dtor 0x80132DCC)
-class PhBasicObjState {
-public:
-    virtual ~PhBasicObjState();
-};
-// end TODO(header)
+#include "game/PhBasicObj.h"
 
 // 0x80139624
 PhWorldState::PhWorldState() {

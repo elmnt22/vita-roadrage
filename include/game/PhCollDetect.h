@@ -1,7 +1,7 @@
 #ifndef GAME_PHCOLLDETECT_H
 #define GAME_PHCOLLDETECT_H
 
-// PhCollDetect: the collision detector. Broad phase on the element pairs kept in m_unk4
+// PhCollDetect: the collision detector. Broad phase on the element pairs kept in m_pairs
 // (PhPairEl, with per-pair sleep countdowns), then dispatch by element type to the narrow-phase
 // tests of PhCollDetectSub; contacts go to m_data (PhCollData). size 0x4C.
 // TU: src/game/PhCollDetect.cpp (.text 0x80122EB0-0x80124EB8, .data 0x8024BA18-0x8024BA78,
@@ -9,23 +9,13 @@
 
 #include "game/PhCollDetectSub.h"
 #include "game/PhCollEl.h"
+#include "game/AccessCounter.h"
 
 class PhPairEl;
 class PhPairElList;
 class PhWall;
 class PhCyl;
 
-// TODO(header): AccessCounter (vtable 0x8024D958, ctor 0x8013E794, dtor 0x8013E7AC)
-#ifndef GAME_ACCESSCOUNTER_TODO
-#define GAME_ACCESSCOUNTER_TODO
-class AccessCounter {
-public:
-    AccessCounter();
-    virtual ~AccessCounter();
-    int m_count; // 0x4
-};
-#endif
-// end TODO(header)
 
 class PhCollDetect : public PhCollDetectSub, public AccessCounter {
 public:
@@ -62,8 +52,7 @@ public:
     void fn_80124DC8(PhPairEl* pair);
 
     // the element is tested as a whole (deep enough, or no children)
-    bool IsLeaf(PhCollEl* el) { return el->m_depth >= m_unk10 || el->m_children == 0; }
-    PhPairElList* GetPairs() { return (PhPairElList*)m_unk4; }
+    bool IsLeaf(PhCollEl* el) { return el->m_depth >= m_unk10 || el->GetChildren() == 0; }
 
     bool m_unk40;   // 0x40 (treat every pair as fn_801232F8)
     int m_unk44;    // 0x44 (longest countdown)

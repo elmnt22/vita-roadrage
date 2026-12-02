@@ -18,12 +18,10 @@ class FlowServer;
 
 #include "game/PlayList.h" // PlayList, PlayListFadeCallback, SoundClassCallback
 
-// TODO(header): collision sound player (pure3d/tWorldObjectPrimaryCollisionSound.cpp, size 0x30)
-struct CollisionSoundPlayer {
-    unsigned char m_pad0[0x30];
-};
-extern "C" void fn_8006F7C0(CollisionSoundPlayer* self);             // ctor
-extern "C" void fn_8006FA04(CollisionSoundPlayer* self, short flags); // dtor
+#include "game/tWorldObjectCollisionSound.h" // CollisionSoundPlayer
+
+// TODO(header): game/CCarEngineSoundRender.cpp still calls CollisionSoundPlayer::PlayPrimary by
+// address; drop this once it calls the member.
 extern "C" void fn_8006FAD0(CollisionSoundPlayer* self, unsigned long long uid, float volume,
                             const rmt::Vector* pos);
 // end TODO(header)

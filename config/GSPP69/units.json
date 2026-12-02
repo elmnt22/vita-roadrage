@@ -518,8 +518,15 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/CNis.cpp",
+  "path": "game/CGuiWindow.cpp",
   "start": "8004BFA8",
+  "end": "8004C6C4",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/CNis.cpp",
+  "start": "8004C6C4",
   "end": "8004CD18",
   "funcs": 19,
   "status": "NonMatching"
@@ -588,8 +595,15 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/DrawTraffic.cpp",
+  "path": "game/DrawPassenger.cpp",
   "start": "80052A8C",
+  "end": "80053090",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/DrawTraffic.cpp",
+  "start": "80053090",
   "end": "800538F0",
   "funcs": 13,
   "status": "NonMatching"
@@ -854,8 +868,15 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/fCarPlayer.cpp",
+  "path": "game/ClipInfo.cpp",
   "start": "80078EF0",
+  "end": "80079714",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/fCarPlayer.cpp",
+  "start": "80079714",
   "end": "8007B550",
   "funcs": 61,
   "status": "NonMatching"
@@ -1255,13 +1276,13 @@
  {
   "path": "game/CPrimGroupShadow.cpp",
   "start": "800BC38C",
-  "end": "800BF0A0",
+  "end": "800BE7D0",
   "funcs": 47,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_800BF0A0.cpp",
-  "start": "800BF0A0",
+  "path": "game/AnimatingObject.cpp",
+  "start": "800BE7D0",
   "end": "800BF0DC",
   "funcs": 1,
   "status": "NonMatching"
@@ -1393,8 +1414,15 @@
   "status": "NonMatching"
  },
  {
-  "path": "scrooby/FeGroup.cpp",
+  "path": "scrooby/FeEntity.cpp",
   "start": "80108AB0",
+  "end": "80108C48",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/FeGroup.cpp",
+  "start": "80108C48",
   "end": "80109430",
   "funcs": 34,
   "status": "NonMatching"
@@ -1428,8 +1456,15 @@
   "status": "NonMatching"
  },
  {
-  "path": "scrooby/FePolygon.cpp",
+  "path": "scrooby/FeParent.cpp",
   "start": "8010B50C",
+  "end": "8010C164",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/FePolygon.cpp",
+  "start": "8010C164",
   "end": "8010CE20",
   "funcs": 71,
   "status": "NonMatching"
@@ -1493,8 +1528,29 @@
  {
   "path": "scrooby/FeResourceTextBible.cpp",
   "start": "801142A0",
-  "end": "80117114",
+  "end": "8011492C",
   "funcs": 77,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/tLinearTable.cpp",
+  "start": "8011492C",
+  "end": "8011513C",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/FeTextBibleTable.cpp",
+  "start": "8011513C",
+  "end": "80115628",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/Pure2D_Core.cpp",
+  "start": "80115628",
+  "end": "80117114",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
@@ -1512,17 +1568,80 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/AsyncFileLoader.cpp",
+  "path": "scrooby/FeTextStyle.cpp",
   "start": "8011C350",
-  "end": "8011DF58",
+  "end": "8011C50C",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/App.cpp",
+  "start": "8011C50C",
+  "end": "8011C5D0",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/UnicodeChar.cpp",
+  "start": "8011C5D0",
+  "end": "8011C720",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/FeStringBuffer.cpp",
+  "start": "8011C720",
+  "end": "8011D2F0",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/FeString.cpp",
+  "start": "8011D2F0",
+  "end": "8011D890",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/AsyncFileLoader.cpp",
+  "start": "8011D890",
+  "end": "8011DD8C",
   "funcs": 81,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/FeDebug.cpp",
+  "start": "8011DD8C",
+  "end": "8011DD98",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/FeJustification.cpp",
+  "start": "8011DD98",
+  "end": "8011DE4C",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "scrooby/FeAllocatesMemory.cpp",
+  "start": "8011DE4C",
+  "end": "8011DF58",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/XMLNode.cpp",
   "start": "8011DF58",
-  "end": "8011F438",
+  "end": "8011EC3C",
   "funcs": 5,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/XMLTree.cpp",
+  "start": "8011EC3C",
+  "end": "8011F438",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
@@ -1575,15 +1694,29 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/PhCyl.cpp",
+  "path": "game/PhCollEl.cpp",
   "start": "80128404",
   "end": "8012BA5C",
   "funcs": 68,
   "status": "NonMatching"
  },
  {
-  "path": "game/PhOneDOFData.cpp",
+  "path": "game/PhCollSolver.cpp",
   "start": "8012BA5C",
+  "end": "8012C930",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/PhComposite.cpp",
+  "start": "8012C930",
+  "end": "8012D808",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/PhOneDOFData.cpp",
+  "start": "8012D808",
   "end": "8012FD3C",
   "funcs": 103,
   "status": "NonMatching"
@@ -1603,8 +1736,22 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/PhParticle.cpp",
+  "path": "game/PhMovObj.cpp",
   "start": "8013263C",
+  "end": "80132E98",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/PhBasicObj.cpp",
+  "start": "80132E98",
+  "end": "80133F54",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/PhParticle.cpp",
+  "start": "80133F54",
   "end": "801348B8",
   "funcs": 83,
   "status": "NonMatching"
@@ -1633,8 +1780,29 @@
  {
   "path": "game/PhSTreeObj.cpp",
   "start": "80139708",
-  "end": "8013E678",
+  "end": "8013BE24",
   "funcs": 92,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/PhSymMat.cpp",
+  "start": "8013BE24",
+  "end": "8013C65C",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/PhWorld.cpp",
+  "start": "8013C65C",
+  "end": "8013DBD4",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/PhCollElDraw.cpp",
+  "start": "8013DBD4",
+  "end": "8013E678",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {

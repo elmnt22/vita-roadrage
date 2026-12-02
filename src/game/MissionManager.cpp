@@ -67,8 +67,8 @@ public:
 // Reads the next token as a number (keeps `def` when it is a word).
 inline int ReadInt(ScriptReader* s, char* buf, int def) {
     int n = def;
-    fn_800BC4C0(s);
-    fn_800BC710(s, buf, 128);
+    s->Next();
+    s->GetToken(buf, 128);
     if (!isalpha(buf[0])) {
         n = atoi(buf);
     }
@@ -234,11 +234,11 @@ void MissionManager::fn_8009E27C(int arg) {
 // 0x8009E2E4
 int tMissionScriptLoader::Process(ScriptReader* s) {
     while (s->More()) {
-        if (!fn_800BC690(s, "missionscript")) {
+        if (!s->Find("missionscript")) {
             continue;
         }
         char token[128];
-        fn_800BC710(s, token, 128);
+        s->GetToken(token, 128);
         if (strcmp(token, "missionscript") != 0) {
             continue;
         }
@@ -261,21 +261,21 @@ Mission* tMissionScriptLoader::LoadMission(ScriptReader* s) {
     char value[128];
     char name[128];
     bool named = false;
-    fn_800BC710(s, key, 128);
+    s->GetToken(key, 128);
     if (strcmp(key, "missionscript") != 0) {
         return 0;
     }
-    if (!fn_800BC690(s, "{")) {
+    if (!s->Find("{")) {
         return 0;
     }
     Mission* mission = 0;
     while (s->More()) {
-        fn_800BC4C0(s);
-        fn_800BC710(s, key, 128);
+        s->Next();
+        s->GetToken(key, 128);
         if (strcmp("type", key) == 0) {
             if (named) {
-                fn_800BC4C0(s);
-                fn_800BC710(s, value, 128);
+                s->Next();
+                s->GetToken(value, 128);
                 if (strcmp(value, "destruction") == 0) {
                     mission = new DestructionMission;
                 } else if (strcmp(value, "passenger") == 0) {
@@ -292,8 +292,8 @@ Mission* tMissionScriptLoader::LoadMission(ScriptReader* s) {
                 return 0;
             }
         } else if (strcmp("name", key) == 0) {
-            fn_800BC4C0(s);
-            fn_800BC710(s, value, 128);
+            s->Next();
+            s->GetToken(value, 128);
             unsigned long long uid = lbl_8026A538.m_missionUID;
             if (uid == fn_80146F38(value)) {
                 strcpy(name, value);
@@ -305,23 +305,23 @@ Mission* tMissionScriptLoader::LoadMission(ScriptReader* s) {
             if (!mission) {
                 return 0;
             }
-            fn_800BC4C0(s);
-            fn_800BC710(s, value, 128);
+            s->Next();
+            s->GetToken(value, 128);
             mission->m_startUID = fn_80146F38(value);
         } else if (strcmp("region", key) == 0) {
             if (!mission) {
                 return 0;
             }
-            fn_800BC4C0(s);
-            fn_800BC710(s, value, 128);
+            s->Next();
+            s->GetToken(value, 128);
             fn_8009CF64(mission, value);
         } else if (strcmp("vehicleid", key) == 0) {
             if (!mission) {
                 return 0;
             }
             int vehicleId = 0;
-            fn_800BC4C0(s);
-            fn_800BC710(s, value, 128);
+            s->Next();
+            s->GetToken(value, 128);
             if (!isalpha(value[0])) {
                 vehicleId = atoi(value);
             }
@@ -351,19 +351,19 @@ Mission* tMissionScriptLoader::LoadMission(ScriptReader* s) {
 bool DestructionMission::Load(ScriptReader* s) {
     char key[128];
     char value[128];
-    fn_800BC710(s, key, 128);
+    s->GetToken(key, 128);
     if (strcmp(key, "actions") != 0) {
         return false;
     }
-    if (!fn_800BC690(s, "{")) {
+    if (!s->Find("{")) {
         return false;
     }
     while (s->More()) {
-        fn_800BC4C0(s);
-        fn_800BC710(s, key, 128);
+        s->Next();
+        s->GetToken(key, 128);
         if (strcmp("object", key) == 0) {
-            fn_800BC4C0(s);
-            fn_800BC710(s, value, 128);
+            s->Next();
+            s->GetToken(value, 128);
             m_object = fn_80146F38(value);
         } else if (strcmp("count", key) == 0) {
             m_total = ReadInt(s, value, 5);
@@ -387,21 +387,21 @@ bool TripMission::Load(ScriptReader* s) {
     char key[128];
     char value[128];
     int index = 0;
-    fn_800BC710(s, key, 128);
+    s->GetToken(key, 128);
     if (strcmp(key, "actions") != 0) {
         return false;
     }
-    if (!fn_800BC690(s, "{")) {
+    if (!s->Find("{")) {
         return false;
     }
-    m_total = fn_800BC908(s, "trip");
+    m_total = s->Count("trip");
     m_trips = new Trip*[m_total];
     for (unsigned int i = 0; i < m_total; i++) {
         m_trips[i] = 0;
     }
     while (s->More()) {
-        fn_800BC4C0(s);
-        fn_800BC710(s, key, 128);
+        s->Next();
+        s->GetToken(key, 128);
         if (strcmp("trip", key) == 0) {
             Trip* trip = LoadTrip(s, index);
             if (trip) {
@@ -427,24 +427,24 @@ bool TripMission::Load(ScriptReader* s) {
 Trip* TripMission::LoadTrip(ScriptReader* s, int index) {
     char key[128];
     char value[128];
-    fn_800BC710(s, key, 128);
+    s->GetToken(key, 128);
     if (strcmp(key, "trip") != 0) {
         return 0;
     }
-    if (!fn_800BC690(s, "{")) {
+    if (!s->Find("{")) {
         return 0;
     }
     Trip* trip = new Trip;
     while (s->More()) {
-        fn_800BC4C0(s);
-        fn_800BC710(s, key, 128);
+        s->Next();
+        s->GetToken(key, 128);
         if (strcmp("pickup", key) == 0) {
-            fn_800BC4C0(s);
-            fn_800BC710(s, value, 128);
+            s->Next();
+            s->GetToken(value, 128);
             trip->m_pickup = fn_80146F38(value);
         } else if (strcmp("dropoff", key) == 0) {
-            fn_800BC4C0(s);
-            fn_800BC710(s, value, 128);
+            s->Next();
+            s->GetToken(value, 128);
             trip->m_dropoff = fn_80146F38(value);
         } else if (strcmp("passenger_id", key) == 0) {
             trip->m_passengerId = ReadInt(s, value, 0);
@@ -466,24 +466,24 @@ bool DestructiveTripMission::Load(ScriptReader* s) {
     char key[128];
     char value[128];
     int index = 0;
-    fn_800BC710(s, key, 128);
+    s->GetToken(key, 128);
     if (strcmp(key, "actions") != 0) {
         return false;
     }
-    if (!fn_800BC690(s, "{")) {
+    if (!s->Find("{")) {
         return false;
     }
-    m_total = fn_800BC908(s, "trip");
+    m_total = s->Count("trip");
     m_trips = new Trip*[m_total];
     for (unsigned int i = 0; i < m_total; i++) {
         m_trips[i] = 0;
     }
     while (s->More()) {
-        fn_800BC4C0(s);
-        fn_800BC710(s, key, 128);
+        s->Next();
+        s->GetToken(key, 128);
         if (strcmp("object", key) == 0) {
-            fn_800BC4C0(s);
-            fn_800BC710(s, value, 128);
+            s->Next();
+            s->GetToken(value, 128);
             if (m_destruction) {
                 fn_8015A4C0(m_destruction);
             }

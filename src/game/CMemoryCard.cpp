@@ -6,6 +6,7 @@
 // (0x8001BAE8, 0x8001BAF8) are the weak inline AddRef()s. (docs/re/classes.txt lists a 19-slot
 // CMemoryCard vtable, but only 3 slots are real: the rest is the next TU's jump table.)
 #include "game/CMemoryCard.h"
+#include "game/TextBible.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -17,12 +18,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" void fn_801DA98C(IRadDrive** drive, const char* name, int, int);
 extern "C" void fn_801DA96C(IRadFile** file, const char* name, int, int, int, int, int, int);
 
-// TODO(header): localised text table (lbl_8027ADAC; fn_800C91C0 returns the string with an id)
-// (declared with an incomplete type: a complete 4-byte type would be addressed as .sbss)
-struct TextTable;
-extern "C" TextTable lbl_8027ADAC;
-extern "C" const char* fn_800C91C0(TextTable* table, int id);
-// end TODO(header)
 
 // TODO(header): EventManager singleton
 extern "C" EventManager lbl_80269D84;
@@ -112,7 +107,7 @@ void CMemoryCard::HandleEvent(int id, void*, unsigned int) {
 }
 
 // 0x80019EB0
-void CMemoryCard::FindCard(CMemoryCardSelectCardCallback* cb) {
+bool CMemoryCard::FindCard(CMemoryCardSelectCardCallback* cb) {
     if (SelectFirstCard(cb)) {
         m_unk1211 = true;
     }
@@ -187,10 +182,10 @@ bool CMemoryCard::SelectNextCard(CMemoryCardSelectCardCallback* cb) {
         m_channel++;
     }
     if (m_channel == 1) {
-        strcpy(m_cardName, fn_800C91C0(&lbl_8027ADAC, 0x80));
+        strcpy(m_cardName, lbl_8027ADAC.GetString(0x80));
         sprintf(m_drivePath, "MEMCARDCHANNELA:");
     } else {
-        strcpy(m_cardName, fn_800C91C0(&lbl_8027ADAC, 0x81));
+        strcpy(m_cardName, lbl_8027ADAC.GetString(0x81));
         sprintf(m_drivePath, "MEMCARDCHANNELB:");
     }
     m_state = STATE_OPEN_DRIVE;

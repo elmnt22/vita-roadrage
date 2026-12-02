@@ -1,13 +1,8 @@
 #ifndef SCROOBY_FEENTITY_H
 #define SCROOBY_FEENTITY_H
 
-// NOTE for scrooby/ sources: the Scrooby library was built optimised for size (2-register saves
-// use stmw/lmw) and without fused multiply-add. Start every scrooby .cpp with
-// `#pragma optimize_for_size on` and `#pragma fp_contract off` (until configure.py
-// gives scrooby/ its own flags); with it FeEntity matched at once.
-
 // FeEntity: named, reference-counted base of the Scrooby implementation objects.
-// TU .text 0x80108AB0-0x80108C48 (provisional unit scrooby/FeGroup.cpp), .data 0x80246900-
+// TU scrooby/FeEntity.cpp: .text 0x80108AB0-0x80108C48, .data 0x80246900-
 // 0x80246970 (vtable __vt__8FeEntity 0x80246940: { dtor }).
 // Layout: tRefCounted 0x0-0x8, vbptr to FeAllocatesMemory 0x8, uid 0x10, name 0x18; size 0x1C.
 
@@ -44,6 +39,7 @@ public:
 
     const char* GetName() const { return m_name; }
     tUID GetUID() const { return m_uid; }
+    void SetUID(tUID uid) { m_uid = uid; }
 
     // vbptr 0x8
     tUID m_uid;   // 0x10

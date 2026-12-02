@@ -36,21 +36,10 @@ inline float PhAbs(float f) {
 #endif
 // end TODO(header)
 
-// TODO(header): the skeleton link a DOF joins to its parent (PhSTreeObj family?)
-struct PhDOFLink {
-    PhDOFLink* GetParent() { return m_parent; }
-    float GetLength() { return m_length; }
-
-    unsigned char m_pad0[0x60];
-    PhDOFLink* m_parent;      // 0x60
-    unsigned char m_pad64[0x34];
-    PhVector m_dir;           // 0x98 (link direction)
-    unsigned char m_padA4[0x4];
-    float m_length;           // 0xA8 (|m_dir|)
-    unsigned char m_padAC[0x10];
-    rmt::Matrix m_matrix;     // 0xBC
-};
-// end TODO(header)
+// The skeleton link a DOF joins to its parent is the joint itself (game/PhSubSTreeObj.h, which
+// includes this header).
+class PhSubSTreeObj;
+typedef PhSubSTreeObj PhDOFLink; // old name, still used by game/PhSubSTreeObj.cpp: remove
 
 // TODO(header): rmt::Matrix::Rotate(in, out) (radmath, game/pddiObject.cpp; unnamed yet)
 extern "C" void fn_801A2D70(rmt::Matrix* m, const PhVector* in, PhVector* out);
@@ -72,19 +61,19 @@ public:
     virtual void GetVelocity(PhVector* out) = 0;                                 // 0x2C
     virtual void SetImpulse(const PhVector* v) = 0;                              // 0x30
     virtual void GetImpulse(PhVector* out) = 0;                                  // 0x34
-    virtual void GetAxis(PhVector* out, const PhVector* a, PhDOFLink* link) = 0; // 0x38
+    virtual void GetAxis(PhVector* out, const PhVector* a, PhSubSTreeObj* link) = 0; // 0x38
     virtual void ScaleVelocity(float f, const PhVector* in, PhVector* out) = 0;  // 0x3C
     virtual void ProjectVelocity(const PhVector* in, PhVector* out) = 0;         // 0x40
     virtual float GetImpulseScale(float dt, PhVector* v) = 0;                    // 0x44
     virtual void Transform(rmt::Matrix* m) = 0;                                  // 0x48
     virtual void TransformAxis(rmt::Matrix* m) = 0;                              // 0x4C
-    virtual void Integrate(float dt, rmt::Matrix* m, PhDOFLink* link) = 0;       // 0x50
+    virtual void Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link) = 0;       // 0x50
     virtual void AddImpulse(const PhVector* v) = 0;                              // 0x54
     virtual float GetPosMagnitude() = 0;                                         // 0x58
     virtual float GetVelMagnitude() = 0;                                         // 0x5C
     virtual void SetLowerLimit(float v);                                         // 0x60
-    virtual void Setup(PhDOFLink* link);                                         // 0x64
-    virtual void Constrain(float dt, PhDOFLink* link) = 0;                       // 0x68
+    virtual void Setup(PhSubSTreeObj* link);                                         // 0x64
+    virtual void Constrain(float dt, PhSubSTreeObj* link) = 0;                       // 0x68
     virtual void SetFixed(bool fixed);                                           // 0x6C
 
     void SetUpperLimit(float v);
@@ -137,19 +126,19 @@ public:
         out->y = m_axis.y * v;
         out->z = m_axis.z * v;
     }
-    virtual void GetAxis(PhVector* out, const PhVector* a, PhDOFLink* link) { *out = m_axis; }
+    virtual void GetAxis(PhVector* out, const PhVector* a, PhSubSTreeObj* link) { *out = m_axis; }
     virtual void ScaleVelocity(float f, const PhVector* in, PhVector* out);
     virtual void ProjectVelocity(const PhVector* in, PhVector* out);
     virtual float GetImpulseScale(float dt, PhVector* v);
     virtual void Transform(rmt::Matrix* m) {}
     virtual void TransformAxis(rmt::Matrix* m) { fn_801A2D70(m, &m_localAxis, &m_axis); }
-    virtual void Integrate(float dt, rmt::Matrix* m, PhDOFLink* link);
+    virtual void Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link);
     virtual void AddImpulse(const PhVector* v);
     virtual float GetPosMagnitude();
     virtual float GetVelMagnitude() { return PhAbs(m_vel); }
     virtual void SetLowerLimit(float v);
-    virtual void Setup(PhDOFLink* link);
-    virtual void Constrain(float dt, PhDOFLink* link);
+    virtual void Setup(PhSubSTreeObj* link);
+    virtual void Constrain(float dt, PhSubSTreeObj* link);
     virtual void SetFixed(bool fixed);
 
     float GetScale(float impulse, float dt);
@@ -186,7 +175,7 @@ public:
     virtual void GetVelocity(PhVector* out) { *out = m_vel; }
     virtual void SetImpulse(const PhVector* v) { m_impulse = *v; }
     virtual void GetImpulse(PhVector* out) { *out = m_impulse; }
-    virtual void GetAxis(PhVector* out, const PhVector* a, PhDOFLink* link);
+    virtual void GetAxis(PhVector* out, const PhVector* a, PhSubSTreeObj* link);
     virtual void ScaleVelocity(float f, const PhVector* in, PhVector* out) {
         out->x = in->x * f;
         out->y = in->y * f;
@@ -196,13 +185,13 @@ public:
     virtual float GetImpulseScale(float dt, PhVector* v);
     virtual void Transform(rmt::Matrix* m);
     virtual void TransformAxis(rmt::Matrix* m) {}
-    virtual void Integrate(float dt, rmt::Matrix* m, PhDOFLink* link);
+    virtual void Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link);
     virtual void AddImpulse(const PhVector* v);
     virtual float GetPosMagnitude() { return sqrtf(m_pos.x * m_pos.x + m_pos.y * m_pos.y + m_pos.z * m_pos.z); }
     virtual float GetVelMagnitude() { return sqrtf(m_vel.x * m_vel.x + m_vel.y * m_vel.y + m_vel.z * m_vel.z); }
     virtual void SetLowerLimit(float v);
-    virtual void Setup(PhDOFLink* link);
-    virtual void Constrain(float dt, PhDOFLink* link);
+    virtual void Setup(PhSubSTreeObj* link);
+    virtual void Constrain(float dt, PhSubSTreeObj* link);
     virtual void SetFixed(bool fixed);
 
     void GetScale(const PhVector* v, float vb, float bb, float maxSqr, float* out);

@@ -7,44 +7,10 @@
 #include "game/PhOBBox.h"
 #include "game/PhCyl.h"
 
-// PhCollDetectSub 0x30 (game/PhCollDetectSub.h still calls it m_pad30)
-#define m_dist (*(float*)m_pad30)
-
-// TODO(header): PhBasicObj (only the parameter block's collision margin)
-class iPhBasicObjParam {
-public:
-    unsigned char m_pad0[0x18];
-    float m_margin; // 0x18
-};
-class PhBasicObj {
-public:
-    unsigned char m_pad0[0x48];
-    iPhBasicObjParam* m_param; // 0x48
-};
-// end TODO(header)
-
-// TODO(header): PhCollData (game/PhCollData.h; its VoidPList stand-in conflicts with
-// game/PhCollEl.h's)
-class PhCollData {
-public:
-    PhContact* fn_8012830C(PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1,
-                           rmt::Vector* point1, rmt::Vector* normal, float depth);
-    // m_list18 (a PhCollisionList at 0x18): count and items only
-    int GetNum() { return m_count; }
-    void* Get(int i) { return m_items[i]; }
-    unsigned char m_pad0[0x20];
-    int m_count;      // 0x20
-    int m_capacity;   // 0x24
-    void** m_items;   // 0x28
-};
-// end TODO(header)
-
-// TODO(header): PhContact (game/PhContact.h)
-struct PhContact {
-    PhCollEl* m_el0; // 0x0
-    PhCollEl* m_el1; // 0x4
-};
-// end TODO(header)
+#include "game/PhCollData.h"
+#include "game/PhContact.h"
+#include "game/PhBasicObj.h"
+#include "game/iPhBasicObjParam.h"
 
 // @rename 0x8013E794 __ct__13AccessCounterFv
 // @rename 0x8013E7AC __dt__13AccessCounterFv
@@ -84,11 +50,10 @@ PhCollDetect::PhCollDetect() : m_unk40(false), m_unk44(0), m_unk48(5.0f) {}
 PhCollDetect::~PhCollDetect() {}
 
 // 0x80122F90
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
 void PhCollDetect::fn_80122F90() {
-    for (int i = 0; i < GetPairs()->GetNum(); i++) {
+    for (int i = 0; i < m_pairs->GetCount(); i++) {
         m_contactCount = 0;
-        PhPairEl* pair = (PhPairEl*)GetPairs()->Get(i);
+        PhPairEl* pair = m_pairs->GetPair(i);
         if (!pair->BothStatic() && pair->m_countdown <= 0) {
             if (fn_80124BCC(pair)) {
                 fn_80123174(pair->m_a, pair->m_b);
@@ -106,14 +71,15 @@ static inline bool Involves(PhContact* c, PhCollEl* el) {
 }
 
 // 0x80123068
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
+// NONMATCHING: frame 0x38 vs 0x40 (one inline slot short)
 void PhCollDetect::fn_80123068() {
     PhCollEl* a = 0;
     PhCollEl* b = 0;
-    for (int i = 0; i < m_data->GetNum(); i++) {
-        if (!Involves((PhContact*)m_data->Get(i), a) || !Involves((PhContact*)m_data->Get(i), b)) {
-            a = ((PhContact*)m_data->Get(i))->m_el0;
-            b = ((PhContact*)m_data->Get(i))->m_el1;
+    for (int i = 0; i < m_data->m_list18.GetCount(); i++) {
+        PhContact* c = m_data->m_list18[i];
+        if (!Involves(c, a) || !Involves(c, b)) {
+            a = c->m_el0;
+            b = c->m_el1;
             fn_8012312C(a, b);
         }
     }
@@ -176,13 +142,13 @@ void PhCollDetect::fn_80123174(PhCollEl* a, PhCollEl* b) {
 }
 
 // 0x801232F8
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
+// NONMATCHING: frame size only (the target's frame is larger: inline accessor slots)
 void PhCollDetect::fn_801232F8(PhCollEl* a, PhCollEl* b) {
     if (IsLeaf(a) && IsLeaf(b)) {
         if (m_unk40) {
-            if (a->m_type == 5) {
+            if (a->GetType() == 5) {
                 fn_8012348C((PhWall*)a, b);
-            } else if (b->m_type == 5) {
+            } else if (b->GetType() == 5) {
                 fn_8012348C((PhWall*)b, a);
             } else {
                 float len = m_delta.MagnitudeSqr();
@@ -206,9 +172,8 @@ void PhCollDetect::fn_801232F8(PhCollEl* a, PhCollEl* b) {
 }
 
 // 0x8012348C
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
 void PhCollDetect::fn_8012348C(PhWall* wall, PhCollEl* el) {
-    if (el->m_type == 5) {
+    if (el->GetType() == 5) {
         return;
     }
     m_delta.x = el->m_pos.x - wall->m_pos.x;
@@ -335,7 +300,6 @@ void PhCollDetect::fn_8012362C(PhWall* wall, PhCollEl* el) {
 }
 
 // 0x80123EF4
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
 void PhCollDetect::fn_80123EF4(PhCollEl* a, PhCollEl* b) {
     if (IsLeaf(a) && IsLeaf(b)) {
         fn_80124F30((PhOBBox*)a, (PhOBBox*)b);
@@ -350,7 +314,6 @@ void PhCollDetect::fn_80123EF4(PhCollEl* a, PhCollEl* b) {
 }
 
 // 0x80123FF8
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
 void PhCollDetect::fn_80123FF8(PhCollEl* a, PhCollEl* b) {
     PhCyl* cyl = (PhCyl*)b;
     if (IsLeaf(a) && IsLeaf(b)) {
@@ -370,7 +333,6 @@ void PhCollDetect::fn_80123FF8(PhCollEl* a, PhCollEl* b) {
 }
 
 // 0x801241A0
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
 void PhCollDetect::fn_801241A0(PhCollEl* a, PhCollEl* b) {
     if (IsLeaf(a) && IsLeaf(b)) {
         fn_801272D0((PhOBBox*)a, b, &b->m_pos, b->m_radius);
@@ -426,7 +388,6 @@ void PhCollDetect::fn_80124284(PhCyl* a, PhCyl* b) {
 }
 
 // 0x801245F0
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
 void PhCollDetect::fn_801245F0(PhCollEl* a, PhCollEl* b) {
     rmt::Vector normal;
     rmt::Vector p1;
@@ -441,7 +402,6 @@ void PhCollDetect::fn_801245F0(PhCollEl* a, PhCollEl* b) {
 }
 
 // 0x80124724
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
 void PhCollDetect::fn_80124724(PhCollEl* a, PhCollEl* b) {
     if (IsLeaf(a) && IsLeaf(b)) {
         m_dist = rmt::Sqrt(m_dist);
@@ -460,28 +420,28 @@ void PhCollDetect::fn_80124724(PhCollEl* a, PhCollEl* b) {
 // 0x801248C8
 // NONMATCHING: frame size and la/lb register allocation (r28/r31 vs r29/r28)
 void PhCollDetect::fn_801248C8(PhCollEl* a, PhCollEl* b) {
-    PhCollElList* la = a->m_children;
-    PhCollElList* lb = b->m_children;
+    PhCollElList* la = a->GetChildren();
+    PhCollElList* lb = b->GetChildren();
     if (la && lb) {
         for (int i = 0; i < la->GetNum(); i++) {
-            if (b->Overlaps((PhCollEl*)la->Get(i), 0.0f)) {
+            if (b->Overlaps((*la)[i], 0.0f)) {
                 for (int j = 0; j < lb->GetNum(); j++) {
-                    if (a->Overlaps((PhCollEl*)lb->Get(j), m_tolerance)) {
-                        fn_8012312C((PhCollEl*)la->Get(i), (PhCollEl*)lb->Get(j));
+                    if (a->Overlaps((*lb)[j], m_tolerance)) {
+                        fn_8012312C((*la)[i], (*lb)[j]);
                     }
                 }
             }
         }
     } else if (la) {
         for (int i = 0; i < la->GetNum(); i++) {
-            if (b->Overlaps((PhCollEl*)la->Get(i), m_tolerance)) {
-                fn_8012312C(b, (PhCollEl*)la->Get(i));
+            if (b->Overlaps((*la)[i], m_tolerance)) {
+                fn_8012312C(b, (*la)[i]);
             }
         }
     } else {
         for (int j = 0; j < lb->GetNum(); j++) {
-            if (a->Overlaps((PhCollEl*)lb->Get(j), m_tolerance)) {
-                fn_8012312C(a, (PhCollEl*)lb->Get(j));
+            if (a->Overlaps((*lb)[j], m_tolerance)) {
+                fn_8012312C(a, (*lb)[j]);
             }
         }
     }
@@ -508,14 +468,14 @@ bool PhCollDetect::fn_80124B00(PhCollEl* a, PhCollEl* b) {
 }
 
 // 0x80124BCC
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
+// NONMATCHING: frame size only (the target's frame is larger: inline accessor slots)
 bool PhCollDetect::fn_80124BCC(PhPairEl* pair) {
     bool result;
-    m_tolerance = pair->m_a->m_owner->m_param->m_margin + pair->m_b->m_owner->m_param->m_margin;
+    m_tolerance = pair->m_a->GetOwner()->m_param->m_margin + pair->m_b->GetOwner()->m_param->m_margin;
     if (m_unk44 > 0 && m_tolerance > 0.0f) {
-        if (pair->m_a->m_type == 5) {
+        if (pair->m_a->GetType() == 5) {
             result = fn_80124CF8(pair, (PhWall*)pair->m_a, pair->m_b);
-        } else if (pair->m_b->m_type == 5) {
+        } else if (pair->m_b->GetType() == 5) {
             result = fn_80124CF8(pair, (PhWall*)pair->m_b, pair->m_a);
         } else {
             result = pair->m_a->Overlaps(pair->m_b, m_tolerance);
@@ -550,7 +510,7 @@ bool PhCollDetect::fn_80124CF8(PhPairEl* pair, PhWall* wall, PhCollEl* el) {
 }
 
 // 0x80124DC8
-// NONMATCHING: frame size only (the target's frame is larger; locals sit higher)
+// NONMATCHING: frame size only (the target's frame is larger: inline accessor slots)
 void PhCollDetect::fn_80124DC8(PhPairEl* pair) {
     rmt::Vector d;
     d.Sub(pair->m_b->m_pos, pair->m_a->m_pos);

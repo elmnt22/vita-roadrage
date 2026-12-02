@@ -2,15 +2,13 @@
 #define GAME_PHSUBSTREEOBJ_H
 
 // One joint of the pure3d physics skeleton (a PhSTreeObj owns an array of these, 0x138 bytes
-// each). TU game/PhSubSTreeObj.cpp: .text 0x80136414-0x80139624 (provisional units
-// game/PhSubSTreeObj.cpp + game/PhSubSTreeObj_2.cpp), .data 0x8024CE70-0x8024CFF4,
+// each). TU game/PhSubSTreeObj.cpp: .text 0x80136414-0x80139624, .data 0x8024CE70-0x8024CFF4,
 // .sdata 0x802A52C0-0x802A533F, .sbss 0x802A9898-0x802A98BF, .sdata2 0x802AB708-0x802AB75F.
 // Built with GC/1.2.5n like the rest of the physics library.
 // PhOneDOFData.h's PhDOFLink stand-in is this class (m_parent 0x60, m_center 0x98, m_matrix 0xBC).
 
 // Include radmath with RMT_VECTOR_ASSIGN defined (see game/PhBasicObj.h).
 #include "game/VoidPList.h"
-#define GAME_VOIDPLIST_TODO // PhCollEl.h's VoidPList stand-in is game/VoidPList.h
 #include "game/PhBasicObj.h"
 #include "game/PhSymMat.h"
 #include "game/PhCollEl.h"
@@ -74,7 +72,7 @@ public:
     float GetJointMass();
     bool IsAncestorOf(PhSubSTreeObj* obj);
     void SetMatrix(rmt::Matrix* m, float scale, bool integrate);
-    void fn_80138F5C(rmt::Matrix* m);
+    void fn_80138F5C(rmt::Matrix m); // m_center = m's rotation of m_localCenter (m by value)
     void fn_80138FA8(rmt::Vector* unused);
     void RemoveCollEl(PhCollEl* el);
     void AddCollEl(PhCollEl* el, bool setOwner);
@@ -99,7 +97,7 @@ public:
     PhSubSTreeObj* m_parent;        // 0x60
     PhSTreeObj* m_tree;             // 0x64
     PhSubSTreeObjList* m_children;  // 0x68
-    bool m_hasMass;                 // 0x6C
+    bool m_hasColl;                 // 0x6C (it or a descendant has a collision volume)
     PhSymMat m_inertia;             // 0x70
     rmt::Vector m_localCenter;         // 0x8C
     rmt::Vector m_center;              // 0x98 (m_localCenter rotated by m_matrix)
@@ -119,7 +117,7 @@ public:
     float m_unk12C;                 // 0x12C
     bool m_unk130;                  // 0x130
     bool m_unk131;                  // 0x131
-    int m_unk134;                   // 0x134
+    // 0x134: padding (the class is 8-aligned through tEntity)
 };
 
 // vtable 0x8024CE9C, size 0x24 (the base's m_unk8 is not set by this ctor)

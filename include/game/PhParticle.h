@@ -2,7 +2,7 @@
 #define GAME_PHPARTICLE_H
 
 // PhParticle: a dynamic PhObj with mass (volume * density) and linear velocity, size 0xD8,
-// vtable 0x8024CB74. Its TU: .text 0x80133F54-0x801348B8 (provisional unit game/PhParticle.cpp).
+// vtable 0x8024CB74. Its TU: game/PhParticle.cpp, .text 0x80133F54-0x801348B8.
 // Physics library: built with GC/1.2.5n.
 
 #include "game/PhObj.h"

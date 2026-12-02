@@ -101,25 +101,13 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): tWorldObjectCollisionSound (pure3d/tWorldObjectPrimaryCollisionSound.cpp)
-class tWorldObjectCollisionSound : public tEntity {
-public:
-    unsigned char m_pad10[0x10];
-};
-class tWorldObjectPrimaryCollisionSound : public tWorldObjectCollisionSound {
-public:
-    tWorldObjectPrimaryCollisionSound(const char* name);
-};
+#include "game/tWorldObjectCollisionSound.h"
 // @rename 0x8006FE2C __ct__33tWorldObjectPrimaryCollisionSoundFPCc
-extern "C" void fn_8006FF48(tWorldObjectCollisionSound* sound, int player, const rmt::Vector* pos,
-                            float impulse);
-extern "C" void fn_8006FC60(void* sound, const rmt::Vector* pos, float impulse);
-// end TODO(header)
 
 // TODO(header): the sound system at lbl_8026A0A0
 struct tSoundSystem {
     unsigned char m_pad0[0x3C];
-    void* m_unk3C; // 0x3C
+    CollisionSoundPlayer* m_collisionSounds; // 0x3C (CSoundWrapper::m_collisionSounds)
 };
 extern "C" tSoundSystem lbl_8026A0A0;
 // end TODO(header)
@@ -459,9 +447,9 @@ void tWorldObject::SetTransform(const rmt::Matrix* matrix) {
 void tWorldObject::PlaySound(const rmt::Vector* pos, float impulse) {
     if (lbl_80269DA4.m_unk4 != 4) {
         if (AbsImpulse(impulse) > lbl_802A9064) {
-            fn_8006FF48(m_collisionSound, 0, pos, impulse);
+            m_collisionSound->Play(0, pos, impulse);
         } else {
-            fn_8006FC60(lbl_8026A0A0.m_unk3C, pos, impulse);
+            lbl_8026A0A0.m_collisionSounds->PlaySecondary(pos, impulse);
         }
     }
 }
@@ -470,9 +458,9 @@ void tWorldObject::PlaySound(const rmt::Vector* pos, float impulse) {
 void tWorldObject::PlayCollisionSound(tCollision* collision, const rmt::Vector* pos, float impulse) {
     if (m_collisionSound) {
         if (impulse > 0.0f) {
-            fn_8006FC60(lbl_8026A0A0.m_unk3C, pos, impulse);
+            lbl_8026A0A0.m_collisionSounds->PlaySecondary(pos, impulse);
         } else {
-            fn_8006FF48(m_collisionSound, collision->m_owner->m_unk114, pos, impulse);
+            m_collisionSound->Play(collision->m_owner->m_unk114, pos, impulse);
         }
     }
 }
@@ -536,9 +524,9 @@ void tWorldObject::OnCollision(tCollision* collision, const rmt::Vector* pos, fl
 void tWorldObject::OnScrape(void* unused, const rmt::Vector* pos, float impulse) {
     if (lbl_80269DA4.m_unk4 != 4) {
         if (AbsImpulse(impulse) > lbl_802A9064) {
-            fn_8006FF48(m_collisionSound, 0, pos, impulse);
+            m_collisionSound->Play(0, pos, impulse);
         } else {
-            fn_8006FC60(lbl_8026A0A0.m_unk3C, pos, impulse);
+            lbl_8026A0A0.m_collisionSounds->PlaySecondary(pos, impulse);
         }
     }
 }

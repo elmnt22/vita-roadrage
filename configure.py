@@ -298,6 +298,10 @@ cflags_game = [
 # target's game asm), so game/ compiles with -fp_contract off.
 cflags_game_fp = [f if f != "-fp_contract on" else "-fp_contract off" for f in cflags_game]
 
+# Scrooby (the front-end library) was optimised for size: stmw/lmw prologues, no unrolling. It
+# has no fused multiply-adds either.
+cflags_scrooby = [f if f != "-O4,p" else "-O4,s" for f in cflags_game_fp]
+
 # The physics library (Ph*, VoidPList and the pure3d export-info
 # units linked among them) was built with the newer GC/1.2.5n compiler: its epilogues put
 # `mr r3` before `lwz r0` and `addi r1` before `mtlr`, which GC/1.2.5 cannot reproduce. Non-physics
@@ -320,7 +324,7 @@ config.libs = [
     {
         "lib": _area,
         "mw_version": GAME_MW_VERSION,
-        "cflags": cflags_game_fp if _area == "game" else cflags_game,
+        "cflags": {"game": cflags_game_fp, "scrooby": cflags_scrooby}.get(_area, cflags_game),
         "progress_category": _categories[_area],
         "objects": _objs,
     }

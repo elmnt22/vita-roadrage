@@ -1,10 +1,10 @@
+// @rename 0x8010B5FC ReplaceChild__8FeParentFP8FeEntityP8FeEntity
 // UNIT-NOTE: real TU .text 0x80112B2C-0x801142A0 = the provisional units scrooby/FeText.cpp,
 // FeTextChildHardCodedString.cpp, FeTextChildString.cpp, FeTextChildTextBibleString.cpp and
 // FeText_2.cpp (the virtual-base thunks); .data 0x80249C68-0x8024A258, .sdata 0x802A4960-0x802A49B8.
 // The FeTextChildString classes' vtables and RTTI sit inside FeText's .data, so they are one TU.
 
-// TODO(flags): scrooby/ TUs are built optimised for size (-O4,s): stmw/lmw prologues
-#pragma optimize_for_size on
+// @rename 0x8011DEE0 __nw__17FeAllocatesMemoryFUli
 
 #include "scrooby/FeText.h"
 #include "scrooby/FeResourceTextBible.h"
@@ -84,8 +84,6 @@ extern "C" float fn_8011C4F0(FeTextStyleResource* style);                // text
 extern "C" tColour fn_8011C4F8(FeTextStyleResource* style);              // text style: colour
 extern "C" int fn_8011C504(FeTextStyleResource* style);                  // text style: font
 extern "C" void fn_8011DD94(const char* message);        // debug print (empty)
-// FeParent 0x8010B5FC replaces a child (scrooby/FeParent.h declares it with one argument).
-extern "C" void fn_8010B5FC(FeParent& parent, FeEntity* child, FeEntity* replacement);
 // end TODO(header)
 
 // TODO(header): pure3d tColour's unmasked (r, g, b, a) constructor; the tColour stand-in in
@@ -245,10 +243,10 @@ void FeText::SetString(int index, const char* string) {
         }
         if (dynamic_cast<FeTextChildTextBibleString*>(child) != 0) {
             FeTextChildString* replacement = new (lbl_802A4D4C) FeTextChildHardCodedString(s);
-            fn_8010B5FC(*this, child, replacement);
+            ReplaceChild(child, replacement);
         } else {
             FeTextChildString* replacement = new (lbl_802A4D4C) FeTextChildHardCodedString(s);
-            fn_8010B5FC(*this, child, replacement);
+            ReplaceChild(child, replacement);
         }
         m_dirty = true;
         Refresh();

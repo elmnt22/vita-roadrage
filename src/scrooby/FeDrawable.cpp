@@ -1,8 +1,6 @@
 // The FeDrawable TU: .text 0x8010788C-0x80108AB0, .data 0x80246740-0x80246900.
 // UNIT-NOTE: scrooby/FeDrawable_2.cpp (0x80108934-0x80108AB0) is this TU's tail: the
 // compiler-generated Scrooby::Drawable-interface thunks; it #includes this file.
-#pragma optimize_for_size on
-#pragma fp_contract off
 #include "scrooby/FeDrawable.h"
 
 // TODO(header): the Scrooby core object returned by fn_80104900 (FeApp / Fe2DCore; slots used here)

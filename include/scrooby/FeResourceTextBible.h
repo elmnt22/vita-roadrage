@@ -4,7 +4,8 @@
 // FeResourceTextBible: a Scrooby text bible, one string table per language (10 languages). Each
 // language's table is loaded from the memory buffer "<name><suffix>" registered with the resource
 // manager; GetString(key) looks a key up in the table of the current language.
-// TU .text 0x801142A0-0x8011492C (FeResourceTextBible 0x801142A0-0x801147B4, then lPath),
+// TU src/scrooby/FeResourceTextBible.cpp: .text 0x801142A0-0x8011492C (FeResourceTextBible
+// 0x801142A0-0x801147B4, then lPath),
 // .data 0x8024A258-0x8024A2C8, .sdata 0x802A49B8-0x802A49E8 (vtables __vt__19FeResourceTextBible
 // 0x8024A2AC, __vt__5lPath 0x8024A2B8).
 // Layout: vptr 0x0, m_handles 0x4, m_tables 0x2C (10 x 0x18), m_name 0x11C, m_language 0x21C,
@@ -15,8 +16,8 @@
 
 // FeTextBibleTable: one language's string table (real name unknown), a loaded "XLAT" memory
 // buffer: header { "XLAT", u32 4, u32 count } followed by count sorted { u32 hash, u32 offset }
-// entries; the u32s are read byte by byte (little endian). Own TU, .text 0x8011513C-0x80115628
-// (in the provisional unit scrooby/FeResourceTextBible.cpp), .data 0x8024A318-0x8024A348,
+// entries; the u32s are read byte by byte (little endian). TU src/scrooby/FeTextBibleTable.cpp:
+// .text 0x8011513C-0x80115628, .data 0x8024A318-0x8024A348,
 // .sdata 0x802A4A00-0x802A4A10, .rodata 0x80200690 (the language letters).
 class FeTextBibleTable {
 public:
@@ -44,7 +45,7 @@ public:
 
 class FeResourceTextBible : public FeAllocatesMemory {
 public:
-    FeResourceTextBible(int unused, const char* name); // 0x801142A0
+    FeResourceTextBible(const char* unused, const char* name); // 0x801142A0 ("NO_NAME", file name)
     virtual ~FeResourceTextBible();                     // 0x801143A0
 
     void AddBuffer(const char* fileName, int language); // 0x8011440C (register "<name><suffix>")

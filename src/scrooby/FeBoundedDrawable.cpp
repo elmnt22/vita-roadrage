@@ -1,7 +1,5 @@
 // The FeBoundedDrawable TU: .text 0x801053E0-0x80105C2C (ending with the compiler-generated
 // Scrooby::BoundedDrawable and Scrooby::Drawable interface thunks), .data 0x80246348-0x80246640.
-#pragma optimize_for_size on
-#pragma fp_contract off
 #include "scrooby/FeBoundedDrawable.h"
 
 // TODO(header): pure3d tBox3D (as in game/SimpsonGeometry.h)
