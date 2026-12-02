@@ -1855,150 +1855,129 @@
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tCamera.cpp",
+  "path": "pure3d/tBMPHandler.cpp",
   "start": "80140F64",
-  "end": "801423D0",
-  "funcs": 35,
+  "end": "80141AF4",
+  "funcs": 12,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler_9.cpp",
-  "start": "801423D0",
-  "end": "8014242C",
-  "funcs": 1,
+  "path": "pure3d/tCamera.cpp",
+  "start": "80141AF4",
+  "end": "80142780",
+  "funcs": 26,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tCameraLoader.cpp",
-  "start": "8014242C",
+  "path": "pure3d/tChunkFile.cpp",
+  "start": "80142780",
+  "end": "80142CA8",
+  "funcs": 11,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tContext.cpp",
+  "start": "80142CA8",
+  "end": "80143594",
+  "funcs": 15,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tDebugDraw.cpp",
+  "start": "80143594",
   "end": "80145608",
-  "funcs": 35,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tDirectionalLight.cpp",
   "start": "80145608",
-  "end": "8014638C",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8014638C.cpp",
-  "start": "8014638C",
-  "end": "80146390",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tDXTNHandler.cpp",
-  "start": "80146390",
-  "end": "80146E40",
-  "funcs": 20,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tFile.cpp",
-  "start": "80146E40",
-  "end": "80147DC4",
-  "funcs": 27,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tFileFTT_2.cpp",
-  "start": "80147DC4",
-  "end": "801493FC",
-  "funcs": 36,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tImageGlyphArray.cpp",
-  "start": "801493FC",
-  "end": "8014A550",
-  "funcs": 25,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_10.cpp",
-  "start": "8014A550",
-  "end": "8014A5B0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tGameAttrLoader.cpp",
-  "start": "8014A5B0",
-  "end": "8014AED4",
-  "funcs": 6,
+  "end": "801457E4",
+  "funcs": 4,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tDrawable_2.cpp",
-  "start": "8014AED4",
-  "end": "8014AF94",
-  "funcs": 1,
+  "start": "801457E4",
+  "end": "80146390",
+  "funcs": 5,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tGeometry.cpp",
-  "start": "8014AF94",
-  "end": "8014B550",
+  "path": "pure3d/tDrawList.cpp",
+  "start": "80146390",
+  "end": "80146A00",
   "funcs": 9,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tGeometryLoaderV13.cpp",
-  "start": "8014B550",
-  "end": "8014B960",
-  "funcs": 3,
+  "path": "pure3d/tDXTNHandler.cpp",
+  "start": "80146A00",
+  "end": "80146E40",
+  "funcs": 11,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tGeometryLoader.cpp",
-  "start": "8014B960",
+  "path": "pure3d/tEntity.cpp",
+  "start": "80146E40",
+  "end": "80146FA4",
+  "funcs": 5,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tEntityTable.cpp",
+  "start": "80146FA4",
+  "end": "80147B10",
+  "funcs": 17,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tFile.cpp",
+  "start": "80147B10",
+  "end": "801482F0",
+  "funcs": 19,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tFileFTT.cpp",
+  "start": "801482F0",
+  "end": "8014910C",
+  "funcs": 19,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tFont.cpp",
+  "start": "8014910C",
+  "end": "80149D48",
+  "funcs": 11,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tGlyphArray.cpp",
+  "start": "80149D48",
+  "end": "8014A474",
+  "funcs": 16,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tGameAttr.cpp",
+  "start": "8014A474",
+  "end": "8014AED4",
+  "funcs": 8,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tGeometry.cpp",
+  "start": "8014AED4",
   "end": "8014B9E4",
-  "funcs": 1,
+  "funcs": 14,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tImage.cpp",
   "start": "8014B9E4",
-  "end": "8014BBA0",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tImage8.cpp",
-  "start": "8014BBA0",
-  "end": "8014C048",
-  "funcs": 15,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tImage_2.cpp",
-  "start": "8014C048",
-  "end": "8014C0C0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tImage32.cpp",
-  "start": "8014C0C0",
-  "end": "8014CA04",
-  "funcs": 15,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tImageLoader.cpp",
-  "start": "8014CA04",
-  "end": "8014CCD0",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tImage8_2.cpp",
-  "start": "8014CCD0",
   "end": "8014CCE0",
-  "funcs": 2,
+  "funcs": 42,
   "status": "NonMatching"
  },
  {
@@ -2009,150 +1988,45 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/ImageBuilder.cpp",
+  "path": "pure3d/tImageHandler.cpp",
   "start": "8014DF40",
-  "end": "8014E2DC",
+  "end": "8014F88C",
+  "funcs": 37,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tImageFont.cpp",
+  "start": "8014F88C",
+  "end": "8014FD2C",
   "funcs": 4,
   "status": "NonMatching"
  },
  {
-  "path": "game/TextureBuilder.cpp",
-  "start": "8014E2DC",
-  "end": "8014EEB0",
-  "funcs": 11,
-  "status": "NonMatching"
- },
- {
-  "path": "game/ImageBuilder_2.cpp",
-  "start": "8014EEB0",
-  "end": "8014F854",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "game/TextureBuilder_2.cpp",
-  "start": "8014F854",
-  "end": "8014F920",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_11.cpp",
-  "start": "8014F920",
-  "end": "8014F9B0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tImageFontLoader.cpp",
-  "start": "8014F9B0",
-  "end": "8014FD2C",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tEntityStore.cpp",
+  "path": "pure3d/tInventory.cpp",
   "start": "8014FD2C",
-  "end": "8014FE14",
-  "funcs": 2,
+  "end": "8015099C",
+  "funcs": 21,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tIPUHandler.cpp",
-  "start": "8014FE14",
+  "start": "8015099C",
   "end": "80150CD8",
-  "funcs": 28,
+  "funcs": 9,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tLight.cpp",
   "start": "80150CD8",
-  "end": "80151084",
-  "funcs": 10,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tNewLightLoader.cpp",
-  "start": "80151084",
-  "end": "80151554",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_12.cpp",
-  "start": "80151554",
-  "end": "801515B0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tLightLoader.cpp",
-  "start": "801515B0",
-  "end": "80151850",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_13.cpp",
-  "start": "80151850",
-  "end": "801518AC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tLightGroupLoader.cpp",
-  "start": "801518AC",
-  "end": "80151AB4",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tLightLoader_2.cpp",
-  "start": "80151AB4",
-  "end": "80151B38",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tNewLightLoader_2.cpp",
-  "start": "80151B38",
-  "end": "80151BBC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tLight_.cpp",
-  "start": "80151BBC",
   "end": "80151BF0",
-  "funcs": 1,
+  "funcs": 19,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tP3DFileHandler.cpp",
+  "path": "pure3d/tLoadManager.cpp",
   "start": "80151BF0",
-  "end": "80152E70",
-  "funcs": 27,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tLoadManager_LoadTask.cpp",
-  "start": "80152E70",
-  "end": "80153294",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80153294.cpp",
-  "start": "80153294",
-  "end": "801532D0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CallbackAdapter.cpp",
-  "start": "801532D0",
   "end": "80153368",
-  "funcs": 2,
+  "funcs": 32,
   "status": "NonMatching"
  },
  {

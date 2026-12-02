@@ -406,3 +406,33 @@ Left:
 - symbols.txt mislabels: GetMass__9PhRgdBodyFv 0x800B0D1C / AddForce__9PhRgdBody 0x800B0D24 are PhParticle's;
   GetMass__5PhObj 0x80122808 = GetInvMass; GetGroup__6PhBody 0x80090D0C = GetParent; 0x80057944 = SetType;
   0x800786E8 = PhObj::GetTransform; 0x8010B5FC = FeParent::ReplaceChild(old,new); 0x8010B620 takes no args.
+
+## Round 13 (pure3d 0x80140F64-0x80153368: camera, chunk file, context, entity/file, fonts, images, lights, load manager)
+- New shared pure3d headers (tRefCounted, tEntity, tChunkHandler, tFile, tChunkFile, tEntityStore, tContext,
+  tMatrixStack, tImage, tImageHandler, tGeometry, tLoadManager, ...). Older guarded stand-ins of the same
+  classes in game/ headers (CameraChainLoader.h, SplineLoader.h, SimpsonGeometry.h, cGridLoader.h, NAVLoader.h,
+  LocatorLoader.h, TriggerVolumeLoader.h, SuperCamDefLoader.h, MissionManager.h, ...) should be replaced by
+  includes; tChunkFile.h still keeps fn_80142984/A00/C04/C8C inline wrappers for those users.
+- Unguarded stand-ins that clash: tIPUHandler.h and SimpleLoad.h (tFileHandler/tImageHandler with vf0C/vf10 names;
+  should include tImageHandler.h / tLoadManager.h; real slots CheckExtension 0x8014EB80, Load 0x8014EC14),
+  tBMPHandler.h (tFileHandler), pure3d/tPlatform.h (tRefCounted/tContext; forces local tPlatform copies;
+  its tThread is RTTI tTask; add Yield/StartThread/StopThread; 0x801524F8 = load manager Service).
+- tEntityStore.h: tInventory is 0x458 bytes (0x8 count, 0xC current, 0x10 bool, 0x14 int stack[16], 0x54 top,
+  0x58 tEntityTable* tables[256]) -> fixes tContext ctor; name fn_80150778 / fn_801505F4; the target calls
+  tSafeEntityCasterBase's ctor out of line; Find<T>(const char*) adds a stack slot vs the original.
+- tImage.h: `static void* operator new(size_t, int alloc = 0)` and tImage8 size 0x438 (4-byte field after the
+  palette) would fix ImageBuilder::BeginImage, tImageConverter SurfaceToImage/LockToImage (drop `new (0)`);
+  tImageLoaderBuilder stand-in is really tImageFactory (tImageHandler.h). tFile: add GetName(); 0x14 = swap flag.
+- tChunkFile.h: add fn_80142C9C (chunk data size) and fn_80142CA4.
+- Symbol __ct__11tFileStreamFPCcb is tFileFTT's ctor (RTTI/vtable say tFileFTT); ~15 game files declare a
+  tFileStream stand-in. Rename the symbol and the stand-ins together.
+- Needed shared headers: radcore IRadFile/IRadFileCompletionCallback (5 conflicting stand-ins: CarSound.h,
+  CMemoryCard.h, voiceDialogManager.h, scrooby/AsyncFileLoader.h, tFileFTT.h; slots 0x10 ReadAsync, 0x18
+  SetPositionAsync, 0x20 GetSizeAsync, 0x24 GetSize, 0x2C AddCompletionCallback, 0x34 WaitForCompletion);
+  pddi (pddiRenderContext / pddiDisplay / gcPrimStream slots listed in A2's round-13 notes); tDrawable
+  (vtable 0x8024E124); tPrimGroup (SetShader 0x80155DB8, m_shader 0x8); tShader (m_pddiShader 0x10, ctor
+  0x8015A510); tVectorCamera (ctor 0x80163530); tEntityTable (ctor 0x801472E4, size 0x30) + iterators;
+  tColour (shared P3D_TCOLOUR_TODO; c = b | g<<8 | r<<16 | a<<24).
+- msl: <typeinfo> (std::type_info), <stdarg.h> va_list (8-byte aligned); names for tanf/atanf/sinf/cosf
+  (fn_8010328C/80102C34/801034A4/80103310); radmath SphericalToCartesian fn_801A3A50.
+- tGeometryLoader / tGameAttrLoader vtables are each followed by 0x14 zero bytes in .data (origin unknown).

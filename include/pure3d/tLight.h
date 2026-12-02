@@ -1,0 +1,109 @@
+#ifndef PURE3D_TLIGHT_H
+#define PURE3D_TLIGHT_H
+
+// pure3d lights and their chunk loaders. The light TU is .text 0x80150CD8-0x80151BF0
+// (provisional units pure3d/tLight.cpp .. pure3d/tSafeEntityCaster_tLight_.cpp).
+//   tLight        vtable 0x8024F230 { dtor, Activate, Deactivate, vf14 (pure) }, size 0x1C
+//   tLightGroup   vtable 0x8024F210 { dtor }, size 0x18
+//   tNewLightLoader 0x8024F3E4 (chunk 0x13000), tLightLoader 0x8024F394 (chunk 0x2300),
+//   tLightGroupLoader 0x8024F344 (chunk 0x2380)
+#include "pure3d/tChunkHandler.h"
+#include "pure3d/tChunkFile.h"
+#include "pure3d/tEntityStore.h"
+
+#ifndef PURE3D_TCOLOUR_TODO
+#define PURE3D_TCOLOUR_TODO
+// pure3d tColour (packed ARGB, passed by value)
+struct tColour {
+    tColour() {}
+    tColour(unsigned int v) : c(v) {}
+    unsigned int c; // 0x0
+};
+#endif
+
+class tLight : public tEntity {
+public:
+    tLight();
+    virtual ~tLight();
+    virtual void Activate(int handle); // 0xC
+    virtual void Deactivate();         // 0x10
+    virtual void vf14() = 0;           // 0x14 (pushes the light's state to pddi)
+
+    void SetColour(tColour colour);
+    void Enable(bool enable);
+
+    tColour m_colour; // 0x10
+    unsigned int m_handle; // 0x14 pddi light slot, -1 when inactive
+    bool m_active;    // 0x18
+    bool m_enabled;   // 0x19
+};
+
+// TODO(header): pure3d tPointLight / tDirectionalLight / tSpotLight (other units)
+class tPointLight : public tLight {
+public:
+    tPointLight(); // 0x80155ADC
+    virtual void vf14();
+    unsigned char m_pad1C[0x24]; // size 0x40
+};
+extern "C" void fn_80155B40(tPointLight* light, float x, float y, float z); // position
+extern "C" void fn_80155B78(tPointLight* light, float a, float b, float c); // attenuation
+
+class tDirectionalLight : public tLight {
+public:
+    tDirectionalLight(); // 0x80145608
+    virtual void vf14();
+    unsigned char m_pad1C[0x14]; // size 0x30
+};
+extern "C" void fn_80145658(tDirectionalLight* light, float x, float y, float z); // direction
+
+class tSpotLight : public tLight {
+public:
+    tSpotLight(); // 0x8015B94C
+    virtual void vf14();
+    unsigned char m_pad1C[0x3C]; // size 0x58
+};
+extern "C" void fn_8015B9EC(tSpotLight* light, float x, float y, float z);
+extern "C" void fn_8015BA24(tSpotLight* light, float x, float y, float z);
+extern "C" void fn_8015BA5C(tSpotLight* light, float v);
+extern "C" void fn_8015BA8C(tSpotLight* light, float a, float b, float c);
+extern "C" void fn_8015BAC4(tSpotLight* light, float a, float b, float c);
+// end TODO(header)
+
+// TODO(header): the view the light group is applied to (0x801646D8 / 0x80164644)
+class tView;
+extern "C" void fn_801646D8(tView* view);                // remove all lights
+extern "C" void fn_80164644(tView* view, tLight* light); // add light
+// end TODO(header)
+
+class tLightGroup : public tEntity {
+public:
+    tLightGroup();
+    virtual ~tLightGroup();
+    void fn_80150FA0(tView* view);
+
+    int m_count;       // 0x10
+    tLight** m_lights; // 0x14
+};
+
+class tNewLightLoader : public tSimpleChunkHandler {
+public:
+    tNewLightLoader();
+    virtual ~tNewLightLoader() {}
+    virtual tEntity* LoadObject(tChunkFile* file, tEntityStore* store);
+};
+
+class tLightLoader : public tSimpleChunkHandler {
+public:
+    tLightLoader();
+    virtual ~tLightLoader() {}
+    virtual tEntity* LoadObject(tChunkFile* file, tEntityStore* store);
+};
+
+class tLightGroupLoader : public tSimpleChunkHandler {
+public:
+    tLightGroupLoader();
+    virtual ~tLightGroupLoader() {}
+    virtual tEntity* LoadObject(tChunkFile* file, tEntityStore* store);
+};
+
+#endif

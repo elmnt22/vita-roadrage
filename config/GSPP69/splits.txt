@@ -952,137 +952,83 @@ pure3d/tPlatform.cpp:
 pure3d/tBillboardQuad.cpp:
 	.text       start:0x8014057C end:0x80140F64
 
+pure3d/tBMPHandler.cpp:
+	.text       start:0x80140F64 end:0x80141AF4
+
 pure3d/tCamera.cpp:
-	.text       start:0x80140F64 end:0x801423D0
+	.text       start:0x80141AF4 end:0x80142780
 
-pure3d/tChunkHandler_9.cpp:
-	.text       start:0x801423D0 end:0x8014242C
+pure3d/tChunkFile.cpp:
+	.text       start:0x80142780 end:0x80142CA8
 
-pure3d/tCameraLoader.cpp:
-	.text       start:0x8014242C end:0x80145608
+pure3d/tContext.cpp:
+	.text       start:0x80142CA8 end:0x80143594
+
+pure3d/tDebugDraw.cpp:
+	.text       start:0x80143594 end:0x80145608
 	.ctors      start:0x801FC54C end:0x801FC550
 
 pure3d/tDirectionalLight.cpp:
-	.text       start:0x80145608 end:0x8014638C
-
-game/unk_8014638C.cpp:
-	.text       start:0x8014638C end:0x80146390
-	.ctors      start:0x801FC550 end:0x801FC554
-
-pure3d/tDXTNHandler.cpp:
-	.text       start:0x80146390 end:0x80146E40
-
-pure3d/tFile.cpp:
-	.text       start:0x80146E40 end:0x80147DC4
-
-pure3d/tFileFTT_2.cpp:
-	.text       start:0x80147DC4 end:0x801493FC
-
-pure3d/tImageGlyphArray.cpp:
-	.text       start:0x801493FC end:0x8014A550
-
-pure3d/tChunkHandler_10.cpp:
-	.text       start:0x8014A550 end:0x8014A5B0
-
-pure3d/tGameAttrLoader.cpp:
-	.text       start:0x8014A5B0 end:0x8014AED4
+	.text       start:0x80145608 end:0x801457E4
 
 pure3d/tDrawable_2.cpp:
-	.text       start:0x8014AED4 end:0x8014AF94
+	.text       start:0x801457E4 end:0x80146390
+	.ctors      start:0x801FC550 end:0x801FC554
+
+pure3d/tDrawList.cpp:
+	.text       start:0x80146390 end:0x80146A00
+
+pure3d/tDXTNHandler.cpp:
+	.text       start:0x80146A00 end:0x80146E40
+
+pure3d/tEntity.cpp:
+	.text       start:0x80146E40 end:0x80146FA4
+
+pure3d/tEntityTable.cpp:
+	.text       start:0x80146FA4 end:0x80147B10
+
+pure3d/tFile.cpp:
+	.text       start:0x80147B10 end:0x801482F0
+
+pure3d/tFileFTT.cpp:
+	.text       start:0x801482F0 end:0x8014910C
+
+pure3d/tFont.cpp:
+	.text       start:0x8014910C end:0x80149D48
+
+pure3d/tGlyphArray.cpp:
+	.text       start:0x80149D48 end:0x8014A474
+
+pure3d/tGameAttr.cpp:
+	.text       start:0x8014A474 end:0x8014AED4
 
 pure3d/tGeometry.cpp:
-	.text       start:0x8014AF94 end:0x8014B550
-
-pure3d/tGeometryLoaderV13.cpp:
-	.text       start:0x8014B550 end:0x8014B960
-
-pure3d/tGeometryLoader.cpp:
-	.text       start:0x8014B960 end:0x8014B9E4
+	.text       start:0x8014AED4 end:0x8014B9E4
 
 pure3d/tImage.cpp:
-	.text       start:0x8014B9E4 end:0x8014BBA0
-
-pure3d/tImage8.cpp:
-	.text       start:0x8014BBA0 end:0x8014C048
-
-pure3d/tImage_2.cpp:
-	.text       start:0x8014C048 end:0x8014C0C0
-
-pure3d/tImage32.cpp:
-	.text       start:0x8014C0C0 end:0x8014CA04
-
-pure3d/tImageLoader.cpp:
-	.text       start:0x8014CA04 end:0x8014CCD0
-
-pure3d/tImage8_2.cpp:
-	.text       start:0x8014CCD0 end:0x8014CCE0
+	.text       start:0x8014B9E4 end:0x8014CCE0
 
 pure3d/tImageConverter.cpp:
 	.text       start:0x8014CCE0 end:0x8014DF40
 
-game/ImageBuilder.cpp:
-	.text       start:0x8014DF40 end:0x8014E2DC
+pure3d/tImageHandler.cpp:
+	.text       start:0x8014DF40 end:0x8014F88C
 
-game/TextureBuilder.cpp:
-	.text       start:0x8014E2DC end:0x8014EEB0
+pure3d/tImageFont.cpp:
+	.text       start:0x8014F88C end:0x8014FD2C
 
-game/ImageBuilder_2.cpp:
-	.text       start:0x8014EEB0 end:0x8014F854
-
-game/TextureBuilder_2.cpp:
-	.text       start:0x8014F854 end:0x8014F920
-
-pure3d/tChunkHandler_11.cpp:
-	.text       start:0x8014F920 end:0x8014F9B0
-
-pure3d/tImageFontLoader.cpp:
-	.text       start:0x8014F9B0 end:0x8014FD2C
-
-pure3d/tEntityStore.cpp:
-	.text       start:0x8014FD2C end:0x8014FE14
+pure3d/tInventory.cpp:
+	.text       start:0x8014FD2C end:0x8015099C
 
 pure3d/tIPUHandler.cpp:
-	.text       start:0x8014FE14 end:0x80150CD8
+	.text       start:0x8015099C end:0x80150CD8
 
 pure3d/tLight.cpp:
-	.text       start:0x80150CD8 end:0x80151084
+	.text       start:0x80150CD8 end:0x80151BF0
 
-pure3d/tNewLightLoader.cpp:
-	.text       start:0x80151084 end:0x80151554
-
-pure3d/tChunkHandler_12.cpp:
-	.text       start:0x80151554 end:0x801515B0
-
-pure3d/tLightLoader.cpp:
-	.text       start:0x801515B0 end:0x80151850
-
-pure3d/tChunkHandler_13.cpp:
-	.text       start:0x80151850 end:0x801518AC
-
-pure3d/tLightGroupLoader.cpp:
-	.text       start:0x801518AC end:0x80151AB4
-
-pure3d/tLightLoader_2.cpp:
-	.text       start:0x80151AB4 end:0x80151B38
-
-pure3d/tNewLightLoader_2.cpp:
-	.text       start:0x80151B38 end:0x80151BBC
-
-pure3d/tSafeEntityCaster_tLight_.cpp:
-	.text       start:0x80151BBC end:0x80151BF0
-
-pure3d/tP3DFileHandler.cpp:
-	.text       start:0x80151BF0 end:0x80152E70
-
-pure3d/tLoadManager_LoadTask.cpp:
-	.text       start:0x80152E70 end:0x80153294
-
-game/unk_80153294.cpp:
-	.text       start:0x80153294 end:0x801532D0
+pure3d/tLoadManager.cpp:
+	.text       start:0x80151BF0 end:0x80153368
 	.ctors      start:0x801FC554 end:0x801FC558
-
-game/CallbackAdapter.cpp:
-	.text       start:0x801532D0 end:0x80153368
 
 pure3d/tLocator.cpp:
 	.text       start:0x80153368 end:0x801533CC
