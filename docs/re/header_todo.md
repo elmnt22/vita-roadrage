@@ -153,3 +153,15 @@ cleanup pass, re-running match.py on every unit that includes the header.
   conflicts with tWorldObject.h; make it include the real header.
 - msl/vector: generic vector<T> now has out-of-line __free/clear/reserve/push_back; push_back has an
   r30/r31 (old/newCap) swap at 99.4%.
+
+## Round 5 follow-ups (SuperCam, locators, trigger volumes)
+- msl/list: target callers of the std::list ctor build two std::allocator temporaries (default + copy; out of line as fn_800A7B30/fn_800A7B2C); ours builds one. Blocks the CarStartLocator/AmbSoundLocator/EventLocator ctors, ~TriggerLocator, TimedTriggerLocator ctor, and likely NavSolver/cGridManager/cGridLoader/CGuiScreenCredits. Fix once in include/msl/list and re-score all list users.
+- Player.h declares its own SuperCam stub; switch it to include game/SuperCam.h. Passenger.h defines its own Locator; switch to game/Locator.h.
+- CutCamEventLocator::FindCamera takes rmt::Vector by value in the target (Locator.h says pointer).
+- LocatorPool/LocatorPoolEntry (Locator_2.cpp) == UnkLoadHelper in SimpleLoad.cpp: unify. SplineCVLocator TODO copy in DirectionalSpline.h behind GAME_SPLINECVLOCATOR_TODO: merge.
+- DBLoader.h vs cRenderEngine.h declare different Task stand-ins (GAME_TASK_TODO_DECLARED vs GAME_TASK_RENDERENGINE_TODO); one shared Task header needed.
+- unk_800A3618.cpp / SuperCam_2.cpp / SuperCamDefLoader.cpp still use TODO(header) blocks instead of SuperCam.h (note: SuperCam.h names 0x9C m_mode, 0xA8 m_locator).
+- game/unk_800A35F8.cpp is the second SuperCam TU (0x800A2E60-0x800A3618); give it a real name with tools/rename_unit.py once known.
+- docs/re/classes.txt: the 85-slot SuperCam vtable is wrong (real __vt__8SuperCam has 2 slots; the rest is HandleEvent's jump table).
+- CW helpers unnamed: fn_800F9528 __construct_new_array, fn_800F927C __destroy_new_array, fn_800FF94C rand.
+- match.py: ignores @renames outside the unit range (secondary files had to repeat them); a failed compile prints no diff lines, which looks like a match (check for "Error").
