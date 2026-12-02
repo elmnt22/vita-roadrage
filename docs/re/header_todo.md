@@ -165,3 +165,19 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - docs/re/classes.txt: the 85-slot SuperCam vtable is wrong (real __vt__8SuperCam has 2 slots; the rest is HandleEvent's jump table).
 - CW helpers unnamed: fn_800F9528 __construct_new_array, fn_800F927C __destroy_new_array, fn_800FF94C rand.
 - match.py: ignores @renames outside the unit range (secondary files had to repeat them); a failed compile prints no diff lines, which looks like a match (check for "Error").
+
+## Round 6 follow-ups (Vehicle, DriverScript, driver AIs, script loaders, CameraChain)
+- msl/deque differs from the original: pop_back must inline `__cdeque::operator[]`, `back()` must index with lwzx, ctor/dtor null checks and temp layout differ. Blocks DriverAi ctor/dtor/NextAction/Update, `deque<DriverScript*>::pop_back`, and CSoundWrapper-style users. Fix once in include/msl/deque and re-score all deque users.
+- msl/list: the target calls `list::iterator(node*)` out of line (0x800396EC) for `end()`; ours inlines it. Also hits cGridLoader, CGuiScreenCredits, DriverAi. `~list()` in the DriverScript dtor tests the member twice in the target.
+- Pending split: game/CPrimGroupShadow.cpp holds two TUs, 0x800BC38C-0x800BE7D0 (ScriptReader tokenizer + CShadowGenerator + CPrimGroupShadow + shadow renderer, __sinit 0x800BE794) and 0x800BE7D0-0x800BF0DC (Normalize, AnimatingTex, AnimatingObject; __sinit = game/unk_800BF0A0.cpp). The tokenizer may be its own TU.
+- MissionManager.cpp / DestructiveTripMission.h call ScriptReader through extern "C" fn_800BC4C0/690/710; switch to game/ScriptReader.h once the CPrimGroupShadow unit is done and names are synced.
+- game/unk_800AE3EC.cpp is the Vehicle handling-forces TU (no strings); give it a real name when one is found.
+- DriverAi.h: DriverAi+0x8 is the car engine/controls object, not AiPlayer*. Its Action/DriverScript/AiPlayer/DialogCallback stand-ins are behind guards (GAME_ACTION_TODO, GAME_DRIVERSCRIPT_TODO, GAME_DIALOGCALLBACK_TODO_DECLARED); AiPlayer.h defines DialogCallback unguarded. Unify.
+- Passenger.h: its Locator stand-in clashes with game/Locator.h; its tFrameController is declared as a plain tRefCounted.
+- tScriptLoader/tChunkHandler/tDriverScriptLoader stand-ins in MissionManager.h and SimpleLoad.h conflict with include/pure3d/tScriptLoader.h and tDriverScriptLoader.h; switch them to the real headers. The tChunkHandler guard reused is PURE3D_TCHUNKHANDLER_GRID_TODO (CameraChainLoader.h); a real include/pure3d/tChunkHandler.h is needed.
+- Player.h: vf24 takes (unsigned flags), vf28 takes (unsigned flags, float dt).
+- DialogManager::LoadDriverDialog takes (player, driver); DialogManager.h declares 1 argument.
+- Task stand-in clashes again (SFXManager.h vs TripManager.h/DialogManager.h, TriggerVolumeTracker.h/cGridManager.h/SFXManager.h with DBLoader.h): one Task header still needed.
+- Vehicle.h's Matrix guard checks RMT_MATRIX_TODO and RMT_MATRIX_CTOR_TODO (TireSFX.h); fn_801A1F58 (Matrix::Identity) is declared in TireSFX.h with void*. A shared radmath header for Matrix would remove these.
+- Codegen: inline accessors that return by value or have a named local add one 8-byte frame slot per call; most remaining NONMATCHINGs this round are frame-size only. CW's inline depth limit is 3-4 levels. CW evaluates the right operand of `!=` first.
+- Tooling: a variant-trial script (swap source variants, rerun match.py) would help workers; `match.py -v` with no symbol should print all diffs; match.py counts `// 0xADDR` inside comment prose as annotations.

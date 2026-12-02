@@ -176,3 +176,5 @@ pure3d/tDriverScriptLoader.cpp
 pure3d/tScriptLoader.cpp
 game/CameraChain.cpp
 game/CameraChainLoader.cpp
+game/CPrimGroupShadow.cpp
+game/unk_800BF0A0.cpp
