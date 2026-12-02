@@ -65,6 +65,13 @@ def main(main_unit, others):
     m = by[main_unit]
     m["start"], m["end"] = group[0]["start"], group[-1]["end"]
     m["funcs"] = sum(u["funcs"] for u in group)
+    for o in others:  # never delete real code: only include-wrappers/annotation files may be merged away
+        osrc = os.path.join(ROOT, "src", o)
+        if os.path.exists(osrc):
+            body = [l for l in open(osrc, encoding="utf-8").read().splitlines()
+                    if l.strip() and not l.strip().startswith(("//", "#include"))]
+            if body:
+                sys.exit(f"{o} contains code ({body[0].strip()[:60]!r}); merge into it instead and rename the unit")
     msrc = os.path.join(ROOT, "src", main_unit)
     text = open(msrc, encoding="utf-8").read().rstrip("\n") + "\n" if os.path.exists(msrc) else ""
     extra = []
