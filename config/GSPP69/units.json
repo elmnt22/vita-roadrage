@@ -1176,115 +1176,59 @@
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler_6.cpp",
-  "start": "800AA0A4",
-  "end": "800AA0EC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
   "path": "game/SplineLoader.cpp",
-  "start": "800AA0EC",
-  "end": "800AA570",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800AA570.cpp",
-  "start": "800AA570",
+  "start": "800AA0A4",
   "end": "800AA5AC",
-  "funcs": 1,
+  "funcs": 5,
   "status": "NonMatching"
  },
  {
-  "path": "game/DriverDialogCallback.cpp",
+  "path": "game/VehicleAIRenderData.cpp",
   "start": "800AA5AC",
-  "end": "800AE394",
-  "funcs": 20,
+  "end": "800AE3EC",
+  "funcs": 22,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tCompositeDrawable.cpp",
-  "start": "800AE394",
-  "end": "800AE3B4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriverDialogCallback_2.cpp",
-  "start": "800AE3B4",
-  "end": "800AE3B8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tPoseAnimation_.cpp",
-  "start": "800AE3B8",
+  "path": "game/unk_800AE3EC.cpp",
+  "start": "800AE3EC",
   "end": "800B0D1C",
   "funcs": 12,
   "status": "NonMatching"
  },
  {
-  "path": "game/Vehicle_2.cpp",
+  "path": "game/Vehicle.cpp",
   "start": "800B0D1C",
-  "end": "800B4F14",
-  "funcs": 40,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Vehicle_3.cpp",
-  "start": "800B4F14",
   "end": "800B4F3C",
-  "funcs": 2,
+  "funcs": 42,
   "status": "NonMatching"
  },
  {
-  "path": "game/PhDynObjParam.cpp",
+  "path": "game/VehicleWheel.cpp",
   "start": "800B4F3C",
-  "end": "800B5E20",
+  "end": "800B5E40",
   "funcs": 13,
   "status": "NonMatching"
  },
  {
   "path": "game/AiPlayer.cpp",
-  "start": "800B5E20",
+  "start": "800B5E40",
   "end": "800B64CC",
   "funcs": 15,
   "status": "NonMatching"
  },
  {
-  "path": "game/Gas.cpp",
+  "path": "game/DriverScript.cpp",
   "start": "800B64CC",
-  "end": "800B9774",
-  "funcs": 62,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Action.cpp",
-  "start": "800B9774",
   "end": "800B9870",
-  "funcs": 4,
+  "funcs": 66,
   "status": "NonMatching"
  },
  {
   "path": "game/AiVehicle.cpp",
   "start": "800B9870",
-  "end": "800B9A38",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "game/AiVehicle_2.cpp",
-  "start": "800B9A38",
-  "end": "800B9A8C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/AiVehicle_3.cpp",
-  "start": "800B9A8C",
   "end": "800B9A94",
-  "funcs": 1,
+  "funcs": 6,
   "status": "NonMatching"
  },
  {
@@ -1304,50 +1248,22 @@
  {
   "path": "game/DriverAi.cpp",
   "start": "800BAF4C",
-  "end": "800BB9C8",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_DriverScript_.cpp",
-  "start": "800BB9C8",
   "end": "800BBB04",
-  "funcs": 2,
+  "funcs": 16,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tDriverScriptLoader.cpp",
   "start": "800BBB04",
-  "end": "800BC124",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800BC124.cpp",
-  "start": "800BC124",
   "end": "800BC160",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_7.cpp",
-  "start": "800BC160",
-  "end": "800BC1A8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tScriptLoader.cpp",
-  "start": "800BC1A8",
-  "end": "800BC350",
   "funcs": 5,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_800BC350.cpp",
-  "start": "800BC350",
+  "path": "pure3d/tScriptLoader.cpp",
+  "start": "800BC160",
   "end": "800BC38C",
-  "funcs": 1,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
@@ -1372,31 +1288,10 @@
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler_8.cpp",
-  "start": "800C0370",
-  "end": "800C03B8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
   "path": "game/CameraChainLoader.cpp",
-  "start": "800C03B8",
-  "end": "800C07F8",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800C07F8.cpp",
-  "start": "800C07F8",
-  "end": "800C0834",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_CameraSpline_.cpp",
-  "start": "800C0834",
+  "start": "800C0370",
   "end": "800C0868",
-  "funcs": 1,
+  "funcs": 6,
   "status": "NonMatching"
  },
  {

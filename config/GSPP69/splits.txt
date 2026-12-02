@@ -631,61 +631,37 @@ game/TriggerVolumeTracker.cpp:
 	.text       start:0x800A8CB4 end:0x800AA0A4
 	.ctors      start:0x801FC4D0 end:0x801FC4D4
 
-pure3d/tChunkHandler_6.cpp:
-	.text       start:0x800AA0A4 end:0x800AA0EC
-
 game/SplineLoader.cpp:
-	.text       start:0x800AA0EC end:0x800AA570
-
-game/unk_800AA570.cpp:
-	.text       start:0x800AA570 end:0x800AA5AC
+	.text       start:0x800AA0A4 end:0x800AA5AC
 	.ctors      start:0x801FC4D4 end:0x801FC4D8
 
-game/DriverDialogCallback.cpp:
-	.text       start:0x800AA5AC end:0x800AE394
+game/VehicleAIRenderData.cpp:
+	.text       start:0x800AA5AC end:0x800AE3EC
 	.ctors      start:0x801FC4D8 end:0x801FC4DC
 
-pure3d/tCompositeDrawable.cpp:
-	.text       start:0x800AE394 end:0x800AE3B4
-
-game/DriverDialogCallback_2.cpp:
-	.text       start:0x800AE3B4 end:0x800AE3B8
-
-pure3d/tSafeEntityCaster_tPoseAnimation_.cpp:
-	.text       start:0x800AE3B8 end:0x800B0D1C
+game/unk_800AE3EC.cpp:
+	.text       start:0x800AE3EC end:0x800B0D1C
 	.ctors      start:0x801FC4DC end:0x801FC4E0
 
-game/Vehicle_2.cpp:
-	.text       start:0x800B0D1C end:0x800B4F14
+game/Vehicle.cpp:
+	.text       start:0x800B0D1C end:0x800B4F3C
 	.ctors      start:0x801FC4E0 end:0x801FC4E4
 
-game/Vehicle_3.cpp:
-	.text       start:0x800B4F14 end:0x800B4F3C
-
-game/PhDynObjParam.cpp:
-	.text       start:0x800B4F3C end:0x800B5E20
+game/VehicleWheel.cpp:
+	.text       start:0x800B4F3C end:0x800B5E40
 	.ctors      start:0x801FC4E4 end:0x801FC4E8
 
 game/AiPlayer.cpp:
-	.text       start:0x800B5E20 end:0x800B64CC
+	.text       start:0x800B5E40 end:0x800B64CC
 	.ctors      start:0x801FC4E8 end:0x801FC4EC
 
-game/Gas.cpp:
-	.text       start:0x800B64CC end:0x800B9774
+game/DriverScript.cpp:
+	.text       start:0x800B64CC end:0x800B9870
 	.ctors      start:0x801FC4EC end:0x801FC4F0
 
-game/Action.cpp:
-	.text       start:0x800B9774 end:0x800B9870
-
 game/AiVehicle.cpp:
-	.text       start:0x800B9870 end:0x800B9A38
-
-game/AiVehicle_2.cpp:
-	.text       start:0x800B9A38 end:0x800B9A8C
+	.text       start:0x800B9870 end:0x800B9A94
 	.ctors      start:0x801FC4F0 end:0x801FC4F4
-
-game/AiVehicle_3.cpp:
-	.text       start:0x800B9A8C end:0x800B9A94
 
 game/BurnsDriverAi.cpp:
 	.text       start:0x800B9A94 end:0x800BA654
@@ -696,27 +672,15 @@ game/BusDriverAi.cpp:
 	.ctors      start:0x801FC4F8 end:0x801FC4FC
 
 game/DriverAi.cpp:
-	.text       start:0x800BAF4C end:0x800BB9C8
+	.text       start:0x800BAF4C end:0x800BBB04
 	.ctors      start:0x801FC4FC end:0x801FC500
 
-pure3d/tSafeEntityCaster_DriverScript_.cpp:
-	.text       start:0x800BB9C8 end:0x800BBB04
-
 pure3d/tDriverScriptLoader.cpp:
-	.text       start:0x800BBB04 end:0x800BC124
-
-game/unk_800BC124.cpp:
-	.text       start:0x800BC124 end:0x800BC160
+	.text       start:0x800BBB04 end:0x800BC160
 	.ctors      start:0x801FC500 end:0x801FC504
 
-pure3d/tChunkHandler_7.cpp:
-	.text       start:0x800BC160 end:0x800BC1A8
-
 pure3d/tScriptLoader.cpp:
-	.text       start:0x800BC1A8 end:0x800BC350
-
-game/unk_800BC350.cpp:
-	.text       start:0x800BC350 end:0x800BC38C
+	.text       start:0x800BC160 end:0x800BC38C
 	.ctors      start:0x801FC504 end:0x801FC508
 
 game/CPrimGroupShadow.cpp:
@@ -731,18 +695,9 @@ game/CameraChain.cpp:
 	.text       start:0x800BF0DC end:0x800C0370
 	.ctors      start:0x801FC510 end:0x801FC514
 
-pure3d/tChunkHandler_8.cpp:
-	.text       start:0x800C0370 end:0x800C03B8
-
 game/CameraChainLoader.cpp:
-	.text       start:0x800C03B8 end:0x800C07F8
-
-game/unk_800C07F8.cpp:
-	.text       start:0x800C07F8 end:0x800C0834
+	.text       start:0x800C0370 end:0x800C0868
 	.ctors      start:0x801FC514 end:0x801FC518
-
-pure3d/tSafeEntityCaster_CameraSpline_.cpp:
-	.text       start:0x800C0834 end:0x800C0868
 
 game/DataLoadManager.cpp:
 	.text       start:0x800C0868 end:0x800C2324
