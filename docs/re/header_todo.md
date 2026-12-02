@@ -202,3 +202,37 @@ msl/deque `__deque_map` member + `deque<T*>` over `__deque_imp<const void*>`.
 - Task: OnUpdate's 4th arg may be bool. FMVPlayer OnEnter/OnInput one stack slot short.
 - Other clashes: IRefCount (CGameControllerSystem.h vs CSoundWrapper.h chain), tRefCounted
   (tMoveableObject.h vs CNisManager.h chain).
+
+## Round 8 follow-ups (DataLoadManager .. TextBible, tAIMoveableObject, collision sound)
+- After round 8's sync_names, 16 older units lost a few `matched` (code_ok unchanged): target-side
+  reloc names differ (e.g. AvoidObstacles' Pursuit ctor: target lbl_802127F0 vs ours __vt__9Behaviour).
+  Add @data names for such shared vtables/constants in the cleanup round.
+- New shared headers: include/msl/string (partial refcounted basic_string; weak copies ctor
+  0x80057FA4, substr ctor 0x80057E30, dtor 0x80057D80, c_str 0x800583C4) unblocks cGridLoader's tail
+  and game/tIntersectMesh.cpp; include/msl/map gained operator[] (tree insert 0x800585B8).
+- msl/vector needs: copy ctor (cap = x.size), (n, value) ctor with out-of-line __init, out-of-line
+  pop_back, back() as *(data_+size_-1). tAIMoveableObject.h carries a tAIStack stand-in for them.
+- msl/tree: ~map at 0x800C3AC4 loads the root twice in the target.
+- tMoveableObject.h should include game/tWorldObject.h and add inline vf3C (true), Get/SetTypeUID
+  (u64 at 0x88), vf5C. PhObj inlines: GetType (short 0x3A, slot 0x30), slot 0x18 = &m_position,
+  slot 0x14 GetCentre (PhRgdBody returns this+0xD8). PhObj is 0x40 bytes. tEntity's UID is two
+  unsigned ints, not a u64 (8-byte alignment pads derived classes otherwise).
+- cGridManager.h lacks inline Move(CellObject*, Vector); cGridManager and CAIMessageRouter globals
+  need their real sizes (else sda21 addressing). Passenger.h should include pure3d/tAIMoveableObject.h.
+- CMemoryCard.h: FindCard returns bool; CMemoryCardManager.cpp uses a local stand-in.
+  list<CMemoryCardSlotInfo>/<MemCardInfo> vs <CMemoryCardInfo>/<CMemoryCardEntry> are the same
+  instances under two names in symbols.txt.
+- CSoundWrapper.h vs CMemoryCard.h IRefCount clash (GCNManager uses a local CSoundWrapper stand-in).
+  CSoundWrapper.h's CollisionSoundPlayer stand-in should switch to game/tWorldObjectCollisionSound.h;
+  drop the extern "C" fn_8006F7C0/FA04/FAD0/FF48/FC60 in CSoundWrapper.cpp / tWorldObject.cpp.
+- CGuiHudCtf / CGuiOverlayCtfDestination call TextBible::GetString / GetDestinationName as
+  extern "C" fn_800C91C0 / fn_800C9288.
+- pure3d/tSafeEntityCaster_tTypeFace_.cpp (0x800527D0-0x80052A8C) is DebugInfo's weak tail
+  (gcPrimStream::Next, rmt::Vector::Set, tSafeEntityCaster<tTypeFace>::Cast); merge into
+  game/DebugInfo.cpp once DebugInfo instantiates them (needs `#pragma inline_depth(0)` near the end).
+- game/tAITarget.cpp was split out of tAIMoveableObject: Init fell from 95.8% to 79% after the split
+  (constant pool order), Update 67%.
+- GCNErrorScreen (0x800C78CC-0x800C8298) addresses its embedded PNG/TTF .data through lbl_80217F20;
+  the target uses a data-base register, so allocation shifts. Never put the assets in the repo.
+- Codegen: `extern "C" unsigned long __OSBusClock : 0x800000F8;` (address-bound variable) and
+  `volatile PPCWGPipe GXWGFifo : 0xCC008000;` give the SDK codegen; cast-pointer macros do not.

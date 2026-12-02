@@ -415,15 +415,9 @@ game/CSoundWrapper_2.cpp:
 	.text       start:0x8006F370 end:0x8006F614
 	.ctors      start:0x801FC428 end:0x801FC42C
 
-pure3d/tWorldObjectPrimaryCollisionSound.cpp:
-	.text       start:0x8006F614 end:0x800702CC
+game/tWorldObjectCollisionSound.cpp:
+	.text       start:0x8006F614 end:0x80070364
 	.ctors      start:0x801FC42C end:0x801FC430
-
-pure3d/tWorldObjectCollisionSound.cpp:
-	.text       start:0x800702CC end:0x80070330
-
-pure3d/tSafeEntityCaster_tWorldObjectSecondaryCollisionSound_.cpp:
-	.text       start:0x80070330 end:0x80070364
 
 game/voiceDialogManager.cpp:
 	.text       start:0x80070364 end:0x80071214
@@ -498,12 +492,12 @@ game/CAIMessageRouter_2.cpp:
 	.text       start:0x8008010C end:0x8008027C
 	.ctors      start:0x801FC454 end:0x801FC458
 
-pure3d/tAIMoveableObject.cpp:
-	.text       start:0x8008027C end:0x800826A8
+game/tAIMoveableObject.cpp:
+	.text       start:0x8008027C end:0x80082484
 	.ctors      start:0x801FC458 end:0x801FC45C
 
-game/unk_800826A8.cpp:
-	.text       start:0x800826A8 end:0x800827B0
+game/tAITarget.cpp:
+	.text       start:0x80082484 end:0x800827B0
 	.ctors      start:0x801FC45C end:0x801FC460
 
 game/tMoveableObject.cpp:
@@ -700,77 +694,50 @@ game/CameraChainLoader.cpp:
 	.ctors      start:0x801FC514 end:0x801FC518
 
 game/DataLoadManager.cpp:
-	.text       start:0x800C0868 end:0x800C2324
+	.text       start:0x800C0868 end:0x800C23E0
 	.ctors      start:0x801FC518 end:0x801FC51C
 
 game/DynamicDataObj.cpp:
-	.text       start:0x800C2324 end:0x800C3AC4
+	.text       start:0x800C23E0 end:0x800C3D44
 	.ctors      start:0x801FC51C end:0x801FC520
 
 game/DynamicEventTriggerMaker.cpp:
-	.text       start:0x800C3AC4 end:0x800C3E38
-
-game/EventLocator_2.cpp:
-	.text       start:0x800C3E38 end:0x800C440C
-
-game/CellObject_2.cpp:
-	.text       start:0x800C440C end:0x800C4D70
-
-game/unk_800C4D70.cpp:
-	.text       start:0x800C4D70 end:0x800C4DAC
+	.text       start:0x800C3D44 end:0x800C4DC8
 	.ctors      start:0x801FC520 end:0x801FC524
 
 game/CMemoryCardManager.cpp:
-	.text       start:0x800C4DAC end:0x800C59A8
+	.text       start:0x800C4DC8 end:0x800C5960
 
 game/BlackMagicLoader.cpp:
-	.text       start:0x800C59A8 end:0x800C5AA4
-
-game/unk_800C5AA4.cpp:
-	.text       start:0x800C5AA4 end:0x800C5AE0
+	.text       start:0x800C5960 end:0x800C5AE0
 	.ctors      start:0x801FC524 end:0x801FC528
 
-game/BootCheck.cpp:
-	.text       start:0x800C5AE0 end:0x800C6BA8
+game/malloc.cpp:
+	.text       start:0x800C5AE0 end:0x800C69AC
 
-game/BootCheck_2.cpp:
-	.text       start:0x800C6BA8 end:0x800C6BE4
+game/BootCheck.cpp:
+	.text       start:0x800C69AC end:0x800C6BFC
 	.ctors      start:0x801FC528 end:0x801FC52C
 
-game/BootCheck_3.cpp:
-	.text       start:0x800C6BE4 end:0x800C6BFC
-
-game/CMappable_4.cpp:
-	.text       start:0x800C6BFC end:0x800C6D14
-
 game/MCControllerWatcher.cpp:
-	.text       start:0x800C6D14 end:0x800C6E3C
+	.text       start:0x800C6BFC end:0x800C6E3C
 
 game/GCNManager.cpp:
-	.text       start:0x800C6E3C end:0x800C7888
-
-game/GCNManager_2.cpp:
-	.text       start:0x800C7888 end:0x800C78C4
+	.text       start:0x800C6E3C end:0x800C78CC
 	.ctors      start:0x801FC52C end:0x801FC530
 
-game/GCNManager_3.cpp:
-	.text       start:0x800C78C4 end:0x800C8264
-
-pure3d/tSafeEntityCaster_tTexture_.cpp:
-	.text       start:0x800C8264 end:0x800C8298
+game/GCNErrorScreen.cpp:
+	.text       start:0x800C78CC end:0x800C8298
 
 game/LanguageSelect.cpp:
-	.text       start:0x800C8298 end:0x800C8E04
+	.text       start:0x800C8298 end:0x800C8E14
 	.ctors      start:0x801FC530 end:0x801FC534
 
-game/LanguageSelect_2.cpp:
-	.text       start:0x800C8E04 end:0x800C8E14
-
-game/CMappable_5.cpp:
-	.text       start:0x800C8E14 end:0x800C8F84
-
 game/LanguageSelectControllerWatcher.cpp:
-	.text       start:0x800C8F84 end:0x800C9730
+	.text       start:0x800C8E14 end:0x800C9178
+
+game/TextBible.cpp:
+	.text       start:0x800C9178 end:0x800C9730
 
 scrooby/FeBoundedDrawable.cpp:
 	.text       start:0x801053E0 end:0x80105C2C

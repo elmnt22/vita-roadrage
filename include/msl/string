@@ -1,0 +1,50 @@
+// MSL C++ (CodeWarrior GC 1.2.5) reconstruction: <string> (partial).
+// basic_string is a reference-counted (copy-on-write) string: one pointer to a shared rep
+//   rep { size 0x0, capacity 0x4, refcount 0x8, data 0xc } (new'd, 0x10 bytes).
+// Only the members the decompiled game code needs are declared. The out-of-line members are
+// weak instances emitted by the first TU that used them (cGridLoader: ctor 0x80057FA4,
+// substring copy ctor 0x80057E30, dtor 0x80057D80, rep::c_str 0x800583C4); their bodies are
+// not reproduced here yet, so nothing in this header emits them.
+// c_str() goes through one inline level on the rep (the out-of-line rep accessor 0x800583C4 is
+// what remains when a caller runs out of inline depth).
+#ifndef _MSL_STRING
+#define _MSL_STRING
+
+#include "msl/mslconfig"
+#include "msl/memory"
+
+namespace std {
+
+template <class charT>
+struct char_traits {};
+
+template <class charT, class traits = char_traits<charT>, class Allocator = allocator<charT> >
+class basic_string {
+public:
+    typedef typename Allocator::size_type size_type;
+    enum { npos = -1 };
+
+    explicit basic_string(const Allocator& a = Allocator());
+    basic_string(const basic_string& str, size_type pos = 0, size_type n = (size_type)npos);
+    ~basic_string();
+
+    const charT* c_str() const { return rep_->c_str(); }
+
+private:
+    struct __rep {
+        const charT* c_str() const { return data_; }
+
+        size_type size_;     // 0x0
+        size_type capacity_; // 0x4
+        int refs_;           // 0x8
+        charT* data_;        // 0xc
+    };
+
+    __rep* rep_; // 0x0
+};
+
+typedef basic_string<char> string;
+
+}  // namespace std
+
+#endif

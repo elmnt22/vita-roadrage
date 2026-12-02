@@ -770,24 +770,10 @@
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tWorldObjectPrimaryCollisionSound.cpp",
+  "path": "game/tWorldObjectCollisionSound.cpp",
   "start": "8006F614",
-  "end": "800702CC",
-  "funcs": 18,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tWorldObjectCollisionSound.cpp",
-  "start": "800702CC",
-  "end": "80070330",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tWorldObjectSecondaryCollisionSound_.cpp",
-  "start": "80070330",
   "end": "80070364",
-  "funcs": 1,
+  "funcs": 20,
   "status": "NonMatching"
  },
  {
@@ -938,15 +924,15 @@
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tAIMoveableObject.cpp",
+  "path": "game/tAIMoveableObject.cpp",
   "start": "8008027C",
-  "end": "800826A8",
+  "end": "80082484",
   "funcs": 68,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_800826A8.cpp",
-  "start": "800826A8",
+  "path": "game/tAITarget.cpp",
+  "start": "80082484",
   "end": "800827B0",
   "funcs": 2,
   "status": "NonMatching"
@@ -1297,155 +1283,92 @@
  {
   "path": "game/DataLoadManager.cpp",
   "start": "800C0868",
-  "end": "800C2324",
+  "end": "800C23E0",
   "funcs": 27,
   "status": "NonMatching"
  },
  {
   "path": "game/DynamicDataObj.cpp",
-  "start": "800C2324",
-  "end": "800C3AC4",
-  "funcs": 30,
+  "start": "800C23E0",
+  "end": "800C3D44",
+  "funcs": 35,
   "status": "NonMatching"
  },
  {
   "path": "game/DynamicEventTriggerMaker.cpp",
-  "start": "800C3AC4",
-  "end": "800C3E38",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "game/EventLocator_2.cpp",
-  "start": "800C3E38",
-  "end": "800C440C",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CellObject_2.cpp",
-  "start": "800C440C",
-  "end": "800C4D70",
-  "funcs": 6,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800C4D70.cpp",
-  "start": "800C4D70",
-  "end": "800C4DAC",
-  "funcs": 1,
+  "start": "800C3D44",
+  "end": "800C4DC8",
+  "funcs": 15,
   "status": "NonMatching"
  },
  {
   "path": "game/CMemoryCardManager.cpp",
-  "start": "800C4DAC",
-  "end": "800C59A8",
+  "start": "800C4DC8",
+  "end": "800C5960",
   "funcs": 23,
   "status": "NonMatching"
  },
  {
   "path": "game/BlackMagicLoader.cpp",
-  "start": "800C59A8",
-  "end": "800C5AA4",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800C5AA4.cpp",
-  "start": "800C5AA4",
+  "start": "800C5960",
   "end": "800C5AE0",
-  "funcs": 1,
+  "funcs": 4,
   "status": "NonMatching"
  },
  {
-  "path": "game/BootCheck.cpp",
+  "path": "game/malloc.cpp",
   "start": "800C5AE0",
-  "end": "800C6BA8",
+  "end": "800C69AC",
   "funcs": 14,
   "status": "NonMatching"
  },
  {
-  "path": "game/BootCheck_2.cpp",
-  "start": "800C6BA8",
-  "end": "800C6BE4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/BootCheck_3.cpp",
-  "start": "800C6BE4",
+  "path": "game/BootCheck.cpp",
+  "start": "800C69AC",
   "end": "800C6BFC",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CMappable_4.cpp",
-  "start": "800C6BFC",
-  "end": "800C6D14",
-  "funcs": 1,
+  "funcs": 4,
   "status": "NonMatching"
  },
  {
   "path": "game/MCControllerWatcher.cpp",
-  "start": "800C6D14",
+  "start": "800C6BFC",
   "end": "800C6E3C",
-  "funcs": 6,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
   "path": "game/GCNManager.cpp",
   "start": "800C6E3C",
-  "end": "800C7888",
-  "funcs": 24,
+  "end": "800C78CC",
+  "funcs": 25,
   "status": "NonMatching"
  },
  {
-  "path": "game/GCNManager_2.cpp",
-  "start": "800C7888",
-  "end": "800C78C4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/GCNManager_3.cpp",
-  "start": "800C78C4",
-  "end": "800C8264",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tTexture_.cpp",
-  "start": "800C8264",
+  "path": "game/GCNErrorScreen.cpp",
+  "start": "800C78CC",
   "end": "800C8298",
-  "funcs": 1,
+  "funcs": 4,
   "status": "NonMatching"
  },
  {
   "path": "game/LanguageSelect.cpp",
   "start": "800C8298",
-  "end": "800C8E04",
-  "funcs": 10,
-  "status": "NonMatching"
- },
- {
-  "path": "game/LanguageSelect_2.cpp",
-  "start": "800C8E04",
   "end": "800C8E14",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CMappable_5.cpp",
-  "start": "800C8E14",
-  "end": "800C8F84",
-  "funcs": 1,
+  "funcs": 12,
   "status": "NonMatching"
  },
  {
   "path": "game/LanguageSelectControllerWatcher.cpp",
-  "start": "800C8F84",
+  "start": "800C8E14",
+  "end": "800C9178",
+  "funcs": 844,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/TextBible.cpp",
+  "start": "800C9178",
   "end": "800C9730",
-  "funcs": 843,
+  "funcs": 5,
   "status": "NonMatching"
  },
  {

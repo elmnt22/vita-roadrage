@@ -45,6 +45,8 @@ public:
     iterator find(const Key& k) { return tree_.find(key_holder(k, 0)); }
     const_iterator find(const Key& k) const { return tree_.find(key_holder(k, 0)); }
     pair<iterator, bool> insert(const value_type& v) { return tree_.insert(v); }
+    // Used by DataLoadManager / DynamicDataObj (map<u64, string>, out-of-line copy 0x800C232C).
+    T& operator[](const Key& k) { return (*((insert(value_type(k, T()))).first)).second; }
 
     tree_type tree_; // 0x0
 };
