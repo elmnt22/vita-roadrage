@@ -219,3 +219,9 @@ A unit whose functions all match **and** whose data split is exact is flipped to
   pointer-taking helpers; a `const&` or named temporary gets scalarised into registers.
 - Grid moves: cGridManager inlines take `rmt::Vector pos` by value and forward via
   `rmt::Vector* p = &pos;`; test `object->m_cell` directly rather than via a local.
+- Argument evaluation: when an argument goes through an inline accessor (`GetPlayerIndex()`), CW
+  loads it into a saved register before the call that produces the target object.
+- Vector element types with a user copy ctor copy memberwise in reserve/push_back (interleaved
+  lwz/stw) and add the frame slot the original has.
+- `new char[strlen(s)+1]` emits a stray `clrrwi`; `int length = strlen(s) + 1; new char[length];`
+  matches. `fn_800FB278` is `__cvt_fp2unsigned` (needs an `(unsigned int)` cast).

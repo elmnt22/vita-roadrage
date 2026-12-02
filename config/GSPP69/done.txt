@@ -146,3 +146,6 @@ game/MissionManager.cpp
 game/Player.cpp
 game/Lane.cpp
 game/LaneManager.cpp
+game/TripMission.cpp
+game/TripManager.cpp
+game/CtfManager.cpp

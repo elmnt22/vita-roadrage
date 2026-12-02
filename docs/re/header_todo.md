@@ -145,3 +145,11 @@ cleanup pass, re-running match.py on every unit that includes the header.
   cGridLoader. LaneManager .data emits an extra tSafeEntityCasterBase vtable (0x160 vs 0x158).
 - DestructiveTripMission.h holds TODO copies of Mission/TripMission/DestructionMission/ScriptReader;
   reconcile with the TripMission header. SimpleLoad.h's tScriptLoader lacks its virtual slots.
+- DrawPassenger.h needs an inline `DrawPassenger(Passenger*)` ctor (blocks TripManager
+  AddPassenger/ReplacePassenger and CtfManager LoadPassengers).
+- Mission.h (guard GAME_MISSION_TODO_MM) is the real Mission/Trip/TripMission/DestructionMission
+  header; DestructiveTripMission.h should include it and drop its stand-in.
+- Player.h: fn_8009FB44 takes (rmt::Vector*, float). tMoveableObject.h's old tWorldObject stand-in
+  conflicts with tWorldObject.h; make it include the real header.
+- msl/vector: generic vector<T> now has out-of-line __free/clear/reserve/push_back; push_back has an
+  r30/r31 (old/newCap) swap at 99.4%.

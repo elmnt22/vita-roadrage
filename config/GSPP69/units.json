@@ -1066,43 +1066,15 @@
  {
   "path": "game/CtfManager.cpp",
   "start": "8009AD20",
-  "end": "8009C6FC",
-  "funcs": 21,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CtfManager_2.cpp",
-  "start": "8009C6FC",
   "end": "8009CE10",
-  "funcs": 12,
+  "funcs": 33,
   "status": "NonMatching"
  },
  {
   "path": "game/TripMission.cpp",
   "start": "8009CE10",
-  "end": "8009DA64",
-  "funcs": 22,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Mission.cpp",
-  "start": "8009DA64",
-  "end": "8009DA6C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/TripMission_2.cpp",
-  "start": "8009DA6C",
-  "end": "8009DB7C",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_PickupLocator_.cpp",
-  "start": "8009DB7C",
   "end": "8009DBE4",
-  "funcs": 2,
+  "funcs": 30,
   "status": "NonMatching"
  },
  {

@@ -93,39 +93,110 @@ void __vector_imp<T, Allocator>::push_back(const_reference x) {
     cap() = newCap;
 }
 
+// Non-pointer vectors (vector<int>, vector of small structs): elements are copy-constructed with
+// placement new (null-checked) and destroyed with an explicit (empty for trivial T) "<" loop.
+// The destructor is inline and calls the out-of-line __free(); clear, reserve and push_back are
+// out of line (seen in the CtfManager and TripManager TUs: 0x8009C70C-0x8009CE04).
 template <class T, class Allocator = allocator<T> >
-class vector : private __vector_imp<T, Allocator> {
-    typedef __vector_imp<T, Allocator> base;
-
+class vector {
 public:
-    typedef typename base::allocator_type allocator_type;
-    typedef typename base::size_type size_type;
-    typedef typename base::difference_type difference_type;
-    typedef typename base::reference reference;
-    typedef typename base::const_reference const_reference;
-    typedef typename base::pointer pointer;
-    typedef typename base::const_pointer const_pointer;
-    typedef typename base::value_type value_type;
-    typedef typename base::iterator iterator;
-    typedef typename base::const_iterator const_iterator;
+    typedef Allocator allocator_type;
+    typedef typename Allocator::size_type size_type;
+    typedef typename Allocator::difference_type difference_type;
+    typedef typename Allocator::reference reference;
+    typedef typename Allocator::const_reference const_reference;
+    typedef typename Allocator::pointer pointer;
+    typedef typename Allocator::const_pointer const_pointer;
+    typedef T value_type;
+    typedef pointer iterator;
+    typedef const_pointer const_iterator;
 
-    explicit vector(const Allocator& a = Allocator()) : base(a) {}
+    explicit vector(const Allocator& a = Allocator()) : cap_(a, 0), size_(0), data_(0) {}
+    ~vector() { __free(); }
 
-    using base::begin;
-    using base::end;
-    using base::size;
-    using base::max_size;
-    using base::capacity;
-    using base::empty;
-    reference operator[](size_type n) { return base::operator[](n); }
-    const_reference operator[](size_type n) const { return base::operator[](n); }
-    using base::front;
-    using base::back;
-    using base::reserve;
-    using base::push_back;
-    using base::pop_back;
-    using base::clear;
+    iterator begin() { return data_; }
+    const_iterator begin() const { return data_; }
+    iterator end() { return data_ + size_; }
+    const_iterator end() const { return data_ + size_; }
+    size_type size() const { return size_; }
+    size_type max_size() const { return Allocator().max_size(); }
+    size_type capacity() const { return cap_.second(); }
+    bool empty() const { return size_ == 0; }
+    reference operator[](size_type n) { return data_[n]; }
+    const_reference operator[](size_type n) const { return data_[n]; }
+    reference front() { return *data_; }
+    reference back() { return data_[size_ - 1]; }
+
+    void reserve(size_type n);
+    void push_back(const_reference x);
+    void clear();
+
+    static void __destroy(pointer first, pointer last) {
+        for (; first < last; ++first)
+            Allocator().destroy(first);
+    }
+    static void __uninitialized_copy(pointer first, pointer last, pointer result) {
+        for (; first != last; ++result, ++first)
+            new (result) T(*first);
+    }
+    void __free();
+
+    __compressed_pair<Allocator, size_type> cap_; // 0x0
+    size_type size_;                              // 0x4
+    pointer data_;                                // 0x8
 };
+
+template <class T, class Allocator>
+void vector<T, Allocator>::__free() {
+    if (data_) {
+        __destroy(data_, data_ + size_);
+        Allocator().deallocate(data_, cap_.second());
+    }
+}
+
+template <class T, class Allocator>
+void vector<T, Allocator>::clear() {
+    __destroy(data_, data_ + size_);
+    size_ = 0;
+}
+
+template <class T, class Allocator>
+void vector<T, Allocator>::reserve(size_type n) {
+    if (n > Allocator().max_size())
+        __msl_error("vector::reserve length error\n");
+    if (n > cap_.second()) {
+        pointer old = data_;
+        data_ = Allocator().allocate(n);
+        if (old) {
+            __uninitialized_copy(old, old + size_, data_);
+            __destroy(old, old + size_);
+            Allocator().deallocate(old, cap_.second());
+        }
+        cap_.second() = n;
+    }
+}
+
+template <class T, class Allocator>
+void vector<T, Allocator>::push_back(const_reference x) {
+    if (size_ > Allocator().max_size() - 1)
+        __msl_error("vector::push_back length error\n");
+    if (size_ < cap_.second()) {
+        Allocator().construct(data_ + size_, x);
+        ++size_;
+        return;
+    }
+    pointer old = data_;
+    size_type newCap = cap_.second() == 0 ? 1 : cap_.second() * 2;
+    data_ = Allocator().allocate(newCap);
+    __uninitialized_copy(old, old + size_, data_);
+    Allocator().construct(data_ + size_, x);
+    if (old) {
+        __destroy(old, old + size_);
+        Allocator().deallocate(old, cap_.second());
+    }
+    ++size_;
+    cap_.second() = newCap;
+}
 
 // Pointer vectors share __vector_imp<const void*>.
 template <class T, class Allocator>

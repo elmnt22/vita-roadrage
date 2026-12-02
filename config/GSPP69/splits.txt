@@ -570,24 +570,12 @@ game/TripManager.cpp:
 	.ctors      start:0x801FC498 end:0x801FC49C
 
 game/CtfManager.cpp:
-	.text       start:0x8009AD20 end:0x8009C6FC
+	.text       start:0x8009AD20 end:0x8009CE10
 	.ctors      start:0x801FC49C end:0x801FC4A0
 
-game/CtfManager_2.cpp:
-	.text       start:0x8009C6FC end:0x8009CE10
-
 game/TripMission.cpp:
-	.text       start:0x8009CE10 end:0x8009DA64
+	.text       start:0x8009CE10 end:0x8009DBE4
 	.ctors      start:0x801FC4A0 end:0x801FC4A4
-
-game/Mission.cpp:
-	.text       start:0x8009DA64 end:0x8009DA6C
-
-game/TripMission_2.cpp:
-	.text       start:0x8009DA6C end:0x8009DB7C
-
-pure3d/tSafeEntityCaster_PickupLocator_.cpp:
-	.text       start:0x8009DB7C end:0x8009DBE4
 
 game/MissionManager.cpp:
 	.text       start:0x8009DBE4 end:0x8009F4B0
