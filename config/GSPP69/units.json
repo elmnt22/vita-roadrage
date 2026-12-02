@@ -1038,15 +1038,8 @@
  {
   "path": "game/TrafficManager.cpp",
   "start": "80093368",
-  "end": "80095084",
-  "funcs": 28,
-  "status": "NonMatching"
- },
- {
-  "path": "game/TrafficManager_2.cpp",
-  "start": "80095084",
   "end": "800950CC",
-  "funcs": 6,
+  "funcs": 34,
   "status": "NonMatching"
  },
  {

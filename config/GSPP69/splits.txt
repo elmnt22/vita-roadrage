@@ -554,11 +554,8 @@ game/Traffic.cpp:
 	.ctors      start:0x801FC488 end:0x801FC48C
 
 game/TrafficManager.cpp:
-	.text       start:0x80093368 end:0x80095084
+	.text       start:0x80093368 end:0x800950CC
 	.ctors      start:0x801FC48C end:0x801FC490
-
-game/TrafficManager_2.cpp:
-	.text       start:0x80095084 end:0x800950CC
 
 game/Lane.cpp:
 	.text       start:0x800950CC end:0x80096AFC

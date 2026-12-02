@@ -141,3 +141,4 @@ game/tWorldObject.cpp
 game/PhizAICollSolver.cpp
 game/PhizSim.cpp
 game/Traffic.cpp
+game/TrafficManager.cpp
