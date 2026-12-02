@@ -10,6 +10,7 @@
 #include "pure3d/tChunkHandler.h"
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tEntityStore.h"
+#include "radmath/radmath.hpp"
 
 #ifndef PURE3D_TCOLOUR_TODO
 #define PURE3D_TCOLOUR_TODO
@@ -38,15 +39,25 @@ public:
     bool m_enabled;   // 0x19
 };
 
-// TODO(header): pure3d tPointLight / tDirectionalLight / tSpotLight (other units)
+// TODO(header): pure3d tDirectionalLight / tSpotLight (other units)
+// tPointLight: TU pure3d/tPointLight.cpp, .text 0x80155ADC-0x80155D3C. size 0x40.
 class tPointLight : public tLight {
 public:
-    tPointLight(); // 0x80155ADC
+    tPointLight();
+    virtual ~tPointLight();
     virtual void vf14();
-    unsigned char m_pad1C[0x24]; // size 0x40
+
+    void SetPosition(float x, float y, float z);           // 0x80155B40
+    void SetAttenuation(float c, float l, float q);        // 0x80155B78
+
+    unsigned int m_unk1C;    // 0x1C
+    rmt::Vector m_position;  // 0x20
+    float m_attenuation[3];  // 0x2C constant, linear, quadratic
+    float m_range;           // 0x38
+    unsigned int m_unk3C;    // 0x3C
 };
-extern "C" void fn_80155B40(tPointLight* light, float x, float y, float z); // position
-extern "C" void fn_80155B78(tPointLight* light, float a, float b, float c); // attenuation
+extern "C" void fn_80155B40(tPointLight* light, float x, float y, float z); // SetPosition
+extern "C" void fn_80155B78(tPointLight* light, float a, float b, float c); // SetAttenuation
 
 class tDirectionalLight : public tLight {
 public:

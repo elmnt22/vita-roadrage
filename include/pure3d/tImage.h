@@ -62,7 +62,7 @@ public:
     bool m_useColourKey;       // 0x2D
 };
 
-// vtable 0x8024E9E4, size 0x434
+// vtable 0x8024E9E4, size 0x438
 class tImage8 : public tImage {
 public:
     tImage8();          // 0x8014BB0C
@@ -86,6 +86,7 @@ public:
 
     unsigned int m_palette[256]; // 0x30
     int m_numColours;            // 0x430
+    int m_unk434;                // 0x434 (size 0x438: new tImage8 in the sprite TU)
 };
 
 // vtable 0x8024E9B8, size 0x30

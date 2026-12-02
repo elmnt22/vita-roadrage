@@ -1031,23 +1031,20 @@ pure3d/tLoadManager.cpp:
 	.ctors      start:0x801FC554 end:0x801FC558
 
 pure3d/tLocator.cpp:
-	.text       start:0x80153368 end:0x801533CC
+	.text       start:0x80153368 end:0x801535EC
 
-pure3d/tChunkHandler_14.cpp:
-	.text       start:0x801533CC end:0x8015342C
+pure3d/lzr.cpp:
+	.text       start:0x801535EC end:0x801537EC
 
-pure3d/tBasicMatrixStack.cpp:
-	.text       start:0x8015342C end:0x80153F28
-
-pure3d/tPddiMatrixStack.cpp:
-	.text       start:0x80153F28 end:0x801545B0
-
-game/unk_801545B0.cpp:
-	.text       start:0x801545B0 end:0x801545B4
+pure3d/tMatrixStack.cpp:
+	.text       start:0x801537EC end:0x801545B4
 	.ctors      start:0x801FC558 end:0x801FC55C
 
+pure3d/tMemHeap.cpp:
+	.text       start:0x801545B4 end:0x8015491C
+
 pure3d/tPNGHandler.cpp:
-	.text       start:0x801545B4 end:0x80155774
+	.text       start:0x8015491C end:0x80155774
 
 pure3d/tPointCamera.cpp:
 	.text       start:0x80155774 end:0x80155ADC
@@ -1055,68 +1052,44 @@ pure3d/tPointCamera.cpp:
 pure3d/tPointLight.cpp:
 	.text       start:0x80155ADC end:0x80155D3C
 
-pure3d/tPrimGroupOptimised.cpp:
-	.text       start:0x80155D3C end:0x80155F20
+pure3d/tPrimGroup.cpp:
+	.text       start:0x80155D3C end:0x8015A268
 
-pure3d/tPrimGroupLoader.cpp:
-	.text       start:0x80155F20 end:0x8015A45C
+pure3d/tRawImageHandler.cpp:
+	.text       start:0x8015A268 end:0x8015A45C
+
+pure3d/tRefCounted.cpp:
+	.text       start:0x8015A45C end:0x8015A510
 
 pure3d/tShader.cpp:
-	.text       start:0x8015A45C end:0x8015B854
-
-pure3d/tShaderDefinitionLoader.cpp:
-	.text       start:0x8015B854 end:0x8015B8C8
-
-pure3d/tShaderLoader.cpp:
-	.text       start:0x8015B8C8 end:0x8015B94C
+	.text       start:0x8015A510 end:0x8015B94C
 
 pure3d/tSpotLight.cpp:
 	.text       start:0x8015B94C end:0x8015BCD8
 
-pure3d/tSprite_2.cpp:
-	.text       start:0x8015BCD8 end:0x8015D668
-
-pure3d/tChunkHandler_15.cpp:
-	.text       start:0x8015D668 end:0x8015D748
-
-pure3d/tSpriteLoader.cpp:
-	.text       start:0x8015D748 end:0x8015E02C
-
-pure3d/tSpriteLoaderV13.cpp:
-	.text       start:0x8015E02C end:0x8015E2BC
-
-pure3d/tSpriteLoader_2.cpp:
-	.text       start:0x8015E2BC end:0x8015E2CC
+pure3d/tSprite.cpp:
+	.text       start:0x8015BCD8 end:0x8015E2F0
 
 pure3d/tTargaHandler.cpp:
-	.text       start:0x8015E2CC end:0x8015E958
-
-pure3d/tDrawable_3.cpp:
-	.text       start:0x8015E958 end:0x8015EA00
+	.text       start:0x8015E2F0 end:0x8015E958
 
 pure3d/tTextString.cpp:
-	.text       start:0x8015EA00 end:0x8015EEB4
+	.text       start:0x8015E958 end:0x8015EDAC
 
-pure3d/tChunkHandler_16.cpp:
-	.text       start:0x8015EEB4 end:0x8015EF58
-
-pure3d/tTextureLoader.cpp:
-	.text       start:0x8015EF58 end:0x8015F734
+pure3d/tTexture.cpp:
+	.text       start:0x8015EDAC end:0x8015FC48
 
 pure3d/tTextureFont.cpp:
-	.text       start:0x8015F734 end:0x80161C34
+	.text       start:0x8015FC48 end:0x80161C50
 
-pure3d/tTextureFont_2.cpp:
-	.text       start:0x80161C34 end:0x80161D70
+pure3d/tTypeFace.cpp:
+	.text       start:0x80161C50 end:0x801633CC
 
-pure3d/tTypeFaceHandler.cpp:
-	.text       start:0x80161D70 end:0x80161E48
-
-pure3d/tFreeTypeGlyphRetriever.cpp:
-	.text       start:0x80161E48 end:0x801624E8
+pure3d/utility.cpp:
+	.text       start:0x801633CC end:0x80163530
 
 pure3d/tVectorCamera.cpp:
-	.text       start:0x801624E8 end:0x80163758
+	.text       start:0x80163530 end:0x80163758
 
 pure3d/tVertexList.cpp:
 	.text       start:0x80163758 end:0x8016443C

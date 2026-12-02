@@ -34,7 +34,10 @@ public:
 
     int m_type;      // 0x8 Type
     int m_numGlyphs; // 0xC
-    int m_unk10;     // 0x10
+    union {
+        int m_unk10;    // 0x10 cell height (tImageGlyphArray)
+        float m_height; // 0x10 glyph height in texels (tTextureGlyphArray)
+    };
 };
 
 #ifndef PURE3D_TIMAGEGLYPHARRAY_TODO

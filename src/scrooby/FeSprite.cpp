@@ -7,7 +7,7 @@ struct pddiColour {
 };
 // end TODO(header)
 
-// TODO(header): pure3d tSprite / tShader / pddiShader (pure3d/tSprite_2.cpp 0x8015D30C..)
+// TODO(header): pure3d tSprite / tShader / pddiShader (pure3d/tSprite.cpp 0x8015D30C..)
 class pddiShader {
 public:
     virtual void vf08();

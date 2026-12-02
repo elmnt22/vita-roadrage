@@ -436,3 +436,39 @@ Left:
 - msl: <typeinfo> (std::type_info), <stdarg.h> va_list (8-byte aligned); names for tanf/atanf/sinf/cosf
   (fn_8010328C/80102C34/801034A4/80103310); radmath SphericalToCartesian fn_801A3A50.
 - tGeometryLoader / tGameAttrLoader vtables are each followed by 0x14 zero bytes in .data (origin unknown).
+
+## Round 14 (pure3d 0x80153368-0x8016443C: locator, matrix stacks, PNG/Targa/raw handlers, prim groups, shaders, sprites, textures, fonts, typeface, vector camera, vertex list)
+- tMatrixStack.h: real interface is under `#ifdef PURE3D_TMATRIXSTACK_REAL`; tContext.cpp still has its own
+  TODO tPddiMatrixStack (vf20..vf50). Switch tContext.cpp to the real header, make the tMatrixStack dtor an
+  @rename (0x80142E98, it is inline), then delete the legacy `#else` block.
+- tContext.h: +0xF4 is the pddi hardware-skinning extension, not GetDefaultShader (slots 0x18 NewPrimBuffer,
+  0x28 SetMatrix, 0x2C DrawPrimBuffer); add GetDevice() for +0xE8.
+- Shared pddi header needed (TODO blocks in tPrimGroup, tShader, tSpotLight, tSprite, tTypeFace, tVertexList,
+  tBasicMatrixStack): pddiPrimBuffer/pddiPrimBufferStream/pddiDevice/gcPrimStream/pddiPrimStream (0x08-0x34),
+  pddiShader SetTexture 0x1C / SetInt 0x20, pddiTexture GetWidth 0x24 / GetHeight 0x28, pddiRenderContext
+  IdentityMatrix 0x3C, LoadMatrix 0x40, PushMatrix 0x44, PopMatrix 0x48, MultMatrix 0x4C, GetMatrix 0x50,
+  BeginPrims 0x74, EndPrims 0x78, 0x7C, GetMaxTextureSize 0x160.
+- Shared tColour header (P3D_TCOLOUR_TODO in tPNGHandler, tSprite, tTargaHandler): out-of-line default ctor
+  __ct__7tColourFv 0x8010C29C, Set(r,g,b,a), SetAlpha, channel accessors.
+- tImageConverter.h: ImageToTexture(tImage*, bool/int) takes a 2nd argument (sprite passes m_noTiling, others 0).
+  tImage8::SetIndex (slot 0x44) takes an int. (tImage8 size 0x438 done this round.)
+- tImageHandler::Builder slots 0x18 / 0x1C return the image data buffer / palette buffer.
+- tChunkFile.h: fn_80142CA4 takes the tFile* returned by GetFile(); fn_80142C9C = chunk data size.
+- tFileHandler defined 3x (unguarded in tImageHandler.h and tIPUHandler.h, PURE3D_TFILEHANDLER_TODO in
+  tLoadManager.h) with different slot-0x10 names (LoadObject vs Load). Unify.
+- tEntityStore.h Find<T>: original calls MakeUID__5tNameFPCc, ours fn_80146F38.
+- tRefCounted.h: Release compares the count unsigned; add a release-and-clear template (PURE3D_RELEASEREF_TODO).
+- tGeometry.h / SimpsonGeometry.h: TODO tPrimGroup under PURE3D_TGEOMETRY_SGEO_TODO -> include tPrimGroup.h;
+  tGeometry.h should include tDrawable.h.
+- tCamera.cpp: TODO tVectorCamera + extern fn_801635FC/80163620/80163644 -> tVectorCamera.h SetDirection/SetVUp/SetPosition.
+- GCNErrorScreen, GCNManager_3, Pure2D_Core, CGuiSystem: extern fn_801624E8/801628FC/801629E8/80163438 -> tTypeFace names.
+- game/Console_ObjectScripter*: `Pool` stand-in is pure3d tMemHeap (tMemHeap.h).
+- radmath: fn_801A23BC rotate-XYZ fill (Matrix*, x, y, z). Shared libpng 1.0.3 header (entry points listed in
+  tPNGHandler.cpp TODO block; png_info pixel_depth 0x1E). DebugStream fn_8013FE4C(int)/operator<<(const char*).
+- tLight.h: full tSpotLight layout (direction 0x20, position 0x2C, attenuation 0x38, range 0x44, cone 0x48).
+- tFont: ~tFont inline (PURE3D_TFONT_INLINE_DTOR); tBitmapGlyphRetriever (0x10 widths, 0x14 glyph array) and
+  tGlyphPacker need a shared header.
+- tVertexList: value-returning inline accessors for format/count (tPrimGroup uses ::GetVertexFormat TODO helpers).
+- Multiply-add: pure3d has no fmadds anywhere; workers used per-file `#pragma fp_contract off` or named temps.
+  Candidate: build pure3d with `-fp_contract off` (rescore all pure3d units first).
+- Stand-in extern "C" fn_ declarations clash across headers (fn_801634D8 int vs size_t): keep each in one header.

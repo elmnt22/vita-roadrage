@@ -202,7 +202,7 @@ public:
 #endif
 // end TODO(header)
 
-// TODO(header): tPddiMatrixStack (pure3d/tPddiMatrixStack.cpp, ctor 0x80153F28), size 0xC
+// TODO(header): tPddiMatrixStack (pure3d/tMatrixStack.cpp, ctor 0x80153F28), size 0xC
 class tPddiMatrixStack : public tMatrixStack {
 public:
     tPddiMatrixStack(pddiRenderContext* context, int unk);

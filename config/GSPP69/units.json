@@ -2032,211 +2032,148 @@
  {
   "path": "pure3d/tLocator.cpp",
   "start": "80153368",
-  "end": "801533CC",
-  "funcs": 1,
+  "end": "801535EC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler_14.cpp",
-  "start": "801533CC",
-  "end": "8015342C",
-  "funcs": 1,
+  "path": "pure3d/lzr.cpp",
+  "start": "801535EC",
+  "end": "801537EC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tBasicMatrixStack.cpp",
-  "start": "8015342C",
-  "end": "80153F28",
-  "funcs": 21,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPddiMatrixStack.cpp",
-  "start": "80153F28",
-  "end": "801545B0",
-  "funcs": 19,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_801545B0.cpp",
-  "start": "801545B0",
+  "path": "pure3d/tMatrixStack.cpp",
+  "start": "801537EC",
   "end": "801545B4",
-  "funcs": 1,
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tMemHeap.cpp",
+  "start": "801545B4",
+  "end": "8015491C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tPNGHandler.cpp",
-  "start": "801545B4",
+  "start": "8015491C",
   "end": "80155774",
-  "funcs": 21,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tPointCamera.cpp",
   "start": "80155774",
   "end": "80155ADC",
-  "funcs": 9,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tPointLight.cpp",
   "start": "80155ADC",
   "end": "80155D3C",
-  "funcs": 5,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tPrimGroupOptimised.cpp",
+  "path": "pure3d/tPrimGroup.cpp",
   "start": "80155D3C",
-  "end": "80155F20",
-  "funcs": 4,
+  "end": "8015A268",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tPrimGroupLoader.cpp",
-  "start": "80155F20",
+  "path": "pure3d/tRawImageHandler.cpp",
+  "start": "8015A268",
   "end": "8015A45C",
-  "funcs": 39,
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tRefCounted.cpp",
+  "start": "8015A45C",
+  "end": "8015A510",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tShader.cpp",
-  "start": "8015A45C",
-  "end": "8015B854",
-  "funcs": 13,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tShaderDefinitionLoader.cpp",
-  "start": "8015B854",
-  "end": "8015B8C8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tShaderLoader.cpp",
-  "start": "8015B8C8",
+  "start": "8015A510",
   "end": "8015B94C",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tSpotLight.cpp",
   "start": "8015B94C",
   "end": "8015BCD8",
-  "funcs": 8,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tSprite_2.cpp",
+  "path": "pure3d/tSprite.cpp",
   "start": "8015BCD8",
-  "end": "8015D668",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_15.cpp",
-  "start": "8015D668",
-  "end": "8015D748",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSpriteLoader.cpp",
-  "start": "8015D748",
-  "end": "8015E02C",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSpriteLoaderV13.cpp",
-  "start": "8015E02C",
-  "end": "8015E2BC",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSpriteLoader_2.cpp",
-  "start": "8015E2BC",
-  "end": "8015E2CC",
-  "funcs": 2,
+  "end": "8015E2F0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tTargaHandler.cpp",
-  "start": "8015E2CC",
+  "start": "8015E2F0",
   "end": "8015E958",
-  "funcs": 10,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tDrawable_3.cpp",
-  "start": "8015E958",
-  "end": "8015EA00",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tTextString.cpp",
-  "start": "8015EA00",
-  "end": "8015EEB4",
-  "funcs": 8,
+  "start": "8015E958",
+  "end": "8015EDAC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler_16.cpp",
-  "start": "8015EEB4",
-  "end": "8015EF58",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tTextureLoader.cpp",
-  "start": "8015EF58",
-  "end": "8015F734",
-  "funcs": 5,
+  "path": "pure3d/tTexture.cpp",
+  "start": "8015EDAC",
+  "end": "8015FC48",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tTextureFont.cpp",
-  "start": "8015F734",
-  "end": "80161C34",
-  "funcs": 29,
+  "start": "8015FC48",
+  "end": "80161C50",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tTextureFont_2.cpp",
-  "start": "80161C34",
-  "end": "80161D70",
-  "funcs": 6,
+  "path": "pure3d/tTypeFace.cpp",
+  "start": "80161C50",
+  "end": "801633CC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tTypeFaceHandler.cpp",
-  "start": "80161D70",
-  "end": "80161E48",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tFreeTypeGlyphRetriever.cpp",
-  "start": "80161E48",
-  "end": "801624E8",
-  "funcs": 4,
+  "path": "pure3d/utility.cpp",
+  "start": "801633CC",
+  "end": "80163530",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tVectorCamera.cpp",
-  "start": "801624E8",
+  "start": "80163530",
   "end": "80163758",
-  "funcs": 31,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tVertexList.cpp",
   "start": "80163758",
   "end": "8016443C",
-  "funcs": 6,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
