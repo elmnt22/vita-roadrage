@@ -216,3 +216,14 @@ scrooby/FeResourceEntry.cpp
 scrooby/FeSprite.cpp
 scrooby/FeResourceTextBible.cpp
 game/tIntersectMesh.cpp
+game/AsyncFileLoader.cpp
+game/XMLNode.cpp
+game/Console_tFunction.cpp
+game/Console_ObjectScripter.cpp
+game/Console_ObjectScripterTypes.cpp
+game/unk_80122020.cpp
+game/PhPairEl.cpp
+game/PhCollDetect.cpp
+game/PhCollDetectSub.cpp
+game/PhCyl.cpp
+game/PhOneDOFData.cpp

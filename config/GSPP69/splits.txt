@@ -802,46 +802,34 @@ scrooby/FeResourceManager.cpp:
 	.ctors      start:0x801FC53C end:0x801FC540
 
 game/AsyncFileLoader.cpp:
-	.text       start:0x8011C350 end:0x8011E240
-
-game/rVector_XMLNode___.cpp:
-	.text       start:0x8011E240 end:0x8011E2A8
-
-game/rVector_XMLAttribute___.cpp:
-	.text       start:0x8011E2A8 end:0x8011E310
+	.text       start:0x8011C350 end:0x8011DF58
 
 game/XMLNode.cpp:
-	.text       start:0x8011E310 end:0x8011E55C
+	.text       start:0x8011DF58 end:0x8011F438
 
 game/Console_tFunction.cpp:
-	.text       start:0x8011E55C end:0x8011F99C
-
-game/Console_Closure.cpp:
-	.text       start:0x8011F99C end:0x8011FB14
-
-game/Console_Method.cpp:
-	.text       start:0x8011FB14 end:0x8011FE84
+	.text       start:0x8011F438 end:0x8011FC64
 
 game/Console_ObjectScripter.cpp:
-	.text       start:0x8011FE84 end:0x80122E64
+	.text       start:0x8011FC64 end:0x8012167C
+
+game/Console_ObjectScripterTypes.cpp:
+	.text       start:0x8012167C end:0x80122020
+
+game/unk_80122020.cpp:
+	.text       start:0x80122020 end:0x801224EC
 
 game/PhPairEl.cpp:
-	.text       start:0x80122E64 end:0x80122EB0
+	.text       start:0x801224EC end:0x80122EB0
 
 game/PhCollDetect.cpp:
 	.text       start:0x80122EB0 end:0x80124EB8
 
 game/PhCollDetectSub.cpp:
-	.text       start:0x80124EB8 end:0x8012802C
-
-game/PhCollData.cpp:
-	.text       start:0x8012802C end:0x80128404
+	.text       start:0x80124EB8 end:0x80128404
 
 game/PhCyl.cpp:
-	.text       start:0x80128404 end:0x8012BA50
-
-game/PhBBox.cpp:
-	.text       start:0x8012BA50 end:0x8012BA5C
+	.text       start:0x80128404 end:0x8012BA5C
 
 game/PhOneDOFData.cpp:
 	.text       start:0x8012BA5C end:0x8012FD3C

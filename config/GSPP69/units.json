@@ -1514,62 +1514,48 @@
  {
   "path": "game/AsyncFileLoader.cpp",
   "start": "8011C350",
-  "end": "8011E240",
+  "end": "8011DF58",
   "funcs": 81,
   "status": "NonMatching"
  },
  {
-  "path": "game/rVector_XMLNode___.cpp",
-  "start": "8011E240",
-  "end": "8011E2A8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/rVector_XMLAttribute___.cpp",
-  "start": "8011E2A8",
-  "end": "8011E310",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
   "path": "game/XMLNode.cpp",
-  "start": "8011E310",
-  "end": "8011E55C",
+  "start": "8011DF58",
+  "end": "8011F438",
   "funcs": 5,
   "status": "NonMatching"
  },
  {
   "path": "game/Console_tFunction.cpp",
-  "start": "8011E55C",
-  "end": "8011F99C",
+  "start": "8011F438",
+  "end": "8011FC64",
   "funcs": 32,
   "status": "NonMatching"
  },
  {
-  "path": "game/Console_Closure.cpp",
-  "start": "8011F99C",
-  "end": "8011FB14",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Console_Method.cpp",
-  "start": "8011FB14",
-  "end": "8011FE84",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
   "path": "game/Console_ObjectScripter.cpp",
-  "start": "8011FE84",
-  "end": "80122E64",
+  "start": "8011FC64",
+  "end": "8012167C",
   "funcs": 71,
   "status": "NonMatching"
  },
  {
+  "path": "game/Console_ObjectScripterTypes.cpp",
+  "start": "8012167C",
+  "end": "80122020",
+  "funcs": 23,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/unk_80122020.cpp",
+  "start": "80122020",
+  "end": "801224EC",
+  "funcs": 6,
+  "status": "NonMatching"
+ },
+ {
   "path": "game/PhPairEl.cpp",
-  "start": "80122E64",
+  "start": "801224EC",
   "end": "80122EB0",
   "funcs": 1,
   "status": "NonMatching"
@@ -1584,29 +1570,15 @@
  {
   "path": "game/PhCollDetectSub.cpp",
   "start": "80124EB8",
-  "end": "8012802C",
-  "funcs": 20,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PhCollData.cpp",
-  "start": "8012802C",
   "end": "80128404",
-  "funcs": 5,
+  "funcs": 25,
   "status": "NonMatching"
  },
  {
   "path": "game/PhCyl.cpp",
   "start": "80128404",
-  "end": "8012BA50",
-  "funcs": 67,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PhBBox.cpp",
-  "start": "8012BA50",
   "end": "8012BA5C",
-  "funcs": 1,
+  "funcs": 68,
   "status": "NonMatching"
  },
  {

@@ -18,7 +18,13 @@ class FeAllocatesMemory {
 public:
     // Out of line (fn_8011DEAC): with an inline wrapper the null check after `new` differs.
     static void* operator new(size_t size); // 0x8011DEAC
+#ifdef FEALLOCATESMEMORY_OUT_OF_LINE_NEW
+    // The real declaration (0x8011DEE0, symbol still fn_8011DEE0): define the macro before
+    // including this header to call it by its real name (game/XMLNode.cpp does).
+    static void* operator new(size_t size, int heap);
+#else
     static void* operator new(size_t size, int heap) { return fn_8011DEE0(size, heap); }
+#endif
     static void operator delete(void* p) { fn_8011DE4C(p); }
 };
 

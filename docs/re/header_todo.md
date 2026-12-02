@@ -282,3 +282,42 @@ msl/deque `__deque_map` member + `deque<T*>` over `__deque_imp<const void*>`.
   functions defined earlier in a TU auto-inline into later callers (unless they loop); virtual bases
   laid out in declaration order (declare the interface base first); thunks emitted at TU end in reverse
   slot order; `v[i].f` via an inline operator[] gives addi+lwzx, `m_data[i].f` gives add+lwz.
+
+## Round 10 follow-ups (Scrooby utilities, XML, Console, physics)
+- Compiler: the physics library (.text 0x80122020-0x80140F64: Ph*, VoidPList, TList_PhUnits,
+  pure3d tExportInfo/Loader) is built with GC/1.2.5n (epilogue `mr r3` before `lwz r0`, `addi r1`
+  before `mtlr`). configure.py PHYSICS_TEXT applies it by address. Non-physics units regress under
+  1.2.5n (BlackMagicLoader, CMapper, Locator_2, CGameControllerWatcher). Console::ObjectScripter
+  (0x8011FC64-0x8012167C) is GC/1.2.5 with optimize_for_size. VoidPList shows both epilogue styles:
+  check per function when it is decompiled. auto_03_800C9730_text also has the 1.2.5n pattern.
+- tools/match.py: add a per-unit compiler note (it already reads mw_version from build.ninja) and
+  read @rename/@data lines from included .cpp files too (workers duplicate them in each unit).
+- Pending TU splits: game/AsyncFileLoader.cpp = FeTextStyle 0x8011C350, Scrooby::App 0x8011C50C,
+  UnicodeChar 0x8011C5D0, FeStringBuffer 0x8011C720, FeString+stricmp 0x8011D2F0, AsyncFileLoader
+  0x8011D890, debug stubs 0x8011DD8C, justification names 0x8011DD98, FeAllocatesMemory allocators
+  0x8011DE4C-0x8011DF58 (several belong in scrooby/). game/XMLNode.cpp = XML parser 0x8011DF58-
+  0x8011EC3C + XMLTree 0x8011EC3C-0x8011F438. game/PhOneDOFData.cpp = PhCollSolver 0x8012BA5C,
+  PhComposite 0x8012C930, PhDOFData/One/Three 0x8012D808-0x8012FD3C. game/PhCyl.cpp is the TU
+  probably named PhCollEl.cpp (PhCollEl, PhSphere, PhCyl, PhOBBox, PhWall, PhBBox).
+- New Scrooby headers to adopt (stand-ins to replace): scrooby/FeStringBuffer.h (FeScreen.h,
+  FeResourceManager.h, FePage.h, FeProject.h, FeResourceUser.cpp, FeResourceTextBible.cpp,
+  Scrooby_FeProjectChunkHandler.cpp), FeTextStyle.h (FeResourceManager, FeText), App.h
+  (CGuiSystem.h), XMLTree.h (FeProjectLoader XmlNode/XmlDocument), AsyncFileLoader.h
+  (FeProjectLoader, FeResourceManager), rVector.h (FeResourceManager.h duplicates it with no
+  guard), Console_tFunction.h (replace include/game/Console_ObjectScripterTodo.h).
+  FeAllocatesMemory.h has opt-in FEALLOCATESMEMORY_OUT_OF_LINE_NEW: make it the default in cleanup.
+- Physics stand-in clashes: PhCollEl.h and PhCollData.h define different VoidPList stand-ins under
+  GAME_VOIDPLIST_TODO; PhCollData.h and PhizAICollSolver.h define different PhCollisionList under
+  one guard (the real one derives from VoidPList). PhizAICollSolver's "PhObj" is PhCollEl (m_type at
+  0x3C), its PhContact stand-in is include/game/PhContact.h; PhizAICollSolver.cpp's extern "C"
+  fn_8012C874/fn_8012C030/fn_8012C850/fn_8012C108 are PhCollSolver members, fn_80122810/fn_801228D0
+  are PhContact::GetPoint0/1. PhCollDetectSub.h m_unk4 is PhPairElList*, m_pad30 a float distance.
+  PhBasicObj (0x58 bytes, full layout in PhOneDOFData.cpp) and PhSymMat need a shared header.
+- radmath: add rmt::Sqr, Min (a<b?a:b), Max (a<b?b:a), in-place/component-wise Vector::Add/Sub and a
+  ScaleAdd(out,a,s,b); physics code matches only with component-wise writes (operator+ temporaries
+  cost frame and scheduling).
+- Physics frames are 8-0x40 bytes bigger in the target almost everywhere (unresolved; probably inline
+  helpers the original used).
+- Codegen: switch case bodies emitted in source order; `!p ? 0 : p->x` gives bne/b; `**p = x; (*p)++`
+  for float streams; `x / 2.0f` vs `x * 0.5f` differ; class-body inline virtuals emitted at TU end in
+  vtable order; `#pragma auto_inline off` applies at definitions, `dont_inline on` at call sites.
