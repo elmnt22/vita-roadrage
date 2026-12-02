@@ -834,38 +834,20 @@ game/PhCyl.cpp:
 game/PhOneDOFData.cpp:
 	.text       start:0x8012BA5C end:0x8012FD3C
 
-game/PhGenericObj.cpp:
-	.text       start:0x8012FD3C end:0x80131940
-
-pure3d/tExportInfo.cpp:
-	.text       start:0x80131940 end:0x801319A4
-
-pure3d/tExportInfoLoader.cpp:
-	.text       start:0x801319A4 end:0x80131A28
-
-game/PhOldLoader.cpp:
-	.text       start:0x80131A28 end:0x80131ACC
-
-pure3d/tSafeEntityCaster_PhObj_.cpp:
-	.text       start:0x80131ACC end:0x80131B9C
+game/PhLoader.cpp:
+	.text       start:0x8012FD3C end:0x80131B9C
 
 game/PhLRgdBody.cpp:
-	.text       start:0x80131B9C end:0x80132234
+	.text       start:0x80131B9C end:0x8013263C
 
 game/PhParticle.cpp:
-	.text       start:0x80132234 end:0x801348B8
+	.text       start:0x8013263C end:0x801348B8
 
 game/PhRgdBody.cpp:
-	.text       start:0x801348B8 end:0x80136398
-
-game/PhRgdBodyState.cpp:
-	.text       start:0x80136398 end:0x80136414
+	.text       start:0x801348B8 end:0x80136414
 
 game/PhSubSTreeObj.cpp:
-	.text       start:0x80136414 end:0x801395BC
-
-game/PhSubSTreeObj_2.cpp:
-	.text       start:0x801395BC end:0x80139624
+	.text       start:0x80136414 end:0x80139624
 
 game/PhWorldState.cpp:
 	.text       start:0x80139624 end:0x80139708
@@ -875,39 +857,27 @@ game/PhSTreeObj.cpp:
 	.ctors      start:0x801FC540 end:0x801FC544
 
 game/Scenegraph_Drawable.cpp:
-	.text       start:0x8013E678 end:0x8013E688
-
-pure3d/tSafeEntityCaster_ParticleSystemOnGeom2D_.cpp:
-	.text       start:0x8013E688 end:0x8013E758
-
-game/unk_8013E758.cpp:
-	.text       start:0x8013E758 end:0x8013E794
+	.text       start:0x8013E678 end:0x8013E794
 	.ctors      start:0x801FC544 end:0x801FC548
 
 game/AccessCounter.cpp:
-	.text       start:0x8013E794 end:0x8013ED94
-
-game/unk_8013ED94.cpp:
-	.text       start:0x8013ED94 end:0x8013EDD0
+	.text       start:0x8013E794 end:0x8013EDD0
 	.ctors      start:0x801FC548 end:0x801FC54C
 
 game/PhUnits.cpp:
-	.text       start:0x8013EDD0 end:0x8013EEEC
-
-game/TList_PhUnits___.cpp:
-	.text       start:0x8013EEEC end:0x8013EF50
-
-game/iPhEnv.cpp:
-	.text       start:0x8013EF50 end:0x8013F82C
-
-game/iPhBasicObjParam.cpp:
-	.text       start:0x8013F82C end:0x8013F834
-
-game/iPhDynObjParam.cpp:
-	.text       start:0x8013F834 end:0x8013F83C
+	.text       start:0x8013EDD0 end:0x8013F83C
 
 game/VoidPList.cpp:
-	.text       start:0x8013F83C end:0x80140F64
+	.text       start:0x8013F83C end:0x8013FCD0
+
+game/DebugStream.cpp:
+	.text       start:0x8013FCD0 end:0x801400C0
+
+pure3d/tPlatform.cpp:
+	.text       start:0x801400C0 end:0x8014057C
+
+pure3d/tBillboardQuad.cpp:
+	.text       start:0x8014057C end:0x80140F64
 
 pure3d/tCamera.cpp:
 	.text       start:0x80140F64 end:0x801423D0

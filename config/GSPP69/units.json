@@ -1589,50 +1589,22 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/PhGenericObj.cpp",
+  "path": "game/PhLoader.cpp",
   "start": "8012FD3C",
-  "end": "80131940",
-  "funcs": 20,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExportInfo.cpp",
-  "start": "80131940",
-  "end": "801319A4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExportInfoLoader.cpp",
-  "start": "801319A4",
-  "end": "80131A28",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PhOldLoader.cpp",
-  "start": "80131A28",
-  "end": "80131ACC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_PhObj_.cpp",
-  "start": "80131ACC",
   "end": "80131B9C",
-  "funcs": 4,
+  "funcs": 27,
   "status": "NonMatching"
  },
  {
   "path": "game/PhLRgdBody.cpp",
   "start": "80131B9C",
-  "end": "80132234",
+  "end": "8013263C",
   "funcs": 7,
   "status": "NonMatching"
  },
  {
   "path": "game/PhParticle.cpp",
-  "start": "80132234",
+  "start": "8013263C",
   "end": "801348B8",
   "funcs": 83,
   "status": "NonMatching"
@@ -1640,29 +1612,15 @@
  {
   "path": "game/PhRgdBody.cpp",
   "start": "801348B8",
-  "end": "80136398",
-  "funcs": 31,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PhRgdBodyState.cpp",
-  "start": "80136398",
   "end": "80136414",
-  "funcs": 1,
+  "funcs": 32,
   "status": "NonMatching"
  },
  {
   "path": "game/PhSubSTreeObj.cpp",
   "start": "80136414",
-  "end": "801395BC",
-  "funcs": 40,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PhSubSTreeObj_2.cpp",
-  "start": "801395BC",
   "end": "80139624",
-  "funcs": 3,
+  "funcs": 43,
   "status": "NonMatching"
  },
  {
@@ -1682,78 +1640,50 @@
  {
   "path": "game/Scenegraph_Drawable.cpp",
   "start": "8013E678",
-  "end": "8013E688",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_ParticleSystemOnGeom2D_.cpp",
-  "start": "8013E688",
-  "end": "8013E758",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8013E758.cpp",
-  "start": "8013E758",
   "end": "8013E794",
-  "funcs": 1,
+  "funcs": 7,
   "status": "NonMatching"
  },
  {
   "path": "game/AccessCounter.cpp",
   "start": "8013E794",
-  "end": "8013ED94",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8013ED94.cpp",
-  "start": "8013ED94",
   "end": "8013EDD0",
-  "funcs": 1,
+  "funcs": 8,
   "status": "NonMatching"
  },
  {
   "path": "game/PhUnits.cpp",
   "start": "8013EDD0",
-  "end": "8013EEEC",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/TList_PhUnits___.cpp",
-  "start": "8013EEEC",
-  "end": "8013EF50",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/iPhEnv.cpp",
-  "start": "8013EF50",
-  "end": "8013F82C",
-  "funcs": 23,
-  "status": "NonMatching"
- },
- {
-  "path": "game/iPhBasicObjParam.cpp",
-  "start": "8013F82C",
-  "end": "8013F834",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/iPhDynObjParam.cpp",
-  "start": "8013F834",
   "end": "8013F83C",
-  "funcs": 1,
+  "funcs": 28,
   "status": "NonMatching"
  },
  {
   "path": "game/VoidPList.cpp",
   "start": "8013F83C",
-  "end": "80140F64",
+  "end": "8013FCD0",
   "funcs": 38,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/DebugStream.cpp",
+  "start": "8013FCD0",
+  "end": "801400C0",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tPlatform.cpp",
+  "start": "801400C0",
+  "end": "8014057C",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tBillboardQuad.cpp",
+  "start": "8014057C",
+  "end": "80140F64",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {

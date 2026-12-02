@@ -227,3 +227,17 @@ game/PhCollDetect.cpp
 game/PhCollDetectSub.cpp
 game/PhCyl.cpp
 game/PhOneDOFData.cpp
+game/PhLoader.cpp
+game/PhLRgdBody.cpp
+game/PhParticle.cpp
+game/PhRgdBody.cpp
+game/PhSubSTreeObj.cpp
+game/PhWorldState.cpp
+game/PhSTreeObj.cpp
+game/Scenegraph_Drawable.cpp
+game/AccessCounter.cpp
+game/PhUnits.cpp
+game/VoidPList.cpp
+game/DebugStream.cpp
+pure3d/tPlatform.cpp
+pure3d/tBillboardQuad.cpp
