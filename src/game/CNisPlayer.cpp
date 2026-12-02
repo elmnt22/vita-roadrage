@@ -155,12 +155,11 @@ void CNisPlayer::OnStreamDone() {
 }
 
 // 0x8004D39C
-void CNisPlayer::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int) {
+void CNisPlayer::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned int, unsigned int, int) {
     if (m_state == kNisPlayerWaiting) {
         m_timer += elapsedMs;
         if (m_timer >= m_delay) {
             char file[256];
-            int unused; // unused: reproduces the original frame layout (file at 0x2C, frame 0x140)
             m_timer = 0;
             m_state = kNisPlayerLoading;
             GetFileName(file);
@@ -170,13 +169,13 @@ void CNisPlayer::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs,
 }
 
 // 0x8004D44C
-void CNisPlayer::fn_80006978() {}
+void CNisPlayer::OnUpdate2(FlowServer*, int, unsigned int, unsigned int, unsigned int, unsigned int, int) {}
 
 // 0x8004D450
-void CNisPlayer::fn_80005E4C() {}
+void CNisPlayer::OnEnter(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x8004D454
-bool CNisPlayer::fn_8000697C(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) {
+bool CNisPlayer::OnInput(FlowServer*, int, unsigned int newState, unsigned int oldState, int) {
     if (!(newState & 0x480C) && (oldState & 0x480C)) {
         if (!m_library) {
             fn_801DA9AC(&m_library, "nis.rcf", 0, 0, 0);
@@ -187,7 +186,7 @@ bool CNisPlayer::fn_8000697C(unsigned int, unsigned int, unsigned int newState, 
 }
 
 // 0x8004D4C8
-void CNisPlayer::fn_80005E88(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) {
+void CNisPlayer::OnLeave(FlowServer*, int, unsigned int newState, unsigned int oldState, int) {
     if ((newState & 0x480C) && !(oldState & 0x480C)) {
         if (m_library) {
             m_library->Release();
@@ -339,9 +338,9 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 // @rename 0x8004D898 @8@OnStreamDone__10CNisPlayerFv
 // @rename 0x8004D8A0 @8@OnStreamPlaying__10CNisPlayerFv
 // @rename 0x8004D8A8 @8@OnStreamQueued__10CNisPlayerFb
-// @rename 0x8004D8B0 @12@fn_80005E88__10CNisPlayerFUiUiUiUi
-// @rename 0x8004D8B8 @12@fn_8000697C__10CNisPlayerFUiUiUiUi
-// @rename 0x8004D8C0 @12@fn_80005E4C__10CNisPlayerFv
-// @rename 0x8004D8C8 @12@fn_80006978__10CNisPlayerFv
-// @rename 0x8004D8D0 @12@fn_80005CFC__10CNisPlayerFUiUiUiUiUi
+// @rename 0x8004D8B0 @12@OnLeave__10CNisPlayerFP10FlowServeriUiUii
+// @rename 0x8004D8B8 @12@OnInput__10CNisPlayerFP10FlowServeriUiUii
+// @rename 0x8004D8C0 @12@OnEnter__10CNisPlayerFP10FlowServeriUiUii
+// @rename 0x8004D8C8 @12@OnUpdate2__10CNisPlayerFP10FlowServeriUiUiUiUii
+// @rename 0x8004D8D0 @12@OnUpdate__10CNisPlayerFP10FlowServeriUiUiUii
 // @rename 0x8004D8D8 @12@__dt__10CNisPlayerFv

@@ -7,22 +7,7 @@
 // below conflict with the real headers). CGameSettings is 0x2F0 bytes, not 0x2FC.
 #include "game/VehicleDB.h"
 
-// TODO(header): Task (as in the block in game/DBLoader.h; slots 1-5 are only overridden here)
-#ifndef GAME_TASK_TODO_DECLARED
-#define GAME_TASK_TODO_DECLARED
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void fn_slot1() = 0;
-    virtual void fn_slot2() = 0;
-    virtual void fn_slot3() = 0;
-    virtual void fn_slot4() = 0;
-    virtual void fn_slot5() = 0;
-    virtual const char* GetName() { return 0; }
-};
-#endif
-// end TODO(header)
+#include "game/Task.h"
 
 #include "game/EventListener.h"
 #include "msl/list"
@@ -136,11 +121,11 @@ public:
     MissionManager() : m_unkC(0), m_unk18(0) {}
     virtual ~MissionManager();
     virtual void HandleEvent(int id, void* data, unsigned int userData);
-    virtual void fn_slot1();
-    virtual void fn_slot2();
-    virtual void fn_slot3();
-    virtual void fn_slot4();
-    virtual void fn_slot5();
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int mask, int userData);
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int a, unsigned int b, int userData);
+    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
 
     int m_unkC;      // 0xC
     double m_unk10;  // 0x10
@@ -153,11 +138,11 @@ public:
 class CAIMessageRouter : public Task {
 public:
     virtual ~CAIMessageRouter() {}
-    virtual void fn_slot1();
-    virtual void fn_slot2();
-    virtual void fn_slot3();
-    virtual void fn_slot4();
-    virtual void fn_slot5();
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int mask, int userData);
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int a, unsigned int b, int userData);
+    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
 };
 // end TODO(header)
 
@@ -165,11 +150,11 @@ public:
 class PedestrianManager : public Task, public IRenderable {
 public:
     virtual ~PedestrianManager() {}
-    virtual void fn_slot1();
-    virtual void fn_slot2();
-    virtual void fn_slot3();
-    virtual void fn_slot4();
-    virtual void fn_slot5();
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int mask, int userData);
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int a, unsigned int b, int userData);
+    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual const char* GetName();
 
     unsigned char m_pad8[0x10]; // 0x8

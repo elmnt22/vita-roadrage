@@ -1,6 +1,7 @@
 #ifndef GAME_CGRIDMANAGER_H
 #define GAME_CGRIDMANAGER_H
 
+#include "game/Task.h"
 #include "game/cRenderEngine.h"
 #include "game/cGridLoader.h"
 

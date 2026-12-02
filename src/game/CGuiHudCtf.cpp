@@ -42,15 +42,14 @@ public:
 
 // TODO(header): Scrooby (front-end library) stand-ins. Page elements use virtual inheritance:
 // word 0 is the virtual-base pointer, the element's own vtable pointer is at +4.
+#include "radmath/radmath.hpp"
 namespace Scrooby {
 struct Colour {
     Colour(int r, int g, int b) { m_value = 0xFF000000 | (r << 16) | (g << 8) | b; }
     unsigned int m_value;
 };
 
-struct Matrix {
-    float m[4][4];
-};
+typedef rmt::Matrix Matrix; // Identity() is rmt's 0x801A1F58
 
 class Drawable {
 public:
@@ -147,7 +146,6 @@ public:
 };
 } // namespace Scrooby
 
-extern "C" void fn_801A1F58(Scrooby::Matrix* m); // rmt::Matrix::Identity
 // end TODO(header)
 
 // TODO(header): GUI sequencer (0x80048218-0x80048938)
@@ -279,7 +277,7 @@ CGuiHudCtf::CGuiHudCtf(Scrooby::Project* project, CGuiEntity* parent)
         int height;
         Scrooby::Matrix m;
 
-        fn_801A1F58(&m);
+        m.Identity();
         m_messageText[0]->GetBoundingBoxSize(width, height);
         m_messageText[0]->SetTransform(m);
         m_messageText[0]->Translate(-width / 2, -height / 2);
@@ -288,7 +286,7 @@ CGuiHudCtf::CGuiHudCtf(Scrooby::Project* project, CGuiEntity* parent)
         m_messageText[0]->SetPivot(width * scale, height * scale);
         m_messageText[0]->SetPosition(-75, 215);
 
-        fn_801A1F58(&m);
+        m.Identity();
         m_messageText[1]->GetBoundingBoxSize(width, height);
         m_messageText[1]->SetTransform(m);
         m_messageText[1]->Translate(-width / 2, -height / 2);
@@ -297,7 +295,7 @@ CGuiHudCtf::CGuiHudCtf(Scrooby::Project* project, CGuiEntity* parent)
         m_messageText[1]->SetPivot(width * scale, height * scale);
         m_messageText[1]->SetPosition(225, 215);
 
-        fn_801A1F58(&m);
+        m.Identity();
         m_messageShadow[0]->GetBoundingBoxSize(width, height);
         m_messageShadow[0]->SetTransform(m);
         m_messageShadow[0]->Translate(-width / 2, -height / 2);
@@ -306,7 +304,7 @@ CGuiHudCtf::CGuiHudCtf(Scrooby::Project* project, CGuiEntity* parent)
         m_messageShadow[0]->SetPivot(width * scale, height * scale);
         m_messageShadow[0]->SetPosition(-73, 213);
 
-        fn_801A1F58(&m);
+        m.Identity();
         m_messageShadow[1]->GetBoundingBoxSize(width, height);
         m_messageShadow[1]->SetTransform(m);
         m_messageShadow[1]->Translate(-width / 2, -height / 2);
@@ -490,3 +488,4 @@ void CGuiHudCtf::ShowMessage(int player, const char* text, const Scrooby::Colour
 
 // @rename 0x8001D490 @36@HandleEvent__10CGuiHudCtfFiPvUi
 // @rename 0x8001D498 @36@__dt__10CGuiHudCtfFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

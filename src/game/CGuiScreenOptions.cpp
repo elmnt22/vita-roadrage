@@ -14,17 +14,7 @@ struct tColour {
     unsigned int c;
 };
 #endif
-#ifndef RMT_MATRIX_TODO
-#define RMT_MATRIX_TODO
-extern "C" void fn_801A1F58(void* matrix);
-namespace rmt {
-class Matrix {
-public:
-    void Identity() { fn_801A1F58(this); }
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 // TODO(header): Scrooby stand-ins; fuller than the shared ones in CGuiScreen.h (same guard):
@@ -248,17 +238,6 @@ extern "C" CGameControllerSystem lbl_8026A11C;
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector, unknown 8-byte handle
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}
     int m_id;   // 0x0
@@ -1333,3 +1312,4 @@ void CGuiScreenOptions::OnStepUpdate(float t, int unk, int duration) {
 // @rename 0x80042FCC @68@HandleEvent__17CGuiScreenOptionsFiPvUi
 // @rename 0x80042FD4 @68@__dt__17CGuiScreenOptionsFv
 // @rename 0x80042FDC GetTitle__17CGuiScreenOptionsFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

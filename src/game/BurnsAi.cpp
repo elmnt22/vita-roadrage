@@ -97,7 +97,6 @@ public:
 // TODO(header): tAIMoveableObject / radmath helpers
 extern "C" void fn_80081448(tAIMoveableObject* object);
 extern "C" rmt::Matrix* fn_8008B434(tWorldObject* object);  // GetTransform
-extern "C" void fn_801A1F58(rmt::Matrix* m);                // Identity
 extern "C" void fn_801A24CC(rmt::Matrix* m, rmt::Vector* v); // FillTranslate
 extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m); // Transform
 inline void SetTransformV(tAIMoveableObject* o, rmt::Matrix m) { ((tWorldObjectTransform*)o)->SetTransformByValue(m); }
@@ -167,7 +166,7 @@ void BurnsAi::Init() {
     fn_80081920(this, recipient);
     fn_80080514(this, 0x80000001, this, 0, 0);
     rmt::Matrix transform;
-    fn_801A1F58(&transform);
+    transform.Identity();
     SetTransformV(this, transform);
     fn_80081448(this);
     fn_80081794(this, "sit");
@@ -363,7 +362,7 @@ void BurnsAi::Display() {
         p3dStack()->Push();
         rmt::Vector offset(0.0f, -0.5f, 0.0f);
         rmt::Matrix seat;
-        fn_801A1F58(&seat);
+        seat.Identity();
         fn_801A24CC(&seat, &offset);
         p3dStack()->Multiply(&seat);
         rmt::Matrix world = *fn_8008B434(this);
@@ -392,3 +391,4 @@ BurnsEventRecipient::~BurnsEventRecipient() {}
 // @rename 0x8008CED8 @280@HandleEvent__7BurnsAiFiPvUi
 // @rename 0x8008CEE0 @280@__dt__7BurnsAiFv
 // @rename 0x8008CEE8 vf6C__7BurnsAiFUi
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

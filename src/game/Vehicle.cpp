@@ -666,9 +666,9 @@ Vehicle::Vehicle(int player, const char* name, int driver) : m_unk8C(0.0f) {
 
     m_startRotationX = 0.0f;
     rmt::Matrix rotation;
-    fn_801A1F58(&rotation);
+    rotation.Identity();
     FillRotateXYZ(&rotation, 0.0f, 0.017453292f * m_startRotation, 0.017453292f * m_startRotationX);
-    fn_801A1F58(&m_transform);
+    m_transform.Identity();
     fn_80135BB4(m_physics, 0.0f, 0.0f, 0.0f);
     m_physics->SetVelocity(0.0f, 0.0f, 0.0f);
     Init();
@@ -1077,7 +1077,7 @@ void Vehicle::Reset(bool atStart) {
         pos.y += 3.0f;
     }
     rmt::Matrix rotation;
-    fn_801A1F58(&rotation);
+    rotation.Identity();
     if (atStart) {
         FillRotateXYZ(&rotation, 0.0f, 0.017453292f * m_startRotation, 0.017453292f * m_startRotationX);
     } else {
@@ -1528,7 +1528,7 @@ void Vehicle::Update(unsigned int mask, float dt) {
         fn_801A3C6C(&euler, &m_transform);
         float heading = euler.y;
         rmt::Matrix rotation;
-        fn_801A1F58(&rotation);
+        rotation.Identity();
         fn_801A2094(&rotation, 0.017453292f * heading);
         m_physics->SetTransform(&lastPos, &rotation);
         fn_80135BB4(m_physics, 0.0f, 0.0f, 0.0f);
@@ -1924,3 +1924,4 @@ float Vehicle::GetTopSpeed() {
 // (merged from game/Vehicle_3.cpp)
 // @rename 0x800B4F14 PhFind<5PhObj>__FiP10tInventoryUx
 // @rename 0x800B4F34 GetUpdateMask__7VehicleFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

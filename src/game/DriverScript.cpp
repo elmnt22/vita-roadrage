@@ -69,7 +69,6 @@ inline T* find(const char* name) {
 
 // TODO(header): radmath
 extern "C" float sqrtf(float x);
-extern "C" void fn_801A1F58(rmt::Matrix* m);                    // Identity
 extern "C" void fn_801A2764(rmt::Matrix* m);                    // Invert
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                    // Transpose
 extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);    // Rotate
@@ -390,8 +389,8 @@ DriverScript::DriverScript() {
 }
 
 // 0x800B6C94
-// NONMATCHING: frame 0x30 vs 0x50 and the target tests the list member twice (msl ~list()
-// inlines with one `if (this)` here); loop code identical
+// NONMATCHING: frame 0x30 vs 0x50 (the target builds end() through the out-of-line iterator
+// ctor fn_800396EC and keeps it in a stack slot); loop code identical
 DriverScript::~DriverScript() {
     std::__list_node_base* end = &m_list.end_;
     for (std::__list_node_base* node = m_list.end_.next_; node != DriverListIterator(end).node_;
@@ -920,7 +919,7 @@ void Burnout::Begin(DriverAi* driver) {
     driver->GetEngine()->m_throttle = 1.0f;
     driver->GetEngine()->fn_80076CE8();
     driver->GetEngine()->m_steer = 0.0f;
-    fn_801A1F58(&m_transform);
+    m_transform.Identity();
     driver->m_vehicle->GetPhysics()->GetTransform(&m_transform);
 }
 
@@ -961,3 +960,9 @@ void Burnout::Finish(DriverAi* driver) {
 // @rename 0x800B9830 Timeout__6ActionFP8DriverAi
 // @rename 0x800B9834 HandleEvent__6ActionFiP8DriverAiPv
 // @rename 0x800B983C Cast__26tSafeEntityCaster<6Action>FP7tEntity
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv
+
+// Shared weak std::list<T*> implementation (__list_imp<const void*>, include/msl/list):
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>

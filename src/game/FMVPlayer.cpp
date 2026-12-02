@@ -7,17 +7,7 @@
 #include "game/GameLoopInfo.h"
 
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO_DECLARED
-#define RMT_VECTOR_TODO_DECLARED
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 
 // TODO(header): pddi display classes (only the RTTI is needed: dynamic_cast)
 class pddiObject {
@@ -142,7 +132,7 @@ FMVPlayer::~FMVPlayer() {
 }
 
 // 0x8004E55C
-void FMVPlayer::fn_80005CFC(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) {
+void FMVPlayer::OnUpdate(FlowServer*, int, unsigned int, unsigned int, unsigned int, int) {
     unsigned int nextState;
     if (lbl_802A8D0B) {
         nextState = 0x10;
@@ -154,7 +144,7 @@ void FMVPlayer::fn_80005CFC(unsigned int, unsigned int, unsigned int, unsigned i
         m_player->vf14();
         if (++m_index < m_count) {
             m_done = false;
-            m_player->Load(GetMovieName(m_index));
+            m_player->Load(s_movies[m_index].name);
             m_player->Play();
             m_skipDelay = 60;
         } else {
@@ -176,7 +166,7 @@ void FMVPlayer::fn_80005CFC(unsigned int, unsigned int, unsigned int, unsigned i
 
 // 0x8004E700
 // NONMATCHING: frame 0x48 vs 0x50 (one inline-temp slot missing); code identical
-void FMVPlayer::fn_80005E4C(unsigned int, unsigned int, unsigned int, unsigned int newState) {
+void FMVPlayer::OnEnter(FlowServer*, int, unsigned int, unsigned int newState, int) {
     if ((newState & 0x4002) && !lbl_802A8D0A) {
         m_index = 0;
         switch (m_mode) {
@@ -210,7 +200,7 @@ void FMVPlayer::fn_80005E4C(unsigned int, unsigned int, unsigned int, unsigned i
 
 // 0x8004E87C
 // NONMATCHING: frame 0x68 vs 0x70 (one inline-temp slot missing); code identical
-bool FMVPlayer::fn_8000697C(unsigned int, unsigned int, unsigned int, unsigned int newState) {
+bool FMVPlayer::OnInput(FlowServer*, int, unsigned int, unsigned int newState, int) {
     if ((newState & 0x4002) && !lbl_802A8D0A) {
         m_view = new tView;
         m_view->AddRef();
@@ -234,7 +224,7 @@ bool FMVPlayer::fn_8000697C(unsigned int, unsigned int, unsigned int, unsigned i
 }
 
 // 0x8004EA0C
-void FMVPlayer::fn_80005E88(unsigned int, unsigned int, unsigned int oldState, unsigned int) {
+void FMVPlayer::OnLeave(FlowServer*, int, unsigned int oldState, unsigned int, int) {
     if (oldState & 0x4002) {
         if (m_view) {
             fn_8015A4C0(m_view);
@@ -306,5 +296,5 @@ void FMVPlayer::fn_8004EC7C() {
 
 // (merged from game/FMVPlayer_2.cpp)
 // @rename 0x8004ED10 @4@fn_8004EB20__9FMVPlayerFv
-// @rename 0x8004ED18 fn_80006978__9FMVPlayerFv
+// @rename 0x8004ED18 OnUpdate2__9FMVPlayerFP10FlowServeriUiUiUiUii
 // @rename 0x8004ED1C GetName__9FMVPlayerFv

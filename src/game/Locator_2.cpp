@@ -105,8 +105,7 @@ inline unsigned int MakeKey(const char* s) {
 // end TODO(header)
 
 // 0x800A6544
-// NONMATCHING: std::list ctor call; the target builds two std::allocator temporaries (default +
-// copy, fn_800A7B30/fn_800A7B2C), include/msl/list one, so the saved-this slot is 0x10, not 0x14
+// NONMATCHING: code identical; only the float literal's label name differs (lbl_ vs @n)
 CarStartLocator::CarStartLocator() {
     m_rotation = 0.0f;
 }
@@ -135,8 +134,6 @@ PedestrianLocator::PedestrianLocator() {
 }
 
 // 0x800A6728
-// NONMATCHING: std::list ctor call; the target builds two std::allocator temporaries (default +
-// copy, fn_800A7B30/fn_800A7B2C), include/msl/list one, so the saved-this slot is 0x10, not 0x14
 AmbSoundLocator::AmbSoundLocator() {
     m_soundName = 0;
     m_flags &= ~0x2;
@@ -157,8 +154,6 @@ IntersectionLocator::IntersectionLocator() {}
 WaypointLocator::WaypointLocator() {}
 
 // 0x800A6864
-// NONMATCHING: std::list ctor call; the target builds two std::allocator temporaries (default +
-// copy, fn_800A7B30/fn_800A7B2C), include/msl/list one, so the saved-this slot is 0x10, not 0x14
 EventLocator::EventLocator() {
     m_eventMask = 0;
     m_unk3C = 2;
@@ -431,6 +426,8 @@ void LocatorPool::Allocate(int type, unsigned int count) {
     }
 }
 
+// list<T*>'s allocator conversion (a local template ctor), out of line in the CutCamEventLocator ctor
+// 0x800A7B2C
 // 0x800A75A0
 
 // @rename 0x800A4F90 __dt__14TriggerLocatorFv
@@ -495,3 +492,9 @@ void LocatorPool::Allocate(int type, unsigned int count) {
 // @rename 0x800A7B08 GetDataType__13PickupLocatorFv
 // @rename 0x800A7B10 GetDataType__15CarStartLocatorFv
 // @rename 0x800A7B18 __ct__16LocatorPoolEntryFv
+
+// Shared weak std::list<T*> implementation (__list_imp<const void*>, include/msl/list):
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>
+// @rename 0x800A7B30 __ct__Q23std31allocator<PQ27Scrooby8Drawable>Fv

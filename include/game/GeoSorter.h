@@ -10,7 +10,9 @@ public:
     GeoSorter();
     virtual ~GeoSorter();
 
-    std::list<void*> m_list; // 0x4
+    // Not a pointer list: pointer lists share msl/list's __list_imp<const void*> instances (the
+    // ctor at 0x80039838), while this TU has its own weak list ctor/clear.
+    std::list<unsigned int> m_list; // 0x4
 };
 
 #endif

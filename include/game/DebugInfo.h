@@ -4,6 +4,9 @@
 #include "game/GameLoopInfo.h"
 
 // TODO(header): rmt::Vector (radmath)
+// Kept as a stand-in (not radmath/radmath.hpp): DebugInfo.cpp's Graph::Draw / Render functions
+// were tuned against a Vector with no user operator= and operator+=(const Vector&); the shared
+// header (operator=, by-value operator+=) costs 3% fuzzy there. Only DebugInfo.cpp includes this.
 #ifndef RMT_VECTOR_TODO_DECLARED
 #define RMT_VECTOR_TODO_DECLARED
 namespace rmt {

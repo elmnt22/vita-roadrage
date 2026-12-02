@@ -1,8 +1,8 @@
 // UNIT-NOTE: the cGridCell code is .text 0x8005479C-0x80054B5C (cGridCell ctor/dtor, Add,
 // AddObject, AddEntry, ForEach, then the weak implicit CellObject dtor at 0x80054AF8); the
 // provisional unit CellObject.cpp (0x80054870-0x80054B5C) is the same code and #includes this
-// file. The first 0xA8 bytes of this provisional unit (0x800546F4 std::list<void*>::clear,
-// 0x8005476C the std::list<void*> ctor) are the GeoSorter TU's weak list instantiations (see
+// file. The first 0xA8 bytes of this provisional unit (0x800546F4 std::list<unsigned int>::clear,
+// 0x8005476C the std::list<unsigned int> ctor) are the GeoSorter TU's weak list instantiations (see
 // GeoSorter.cpp); they show as missing here. There is no __sinit before 0x80054B5C, and the
 // vtables of CellObject / cGridCell (.data 0x8020CCCC-0x8020CD08) sit right after the
 // cGridCellLoader vtable and cGridLoader's tSafeEntityCaster tables, so this code is most likely

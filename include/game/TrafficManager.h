@@ -14,30 +14,7 @@
 
 class FlowServer;
 
-// TODO(header): Task (game task base, vtable 0x80202FCC). Same layout as the blocks in
-// game/cRenderEngine.h / game/DialogManager.h, but the fourth argument of the two update slots
-// is a bool (TrafficManager tests it with `clrlwi.` and OnUpdate2 forwards it unchanged).
-#if !defined(GAME_TASK_RENDERENGINE_TODO) && !defined(GAME_TASK_TODO_DECLARED)
-#define GAME_TASK_RENDERENGINE_TODO
-#define GAME_TASK_TODO_DECLARED
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsed, bool run,
-                          unsigned int mask, int userData) = 0;
-    virtual void OnUpdate2(FlowServer* server, int id, unsigned int elapsed, bool run,
-                           unsigned int a, unsigned int b, int userData) = 0;
-    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual const char* GetName();
-};
-#endif
-// end TODO(header)
+#include "game/Task.h"
 
 // TODO(header): pure3d drawable (only the type is needed here)
 class tDrawable;
@@ -93,9 +70,9 @@ public:
     virtual void HandleEvent(int id, void* data, unsigned int userData);
     void Init();
     void fn_80093804();
-    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsed, bool run,
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsed, unsigned int run,
                           unsigned int mask, int userData);
-    virtual void OnUpdate2(FlowServer* server, int id, unsigned int elapsed, bool run,
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int elapsed, unsigned int run,
                            unsigned int a, unsigned int b, int userData);
     void Release(Traffic* traffic);
     void AddFree(Traffic* traffic);

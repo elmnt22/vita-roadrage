@@ -13,35 +13,7 @@ public:
 // end TODO(header)
 
 // TODO(header): rmt::Vector / rmt::Matrix (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    Vector(const Vector& v) : x(v.x), y(v.y), z(v.z) {}
-    void Sub(const Vector& v) {
-        x -= v.x;
-        y -= v.y;
-        z -= v.z;
-    }
-    float MagnitudeSqr() const { return x * x + y * y + z * z; }
-    float x, y, z;
-};
-}
-#endif
-#ifndef RMT_MATRIX_TODO
-#define RMT_MATRIX_TODO
-namespace rmt {
-class Matrix {
-public:
-    const Vector& Row(int i) const { return *(const Vector*)m[i]; }
-
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 class tDrawable;

@@ -466,10 +466,10 @@ inline void TrafficManager::UpdatePlayers() {
 
 // 0x80093808
 // NONMATCHING: register allocation in the inlined player update (the loop counter is r27 in the target, r30 here); frame and instructions otherwise identical
-void TrafficManager::OnUpdate(FlowServer* server, int id, unsigned int elapsed, bool run,
+void TrafficManager::OnUpdate(FlowServer* server, int id, unsigned int elapsed, unsigned int run,
                               unsigned int mask, int userData) {
     m_elapsed += elapsed;
-    if (run) {
+    if ((unsigned char)run) {
         UpdatePlayers();
         m_timer += m_elapsed;
         if (m_timer > lbl_802A2E3C) {
@@ -483,7 +483,7 @@ void TrafficManager::OnUpdate(FlowServer* server, int id, unsigned int elapsed, 
 }
 
 // 0x800939AC
-void TrafficManager::OnUpdate2(FlowServer* server, int id, unsigned int elapsed, bool run,
+void TrafficManager::OnUpdate2(FlowServer* server, int id, unsigned int elapsed, unsigned int run,
                                unsigned int a, unsigned int b, int userData) {
     if (((a & 0x13F0) && (b & 0x20)) || ((a & 0x20) && (b & 0x13F0))) {
         OnUpdate(server, id, elapsed, run, a, userData);

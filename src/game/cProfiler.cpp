@@ -6,17 +6,7 @@
 #include "game/cProfiler.h"
 
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO_DECLARED
-#define RMT_VECTOR_TODO_DECLARED
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 struct UnkHandle {

@@ -1,6 +1,7 @@
 #ifndef GAME_LANEMANAGER_H
 #define GAME_LANEMANAGER_H
 
+#include "game/Task.h"
 #include "game/cRenderEngine.h"
 #include "game/Lane.h"
 

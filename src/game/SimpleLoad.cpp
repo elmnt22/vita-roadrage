@@ -101,13 +101,13 @@ void SimpleLoad::fn_8000C6A0() {
 }
 
 // 0x8000C6F8
-void SimpleLoad::fn_80005E4C() {}
+void SimpleLoad::OnEnter(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x8000C6FC
 // NONMATCHING: logic/calls/strings match; the original frame is 0x340 bytes larger (unexplained
 // region below the inlined LoadFile buffers), register allocation differs (the original reuses r21
 // for several temporaries) and the m_waiting early return is laid out after the switch dispatch.
-bool SimpleLoad::fn_8000697C(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) {
+bool SimpleLoad::OnInput(FlowServer*, int, unsigned int newState, unsigned int oldState, int) {
     if (!(newState & 0x13F0) && (oldState & 0x13F0)) {
         if (m_waiting != 0) {
             return false;
@@ -309,7 +309,7 @@ static inline void DeleteSection(const char* name) {
 }
 
 // 0x8000D9E4
-void SimpleLoad::fn_80005E88(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) {
+void SimpleLoad::OnLeave(FlowServer*, int, unsigned int newState, unsigned int oldState, int) {
     char buf[664]; // unused: reproduces the original frame size (0x2C0)
     if ((newState & 0x13F0) && !(oldState & 0x13F0)) {
         (*fn_801402F0())->m_unkEC->fn_0x17C();
@@ -441,6 +441,6 @@ void SimpleLoad::LoadCharacters() {
 // @rename 0x8000E3F0 @4@Done__10SimpleLoadFv
 // (merged from game/SimpleLoad_4.cpp)
 // @rename 0x8000E418 __dt__19tDriverScriptLoaderFv
-// @rename 0x8000E494 fn_80005CFC__10SimpleLoadFUiUiUiUiUi
-// @rename 0x8000E498 fn_80006978__10SimpleLoadFv
+// @rename 0x8000E494 OnUpdate__10SimpleLoadFP10FlowServeriUiUiUii
+// @rename 0x8000E498 OnUpdate2__10SimpleLoadFP10FlowServeriUiUiUiUii
 // @rename 0x8000E49C GetName__10SimpleLoadFv

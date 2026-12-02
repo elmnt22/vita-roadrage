@@ -99,17 +99,7 @@ extern "C" GuiFlowView lbl_8026A1E4;
 // end TODO(header)
 
 // TODO(header): rmt::Vector (radmath) and the 8-byte handle of the header statics
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}
     int m_id;   // 0x0

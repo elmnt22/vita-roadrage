@@ -11,7 +11,6 @@
 // TODO(header): MSL / radmath helpers
 extern "C" void fn_800FF944(unsigned int seed); // srand
 extern "C" int fn_800FF94C();                   // rand
-extern "C" void fn_801A1F58(rmt::Matrix* m);    // Identity
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading); // FillHeading
 extern "C" void fn_801A2664(rmt::Matrix* m, const rmt::Vector* heading,
                             const rmt::Vector* up); // FillHeading with up
@@ -441,7 +440,7 @@ void Traffic::SetTarget(rmt::Vector target, const rmt::Vector* from) {
         dir.z = target.z - pz;
     }
     rmt::Matrix m;
-    fn_801A1F58(&m);
+    m.Identity();
     rmt::Vector up(0.0f, 1.0f, 0.0f);
     fn_801A2664(&m, &dir, &up);
     rmt::Vector offset(m_lane->GetOffset(), 0.0f, 0.0f);
@@ -574,7 +573,7 @@ bool Traffic::Place() {
     ahead.y -= pos.y;
     ahead.z -= pos.z;
     rmt::Matrix m;
-    fn_801A1F58(&m);
+    m.Identity();
     fn_801A2514(&m, &ahead);
     SetTransform(&m);
     ahead.x = pos.x;
@@ -639,3 +638,4 @@ void Traffic::OnCollision(tCollision* collision, void* unk, float impulse) {
 // @rename 0x80093328 GetPoint__4LaneFfPQ23rmt6Vector
 // @rename 0x80093358 GetOffset__4LaneFv
 // @rename 0x80093360 vf5C__7TrafficFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

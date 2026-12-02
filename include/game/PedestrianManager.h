@@ -5,6 +5,7 @@
 // game/PedestrianManager_3.cpp and _4.cpp). The global instance is lbl_8026AD20, defined in the
 // CGameSettings TU (see game/PedestrianManager.cpp, which also holds the weak dtor 0x800192B0).
 
+#include "game/Task.h"
 #include "game/cRenderEngine.h"
 
 // TODO(header): IRenderable (vtable 0x80205A94)

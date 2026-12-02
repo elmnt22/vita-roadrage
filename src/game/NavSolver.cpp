@@ -88,7 +88,6 @@ NavEdge::NavEdge() {
 }
 
 // 0x8007BBE4
-// NONMATCHING: msl/list ctor frame 8 bytes short (same as cGridManager)
 NavSolver::NavSolver() {
     m_directed = false;
     m_start = 0;
@@ -96,7 +95,6 @@ NavSolver::NavSolver() {
 }
 
 // 0x8007BC3C
-// NONMATCHING: msl/list member dtor checks the member address twice in the original (same as cGridManager)
 NavSolver::~NavSolver() {
     Clear();
 }
@@ -337,3 +335,8 @@ void NavSolver::Relax(NavNode* node) {
 
 // @rename 0x8007C73C __sinit_NavSolver_cpp
 // @rename 0x8007C778 __dt__7NavEdgeFv
+
+// Shared weak std::list<T*> implementation (__list_imp<const void*>, include/msl/list):
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>

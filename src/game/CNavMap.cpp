@@ -226,7 +226,6 @@ inline tMatrixStack* p3dStack() {
 }
 
 // radmath helpers
-extern "C" void fn_801A1F58(rmt::Matrix* m);                             // Identity
 extern "C" void fn_801A25BC(rmt::Matrix* m, const rmt::Vector* heading); // rotation from heading
 // end TODO(header)
 
@@ -426,7 +425,7 @@ void CNavMap::Display() {
         heading.x = heading.z;
         heading.z = 0.0f;
         rmt::Matrix rotation;
-        fn_801A1F58(&rotation);
+        rotation.Identity();
         fn_801A25BC(&rotation, &heading);
         p3dStack()->Multiply(rotation);
 
@@ -601,7 +600,7 @@ void CNavMap::DrawIcon(NavPlayer* player, tSprite* sprite, float width, float he
     heading.x = heading.z;
     heading.z = 0.0f;
     rmt::Matrix rotation;
-    fn_801A1F58(&rotation);
+    rotation.Identity();
     fn_801A25BC(&rotation, &heading);
     p3dStack()->Multiply(rotation);
 
@@ -612,3 +611,4 @@ void CNavMap::DrawIcon(NavPlayer* player, tSprite* sprite, float width, float he
 }
 
 // @rename 0x8007F298 __sinit_CNavMap_cpp
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

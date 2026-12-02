@@ -17,17 +17,7 @@ extern "C" inline float sqrtf(float x);
 // end TODO(header)
 
 // TODO(header): rmt::Vector / rmt::Matrix / rmt::Box / rmt::Sphere (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // (the Vector members DrawPassenger uses)
 inline void VectorSub(rmt::Vector& a, const rmt::Vector& b) {
     a.x -= b.x;
@@ -36,15 +26,7 @@ inline void VectorSub(rmt::Vector& a, const rmt::Vector& b) {
 }
 inline float VectorMagnitudeSqr(const rmt::Vector& a) { return a.x * a.x + a.y * a.y + a.z * a.z; }
 inline float VectorMagnitude(const rmt::Vector& a) { return sqrtf(VectorMagnitudeSqr(a)); }
-extern "C" void fn_801A1F58(void* m); // rmt::Matrix::Identity
 namespace rmt {
-class Matrix {
-public:
-    Matrix() {}
-    void Identity() { fn_801A1F58(this); }
-    Vector& Row(int i) { return *(Vector*)m[i]; }
-    float m[4][4];
-};
 class Box {
 public:
     Vector low;  // 0x0
@@ -510,3 +492,4 @@ void Lane::fn_80053540() {
 
 // (merged from game/DrawTraffic_2.cpp)
 // @rename 0x80053894 __dt__11DrawTrafficFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

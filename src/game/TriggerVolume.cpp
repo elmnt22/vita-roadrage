@@ -2,6 +2,7 @@
 // The weak tail of this TU (TriggerVolume dtor, then RectTriggerVolume's dtor and GetType, then
 // SphereTriggerVolume's dtor and GetType) covers the provisional units
 // game/RectTriggerVolume.cpp and game/SphereTriggerVolume.cpp, which #include this file.
+#define RMT_VECTOR_ASSIGN // float-wise Vector copies (see radmath/vector.hpp)
 #include "game/TriggerVolume.h"
 #include "game/Locator.h"
 

@@ -45,7 +45,6 @@ extern "C" DynamicTrigger* fn_800C4A98(DynamicEventTriggerMaker* maker, int hand
 // end TODO(header)
 
 // TODO(header): radmath
-extern "C" void fn_801A1F58(rmt::Matrix* m);                           // Identity
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading);     // FillHeading
 extern "C" void fn_801A3830(float* r, float* theta, float y, float x); // CartesianToPolar
 extern "C" float fn_80103310(float x);                                 // cosf
@@ -193,7 +192,7 @@ void BusDriverAi::PlaceAt(SplineCVLocator* stop) {
     rmt::Vector heading;
     heading.Sub(next, position);
     rmt::Matrix transform;
-    fn_801A1F58(&transform);
+    transform.Identity();
     fn_801A2514(&transform, &heading);
     float r = 0.0f;
     float theta = 0.0f;
@@ -239,3 +238,4 @@ void BusDriverAi::Finish() {
 
 // 0x800BAF10
 // @rename 0x800BAF10 __sinit_BusDriverAi_cpp
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

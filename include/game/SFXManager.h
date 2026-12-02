@@ -8,27 +8,7 @@
 
 class FlowServer;
 
-// TODO(header): Task (game task base; FlowClient slot layout, see game/FlowServer.h)
-#ifndef GAME_TASK_SFXMANAGER_TODO
-#define GAME_TASK_SFXMANAGER_TODO
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsed, bool frame,
-                          unsigned int mask, int userData) = 0;
-    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y,
-                           unsigned int a, unsigned int b, int userData) = 0;
-    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual const char* GetName();
-};
-#endif
-// end TODO(header)
+#include "game/Task.h"
 
 class TireSFX;
 class SkidMark;
@@ -48,7 +28,7 @@ public:
     SFXManager();
     virtual ~SFXManager();
     virtual void HandleEvent(int id, void* data, unsigned int userData);
-    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsed, bool frame,
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsed, unsigned int frame,
                           unsigned int mask, int userData);
     virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y,
                            unsigned int a, unsigned int b, int userData) {}

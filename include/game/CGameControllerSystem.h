@@ -70,18 +70,7 @@ struct IRadControllerSystem : IRefCount {
     virtual void RegisterConnectionChangeCallback(IRadControllerConnectionChangeCallback* cb) = 0; // 0x2c
 };
 
-// TODO(header): Task
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state) = 0;
-    virtual void fn_80006978() = 0;
-    virtual void fn_80005E4C() = 0;
-    virtual bool fn_8000697C() = 0;
-    virtual void fn_80005E88() = 0;
-    virtual const char* GetName() { return 0; }
-};
+#include "game/Task.h"
 
 // TODO(header): CUserController
 class CUserController {
@@ -121,12 +110,12 @@ public:
     virtual ~CGameControllerSystem();
 
     void fn_80005AA0();
-    virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state);
-    virtual void fn_80006978() {}
-    virtual void fn_80005E4C();
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsedMs, unsigned int y, unsigned int state, int userData);
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int a, unsigned int b, int userData) {}
+    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     void fn_80005E50(unsigned int index);
-    virtual bool fn_8000697C() { return true; }
-    virtual void fn_80005E88();
+    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData) { return true; }
+    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual const char* GetName() { return "Game Controller System"; }
     virtual void HandleEvent(int id, void* data, unsigned int userData);
     void fn_80005F68(unsigned int index, int x);

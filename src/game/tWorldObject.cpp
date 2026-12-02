@@ -59,7 +59,6 @@ extern "C" void fn_80185558(tParticleSystemInstance* system, int mode, float tim
 // end TODO(header)
 
 // TODO(header): radmath
-extern "C" void fn_801A1F58(rmt::Matrix* m); // Identity
 extern "C" void fn_801A1FE4(rmt::Matrix* m); // clear the translation
 extern "C" bool fn_801224B4(float x);        // IsFinite-style check, result unused
 // end TODO(header)
@@ -191,8 +190,8 @@ tWorldObject::tWorldObject() {
     m_unk6C = 0;
     m_collisionSound = 0;
     m_flags = 0;
-    fn_801A1F58(&m_transform);
-    fn_801A1F58(&s_matrix);
+    m_transform.Identity();
+    s_matrix.Identity();
     m_position.x = 0.0f;
     m_position.y = 0.0f;
     m_position.z = 0.0f;
@@ -652,3 +651,4 @@ bool tWorldObject::IsTransit() {
 // @rename 0x8008C104 HashString__FPCc
 // @rename 0x8008C144 Cast__55tSafeEntityCaster<34tWorldObjectParticleSystemInstance>FP7tEntity
 // @rename 0x8008C178 Cast__54tSafeEntityCaster<33tWorldObjectPrimaryCollisionSound>FP7tEntity
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

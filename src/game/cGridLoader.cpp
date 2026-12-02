@@ -22,12 +22,8 @@ extern "C" float fn_801034A4(float x);             // sinf
 extern "C" float fn_80103310(float x);             // cosf
 // end TODO(header)
 
-// TODO(header): rmt::Matrix / vector helpers (radmath)
-namespace rmt {
-struct Matrix {
-    float m[4][4];
-};
-}
+#include "radmath/radmath.hpp"
+// TODO(header): radmath helpers still called by address
 extern "C" void fn_801A3E64(rmt::Vector* out, const rmt::Vector* a, const rmt::Vector* b); // CrossProduct
 extern "C" void fn_801A3EA0(rmt::Vector* v);                                               // Normalize
 extern "C" void fn_801A1FE4(rmt::Matrix* m);
@@ -958,7 +954,6 @@ bool cGrid::Add(CellObject* object, unsigned int flags, const rmt::Vector* pos) 
 }
 
 // 0x800571A4
-// NONMATCHING: frame 0x20 vs 0x18 around the shared list ctor call (msl/list ctor vs the target's list instance at 0x80039838)
 cGridLoader::cGridLoader() {
 }
 
@@ -1041,7 +1036,6 @@ extern "C" void fn_80057660(void* object, void* value) {
 }
 
 // 0x80057668
-// NONMATCHING: the target's inlined list dtor has one more null-check level (`addic. r0, r30, 0x10; beq` twice) than msl/list ~list() { clear(); }
 cGridLoader::~cGridLoader() {
 }
 
@@ -1067,3 +1061,8 @@ cGridLoader::~cGridLoader() {
 // @rename 0x80057C80 Cast__27tSafeEntityCaster<7Locator>FP7tEntity
 // @rename 0x80057CB4 Cast__29tSafeEntityCaster<9tGeometry>FP7tEntity
 // @rename 0x80057CE8 Cast__33tSafeEntityCaster<12tWorldObject>FP7tEntity
+
+// Shared weak std::list<T*> implementation (__list_imp<const void*>, include/msl/list):
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>

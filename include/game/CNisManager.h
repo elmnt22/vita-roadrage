@@ -8,23 +8,7 @@
 
 #include "game/CNis.h"
 
-// TODO(header): Task (vtable { dtor, Update, fn_80006978, fn_80005E4C, fn_8000697C, fn_80005E88,
-// GetName }; same declaration as include/game/DBLoader.h)
-#ifndef GAME_TASK_TODO_DECLARED
-#define GAME_TASK_TODO_DECLARED
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state) = 0;
-    virtual void fn_80006978() = 0;
-    virtual void fn_80005E4C() = 0;
-    virtual bool fn_8000697C(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) = 0;
-    virtual void fn_80005E88(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) = 0;
-    virtual const char* GetName() { return 0; }
-};
-#endif
-// end TODO(header)
+#include "game/Task.h"
 
 // TODO(header): pure3d loaders and file stream used by CNisManager
 class tFileStream {
@@ -137,11 +121,11 @@ public:
     CNisManager();                                         // 0x8004D8E0
     virtual ~CNisManager();                                // 0x8004D940
     void Init();                                           // 0x8004D9A4
-    virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int update, unsigned int); // 0x8004DB2C
-    virtual void fn_80006978();                            // 0x8004DBBC
-    virtual void fn_80005E4C();                            // 0x8004DBC0
-    virtual bool fn_8000697C(unsigned int, unsigned int, unsigned int newState, unsigned int oldState); // 0x8004DBC4
-    virtual void fn_80005E88(unsigned int, unsigned int, unsigned int newState, unsigned int oldState); // 0x8004DBCC
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsedMs, unsigned int update, unsigned int mask, int userData); // 0x8004DB2C
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int a, unsigned int b, int userData);                            // 0x8004DBBC
+    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);                            // 0x8004DBC0
+    virtual bool OnInput(FlowServer* server, int id, unsigned int newState, unsigned int oldState, int userData); // 0x8004DBC4
+    virtual void OnLeave(FlowServer* server, int id, unsigned int newState, unsigned int oldState, int userData); // 0x8004DBCC
     void Load(const char* file, const char* drawable, const char* controller, const char* camera,
               const char* cameraController, const char* lights, INisLoadAsyncCallback* loadCallback,
               INisSetupCallback* setupCallback);       // 0x8004DC60

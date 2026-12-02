@@ -133,8 +133,8 @@ void DriverAi::SetScript(const char* name) {
 }
 
 // 0x800BB04C
-// NONMATCHING: msl/deque difference (see CSoundWrapper): the stack's default-argument temp deque sits
-// 0xC bytes higher and its block map is destroyed by 0x8006D104(-1); the rest matches
+// NONMATCHING: the stack's default-argument temp deque sits 0xC bytes higher (addi r4,r1,0x34 vs
+// 0x28); the rest matches apart from reloc names
 DriverAi::DriverAi(AiVehicle* vehicle, AiPlayer* player)
     : m_player(player), m_target(0), m_vehicle(vehicle), m_unk24(20.0f), m_action(0), m_script(0),
       m_driverScript(0), m_unk54(15.0f), m_unk58(350.0f), m_wait(0.0f) {
@@ -144,8 +144,8 @@ DriverAi::DriverAi(AiVehicle* vehicle, AiPlayer* player)
 }
 
 // 0x800BB18C
-// NONMATCHING: msl/deque difference: ~stack/~deque add a third null check, the block map dtor is
-// 0x8006D104(-1) and ~list has a second null check; this/flag registers rotate as a result
+// NONMATCHING: registers r27/r28/r29 rotate in the behaviour-list loop (msl/list); the deque<T*>
+// teardown matches
 DriverAi::~DriverAi() {
     for (AiPtrIterator it = AiPtrBegin(m_behaviours); it != AiPtrEnd(m_behaviours); ++it) {
         Behaviour*& behaviour = (Behaviour*&)AiPtrValue(it.node_);
@@ -183,8 +183,8 @@ void DriverAi::PushAction(Action* action) {
 }
 
 // 0x800BB374
-// NONMATCHING: msl deque::back() indexes as start+n and returns via add+lwz; the original folds
-// it into lwzx (n+start) and has a frame 8 bytes larger
+// NONMATCHING: deque<T*>::back() computes size-1 in r5 then adds start into r30; the original
+// computes it in r30 directly (one register)
 void DriverAi::NextAction() {
     if (m_script) {
         if (m_action) {
@@ -208,8 +208,8 @@ void DriverAi::NextAction() {
 }
 
 // 0x800BB498
-// NONMATCHING: same deque::back() difference as NextAction; frame 0x10 smaller and the
-// action/player-loop registers shift by one
+// NONMATCHING: frame 0x10 smaller and the action/player-loop registers shift by one;
+// deque<T*>::back() adds (size-1) + start in the other operand order
 void DriverAi::Update(float dt) {
     if (m_script) {
         if (!m_action) {
@@ -318,3 +318,8 @@ bool DriverAi::IsWaiting() {
 // (merged from pure3d/tSafeEntityCaster_DriverScript_.cpp)
 // @rename 0x800BB9C8 pop_back__Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>Fv
 // @rename 0x800BBAD0 Cast__33tSafeEntityCaster<12DriverScript>FP7tEntity
+
+// Shared weak std::list<T*> implementation (__list_imp<const void*>, include/msl/list):
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>

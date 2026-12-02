@@ -10,6 +10,7 @@
 // locator, picks them up and drops them off, adds trip time and fares and decides the trip
 // bonus. Its tunables are read from "trip.cfg".
 
+#include "game/Task.h"
 #include "game/Passenger.h"
 #include "game/EventListener.h"
 #include "game/cRenderEngine.h"

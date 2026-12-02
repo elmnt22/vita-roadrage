@@ -29,49 +29,7 @@ public:
 // end TODO(header)
 
 // TODO(header): rmt::Vector / rmt::Matrix (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-extern "C" float sqrtf(float x);
-namespace rmt {
-inline float Sqrt(float x) { return sqrtf(x); }
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    Vector& operator=(const Vector& v) {
-        x = v.x;
-        y = v.y;
-        z = v.z;
-        return *this;
-    }
-    Vector operator-(const Vector& v) const { return Vector(x - v.x, y - v.y, z - v.z); }
-    void Sub(const Vector& a, const Vector& b) {
-        x = a.x - b.x;
-        y = a.y - b.y;
-        z = a.z - b.z;
-    }
-    void Scale(float s) {
-        x *= s;
-        y *= s;
-        z *= s;
-    }
-    float MagnitudeSqr() const { return x * x + y * y + z * z; }
-    float Magnitude() const { return Sqrt(MagnitudeSqr()); }
-    float x, y, z;
-};
-}
-#endif
-#ifndef RMT_MATRIX_TODO
-#define RMT_MATRIX_TODO
-namespace rmt {
-class Matrix {
-public:
-    Matrix() {}
-    Vector& Row(int i) { return *(Vector*)m[i]; }
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 class TriggerLocator;

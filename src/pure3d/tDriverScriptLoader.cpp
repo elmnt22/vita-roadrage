@@ -211,3 +211,8 @@ bool tDriverScriptLoader::LoadAction(ScriptReader* s, Action** action) {
 // (merged from game/unk_800BC124.cpp)
 // 0x800BC124
 // @rename 0x800BC124 __sinit_tDriverScriptLoader_cpp
+
+// Shared weak std::list<T*> implementation (__list_imp<const void*>, include/msl/list):
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>

@@ -1,7 +1,7 @@
 // The DBLoader "vehicle_*" console-callback TU: .text 0x8000B724-0x8000C5CC (its __sinit is
 // unk_8000C590.cpp), .data 0x80203FF8-0x80204650.
 // UNIT-NOTE: this provisional unit starts with three weak functions of the DBLoader TU
-// (0x8000B710 fn_80005CFC__8DBLoaderFUiUiUiUiUi, 0x8000B714 fn_80006978__8DBLoaderFv,
+// (0x8000B710 OnUpdate__8DBLoaderFP10FlowServeriUiUiUii, 0x8000B714 OnUpdate2__8DBLoaderFP10FlowServeriUiUiUiUii,
 // 0x8000B718 GetName__8DBLoaderFv: DBLoader's in-class vtable inlines, emitted after
 // DBLoader.cpp's __sinit); the real boundary is 0x8000B724. This file is only the callback TU, so
 // those three show as missing here (they match 100% when DBLoader.cpp is compiled with them in

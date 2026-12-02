@@ -6,18 +6,7 @@
 #include "game/SkidMark.h"
 
 // TODO(header): rmt::Matrix (radmath)
-#ifndef RMT_MATRIX_CTOR_TODO
-#define RMT_MATRIX_CTOR_TODO
-extern "C" void fn_801A1F58(void* matrix); // rmt::Matrix::Identity
-namespace rmt {
-class Matrix {
-public:
-    Matrix() {}
-    void Identity() { fn_801A1F58(this); }
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 class tRefCounted;
 class tParticleSystemInstance;
 // end TODO(header)

@@ -76,17 +76,7 @@ extern "C" void fn_8006F3C8(int sound); // play a front-end sound
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector (radmath); unknown 8-byte type whose ctor sets its first word to -1
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}
     int m_id;   // 0x0

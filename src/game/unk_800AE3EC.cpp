@@ -14,7 +14,6 @@
 extern "C" float sqrtf(float x);
 
 // TODO(header): radmath helpers
-extern "C" void fn_801A1F58(void* matrix);                                   // Matrix::Identity
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                                 // Matrix::Invert?
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);                    // Matrix::FillRotateY
 extern "C" void fn_801A3BC4(rmt::Vector* v, const rmt::Matrix* m);            // Transform
@@ -555,7 +554,7 @@ void Vehicle::fn_800AF4F0(float a, float b, float c, bool d) {
     rmt::Vector side(1.0f, 0.0f, 0.0f);
     rmt::Vector ahead(0.0f, 0.0f, 1.0f);
     rmt::Matrix rot;
-    fn_801A1F58(&rot);
+    rot.Identity();
     fn_801A2094(&rot, -a);
     fn_801A3BC4(&side, &rot);
     fn_801A3BC4(&ahead, &rot);
@@ -739,7 +738,7 @@ void Vehicle::fn_800AFD60(float a, float b, float c, float d) {
             spin *= -1.0f;
         }
         rmt::Matrix rot;
-        fn_801A1F58(&rot);
+        rot.Identity();
         fn_801A2094(&rot, spin);
         rmt::Vector pivot(0.0f, 0.0f, 0.0f);
         m_physics->Rotate(&pivot, &rot);
@@ -747,7 +746,7 @@ void Vehicle::fn_800AFD60(float a, float b, float c, float d) {
         if (c > 0.0f && t > 0.0f && ratio > 0.4f) {
             m_unk350 = false;
             rmt::Matrix m;
-            fn_801A1F58(&m);
+            m.Identity();
             m_physics->GetTransform(&m);
             float diff = m_unk29C * m_eBrakeSpeedMaintain -
                          (m.m[2][0] * m_velocity.x + m.m[2][1] * m_velocity.y + m.m[2][2] * m_velocity.z);
@@ -944,3 +943,4 @@ void Vehicle::fn_800B0A48() {
 }
 
 // 0x800B0CE0
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

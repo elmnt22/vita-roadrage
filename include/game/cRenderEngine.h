@@ -3,28 +3,7 @@
 
 #include "game/FlowServer.h"
 
-// TODO(header): Task (game task base, vtable 0x80202FCC). Its slots have the FlowClient
-// layout: slot 1 takes six arguments, slot 2 seven, slots 3-5 five (see game/FlowServer.h).
-#ifndef GAME_TASK_RENDERENGINE_TODO
-#define GAME_TASK_RENDERENGINE_TODO
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void OnUpdate(FlowServer* server, int id, unsigned int x, unsigned int y,
-                          unsigned int mask, int userData) = 0;
-    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y,
-                           unsigned int a, unsigned int b, int userData) = 0;
-    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual const char* GetName();
-};
-#endif
-// end TODO(header)
+#include "game/Task.h"
 
 class cViewDisplay;
 

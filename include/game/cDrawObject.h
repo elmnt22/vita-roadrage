@@ -1,6 +1,7 @@
 #ifndef GAME_CDRAWOBJECT_H
 #define GAME_CDRAWOBJECT_H
 
+#include "game/Task.h"
 #include "game/cRenderEngine.h"
 
 class IRenderable;

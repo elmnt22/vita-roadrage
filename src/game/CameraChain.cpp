@@ -7,49 +7,10 @@
 extern "C" float sqrtf(float x);
 // end TODO(header)
 
-// TODO(header): rmt::Vector / rmt::Matrix (radmath)
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    Vector(const Vector& v) : x(v.x), y(v.y), z(v.z) {}
-    Vector& operator=(const Vector& v) {
-        x = v.x;
-        y = v.y;
-        z = v.z;
-        return *this;
-    }
-    Vector& operator+=(Vector v) {
-        x += v.x;
-        y += v.y;
-        z += v.z;
-        return *this;
-    }
-    void Sub(const Vector& a, const Vector& b) {
-        x = a.x - b.x;
-        y = a.y - b.y;
-        z = a.z - b.z;
-    }
-    float MagnitudeSqr() const { return x * x + y * y + z * z; }
-    float Magnitude() const { return sqrtf(MagnitudeSqr()); }
-    float x, y, z;
-};
-class Matrix {
-public:
-    Matrix() {}
-    const Vector& Row(int i) const { return *(const Vector*)m[i]; }
-    float m[4][4];
-};
-inline bool Epsilon(float x, float eps) {
-    bool result = false;
-    if (x >= -eps && x <= eps) {
-        result = true;
-    }
-    return result;
-}
-}
+#define RMT_VECTOR_COPY_CTOR // see radmath/vector.hpp
+#define RMT_VECTOR_ASSIGN
+#include "radmath/radmath.hpp"
+// TODO(header): radmath functions called by address
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                 // clear the translation
 extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m); // Transform
 // end TODO(header)

@@ -2,6 +2,7 @@
 // 0x80215D00-0x80215D64. Its weak tail (Vehicle's inline slot at 0x800AA090, then GetName at
 // 0x800AA098) is the provisional units game/Vehicle.cpp and game/TriggerVolumeTracker_2.cpp,
 // which #include this file.
+#define RMT_VECTOR_ASSIGN // float-wise Vector copies (see radmath/vector.hpp)
 #include "game/TriggerVolumeTracker.h"
 #include "game/Locator.h"
 #include "game/cGridManager.h"

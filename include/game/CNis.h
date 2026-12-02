@@ -6,28 +6,7 @@
 // animating a drawable, plus optional event/camera/light objects.
 
 // TODO(header): rmt::Vector / rmt::Matrix (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
-#ifndef RMT_MATRIX_TODO
-#define RMT_MATRIX_TODO
-extern "C" void fn_801A1F58(void* matrix);
-namespace rmt {
-class Matrix {
-public:
-    void Identity() { fn_801A1F58(this); }
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 extern "C" void fn_801A24CC(rmt::Matrix* matrix, const rmt::Vector& v); // FillTranslate
 // end TODO(header)
 

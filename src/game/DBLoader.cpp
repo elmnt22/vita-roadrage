@@ -192,15 +192,15 @@ void DBLoader::fn_8000AA5C() {
 }
 
 // 0x8000B168
-void DBLoader::fn_80005E4C() {}
+void DBLoader::OnEnter(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x8000B16C
-bool DBLoader::fn_8000697C(unsigned int, unsigned int, unsigned int, unsigned int) {
+bool DBLoader::OnInput(FlowServer*, int, unsigned int, unsigned int, int) {
     return true;
 }
 
 // 0x8000B174
-void DBLoader::fn_80005E88(unsigned int, unsigned int, unsigned int newState, unsigned int oldState) {
+void DBLoader::OnLeave(FlowServer*, int, unsigned int newState, unsigned int oldState, int) {
     if (oldState & 1) {
         FreeCharacters();
     }
@@ -342,11 +342,11 @@ bool DBLoader::fn_8000B5C8(int id) {
 
 // (0x8000B6D4: the __sinit, checked via DBLoader_2.cpp)
 // Weak vtable inlines emitted after the __sinit (in DBLoader_3.cpp's provisional range):
-// 0x8000B710 fn_80005CFC__8DBLoaderFUiUiUiUiUi, 0x8000B714 fn_80006978__8DBLoaderFv,
+// 0x8000B710 OnUpdate__8DBLoaderFP10FlowServeriUiUiUii, 0x8000B714 OnUpdate2__8DBLoaderFP10FlowServeriUiUiUiUii,
 // 0x8000B718 GetName__8DBLoaderFv
 
 // (merged from game/DBLoader_2.cpp)
 // @rename 0x8000B6D4 __sinit_DBLoader_cpp
-// @rename 0x8000B710 fn_80005CFC__8DBLoaderFUiUiUiUiUi
-// @rename 0x8000B714 fn_80006978__8DBLoaderFv
+// @rename 0x8000B710 OnUpdate__8DBLoaderFP10FlowServeriUiUiUii
+// @rename 0x8000B714 OnUpdate2__8DBLoaderFP10FlowServeriUiUiUiUii
 // @rename 0x8000B718 GetName__8DBLoaderFv

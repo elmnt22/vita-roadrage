@@ -9,6 +9,7 @@
 // by ramming. Pickups and dropoffs are chosen so that neither player is favoured (a trailing
 // player gets a handicap).
 
+#include "game/Task.h"
 #include "game/Passenger.h"
 #include "game/CNavArrow.h"
 #include "game/EventListener.h"

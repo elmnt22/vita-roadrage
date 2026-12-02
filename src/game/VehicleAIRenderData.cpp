@@ -32,9 +32,6 @@ inline float sqrtf(float x) {
 #include "game/Vehicle.h"
 #include "game/DialogManager.h"
 #include "game/UnkCarEngine.h"
-// TireSFX.h / SkidMark.h re-declare rmt::Matrix (with Identity) behind this guard
-extern "C" void fn_801A1F58(void* matrix); // rmt::Matrix::Identity
-#define RMT_MATRIX_CTOR_TODO
 #include "game/TireSFX.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -435,17 +432,17 @@ VehicleAIRenderData::VehicleAIRenderData(Vehicle* vehicle, const char* name) {
 // NONMATCHING: frame 0x50 vs 0x40 (two more inline slots, as in the ctor) and the first loop's induction registers are initialised in a different order
 // 0x800AA968
 void VehicleAIRenderData::Reset() {
-    fn_801A1F58(&m_transform);
-    fn_801A1F58(&m_bodyTransform);
+    m_transform.Identity();
+    m_bodyTransform.Identity();
     int i;
     for (i = 0; i < 4; i++) {
-        fn_801A1F58(&m_wheelSpin[i]);
+        m_wheelSpin[i].Identity();
         m_wheelLocked[i] = false;
         m_wheelSpeed[i] = 0.0f;
         fn_800B537C(m_vehicle->m_wheels[i]);
     }
-    fn_801A1F58(&m_wheelSteerLeft);
-    fn_801A1F58(&m_wheelSteerRight);
+    m_wheelSteerLeft.Identity();
+    m_wheelSteerRight.Identity();
     m_steer = 0.0f;
     m_swayLeftFrame = 0.0f;
     m_swayRightFrame = 0.0f;
@@ -698,9 +695,9 @@ void VehicleAIRenderData::Init() {
         if (m_goodbye) {
             m_goodbye->AddRef();
         }
-        fn_801A1F58(&m_driverTransform);
-        fn_801A1F58(&m_unk334);
-        fn_801A1F58(&m_unk374);
+        m_driverTransform.Identity();
+        m_unk334.Identity();
+        m_unk374.Identity();
         m_animController->SetFrame(0.0f);
         m_animController->Advance(0.0f, true);
     }
@@ -872,7 +869,7 @@ void VehicleAIRenderData::Update(unsigned int flags, float dt) {
                 m_wheelSpeed[i] / (2.0f * (PI * m_vehicle->m_wheels[i]->m_radius));
             float angle = 2.0f * (PI * (revolutions * dt));
             rmt::Matrix rotation;
-            fn_801A1F58(&rotation);
+            rotation.Identity();
             fn_801A2014(&rotation, angle);
             rmt::Matrix result;
             fn_801A3D30(&result, &m_wheelSpin[i], &rotation);
@@ -881,10 +878,10 @@ void VehicleAIRenderData::Update(unsigned int flags, float dt) {
     }
     m_wheelTimer += dt;
     if (m_wheelTimer > 300.0f) {
-        fn_801A1F58(&m_wheelSpin[0]);
-        fn_801A1F58(&m_wheelSpin[1]);
-        fn_801A1F58(&m_wheelSpin[2]);
-        fn_801A1F58(&m_wheelSpin[3]);
+        m_wheelSpin[0].Identity();
+        m_wheelSpin[1].Identity();
+        m_wheelSpin[2].Identity();
+        m_wheelSpin[3].Identity();
         m_wheelTimer = 0.0f;
     }
     fn_801A2094(&m_wheelSteerLeft, -m_steer);
@@ -1320,3 +1317,4 @@ void DriverDialogCallback::vf10(int event) {
 // (merged from game/DriverDialogCallback_2.cpp)
 // @rename 0x800AE3B4 vf08__20DriverDialogCallbackFv
 // @rename 0x800AE3B8 Cast__35tSafeEntityCaster<14tPoseAnimation>FP7tEntity
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

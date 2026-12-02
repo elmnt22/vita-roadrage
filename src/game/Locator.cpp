@@ -35,7 +35,7 @@ inline Scrooby::Drawable*& LocatorPtrValue(std::__list_node_base* node) {
 // end TODO(header)
 
 // 0x800A4F90
-// NONMATCHING: stack slots/frame (0x38 vs 0x50) and the second null check of the inlined list destructor; the real MSL list inline layers are not modelled yet
+// NONMATCHING: frame 0x38 vs 0x50 (the target's out-of-line iterator temporaries, fn_800A51BC/fn_8003924C); code otherwise identical
 TriggerLocator::~TriggerLocator() {
     LocatorPtrIterator it;
     LocatorPtrIterator first;
@@ -57,7 +57,6 @@ void TriggerLocator::AddTriggerVolume(TriggerVolume* volume) {
 }
 
 // 0x800A50DC
-// NONMATCHING: `this` spilled at 0x10 instead of 0x14 and r30/r31 swapped
 TimedTriggerLocator::TimedTriggerLocator() {
     m_time = 0;
     m_time = (unsigned int)&m_time % 0x7FFF;
@@ -88,3 +87,8 @@ void fn_800A51C8(LocatorPtrIterator* out, const LocatorPtrIterator* x) {
 
 // (merged from game/TimedTriggerLocator.cpp)
 // @rename 0x800A5238 __dt__19TimedTriggerLocatorFv
+
+// Shared weak std::list<T*> implementation (__list_imp<const void*>, include/msl/list):
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>

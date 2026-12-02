@@ -16,17 +16,7 @@ extern "C" int fn_80100CD8(const char* a, const char* b);  // strcmp
 extern "C" void OSInit();
 
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 // TODO(header): unknown type whose constructor sets its first word to -1
@@ -254,13 +244,11 @@ UnkVirtual* lbl_802A8C98;   // "always.rcf"
 }
 
 // 0x800132D8
-// NONMATCHING: ctor: target keeps this in r31 and destroys the temp deque's __cdeque map via a null-checked call (addic./beq, r4=0); ours allocates r30/r31 differently and calls it unconditionally
 GameLoop::GameLoop()
     : m_mode(1), m_savedMode(0), m_slowFrames(0), m_maxDelta(20), m_delta(0), m_state(1),
       m_prevState(1), m_frameTime(0), m_dvd(0), m_frameCount(0), m_lastTime(0) {}
 
 // 0x80013370
-// NONMATCHING: same null-checked __cdeque member-dtor call pattern as the ctor (addic. r0,this+0x38; beq)
 GameLoop::~GameLoop() {}
 
 // 0x800133E8
@@ -566,7 +554,7 @@ void GameLoop::PushState(unsigned int state, bool commit) {
 }
 
 // 0x80014370
-// NONMATCHING: frame size 0x30 vs 0x28 and load order in the inlined deque::back()
+// NONMATCHING: inlined deque::back(): the target loads size before start and adds start + (size-1); only the r4/r5 choice differs
 void GameLoop::PopState(bool commit) {
     m_stateStack.pop();
     SetState(m_stateStack.top(), commit);

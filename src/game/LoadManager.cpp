@@ -15,17 +15,7 @@ extern "C" CGuiSystem lbl_8026A1E4;
 extern "C" int sprintf(char* s, const char* format, ...);
 
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO_DECLARED
-#define RMT_VECTOR_TODO_DECLARED
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 
 // TODO(header): pure3d (only what is used here)
 struct tColour {
@@ -367,7 +357,7 @@ void LoadManager::Init() {
 }
 
 // 0x8004FBA0
-void LoadManager::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state) {
+void LoadManager::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned int, unsigned int state, int) {
     if (state == 0x2000) {
         lbl_80269D14.ResetState(2, false);
     } else if (state == 0x800) {
@@ -376,7 +366,7 @@ void LoadManager::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs
 }
 
 // 0x8004FBEC
-void LoadManager::fn_80006978(unsigned int, unsigned int, unsigned int elapsedMs) {
+void LoadManager::OnUpdate2(FlowServer*, int, unsigned int elapsedMs, unsigned int, unsigned int, unsigned int, int) {
     switch (m_mode) {
     case 1:
         UpdateLogos(elapsedMs);
@@ -389,10 +379,10 @@ void LoadManager::fn_80006978(unsigned int, unsigned int, unsigned int elapsedMs
 }
 
 // 0x8004FC38
-void LoadManager::fn_80005E4C(unsigned int, unsigned int, unsigned int, unsigned int) {}
+void LoadManager::OnEnter(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x8004FC3C
-bool LoadManager::fn_8000697C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState) {
+bool LoadManager::OnInput(FlowServer*, int, unsigned int oldState, unsigned int newState, int) {
     if (!(oldState & 0x2000) && (newState & 0x2000)) {
         if (m_logosDone && m_guiLoaded) {
             return true;
@@ -403,7 +393,7 @@ bool LoadManager::fn_8000697C(unsigned int, unsigned int, unsigned int oldState,
 }
 
 // 0x8004FC7C
-void LoadManager::fn_80005E88(unsigned int, unsigned int, unsigned int, unsigned int) {}
+void LoadManager::OnLeave(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 struct LoadStateEventData {
     unsigned int m_newState; // 0x0
@@ -465,7 +455,7 @@ void LoadManager::fn_8004AAB0(int) {
 void LoadManager::LoadLogos() {
     IRadCementLibrary* library;
     fn_801DA9AC(&library, "loading.rcf", 0, 0, 0);
-    library->vf24();
+    library->WaitForCompletion();
     fn_80150674(GetContext()->GetInventory(), s_sectionName);
     tFileHandler* handler = fn_80152A20(GetContext()->GetLoadManager(), "png");
     int format = handler->GetFormat();
@@ -558,7 +548,7 @@ void LoadManager::DrawLogos() {
 void LoadManager::LoadLoadScreen() {
     IRadCementLibrary* library;
     fn_801DA9AC(&library, "loading.rcf", 0, 0, 0);
-    library->vf24();
+    library->WaitForCompletion();
     fn_80150674(GetContext()->GetInventory(), s_sectionName);
     {
         tFileStream* file = new tFileStream("load.p3d", true);

@@ -11,18 +11,7 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_801DA9AC(IRadCementLibrary** lib, const char* file, int, int, int);
 extern "C" HeapStats fn_800C6788();
 
-// TODO(header): Task (as in game/DBLoader.h; only GetName, slot 0x20, is used here)
-class Task {
-public:
-    virtual ~Task();
-    virtual void fn_slot1() = 0;
-    virtual void fn_slot2() = 0;
-    virtual void fn_slot3() = 0;
-    virtual void fn_slot4() = 0;
-    virtual void fn_slot5() = 0;
-    virtual const char* GetName();
-};
-// end TODO(header)
+#include "game/Task.h"
 
 // Event 3 data.
 struct TaskLoadInfo {

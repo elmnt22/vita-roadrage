@@ -123,8 +123,7 @@ inline float MsToSec(unsigned int ms) {
 }
 
 // 0x80005CFC
-void CGameControllerSystem::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int,
-                                        unsigned int state) {
+void CGameControllerSystem::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned int, unsigned int state, int) {
     bool anyInput = false;
     m_unk10 = fn_800142AC(&lbl_80269D14);
     float dt = MsToSec(elapsedMs);
@@ -151,7 +150,7 @@ void CGameControllerSystem::fn_80005CFC(unsigned int, unsigned int, unsigned int
 }
 
 // 0x80005E4C
-void CGameControllerSystem::fn_80005E4C() {}
+void CGameControllerSystem::OnEnter(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x80005E50
 void CGameControllerSystem::fn_80005E50(unsigned int index) {
@@ -162,7 +161,7 @@ void CGameControllerSystem::fn_80005E50(unsigned int index) {
 }
 
 // 0x80005E88
-void CGameControllerSystem::fn_80005E88() {}
+void CGameControllerSystem::OnLeave(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // Inline helper (one inline level; with the real 3-argument HandleEvent a local here would add
 // an 8-byte frame slot too many).
@@ -321,7 +320,7 @@ unsigned int lbl_802A8C40 = lbl_802A03C0 * lbl_802A03C4;
 // @rename 0x800068E4 __dt__4TaskFv
 // @rename 0x80006930 GetName__4TaskFv
 // @rename 0x80006938 GetController__15CUserControllerFv
-// @rename 0x80006978 fn_80006978__21CGameControllerSystemFv
-// @rename 0x8000697C fn_8000697C__21CGameControllerSystemFv
+// @rename 0x80006978 OnUpdate2__21CGameControllerSystemFP10FlowServeriUiUiUiUii
+// @rename 0x8000697C OnInput__21CGameControllerSystemFP10FlowServeriUiUii
 // @rename 0x80006984 GetName__21CGameControllerSystemFv
 // @data 0x80202FC0 __vt__38IRadControllerConnectionChangeCallback

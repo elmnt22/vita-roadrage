@@ -1,0 +1,106 @@
+#ifndef RADMATH_VECTOR_HPP
+#define RADMATH_VECTOR_HPP
+
+// radmath (Radical math library) rmt::Vector. The out-of-line code lives in the library block
+// game/pddiObject.cpp (0x801A3830-0x801A3F00); names are from behaviour.
+// Evidence for the inline members: weak out-of-line copies of Vector() (0x800579A8, cGridLoader)
+// and Vector(const Vector&) (0x800BF484, CameraChain) are emitted by game TUs, so both are
+// user-declared inlines; CameraChain's operator+= takes its argument by value.
+
+extern "C" float sqrtf(float x);
+
+namespace rmt {
+
+class Matrix;
+
+inline float Sqrt(float x) { return sqrtf(x); }
+inline float Abs(float x) {
+    int i = *(int*)&x & 0x7FFFFFFF;
+    return *(float*)&i;
+}
+inline bool Epsilon(float x, float eps) {
+    bool result = false;
+    if (x >= -eps && x <= eps) {
+        result = true;
+    }
+    return result;
+}
+
+// 0x801A3830: r = |(x, y)|, theta = atan2 (fn_801A3770)
+void CartesianToPolar(float x, float y, float* r, float* theta);
+// 0x801A38D4
+void CartesianToSpherical(float x, float y, float z, float* r, float* theta, float* phi);
+
+class Vector {
+public:
+    Vector() {}
+    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+#ifdef RMT_VECTOR_COPY_CTOR
+    // The real Vector has this inline copy ctor (CameraChain's TU emits a weak copy, 0x800BF484),
+    // but enabling it for every TU regresses ~15 units whose by-value Vector stand-ins (e.g. the
+    // cGridManager::Move inlines) were tuned without it. Opt-in until those are re-tuned.
+    Vector(const Vector& v) : x(v.x), y(v.y), z(v.z) {}
+#endif
+#ifdef RMT_VECTOR_ASSIGN
+    // Float-wise assignment. With it every Vector copy in a TU becomes lfs/stfs (CW then also
+    // copies float-wise in the implicit copy ctor); without it copies are lwz/stw. Most TUs match
+    // only without it (TripManager, CNavManager, Passenger_2, SkidMark copy with lwz/stw), but
+    // TriggerVolume, TriggerVolumeTracker and CameraChain copy float-wise. Opt-in until the
+    // real declaration is settled.
+    Vector& operator=(const Vector& v) {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+        return *this;
+    }
+#endif
+
+    void Set(float x_, float y_, float z_) {
+        x = x_;
+        y = y_;
+        z = z_;
+    }
+
+    Vector operator-(const Vector& v) const { return Vector(x - v.x, y - v.y, z - v.z); }
+    Vector operator+(const Vector& v) const { return Vector(x + v.x, y + v.y, z + v.z); }
+    Vector operator*(float s) const { return Vector(x * s, y * s, z * s); }
+    Vector& operator+=(Vector v) {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+        return *this;
+    }
+
+    void Sub(const Vector& v) {
+        x -= v.x;
+        y -= v.y;
+        z -= v.z;
+    }
+    void Sub(const Vector& a, const Vector& b) {
+        x = a.x - b.x;
+        y = a.y - b.y;
+        z = a.z - b.z;
+    }
+    void Scale(float s) {
+        x *= s;
+        y *= s;
+        z *= s;
+    }
+    float DotProduct(const Vector& v) const { return x * v.x + y * v.y + z * v.z; }
+    float MagnitudeSqr() const { return x * x + y * y + z * z; }
+    float Magnitude() const { return Sqrt(MagnitudeSqr()); }
+
+    bool Equals(const Vector& v, float epsilon) const;           // 0x801A3AF8
+    void Transform(const Matrix& m);                             // 0x801A3BC4 (m.Transform(*this))
+    void Rotate(const Matrix& m);                                // 0x801A3C18 (m.Rotate(*this))
+    void CrossProduct(const Vector& v);                          // 0x801A3E28 (*this = *this x v)
+    void CrossProduct(const Vector& a, const Vector& b);         // 0x801A3E64 (*this = a x b)
+    void Normalize();                                            // 0x801A3EA0
+    void Normalize(const Vector& v);                             // 0x801A3ED0
+
+    float x, y, z;
+};
+
+} // namespace rmt
+
+#endif

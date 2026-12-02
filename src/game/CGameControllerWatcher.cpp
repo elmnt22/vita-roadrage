@@ -8,13 +8,7 @@
 #include "game/CGameControllerWatcher.h"
 
 // TODO(header): rmt::Vector (radmath)
-namespace rmt {
-class Vector {
-public:
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 // Header-level static seen in many game TUs (same 4.3/1.4/-9.08 initializer everywhere).

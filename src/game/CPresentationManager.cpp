@@ -74,7 +74,7 @@ void CPresentationManager::Init() {
 }
 
 // 0x8004F22C
-void CPresentationManager::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state) {
+void CPresentationManager::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned int, unsigned int state, int) {
     if (state != 0x10) {
         return;
     }
@@ -136,18 +136,18 @@ void CPresentationManager::fn_80005CFC(unsigned int, unsigned int, unsigned int 
 }
 
 // 0x8004F4C8
-void CPresentationManager::fn_80006978() {}
+void CPresentationManager::OnUpdate2(FlowServer*, int, unsigned int, unsigned int, unsigned int, unsigned int, int) {}
 
 // 0x8004F4CC
-void CPresentationManager::fn_80005E4C(unsigned int, unsigned int, unsigned int, unsigned int) {}
+void CPresentationManager::OnEnter(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x8004F4D0
-bool CPresentationManager::fn_8000697C(unsigned int, unsigned int, unsigned int, unsigned int) {
+bool CPresentationManager::OnInput(FlowServer*, int, unsigned int, unsigned int, int) {
     return true;
 }
 
 // 0x8004F4D8
-void CPresentationManager::fn_80005E88(unsigned int, unsigned int, unsigned int, unsigned int) {}
+void CPresentationManager::OnLeave(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x8004F4DC
 void CPresentationManager::HandleEvent(int id, void* data, unsigned int) {

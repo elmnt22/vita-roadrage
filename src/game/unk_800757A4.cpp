@@ -5,17 +5,7 @@
 #include "game/UnkFlags.h"
 
 // TODO(header): rmt::Vector (radmath); same block as game/VehicleDB.h
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).

@@ -1,6 +1,7 @@
 #ifndef GAME_LOADMANAGER_H
 #define GAME_LOADMANAGER_H
 
+#include "game/Task.h"
 #include "game/CGuiSystem.h"
 
 class tView;
@@ -17,11 +18,11 @@ public:
     LoadManager();
     virtual ~LoadManager();
     void Init();
-    virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state);
-    virtual void fn_80006978(unsigned int, unsigned int, unsigned int elapsedMs);
-    virtual void fn_80005E4C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState);
-    virtual bool fn_8000697C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState);
-    virtual void fn_80005E88(unsigned int, unsigned int, unsigned int oldState, unsigned int newState);
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsedMs, unsigned int y, unsigned int state, int userData);
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int elapsedMs, unsigned int y, unsigned int a, unsigned int b, int userData);
+    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual void HandleEvent(int id, void* data, unsigned int userData);
     virtual void fn_8004AAB0(int state);
     virtual const char* GetName() { return "LoadManager"; }

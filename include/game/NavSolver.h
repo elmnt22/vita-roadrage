@@ -7,24 +7,7 @@
 // "Solve Time" message it prints. It is embedded in CNavManager at +0xC.
 
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    Vector(const Vector& v) : x(v.x), y(v.y), z(v.z) {}
-    void Sub(const Vector& v) {
-        x -= v.x;
-        y -= v.y;
-        z -= v.z;
-    }
-    float MagnitudeSqr() const { return x * x + y * y + z * z; }
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 namespace Scrooby {

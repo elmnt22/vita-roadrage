@@ -14,26 +14,12 @@ extern "C" int strcmp(const char* a, const char* b);
 // end TODO(header)
 
 // TODO(header): rmt::Vector / rmt::Matrix (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 namespace rmt {
 struct Vector4 {
     float x, y, z, w;
 };
-struct Matrix {
-    float m[4][4];
-};
 }
-extern "C" void fn_801A1F58(rmt::Matrix* matrix); // rmt::Matrix::Identity
 // end TODO(header)
 
 // TODO(header): pure3d context / pddi (only the slots used here)
@@ -252,7 +238,7 @@ void SimpsonGeometry::Display() {
 // f2/f3 swapped for the first dot-product operands; all arithmetic and stores otherwise match
 extern "C" rmt::Matrix fn_8005BC60(const rmt::Vector& light, const rmt::Vector4& plane) {
     rmt::Matrix m;
-    fn_801A1F58(&m);
+    m.Identity();
     float dot = light.x * plane.x + light.y * plane.y + light.z * plane.z;
     m.m[0][0] = dot - light.x * plane.x;
     m.m[1][0] = -(plane.x * light.y);
@@ -392,3 +378,4 @@ SimpsonGeometryLoader::~SimpsonGeometryLoader() {
 // @rename 0x8005C648 GetUnk38__9tGeometryFv
 // @rename 0x8005C650 GetUnk3C__9tGeometryFv
 // @rename 0x8005C658 Cast__36tSafeEntityCaster<15SimpsonGeometry>FP7tEntity
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

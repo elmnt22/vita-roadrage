@@ -90,17 +90,7 @@ static tColour s_titleColour(0xFFFFFFFF);
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector, unknown 8-byte handle
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}
     int m_id;   // 0x0
@@ -117,8 +107,7 @@ static const char s_scriptName[] = "credits.txt";
 static const int kCreditsId = 0x12;
 
 // 0x80037B38
-// NONMATCHING: target frame is 8 bytes larger (the list allocator temporary and the name buffer
-// sit 8 bytes apart) and the loop counters get other registers.
+// NONMATCHING: the loop counters get other registers (r27/r29/r28 order); frame now matches.
 CGuiScreenCredits::CGuiScreenCredits(Scrooby::Screen* screen, CGuiEntity* parent)
     : CGuiScreen(screen, parent, kCreditsId) {
     char buf[256];
@@ -167,8 +156,6 @@ CGuiScreenCredits::CGuiScreenCredits(Scrooby::Screen* screen, CGuiEntity* parent
 }
 
 // 0x80037F1C
-// NONMATCHING: the target tests the list member's address twice before calling clear(); the
-// msl/list destructor (shared header) produces one test.
 CGuiScreenCredits::~CGuiScreenCredits() {
 }
 
@@ -516,7 +503,7 @@ void CGuiScreenCredits::ShowBlank() {
 // msl/list does not have yet).
 void CGuiScreenCredits::FadeIn() {
     m_creditsState = 1;
-    for (std::list<Scrooby::Drawable*>::iterator it = m_shown.begin(); it != m_shown.end(); ++it) {
+    for (std::list<Scrooby::Drawable*>::const_iterator it = m_shown.begin(); it != m_shown.end(); ++it) {
         Scrooby::Drawable* drawable = *it;
         if (drawable != 0) {
             CGuiSequencer* sequencer = new CGuiSequencer(this);
@@ -532,7 +519,7 @@ void CGuiScreenCredits::FadeIn() {
 // NONMATCHING: as FadeIn.
 void CGuiScreenCredits::FadeOut() {
     m_creditsState = 0;
-    for (std::list<Scrooby::Drawable*>::iterator it = m_shown.begin(); it != m_shown.end(); ++it) {
+    for (std::list<Scrooby::Drawable*>::const_iterator it = m_shown.begin(); it != m_shown.end(); ++it) {
         Scrooby::Drawable* drawable = *it;
         if (drawable != 0) {
             CGuiSequencer* sequencer = new CGuiSequencer(this);
@@ -619,6 +606,7 @@ bool CGuiScreenCredits::ReadLine(char* buf, int size) {
 // @rename 0x80048930 fn_80048930
 // @rename 0x80039698 __sinit_CGuiScreenCredits_cpp
 // weak std::list<Scrooby::Drawable*> members emitted at the end of this TU
-// @rename 0x800396F4 clear__Q23std66list<PQ27Scrooby8Drawable,Q23std31allocator<PQ27Scrooby8Drawable>>Fv
-// @rename 0x8003976C insert__Q23std66list<PQ27Scrooby8Drawable,Q23std31allocator<PQ27Scrooby8Drawable>>FQ33std66list<PQ27Scrooby8Drawable,Q23std31allocator<PQ27Scrooby8Drawable>>8iteratorRCPQ27Scrooby8Drawable
-// @rename 0x80039838 __ct__Q23std66list<PQ27Scrooby8Drawable,Q23std31allocator<PQ27Scrooby8Drawable>>FRCQ23std31allocator<PQ27Scrooby8Drawable>
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

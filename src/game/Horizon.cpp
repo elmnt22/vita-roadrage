@@ -16,6 +16,8 @@ public:
 };
 }
 #endif
+// Kept as a stand-in (not radmath/radmath.hpp): Horizon::Display's copied matrix lands 4 bytes
+// higher in the frame with the real rmt::Matrix (user-declared Matrix()) than in the original.
 namespace rmt {
 class Matrix {
 public:

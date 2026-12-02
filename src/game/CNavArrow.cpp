@@ -189,7 +189,6 @@ inline tMatrixStack* p3dStack() {
 }
 
 // radmath helpers
-extern "C" void fn_801A1F58(rmt::Matrix* m);                                    // Identity
 extern "C" void fn_801A2664(rmt::Matrix* m, const rmt::Vector* heading,
                             const rmt::Vector* up);                             // FillHeading
 extern "C" void fn_801A24CC(rmt::Matrix* m, const rmt::Vector* pos);            // FillTranslate
@@ -257,7 +256,7 @@ void CNavArrow::Update() {
     NavCamera* camera = m_player->GetCamera();
     rmt::Vector up;
     fn_801558E8(camera, &up);
-    fn_801A1F58(&m_transform);
+    m_transform.Identity();
     fn_801A2664(&m_transform, &heading, &up);
     rmt::Matrix* cameraToWorld = camera->GetCameraToWorld();
     rmt::Vector offset(lbl_802A9098, lbl_802A909C, lbl_802A90A0);
@@ -299,3 +298,4 @@ void CNavArrow::GetDirection(rmt::Vector* out) {
 
 // (merged from game/unk_8007BBB4.cpp)
 // @rename 0x8007BBB4 __sinit_CNavArrow_cpp
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

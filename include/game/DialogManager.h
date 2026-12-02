@@ -11,29 +11,7 @@
 
 class FlowServer;
 
-// TODO(header): Task (game task base, vtable 0x80202FCC). Same block as in game/cRenderEngine.h;
-// it also stands in for the copy in game/DBLoader.h (other slot names, same layout).
-#if !defined(GAME_TASK_RENDERENGINE_TODO) && !defined(GAME_TASK_TODO_DECLARED)
-#define GAME_TASK_RENDERENGINE_TODO
-#define GAME_TASK_TODO_DECLARED
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void OnUpdate(FlowServer* server, int id, unsigned int x, unsigned int y,
-                          unsigned int mask, int userData) = 0;
-    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y,
-                           unsigned int a, unsigned int b, int userData) = 0;
-    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual const char* GetName();
-};
-#endif
-// end TODO(header)
+#include "game/Task.h"
 
 class IVoiceDialog;
 class IVoiceDialogManager;

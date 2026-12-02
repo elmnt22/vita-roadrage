@@ -32,17 +32,7 @@ struct tColour {
 // end TODO(header)
 
 // TODO(header): rmt::Matrix (radmath); Identity() is 0x801A1F58
-#ifndef RMT_MATRIX_TODO
-#define RMT_MATRIX_TODO
-extern "C" void fn_801A1F58(void* matrix);
-namespace rmt {
-class Matrix {
-public:
-    void Identity() { fn_801A1F58(this); }
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 // TODO(header): Scrooby (front-end library) stand-ins. Page elements use virtual inheritance:

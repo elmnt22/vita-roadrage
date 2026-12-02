@@ -6,6 +6,7 @@
 // .data 0x80214978-0x80214C98. Loads "missionN" from missions.seq when the game enters mission
 // mode, runs it, and forwards game events to it. The global instance is lbl_8026A538.
 
+#include "game/Task.h"
 #include "game/EventListener.h"
 #include "game/cRenderEngine.h"
 #include "game/DestructiveTripMission.h"

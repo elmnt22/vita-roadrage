@@ -2,6 +2,7 @@
 #define GAME_CCARENGINESOUNDRENDER_H
 
 // The CCarEngineSoundRender TU: .text 0x8007760C-0x800786F0, .data 0x80210240-0x80210450.
+#include "game/Task.h"
 #include "game/CSoundWrapper.h" // Task, EventListener, GlobalSound, rmt::Vector
 #include "game/CarSound.h"      // CarSound, CarSoundCallback
 

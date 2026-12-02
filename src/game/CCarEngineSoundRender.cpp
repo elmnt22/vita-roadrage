@@ -106,14 +106,7 @@ extern "C" SoundAIPlayer lbl_8026AE20[2];
 inline SoundAIPlayer* GetAIPlayer(int index) { return &lbl_8026AE20[index]; }
 // end TODO(header)
 
-// TODO(header): rmt::Matrix (radmath; 4x4, row-major)
-namespace rmt {
-struct Matrix {
-    const Vector& Row(int i) const { return *(const Vector*)m[i]; }
-    float m[4][4];
-};
-}
-// end TODO(header)
+#include "radmath/radmath.hpp"
 
 // TODO(header): physics object (PhObj family) and the car / player objects
 class PhObj {

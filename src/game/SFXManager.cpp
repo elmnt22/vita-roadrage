@@ -134,10 +134,10 @@ void SFXManager::HandleEvent(int id, void* data, unsigned int userData) {
 static void UpdateShadow(unsigned int elapsed, CellObject* object);
 
 // 0x80062E8C
-void SFXManager::OnUpdate(FlowServer* server, int id, unsigned int elapsed, bool frame,
+void SFXManager::OnUpdate(FlowServer* server, int id, unsigned int elapsed, unsigned int frame,
                           unsigned int mask, int userData) {
     m_elapsed += elapsed;
-    if (frame) {
+    if ((unsigned char)frame) {
         m_skidMarks->Update(m_elapsed);
         m_horizon->Update(m_elapsed);
         m_particles->Update(m_elapsed);

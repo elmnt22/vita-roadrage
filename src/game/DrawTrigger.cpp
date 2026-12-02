@@ -7,40 +7,9 @@
 #include "game/GameLoopInfo.h"
 
 // TODO(header): rmt::Vector / rmt::Matrix / rmt::Sphere (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
-namespace rmt {
-class Matrix;
-}
-extern "C" void fn_801A1F58(rmt::Matrix* m);                                       // Identity
+#include "radmath/radmath.hpp"
 extern "C" void fn_801A1FE4(rmt::Matrix* m);
-extern "C" void fn_801A24CC(rmt::Matrix* m, const rmt::Vector* v);                 // FillTranslate
-extern "C" void fn_801A24E8(rmt::Matrix* m, float x, float y, float z);           // FillScale
-extern "C" void fn_801A3D30(rmt::Matrix* out, const rmt::Matrix* a, const rmt::Matrix* b); // Mult
 namespace rmt {
-class Matrix {
-public:
-    Matrix() {}
-    void Identity() { fn_801A1F58(this); }
-    void FillScale(float x, float y, float z) { fn_801A24E8(this, x, y, z); }
-    void FillTranslate(const Vector& v) { fn_801A24CC(this, &v); }
-    void Mult(const Matrix& b) {
-        Matrix t;
-        fn_801A3D30(&t, this, &b);
-        *this = t;
-    }
-    Vector& Row(int i) { return *(Vector*)m[i]; }
-    float m[4][4];
-};
 class Sphere {
 public:
     Sphere(const Vector& c, float r) : centre(c), radius(r) {}
@@ -419,3 +388,4 @@ void DrawTrigger::Display() {
 }
 
 // @rename 0x800545BC __sinit_DrawTrigger_cpp
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

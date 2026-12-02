@@ -113,7 +113,6 @@ extern "C" tPlayerInfo lbl_8026AA48[];
 extern "C" float fn_80081488(tAIMoveableObject* object, tPlayerCar* car); // distance
 extern "C" rmt::Matrix* fn_8008B434(tWorldObject* object);              // GetTransform
 extern "C" bool fn_8009FB68(tPlayerInfo* players, rmt::Vector* pos);     // is inside a car
-extern "C" void fn_801A1F58(rmt::Matrix* m);                             // Identity
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                             // clear the translation
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);                // FillRotateY
 extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);             // Transform
@@ -295,7 +294,7 @@ bool Pedestrian::HandleMessage(unsigned int state, AIMessage* message, int unk) 
             }
             if (m_physics->GetType() == 2) {
                 rmt::Matrix identity;
-                fn_801A1F58(&identity);
+                identity.Identity();
                 rmt::Vector* p = GetPosition();
                 rmt::Vector pos;
                 pos.x = p->x;
@@ -565,3 +564,4 @@ PedestrianEventRecipient::~PedestrianEventRecipient() {}
 // @rename 0x800879EC __sinit_Pedestrian_cpp
 // @rename 0x80087A28 vf6C__10PedestrianFUi
 // @rename 0x80087A2C vf84__10PedestrianFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

@@ -13,16 +13,7 @@
 extern "C" unsigned int strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
 
-// TODO(header): rmt::Matrix (radmath); Identity() is 0x801A1F58
-extern "C" void fn_801A1F58(void* matrix);
-namespace rmt {
-class Matrix {
-public:
-    void Identity() { fn_801A1F58(this); }
-    float m[4][4];
-};
-}
-// end TODO(header)
+#include "radmath/radmath.hpp"
 
 // TODO(header): MSL sinf? (0x801034A4)
 extern "C" float fn_801034A4(float x);
@@ -87,14 +78,7 @@ public:
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
-// TODO(header): rmt::Vector (radmath); unknown 8-byte type whose ctor sets its first word to -1
-namespace rmt {
-class Vector {
-public:
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
+// TODO(header): unknown 8-byte type whose ctor sets its first word to -1
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}
     int m_id;   // 0x0
@@ -509,3 +493,4 @@ void CGuiMenuScroll::Refresh() {
 // @rename 0x80022CB8 IsEnabled__14CGuiMenuScrollFi
 // (merged from game/CGuiMenuStatic.cpp)
 // @rename 0x80022CC4 GetCount__14CGuiMenuStaticFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

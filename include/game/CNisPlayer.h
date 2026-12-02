@@ -7,6 +7,7 @@
 // NIS file, starts the dialogue stream, then plays the NIS; fires event 0x3F when it starts and
 // 0x40 once both the NIS and the stream have finished.
 
+#include "game/Task.h"
 #include "game/CNisManager.h"
 
 // TODO(header): IRadCementLibrary (radcore; same block as in game/GameStateWatcher.h)
@@ -103,11 +104,11 @@ public:
     virtual void OnStreamQueued(bool failed);           // 0x8004D224
     virtual void OnStreamPlaying();                     // 0x8004D354
     virtual void OnStreamDone();                        // 0x8004D358
-    virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int); // 0x8004D39C
-    virtual void fn_80006978();                         // 0x8004D44C
-    virtual void fn_80005E4C();                         // 0x8004D450
-    virtual bool fn_8000697C(unsigned int, unsigned int, unsigned int newState, unsigned int oldState); // 0x8004D454
-    virtual void fn_80005E88(unsigned int, unsigned int, unsigned int newState, unsigned int oldState); // 0x8004D4C8
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsedMs, unsigned int y, unsigned int mask, int userData); // 0x8004D39C
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int a, unsigned int b, int userData);                         // 0x8004D44C
+    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);                         // 0x8004D450
+    virtual bool OnInput(FlowServer* server, int id, unsigned int newState, unsigned int oldState, int userData); // 0x8004D454
+    virtual void OnLeave(FlowServer* server, int id, unsigned int newState, unsigned int oldState, int userData); // 0x8004D4C8
     void GetFileName(char* out);                        // 0x8004D524
     void GetStreamName(char* out);                      // 0x8004D6C4
 

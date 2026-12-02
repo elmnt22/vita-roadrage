@@ -14,7 +14,6 @@ extern "C" void fn_80075830(char* str);        // delete[]s it
 // end TODO(header)
 
 // TODO(header): radmath
-extern "C" void fn_801A1F58(rmt::Matrix* m);                                            // Identity
 extern "C" void fn_801A2CC0(rmt::Matrix* m, const rmt::Vector* in, rmt::Vector* out);  // Transform
 extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);                            // Transform
 extern "C" void fn_801A3EA0(rmt::Vector* v);                                            // Normalize
@@ -305,7 +304,7 @@ Wheel::Wheel(Vehicle* vehicle, int index, const char* name, const rmt::Vector* o
     m_localPosition.x = m_offset.x;
     m_localPosition.y = m_offset.y;
     m_localPosition.z = m_offset.z;
-    fn_801A1F58(&m_transform);
+    m_transform.Identity();
 
     m_dynParam = new PhDynObjParam(1.0f);
     m_dynParam->SetUnk(1.0f);
@@ -595,3 +594,4 @@ bool Wheel::GetForce(rmt::Vector* force) {
 // (__sinit_VehicleWheel_cpp: the header statics)
 
 // @rename 0x800B5174 __ct__12WheelContactFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

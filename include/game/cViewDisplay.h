@@ -1,6 +1,7 @@
 #ifndef GAME_CVIEWDISPLAY_H
 #define GAME_CVIEWDISPLAY_H
 
+#include "game/Task.h"
 #include "game/cRenderEngine.h"
 
 class IRenderable;

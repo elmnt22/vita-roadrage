@@ -6,6 +6,7 @@
 // the provisional units game/Vehicle.cpp and game/TriggerVolumeTracker_2.cpp, which #include
 // the source file. .data 0x80215D00-0x80215D64 (RTTI name, base list, vtable, task name).
 
+#include "game/Task.h"
 #include "game/TriggerVolume.h"
 #include "game/cRenderEngine.h"
 

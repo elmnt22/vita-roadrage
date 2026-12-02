@@ -10,41 +10,10 @@
 
 class FlowServer;
 
-// TODO(header): Task (game task base; FlowClient slot layout, see game/FlowServer.h). Slot 1 takes
-// six arguments and slot 2 seven: CSoundWrapper::OnUpdate2 forwards its arguments to OnUpdate.
-#ifndef GAME_TASK_SOUNDWRAPPER_TODO
-#define GAME_TASK_SOUNDWRAPPER_TODO
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsed, unsigned int frame,
-                          unsigned int mask, int userData) = 0;
-    virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y,
-                           unsigned int a, unsigned int b, int userData) = 0;
-    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
-                         int userData) = 0;
-    virtual const char* GetName();
-};
-#endif
-// end TODO(header)
+#include "game/Task.h"
 
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 #include "game/PlayList.h" // PlayList, PlayListFadeCallback, SoundClassCallback

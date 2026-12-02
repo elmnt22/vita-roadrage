@@ -79,7 +79,7 @@ static rmt::Vector s_unkVector3(4.3f, 1.4f, -9.08f);
 cGridManager::cGridManager() : m_cache(500) {}
 
 // 0x8005C73C
-// NONMATCHING: the target double-checks each list (addic. r0,r30,0x48; beq) twice before clear; mine single-checks the 0x48 list
+// NONMATCHING: code identical; only a relocation label name differs
 cGridManager::~cGridManager() {}
 
 // 0x8005C7FC
@@ -355,3 +355,8 @@ int cGridManager::GetWorld(float x, float z) {
 // @rename 0x8005D6C8 insert__Q23std28list<i,Q23std12allocator<i>>FQ33std28list<i,Q23std12allocator<i>>8iteratorRCi
 // @rename 0x8005D7A0 __ct__Q23std28list<i,Q23std12allocator<i>>FRCQ23std12allocator<i>
 // @rename 0x8005D7D0 OnUpdate2__12cGridManagerFP10FlowServeriUiUiUiUii
+
+// Shared weak std::list<T*> implementation (__list_imp<const void*>, include/msl/list):
+// @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
+// @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
+// @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>

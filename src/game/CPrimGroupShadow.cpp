@@ -458,7 +458,6 @@ struct Vector4 {
     float x, y, z, w;
 };
 }
-extern "C" void fn_801A1F58(rmt::Matrix* m); // rmt::Matrix::Identity
 // end TODO(header)
 
 class tMatrixStack {
@@ -816,7 +815,7 @@ void CPrimGroupShadow::FindSilhouette() {
     rmt::Vector toLight = light * -1.0f;
     unsigned short i;
     for (i = 0; i < m_numTriangles; i++) {
-        m_facing[i] = m_normals[i].Dot(toLight) > 0.0f;
+        m_facing[i] = m_normals[i].DotProduct(toLight) > 0.0f;
     }
     m_numEdges = 0;
     for (i = 0; i < m_numTriangles; i++) {
@@ -1045,7 +1044,7 @@ extern "C" void fn_800BE434(rmt::Matrix m, tDrawable* shadow, rmt::Vector normal
     rmt::Vector4 plane;
     float x = m.m[3][0];
     float z = m.m[3][2];
-    fn_801A1F58(&translate);
+    translate.Identity();
     translate.m[3][0] = m.m[3][0];
     translate.m[3][1] = height + 0.25f;
     translate.m[3][2] = m.m[3][2];
@@ -1057,7 +1056,7 @@ extern "C" void fn_800BE434(rmt::Matrix m, tDrawable* shadow, rmt::Vector normal
     plane.y = normal.y;
     plane.z = normal.z;
     plane.w = -1.0f * (x * normal.x + height * normal.y + z * normal.z);
-    fn_801A1F58(&projection);
+    projection.Identity();
     fn_8005BC60(&projection, &plane, &light);
     int compare;
     if (zCompare) {
@@ -1355,3 +1354,4 @@ void AnimatingObject::Update(int elapsed) {
         GridMove(&lbl_8026A92C, m_bindings[i].m_object->m_cellObject, pos);
     }
 }
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

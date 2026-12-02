@@ -30,8 +30,10 @@ Files
               push_back 0x800065C4 / reserve 0x80006778.
   cdeque      __cdeque<T,A> circular buffer { cap 0x0, size 0x4, start 0x8, data 0xc } with
               12-byte iterators { cont, idx, ptr }. Pointer users share __cdeque<const void*>.
-  deque       deque<T,A> : __deque_buf_size (block size, 0x0), __cdeque<const void*> (block map,
+  deque       deque<T,A> : __deque_buf_size (block size, 0x0), member __deque_map<const void*> (block map,
               0x4) { start 0x14, size 0x18 }; 24-byte iterators. Default block size 128.
+              deque<T*> wraps __deque_imp<const void*> (no element destruction), so pointer
+              deques share its ctor/tear_down/grow_buf_back; the map dtor is 0x8006D104.
   stack       stack<T, Container = deque<T> > { Container c; }.
   tree        __tree_node_base { left, right, parent|colour }, __tree_algo<int> (balance/rotate),
               __tree<T,Compare> { size 0x0, header (root) 0x4, pair<Compare, leftmost> 0x8 }.

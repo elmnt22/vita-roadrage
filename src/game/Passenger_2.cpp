@@ -177,7 +177,6 @@ public:
     unsigned char m_pad4[0xAC];
     rmt::Vector m_velocity; // 0xB0
 };
-extern "C" void fn_801A1F58(rmt::Matrix* m);                                  // Identity
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);                     // FillRotateY
 extern "C" void fn_801A3D30(rmt::Matrix* out, rmt::Matrix* a, rmt::Matrix* b); // Mult
 extern "C" void fn_801A3830(float* r, float* theta, float x, float y);        // CartesianToPolar
@@ -818,7 +817,7 @@ bool Passenger::HandleMessage(unsigned int state, AIMessage* message, int unk) {
             }
             if (m_physics->GetType() == 2) {
                 rmt::Matrix identity;
-                fn_801A1F58(&identity);
+                identity.Identity();
                 PlaceOnGround(*GetPosition());
                 SetTransform(&identity);
                 vf74("idle");
@@ -1138,7 +1137,7 @@ bool Passenger::HandleMessage(unsigned int state, AIMessage* message, int unk) {
             d.Sub(d, m_unk124);
             s_91A0 = -d.y - 0.274f;
             rmt::Matrix transform;
-            fn_801A1F58(&transform);
+            transform.Identity();
             fn_801A2514(&transform, &d);
             m_unkEC = 0.0f;
             SetTransform(&transform);
@@ -1407,7 +1406,7 @@ void Passenger::vf6C(unsigned int state) {
 void Passenger::fn_800857B0() {
     rmt::Matrix carTransform = *s_car->m_drawable->GetTransform();
     rmt::Matrix transform;
-    fn_801A1F58(&transform);
+    transform.Identity();
     fn_801A2094(&transform, 3.1415927f);
     rmt::Matrix result;
     fn_801A3D30(&result, &transform, &carTransform);
@@ -1705,3 +1704,4 @@ PassengerEventRecipient::~PassengerEventRecipient() {}
 // @rename 0x8008692C vf08__23PassengerDialogCallbackFv
 // @rename 0x80086930 GetCharacter__9PassengerFv
 // @rename 0x80086938 Cast__59tSafeEntityCaster<38tCompDrawVisibilityAnimationController>FP7tEntity
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

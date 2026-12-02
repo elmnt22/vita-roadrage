@@ -1,6 +1,7 @@
 #ifndef GAME_CNAVMANAGER_H
 #define GAME_CNAVMANAGER_H
 
+#include "game/Task.h"
 #include "game/NavSolver.h"
 #include "game/CNavArrow.h"
 #include "game/EventListener.h"

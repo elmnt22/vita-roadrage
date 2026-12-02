@@ -29,42 +29,7 @@ public:
 // end TODO(header)
 
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    Vector operator-(const Vector& v) const { return Vector(x - v.x, y - v.y, z - v.z); }
-    Vector operator+(const Vector& v) const { return Vector(x + v.x, y + v.y, z + v.z); }
-    Vector operator*(float s) const { return Vector(x * s, y * s, z * s); }
-    void Scale(float s) {
-        x *= s;
-        y *= s;
-        z *= s;
-    }
-    float Dot(const Vector& v) const { return x * v.x + y * v.y + z * v.z; }
-    void Sub(const Vector& a, const Vector& b) {
-        x = a.x - b.x;
-        y = a.y - b.y;
-        z = a.z - b.z;
-    }
-    float x, y, z;
-};
-}
-#endif
-#ifndef RMT_MATRIX_TODO
-#define RMT_MATRIX_TODO
-namespace rmt {
-class Matrix {
-public:
-    Matrix() {}
-    rmt::Vector& Row(int i) { return *(rmt::Vector*)m[i]; }
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 // TODO(header): pure3d animation / drawables

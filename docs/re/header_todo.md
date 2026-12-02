@@ -181,3 +181,24 @@ cleanup pass, re-running match.py on every unit that includes the header.
 - Vehicle.h's Matrix guard checks RMT_MATRIX_TODO and RMT_MATRIX_CTOR_TODO (TireSFX.h); fn_801A1F58 (Matrix::Identity) is declared in TireSFX.h with void*. A shared radmath header for Matrix would remove these.
 - Codegen: inline accessors that return by value or have a named local add one 8-byte frame slot per call; most remaining NONMATCHINGs this round are frame-size only. CW's inline depth limit is 3-4 levels. CW evaluates the right operand of `!=` first.
 - Tooling: a variant-trial script (swap source variants, rerun match.py) would help workers; `match.py -v` with no symbol should print all diffs; match.py counts `// 0xADDR` inside comment prose as annotations.
+
+## Round 7 (header-fix round) results and follow-ups
+Done: include/game/Task.h (only Task; slots OnUpdate/OnUpdate2/OnEnter/OnInput/OnLeave),
+include/radmath/{vector,matrix,radmath}.hpp, msl/list `__list_imp` + `list<T*>` specialisation,
+msl/deque `__deque_map` member + `deque<T*>` over `__deque_imp<const void*>`.
+- radmath: `Vector(const Vector&)` (RMT_VECTOR_COPY_CTOR) and `operator=` (RMT_VECTOR_ASSIGN) are opt-in
+  macros; the real class has the copy ctor (weak copy 0x800BF484). Enabling it everywhere needs the
+  by-value Vector stand-ins (cGridManager::Move/Add, tMoveableObject::Update ...) re-tuned. DebugInfo.h
+  and Horizon.cpp keep stand-ins. Unnamed: 0x801A3C6C (euler from matrix), 0x801A2E08 (quat identity),
+  0x801A3F00 (isqrt), 0x801A3618/0x801A3688 (random); fn_801A1FE4/fn_801A3BC4 callers not converted.
+- msl/deque: deque members call the __cdeque iterator ctor/copy/-- out of line (0x80014F34,
+  0x80014DE4/0x80014E00, 0x80014EF4) while __cdeque members inline them (tear_down, destroy,
+  grow_buf_back, copy ctor, make_iterator). ptr grow_buf_back calls an assign helper 0x8006E76C not
+  yet reconstructed. deque<Ui> push_back/pop_back/max_size, __cdeque resize/insert/do_assign <100%.
+- msl/list: end() temporaries in stack slots (Credits Clear/FadeIn/FadeOut, ~TriggerLocator,
+  ~TimedTriggerLocator fn_800A51C8, DriverScript dtor, NavSolver Build/Clear, cGridLoader LoadObject).
+  Stand-in iterators remain: cGridPtrIterator, AiPtrIterator (DriverAi.h), NavPtrIterator (NavSolver.h),
+  LocatorPtrIterator, DriverListIterator. CGuiScreenLoad/Save untouched. list<int> ctor 0x8005C718.
+- Task: OnUpdate's 4th arg may be bool. FMVPlayer OnEnter/OnInput one stack slot short.
+- Other clashes: IRefCount (CGameControllerSystem.h vs CSoundWrapper.h chain), tRefCounted
+  (tMoveableObject.h vs CNisManager.h chain).

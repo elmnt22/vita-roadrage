@@ -44,7 +44,7 @@ void CNisManager::Init() {
 // @rename 0x8004DAC8 __dt__Q222tFrameControllerLoader7HandlerFv
 
 // 0x8004DB2C
-void CNisManager::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int update, unsigned int) {
+void CNisManager::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned int update, unsigned int, int) {
     m_elapsed += elapsedMs;
     bool doUpdate = (unsigned char)update;
     if (doUpdate) {
@@ -59,18 +59,18 @@ void CNisManager::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs
 }
 
 // 0x8004DBBC
-void CNisManager::fn_80006978() {}
+void CNisManager::OnUpdate2(FlowServer*, int, unsigned int, unsigned int, unsigned int, unsigned int, int) {}
 
 // 0x8004DBC0
-void CNisManager::fn_80005E4C() {}
+void CNisManager::OnEnter(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x8004DBC4
-bool CNisManager::fn_8000697C(unsigned int, unsigned int, unsigned int, unsigned int) {
+bool CNisManager::OnInput(FlowServer*, int, unsigned int, unsigned int, int) {
     return true;
 }
 
 // 0x8004DBCC
-void CNisManager::fn_80005E88(unsigned int, unsigned int, unsigned int, unsigned int oldState) {
+void CNisManager::OnLeave(FlowServer*, int, unsigned int, unsigned int oldState, int) {
     if (oldState == 1 && m_initialised) {
         tInventory* inventory = P3dContext()->GetInventory();
         if (inventory) {

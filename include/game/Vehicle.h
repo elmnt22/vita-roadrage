@@ -9,28 +9,7 @@
 #include "game/EventListener.h"
 
 // TODO(header): rmt::Vector / rmt::Matrix (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
-#if !defined(RMT_MATRIX_TODO) && !defined(RMT_MATRIX_CTOR_TODO)
-#define RMT_MATRIX_TODO
-#define RMT_MATRIX_CTOR_TODO
-namespace rmt {
-class Matrix {
-public:
-    Matrix() {}
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 class PhObj;

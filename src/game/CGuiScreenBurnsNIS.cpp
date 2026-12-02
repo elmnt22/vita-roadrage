@@ -63,13 +63,7 @@ inline int GetGameMode() {
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector, unknown 8-byte handle
-namespace rmt {
-class Vector {
-public:
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
+#include "radmath/radmath.hpp"
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}
     int m_id;   // 0x0

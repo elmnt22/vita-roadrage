@@ -18,17 +18,7 @@
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -367,16 +357,14 @@ void CGuiSystem::HandleMessage(int message, int param1, int param2) {
     }
 }
 
-// TODO(header): GameLoop accessor (a GetInstance-style inline with a local; it adds the
-// function's extra stack slot)
+// TODO(header): GameLoop accessor
 static inline GameLoop* GetGameLoop() {
-    GameLoop* loop = &lbl_80269D14;
-    return loop;
+    return &lbl_80269D14;
 }
 // end TODO(header)
 
 // 0x8004A200
-void CGuiSystem::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int flush, unsigned int state) {
+void CGuiSystem::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned int flush, unsigned int state, int) {
     if ((state & 0x800) && !m_unk68) {
         m_unk68 = true;
         GetGameLoop()->ResetState(0x10, false);
@@ -405,7 +393,7 @@ void CGuiSystem::fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs,
 }
 
 // 0x8004A39C
-void CGuiSystem::fn_80006978(unsigned int, unsigned int, unsigned int param) {
+void CGuiSystem::OnUpdate2(FlowServer*, int, unsigned int param, unsigned int, unsigned int, unsigned int, int) {
     HandleMessage(0, param, 0);
 }
 
@@ -413,7 +401,7 @@ void CGuiSystem::fn_80006978(unsigned int, unsigned int, unsigned int param) {
 // NONMATCHING: stack layout only (frame 0x140 vs 0xA0; the casters sit at 0xE8/0xE4/0xE0 in the
 // original). The pure3d find/load inlines had more dead locals (like CGuiHudTimer's ctor); adding
 // a tName-like temp per find moves it partway but not to the original layout. Code is identical.
-void CGuiSystem::fn_80005E4C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState) {
+void CGuiSystem::OnEnter(FlowServer*, int, unsigned int oldState, unsigned int newState, int) {
     if (oldState == 0x4000 || newState == 0x4000) {
         return;
     }
@@ -450,7 +438,7 @@ void CGuiSystem::fn_80005E4C(unsigned int, unsigned int, unsigned int oldState, 
 }
 
 // 0x8004A668
-bool CGuiSystem::fn_8000697C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState) {
+bool CGuiSystem::OnInput(FlowServer*, int, unsigned int oldState, unsigned int newState, int) {
     if (oldState == 0x4000 || newState == 0x4000) {
         return true;
     }
@@ -498,7 +486,7 @@ bool CGuiSystem::fn_8000697C(unsigned int, unsigned int, unsigned int oldState, 
 // NONMATCHING: frame 0xA8 vs 0x30 (0x78 bytes of dead locals in the original) and register
 // assignment (original: this r29, oldState r30, newState r31; here this r31). Instructions are
 // otherwise identical. Inline UnloadProject / tRefCounted::Release helpers changed neither.
-void CGuiSystem::fn_80005E88(unsigned int, unsigned int, unsigned int oldState, unsigned int newState) {
+void CGuiSystem::OnLeave(FlowServer*, int, unsigned int oldState, unsigned int newState, int) {
     if (oldState == 0x4000 || newState == 0x4000) {
         return;
     }
@@ -686,7 +674,7 @@ void CGuiSystem::fn_8004AF2C() {
     for (int i = 0; i < 3; i++) {
         sprintf(fileName, "art\\gui\\%cfe%d.rcf", language, i + 1);
         fn_801DA9AC(&m_libraries[i], fileName, 600000, 0, 0);
-        m_libraries[i]->vf24();
+        m_libraries[i]->WaitForCompletion();
     }
 }
 
@@ -715,7 +703,7 @@ void CGuiSystem::fn_8004B030() {
     }
     sprintf(fileName, "art\\gui\\%cig.rcf", language);
     fn_801DA9AC(&m_libraries[0], fileName, 0x4B000, 0, 0);
-    m_libraries[0]->vf24();
+    m_libraries[0]->WaitForCompletion();
 }
 
 // (0x8004B114: the __sinit, checked via CGuiSystem_3.cpp)
@@ -724,11 +712,11 @@ void CGuiSystem::fn_8004B030() {
 
 // MI thunks (checked via CGuiSystem_4.cpp)
 // @rename 0x8004B150 @8@GetName__10CGuiSystemFv
-// @rename 0x8004B158 @8@fn_80005E88__10CGuiSystemFUiUiUiUi
-// @rename 0x8004B160 @8@fn_8000697C__10CGuiSystemFUiUiUiUi
-// @rename 0x8004B168 @8@fn_80005E4C__10CGuiSystemFUiUiUiUi
-// @rename 0x8004B170 @8@fn_80006978__10CGuiSystemFUiUiUi
-// @rename 0x8004B178 @8@fn_80005CFC__10CGuiSystemFUiUiUiUiUi
+// @rename 0x8004B158 @8@OnLeave__10CGuiSystemFP10FlowServeriUiUii
+// @rename 0x8004B160 @8@OnInput__10CGuiSystemFP10FlowServeriUiUii
+// @rename 0x8004B168 @8@OnEnter__10CGuiSystemFP10FlowServeriUiUii
+// @rename 0x8004B170 @8@OnUpdate2__10CGuiSystemFP10FlowServeriUiUiUiUii
+// @rename 0x8004B178 @8@OnUpdate__10CGuiSystemFP10FlowServeriUiUiUii
 // @rename 0x8004B180 @8@__dt__10CGuiSystemFv
 // @rename 0x8004B188 @12@HandleEvent__10CGuiSystemFiPvUi
 // @rename 0x8004B190 @12@__dt__10CGuiSystemFv
@@ -759,11 +747,11 @@ void CGuiSystem::fn_8004B030() {
 // @rename 0x80049E34 __dt__10CGuiSystemFv
 // @rename 0x80049FB4 fn_80049FB4__10CGuiSystemFv
 // @rename 0x8004A008 HandleMessage__10CGuiSystemFiii
-// @rename 0x8004A200 fn_80005CFC__10CGuiSystemFUiUiUiUiUi
-// @rename 0x8004A39C fn_80006978__10CGuiSystemFUiUiUi
-// @rename 0x8004A3D4 fn_80005E4C__10CGuiSystemFUiUiUiUi
-// @rename 0x8004A668 fn_8000697C__10CGuiSystemFUiUiUiUi
-// @rename 0x8004A7E0 fn_80005E88__10CGuiSystemFUiUiUiUi
+// @rename 0x8004A200 OnUpdate__10CGuiSystemFP10FlowServeriUiUiUii
+// @rename 0x8004A39C OnUpdate2__10CGuiSystemFP10FlowServeriUiUiUiUii
+// @rename 0x8004A3D4 OnEnter__10CGuiSystemFP10FlowServeriUiUii
+// @rename 0x8004A668 OnInput__10CGuiSystemFP10FlowServeriUiUii
+// @rename 0x8004A7E0 OnLeave__10CGuiSystemFP10FlowServeriUiUii
 // @rename 0x8004AA00 HandleEvent__10CGuiSystemFiPvUi
 // @rename 0x8004AAB0 fn_8004AAB0__10CGuiSystemFi
 // @rename 0x8004AAF8 OnProjectLoadComplete__10CGuiSystemFPQ27Scrooby7Project
@@ -780,11 +768,11 @@ void CGuiSystem::fn_8004B030() {
 // @rename 0x8004B114 __sinit_CGuiSystem_cpp
 // (merged from game/CGuiSystem_4.cpp)
 // @rename 0x8004B150 @8@GetName__10CGuiSystemFv
-// @rename 0x8004B158 @8@fn_80005E88__10CGuiSystemFUiUiUiUi
-// @rename 0x8004B160 @8@fn_8000697C__10CGuiSystemFUiUiUiUi
-// @rename 0x8004B168 @8@fn_80005E4C__10CGuiSystemFUiUiUiUi
-// @rename 0x8004B170 @8@fn_80006978__10CGuiSystemFUiUiUi
-// @rename 0x8004B178 @8@fn_80005CFC__10CGuiSystemFUiUiUiUiUi
+// @rename 0x8004B158 @8@OnLeave__10CGuiSystemFP10FlowServeriUiUii
+// @rename 0x8004B160 @8@OnInput__10CGuiSystemFP10FlowServeriUiUii
+// @rename 0x8004B168 @8@OnEnter__10CGuiSystemFP10FlowServeriUiUii
+// @rename 0x8004B170 @8@OnUpdate2__10CGuiSystemFP10FlowServeriUiUiUiUii
+// @rename 0x8004B178 @8@OnUpdate__10CGuiSystemFP10FlowServeriUiUiUii
 // @rename 0x8004B180 @8@__dt__10CGuiSystemFv
 // @rename 0x8004B188 @12@HandleEvent__10CGuiSystemFiPvUi
 // @rename 0x8004B190 @12@__dt__10CGuiSystemFv

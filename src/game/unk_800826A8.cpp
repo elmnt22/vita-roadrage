@@ -6,17 +6,7 @@
 // vtable, the "vector::..." error strings). Header statics: bss 0x8027BE48, sbss 0x802A9138.
 // When tAIMoveableObject gets a source file this code moves to its end.
 // TODO(header): rmt::Vector (radmath)
-#ifndef RMT_VECTOR_TODO
-#define RMT_VECTOR_TODO
-namespace rmt {
-class Vector {
-public:
-    Vector() {}
-    Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    float x, y, z;
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).

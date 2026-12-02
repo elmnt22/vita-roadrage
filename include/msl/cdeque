@@ -139,7 +139,7 @@ public:
     explicit __cdeque(const Allocator& a = Allocator()) : cap_(a, 0), size_(0), start_(0), data_(0) {}
     ~__cdeque() {
         if (data_)
-            alloc().deallocate(data_, cap());
+            cap_.first().deallocate(data_, cap_.second());
     }
 
     iterator begin() { return iterator(this, 0, data_ + start_); }
@@ -162,12 +162,7 @@ public:
     size_type capacity() const { return cap(); }
     bool empty() const { return size_ == 0; }
 
-    reference operator[](size_type i) {
-        i += start_;
-        if (i >= cap_.second())
-            i -= cap_.second();
-        return data_[i];
-    }
+    reference operator[](size_type i);
     const_reference operator[](size_type i) const {
         i += start_;
         if (i >= cap_.second())
@@ -224,6 +219,14 @@ __cdeque<T, Allocator>::const_iterator::operator+=(difference_type n) {
         ptr_ = cont_->data_ + (cont_->start_ + idx_ + n - cont_->cap_.second());
     idx_ += n;
     return *this;
+}
+
+template <class T, class Allocator>
+typename __cdeque<T, Allocator>::reference __cdeque<T, Allocator>::operator[](size_type i) {
+    i += start_;
+    if (i >= cap_.second())
+        i -= cap_.second();
+    return data_[i];
 }
 
 template <class T, class Allocator>

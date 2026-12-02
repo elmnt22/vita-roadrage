@@ -230,7 +230,8 @@ static bool s_globalSoundLoaded;
 static int s_collisionTimer;
 
 // 0x8006CFDC
-// NONMATCHING: queue member init: the original's temp deque sits 8 bytes higher and its block map (+4) is destroyed by a separate __cdeque dtor (0x8006D104) called with -1; the msl/deque reconstruction (shared with GameLoopInfo) destroys it as a base with 0
+// NONMATCHING: reloc names only (0x8006D104 and the deque<T*> weak functions are named after the
+// next tools/sync_names.py run); the code matches
 CSoundWrapper::CSoundWrapper()
     : m_globalSoundRequested(false),
       m_unk20(10.0f),
@@ -247,7 +248,6 @@ CSoundWrapper::CSoundWrapper()
       m_loading(false) {}
 
 // 0x8006D164
-// NONMATCHING: same msl/deque difference as the ctor: ~queue/~deque add a second null check and the block map dtor is 0x8006D104(-1)
 CSoundWrapper::~CSoundWrapper() {
     Shutdown();
 }
@@ -712,6 +712,7 @@ void CSoundWrapper::Pause(bool pause) {
     }
 }
 
+// @rename 0x8006D104 __dt__Q23std39__deque_map<PCv,Q23std14allocator<PCv>>Fv
 // @rename 0x8006E6D8 __sinit_CSoundWrapper_cpp
 // @rename 0x8006E72C @4@HandleEvent__13CSoundWrapperFiPvUi
 // @rename 0x8006E734 @4@__dt__13CSoundWrapperFv
@@ -724,9 +725,9 @@ void CSoundWrapper::Pause(bool pause) {
 // @rename 0x8006F364 GetName__13CSoundWrapperFv
 // @rename 0x8006E9BC pop_front__Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>Fv
 // @rename 0x8006EA6C push__Q23std100queue<P16SoundLoadRequest,Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>>FRCP16SoundLoadRequest
-// @rename 0x8006EA8C tear_down__Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>Fv
+// @rename 0x8006EA8C tear_down__Q23std39__deque_imp<PCv,Q23std14allocator<PCv>>Fv
 // @rename 0x8006EBAC push_back__Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>FRCP16SoundLoadRequest
-// @rename 0x8006ED30 __ct__Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>FRCQ23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>
-// @rename 0x8006EF54 __ct__Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>FRCQ23std30allocator<P16SoundLoadRequest>
-// @rename 0x8006EF7C grow_buf_back__Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>FUlRQ23std36__cdeque<PCv,Q23std14allocator<PCv>>RUlUl
-// @rename 0x8006F1A0 make_iterator__Q23std65deque<P16SoundLoadRequest,Q23std30allocator<P16SoundLoadRequest>>CFUl
+// @rename 0x8006ED30 __ct__Q23std39__deque_imp<PCv,Q23std14allocator<PCv>>FRCQ23std39__deque_imp<PCv,Q23std14allocator<PCv>>
+// @rename 0x8006EF54 __ct__Q23std39__deque_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>
+// @rename 0x8006EF7C grow_buf_back__Q23std39__deque_imp<PCv,Q23std14allocator<PCv>>FUlUl
+// @rename 0x8006F1A0 make_iterator__Q23std39__deque_imp<PCv,Q23std14allocator<PCv>>CFUl

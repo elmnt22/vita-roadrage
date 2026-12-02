@@ -929,3 +929,4 @@ void TireSFX::Display() {
 // @rename 0x80061CBC __sinit_TireSFX_cpp
 // @rename 0x80061CF8 Cast__36tSafeEntityCaster<15tParticleSystem>FP7tEntity
 // @rename 0x80061D2C Cast__27tSafeEntityCaster<7tShader>FP7tEntity
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

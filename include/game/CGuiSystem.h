@@ -8,23 +8,7 @@
 #include "game/CGui3DRenderer.h"
 #include "game/CGuiBackgroundRenderer.h"
 
-// TODO(header): Task (same layout/slot names as the blocks in game/CGameControllerSystem.h and
-// game/DBLoader.h; slots 2-5 take arguments, see the CGuiSystem overrides)
-#ifndef GAME_TASK_TODO_DECLARED
-#define GAME_TASK_TODO_DECLARED
-class Task {
-public:
-    Task() {}
-    virtual ~Task() {}
-    virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int, unsigned int state) = 0;
-    virtual void fn_80006978(unsigned int, unsigned int, unsigned int) = 0;
-    virtual void fn_80005E4C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState) = 0;
-    virtual bool fn_8000697C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState) = 0;
-    virtual void fn_80005E88(unsigned int, unsigned int, unsigned int oldState, unsigned int newState) = 0;
-    virtual const char* GetName() { return 0; }
-};
-#endif
-// end TODO(header)
+#include "game/Task.h"
 
 // TODO(header): Scrooby (front-end library; only the slots used here)
 namespace Scrooby {
@@ -67,18 +51,21 @@ extern "C" Scrooby::App* fn_8011C568(); // Scrooby::App::GetInstance
 extern "C" void fn_8011C59C();          // Scrooby::App::DeleteInstance
 // end TODO(header)
 
-// TODO(header): radcore cement library (IRefCount: AddRef +0x8, Release +0xC)
+// TODO(header): IRadCementLibrary (radcore; same block as in game/SimpleLoad.h)
+#ifndef RAD_CEMENT_LIBRARY_TODO
+#define RAD_CEMENT_LIBRARY_TODO
 class IRadCementLibrary {
 public:
-    virtual void AddRef();
-    virtual void Release(); // +0xC
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();    // +0x24
+    virtual void AddRef() = 0;
+    virtual void Release() = 0;
+    virtual void vf0x10() = 0;
+    virtual void vf0x14() = 0;
+    virtual void vf0x18() = 0;
+    virtual void vf0x1c() = 0;
+    virtual void vf0x20() = 0;
+    virtual void WaitForCompletion() = 0; // 0x24
 };
+#endif
 // end TODO(header)
 
 // TODO(header): the object LoadManager hands to CGuiSystem::SetUnk50 (slot 0x8 takes an int)
@@ -116,11 +103,11 @@ public:
     virtual void HandleMessage(int message, int param1, int param2);
 
     virtual const char* GetName() { return "GuiSystem"; }
-    virtual void fn_80005CFC(unsigned int, unsigned int, unsigned int elapsedMs, unsigned int flush, unsigned int state);
-    virtual void fn_80006978(unsigned int, unsigned int, unsigned int param);
-    virtual void fn_80005E4C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState);
-    virtual bool fn_8000697C(unsigned int, unsigned int, unsigned int oldState, unsigned int newState);
-    virtual void fn_80005E88(unsigned int, unsigned int, unsigned int oldState, unsigned int newState);
+    virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsedMs, unsigned int flush, unsigned int state, int userData);
+    virtual void OnUpdate2(FlowServer* server, int id, unsigned int param, unsigned int y, unsigned int a, unsigned int b, int userData);
+    virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
+    virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual void HandleEvent(int id, void* data, unsigned int userData);
     virtual void fn_8004AAB0(int state);
     virtual void OnProjectLoadComplete(Scrooby::Project* project);

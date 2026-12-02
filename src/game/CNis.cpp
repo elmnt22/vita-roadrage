@@ -275,3 +275,4 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 // @rename 0x8004CD00 @4@vf08__4CNisFv
 // @rename 0x8004CD08 vf08__4CNisFv
 // @rename 0x8004CD08 vf08__12tEventOriginFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv

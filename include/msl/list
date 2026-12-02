@@ -122,8 +122,8 @@ public:
     const_iterator end() const { return const_iterator(&end_); }
     size_type size() const { return size_.n_; }
     bool empty() const { return size_.n_ == 0; }
-    reference front() { return *begin(); }
-    reference back() { return *--end(); }
+    reference front() { return ((node*)this->end_.next_)->value_; }
+    reference back() { return ((node*)this->end_.prev_)->value_; }
 
     void push_front(const T& x) { insert(begin(), x); }
     void push_back(const T& x) { insert(end(), x); }
@@ -277,6 +277,193 @@ void list<T, Allocator>::clear() {
         init_end();
     }
 }
+
+
+// Pointer lists share one implementation, __list_imp<const void*>, like vector<T*> (msl/vector):
+// all list<T*> instances call the same weak ctor / insert / clear (0x80039838 / 0x8003976C /
+// 0x800396F4) and iterator helpers (0x800396E0 end(), 0x800396EC iterator(node*)).
+// list<T*>'s inline ctor converts its allocator to allocator<const void*>, so every caller builds
+// two allocator temporaries (out of line when the ctor is inlined deeply enough, e.g.
+// 0x800A7B30 / 0x800A7B2C in CutCamEventLocator), and ~list<T*> runs ~__list_imp through one
+// more inline level (the member address is tested twice before clear()).
+template <class T, class Allocator>
+class __list_imp {
+public:
+    typedef T value_type;
+    typedef unsigned int size_type;
+    typedef __list_node_base node_base;
+
+    struct node : public node_base {
+        node(); // never constructed as a whole
+        T value_; // 0x8
+    };
+
+    class iterator {
+    public:
+        typedef bidirectional_iterator_tag iterator_category;
+        typedef T value_type;
+        typedef int difference_type;
+        typedef T* pointer;
+        typedef T& reference;
+
+        iterator() {}
+        iterator(node_base* n) : node_(n) {}
+        T& operator*() const { return ((node*)node_)->value_; }
+        iterator& operator++() {
+            node_ = node_->next_;
+            return *this;
+        }
+        iterator& operator--() {
+            node_ = node_->prev_;
+            return *this;
+        }
+        bool operator==(const iterator& x) const { return node_ == x.node_; }
+        bool operator!=(const iterator& x) const { return node_ != x.node_; }
+
+        node_base* node_;
+    };
+
+    explicit __list_imp(const Allocator& a);
+    ~__list_imp() { clear(); }
+
+    iterator begin() { return iterator(end_.next_); }
+    iterator end() { return iterator(&end_); }
+    size_type size() const { return size_.n_; }
+    bool empty() const { return size_.n_ == 0; }
+
+    iterator insert(iterator pos, const T& x);
+    void clear();
+
+    void init_end() {
+        node_base* e = &end_;
+        e->next_ = e;
+        e->prev_ = e;
+    }
+
+    __list_size size_; // 0x0
+    node_base end_;    // 0x4
+};
+
+template <class T, class Allocator>
+__list_imp<T, Allocator>::__list_imp(const Allocator& a) : size_(0) {
+    Allocator al(a);
+    end_ = node_base();
+    init_end();
+}
+
+template <class T, class Allocator>
+typename __list_imp<T, Allocator>::iterator __list_imp<T, Allocator>::insert(iterator pos, const T& x) {
+    if (size_.n_ > 0x7FFFFFFE) {
+        fprintf(&__files[2], "list::insert length error\n");
+        abort();
+    }
+    node* n = allocator<node>().allocate(1);
+    n->value_ = x;
+    node_base* p = pos.node_;
+    p->prev_->next_ = n;
+    n->prev_ = p->prev_;
+    p->prev_ = n;
+    n->next_ = p;
+    size_.n_++;
+    return n;
+}
+
+template <class T, class Allocator>
+void __list_imp<T, Allocator>::clear() {
+    if (size_.n_ != 0) {
+        iterator last = end();
+        for (iterator i = begin(); i != last;) {
+            iterator t = i;
+            ++i;
+            ::operator delete(t.node_);
+        }
+        size_.n_ = 0;
+        init_end();
+    }
+}
+
+template <class T, class Allocator>
+class list<T*, Allocator> : public __list_imp<const void*, allocator<const void*> > {
+    typedef __list_imp<const void*, allocator<const void*> > base;
+
+public:
+    typedef T* value_type;
+    typedef Allocator allocator_type;
+    typedef unsigned int size_type;
+    typedef int difference_type;
+    typedef T*& reference;
+    typedef T* const& const_reference;
+    typedef __list_node_base node_base;
+
+    struct node : public node_base {
+        node(); // never constructed as a whole
+        T* value_; // 0x8
+    };
+
+    class iterator : public base::iterator {
+    public:
+        typedef bidirectional_iterator_tag iterator_category;
+        typedef T* value_type;
+        typedef int difference_type;
+        typedef T** pointer;
+        typedef T*& reference;
+
+        iterator() {}
+        iterator(node_base* n) : base::iterator(n) {}
+        iterator(const typename base::iterator& i) : base::iterator(i) {}
+        T* operator*() const { return (T*)((typename base::node*)this->node_)->value_; }
+        iterator& operator++() {
+            this->node_ = this->node_->next_;
+            return *this;
+        }
+        iterator& operator--() {
+            this->node_ = this->node_->prev_;
+            return *this;
+        }
+        bool operator==(const iterator& x) const { return this->node_ == x.node_; }
+        bool operator!=(const iterator& x) const { return this->node_ != x.node_; }
+    };
+
+    class const_iterator {
+    public:
+        typedef bidirectional_iterator_tag iterator_category;
+        typedef T* value_type;
+        typedef int difference_type;
+        typedef T* const* pointer;
+        typedef T* const& reference;
+
+        const_iterator() {}
+        const_iterator(const node_base* n) : node_(n) {}
+        const_iterator(const const_iterator& x) : node_(x.node_) {}
+        const_iterator(const iterator& i) : node_(i.node_) {}
+        T* operator*() const { return (T*)((typename base::node*)this->node_)->value_; }
+        const_iterator& operator++() {
+            this->node_ = this->node_->next_;
+            return *this;
+        }
+        const_iterator& operator--() {
+            this->node_ = this->node_->prev_;
+            return *this;
+        }
+        bool operator==(const const_iterator& x) const { return this->node_ == x.node_; }
+        bool operator!=(const const_iterator& x) const { return this->node_ != x.node_; }
+
+        const node_base* node_;
+    };
+
+    explicit list(const Allocator& a = Allocator()) : base(allocator<const void*>(a)) {}
+
+    iterator begin() { return iterator(this->end_.next_); }
+    iterator end() { return base::end(); }
+    reference front() { return ((node*)this->end_.next_)->value_; }
+    reference back() { return ((node*)this->end_.prev_)->value_; }
+
+    void push_front(const_reference x) { base::insert(base::begin(), (const void* const&)x); }
+    void push_back(const_reference x) { base::insert(base::end(), (const void* const&)x); }
+    iterator insert(iterator pos, const_reference x) {
+        return base::insert(typename base::iterator(pos.node_), (const void* const&)x);
+    }
+};
 
 }  // namespace std
 

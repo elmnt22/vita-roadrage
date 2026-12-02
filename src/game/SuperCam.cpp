@@ -31,18 +31,7 @@ extern "C" unsigned int fn_800FF94C(); // rand
 extern "C" cGridManager lbl_8026A92C;
 
 // TODO(header): rmt::Matrix and radmath helpers
-#ifndef RMT_MATRIX_CTOR_TODO
-#define RMT_MATRIX_CTOR_TODO
-extern "C" void fn_801A1F58(void* matrix); // rmt::Matrix::Identity
-namespace rmt {
-class Matrix {
-public:
-    Matrix() {}
-    void Identity() { fn_801A1F58(this); }
-    float m[4][4];
-};
-}
-#endif
+#include "radmath/radmath.hpp"
 extern "C" void fn_801A2014(rmt::Matrix* m, float angle);         // FillRotateX
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);         // FillRotateY
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading); // FillHeading
@@ -1102,3 +1091,4 @@ inline T* tInventoryIterator<T>::Next() {
 // @rename 0x800A2D5C Next__33tInventoryIterator<11CameraChain>Fv
 // @rename 0x800A2DD4 Cast__33tSafeEntityCaster<11CameraChain>FP7tEntity
 // @rename 0x800A2E08 __ct__11SuperCamDefFv
+// @rename 0x801A1F58 Identity__Q23rmt6MatrixFv
