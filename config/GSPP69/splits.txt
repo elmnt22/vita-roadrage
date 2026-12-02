@@ -746,11 +746,8 @@ scrooby/Scrooby_FeProjectChunkHandler.cpp:
 	.text       start:0x80105C2C end:0x8010788C
 
 scrooby/FeDrawable.cpp:
-	.text       start:0x8010788C end:0x80108934
+	.text       start:0x8010788C end:0x80108AB0
 	.ctors      start:0x801FC538 end:0x801FC53C
-
-scrooby/FeDrawable_2.cpp:
-	.text       start:0x80108934 end:0x80108AB0
 
 scrooby/FeGroup.cpp:
 	.text       start:0x80108AB0 end:0x80109430
@@ -782,54 +779,30 @@ scrooby/FePure3dObject.cpp:
 scrooby/FeResourceEntry.cpp:
 	.text       start:0x80111208 end:0x801112DC
 
+scrooby/FeResourceUser.cpp:
+	.text       start:0x801112DC end:0x80111A38
+
 scrooby/FeScreen.cpp:
-	.text       start:0x801112DC end:0x80111ECC
-
-scrooby/FeScreenResolution.cpp:
-	.text       start:0x80111ECC end:0x80111EFC
-
-game/Singleton_FeScreenResolution_.cpp:
-	.text       start:0x80111EFC end:0x80111F50
-
-scrooby/FeScreen_2.cpp:
-	.text       start:0x80111F50 end:0x801121DC
+	.text       start:0x80111A38 end:0x801121DC
 
 scrooby/FeSprite.cpp:
 	.text       start:0x801121DC end:0x80112B2C
 
 scrooby/FeText.cpp:
-	.text       start:0x80112B2C end:0x80113D60
-
-scrooby/FeTextChildHardCodedString.cpp:
-	.text       start:0x80113D60 end:0x80113E00
-
-scrooby/FeTextChildString.cpp:
-	.text       start:0x80113E00 end:0x80113E9C
-
-scrooby/FeTextChildTextBibleString.cpp:
-	.text       start:0x80113E9C end:0x80113FC8
-
-scrooby/FeText_2.cpp:
-	.text       start:0x80113FC8 end:0x801142A0
+	.text       start:0x80112B2C end:0x801142A0
 
 scrooby/FeResourceTextBible.cpp:
 	.text       start:0x801142A0 end:0x80117114
 
 pure3d/tDrawable.cpp:
-	.text       start:0x80117114 end:0x80117354
+	.text       start:0x80117114 end:0x80117528
 
 scrooby/FeResourceManager.cpp:
-	.text       start:0x80117354 end:0x8011C2D8
-
-game/P3dLoadCallback.cpp:
-	.text       start:0x8011C2D8 end:0x8011C2E8
+	.text       start:0x80117528 end:0x8011C350
 	.ctors      start:0x801FC53C end:0x801FC540
 
-game/P3dLoadCallback_2.cpp:
-	.text       start:0x8011C2E8 end:0x8011C330
-
 game/AsyncFileLoader.cpp:
-	.text       start:0x8011C330 end:0x8011E240
+	.text       start:0x8011C350 end:0x8011E240
 
 game/rVector_XMLNode___.cpp:
 	.text       start:0x8011E240 end:0x8011E2A8

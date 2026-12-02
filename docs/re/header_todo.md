@@ -236,3 +236,49 @@ msl/deque `__deque_map` member + `deque<T*>` over `__deque_imp<const void*>`.
   the target uses a data-base register, so allocation shifts. Never put the assets in the repo.
 - Codegen: `extern "C" unsigned long __OSBusClock : 0x800000F8;` (address-bound variable) and
   `volatile PPCWGPipe GXWGFifo : 0xCC008000;` give the SDK codegen; cast-pointer macros do not.
+
+## Round 9 follow-ups (Scrooby front end, tIntersectMesh)
+- Flags: every scrooby TU (and pure3d/tDrawable.cpp, the Pure2D::Poly TU) uses `#pragma optimize_for_size on`
+  (stmw/lmw prologues, no unrolling); several also need fp_contract off. Cleanup round: give the scrooby
+  area its own cflags (-O4,s, -fp_contract off) in configure.py, drop the pragmas, rescore (no regressions).
+- FeAllocatesMemory.h: `operator new(size_t, int heap)` (0x8011DEE0) must be declared out of line, not an
+  inline wrapper; unblocks FeOwner Add* (6), FePage::AddLayer, FeResourceUser Add* (5),
+  FePure3dObject::AddPure3dFile, FeProjectLoader::LoadProjectFile; FeResourceManager uses per-class
+  stand-ins for it.
+- Two different string classes: the 8-byte FeString (include/scrooby/FeString.h, 0x8011D2F0..) and a
+  16-byte grow string (0x8011C720.., copy ctor 0x8011C850, operator= 0x8011C8B4, replace-all 0x8011D0F4)
+  that FeScreen.h/FeResourceManager.h declare as the TODO stand-in FeStringBuffer
+  (FeResourceManager.h must be included before FeScreen.h). Give the 16-byte one a real header.
+- Pending TU splits (code for several TUs in one file): scrooby/FePolygon.cpp = FeParent
+  0x8010B50C-0x8010C164 + FePolygon 0x8010C164-0x8010CE20; scrooby/FeGroup.cpp = FeEntity
+  0x80108AB0-0x80108C48 + FeGroup; scrooby/FeResourceTextBible.cpp = FeResourceTextBible+lPath
+  0x801142A0-0x8011492C, tLinearTable 0x8011492C-0x8011513C, FeTextBibleTable 0x8011513C-0x80115628,
+  Pure2D::Core 0x80115628-0x80117114.
+- FeProjectLoader.cpp has 16 `int unused; // stack padding` locals found by a sweep: replace them with
+  the real inline helpers in the final pass. FeResourceManager OnLoadComplete/LoadNext use unused
+  char[0x60] padding too.
+- Header fixes: Project.h GotoScreenCallback needs inline ctor zeroing m_screen; FeParent.h
+  tLinearTableIterator is 0x10 bytes, fn_8010B5FC is ReplaceChild(old,new), fn_8010B620 takes no args;
+  FeDrawable.h fn_80107B40 non-static, fn_80107BE0 returns bool, slot +0x10 is DrawDirect(tColour);
+  FeMovie.h fn_80109AEC takes an int; FeProject.h SetString74/SetString44/LoadResourceFile =
+  SetScreenPath/SetPagePath/SetResourcePath; FeResourceTextBible.h ctor 0x801142A0 takes a name string.
+  FeDrawableTodo.h is still included by FeMovie.h/FeOwner.h/FePolygon.h: switch to FeDrawable.h, delete it.
+  tColour packs without masks: `(a<<24)|((r<<16)|(b|(g<<8)))`. FeOwner vtable compiles to 0x100 vs 0x17C.
+- game/ headers with Scrooby stand-ins to switch to include/scrooby (Drawable, BoundedDrawable, Group,
+  Layer, Text, Sprite, Page, Project, Screen, Polygon, Movie): CGuiOverlay.h, CGuiOverlayCtfDestination.h,
+  CGuiScreen.h, CGuiScreenMenu.h, CGuiScreenChooseCharacter.h, CGuiMenu.h, CGuiManager.h, CGuiSystem.h,
+  CGuiPauseMenu.h, CGuiSequencerAction.h, CGuiSpinningDigits.h, cGridManager.h, DriverAi.h,
+  DriverScript.h, Locator.h, NavSolver.h; local copies in CGuiHudCtf.cpp, CGuiScreenOptions.cpp,
+  CGuiSequencerAction.cpp. Text slots: +08 GetColour, +0C SetColour(tColour), +10 RestoreDefaultColour,
+  +14 GetIndex, +18 SetIndex, +1C GetNumOfStrings, +20 GetString(int), +24 GetString(), +28
+  SetString(int,const char*), +2C SetColour(int,int,int). Sprite: +8 SetIndex, +C GetIndex, +10
+  GetNumOfImages.
+- tIntersectMesh: RTTI names the cache class tIntersectCache (cGridManager.h/symbols call it
+  cGroundCache, ctor 0x8005927C, dtor 0x800592D8). Its weak tail is std::map<void*, Entry>, not string.
+  msl/tree: CW compiles `clear` before `destroy`, so destroy is not inlined (33.9%); also hits
+  CGuiScreenChooseCharacter.
+- radmath: add an in-place Vector add member (FePolygon uses a local VectorAdd stand-in).
+- Codegen: `#pragma auto_inline off/reset` around a definition stops it inlining into later callers;
+  functions defined earlier in a TU auto-inline into later callers (unless they loop); virtual bases
+  laid out in declaration order (declare the interface base first); thunks emitted at TU end in reverse
+  slot order; `v[i].f` via an inline operator[] gives addi+lwzx, `m_data[i].f` gives add+lwz.

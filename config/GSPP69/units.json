@@ -1388,15 +1388,8 @@
  {
   "path": "scrooby/FeDrawable.cpp",
   "start": "8010788C",
-  "end": "80108934",
-  "funcs": 45,
-  "status": "NonMatching"
- },
- {
-  "path": "scrooby/FeDrawable_2.cpp",
-  "start": "80108934",
   "end": "80108AB0",
-  "funcs": 19,
+  "funcs": 64,
   "status": "NonMatching"
  },
  {
@@ -1470,31 +1463,17 @@
   "status": "NonMatching"
  },
  {
-  "path": "scrooby/FeScreen.cpp",
+  "path": "scrooby/FeResourceUser.cpp",
   "start": "801112DC",
-  "end": "80111ECC",
-  "funcs": 25,
+  "end": "80111A38",
+  "funcs": 14,
   "status": "NonMatching"
  },
  {
-  "path": "scrooby/FeScreenResolution.cpp",
-  "start": "80111ECC",
-  "end": "80111EFC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Singleton_FeScreenResolution_.cpp",
-  "start": "80111EFC",
-  "end": "80111F50",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "scrooby/FeScreen_2.cpp",
-  "start": "80111F50",
+  "path": "scrooby/FeScreen.cpp",
+  "start": "80111A38",
   "end": "801121DC",
-  "funcs": 29,
+  "funcs": 56,
   "status": "NonMatching"
  },
  {
@@ -1507,36 +1486,8 @@
  {
   "path": "scrooby/FeText.cpp",
   "start": "80112B2C",
-  "end": "80113D60",
-  "funcs": 29,
-  "status": "NonMatching"
- },
- {
-  "path": "scrooby/FeTextChildHardCodedString.cpp",
-  "start": "80113D60",
-  "end": "80113E00",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "scrooby/FeTextChildString.cpp",
-  "start": "80113E00",
-  "end": "80113E9C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "scrooby/FeTextChildTextBibleString.cpp",
-  "start": "80113E9C",
-  "end": "80113FC8",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "scrooby/FeText_2.cpp",
-  "start": "80113FC8",
   "end": "801142A0",
-  "funcs": 37,
+  "funcs": 72,
   "status": "NonMatching"
  },
  {
@@ -1549,34 +1500,20 @@
  {
   "path": "pure3d/tDrawable.cpp",
   "start": "80117114",
-  "end": "80117354",
+  "end": "80117528",
   "funcs": 1,
   "status": "NonMatching"
  },
  {
   "path": "scrooby/FeResourceManager.cpp",
-  "start": "80117354",
-  "end": "8011C2D8",
-  "funcs": 105,
-  "status": "NonMatching"
- },
- {
-  "path": "game/P3dLoadCallback.cpp",
-  "start": "8011C2D8",
-  "end": "8011C2E8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/P3dLoadCallback_2.cpp",
-  "start": "8011C2E8",
-  "end": "8011C330",
-  "funcs": 1,
+  "start": "80117528",
+  "end": "8011C350",
+  "funcs": 107,
   "status": "NonMatching"
  },
  {
   "path": "game/AsyncFileLoader.cpp",
-  "start": "8011C330",
+  "start": "8011C350",
   "end": "8011E240",
   "funcs": 81,
   "status": "NonMatching"
