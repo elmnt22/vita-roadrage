@@ -558,17 +558,11 @@ game/TrafficManager.cpp:
 	.ctors      start:0x801FC48C end:0x801FC490
 
 game/Lane.cpp:
-	.text       start:0x800950CC end:0x80096AFC
+	.text       start:0x800950CC end:0x80096EF0
 	.ctors      start:0x801FC490 end:0x801FC494
 
-game/SplineCVLocator.cpp:
-	.text       start:0x80096AFC end:0x80096EF0
-
 game/LaneManager.cpp:
-	.text       start:0x80096EF0 end:0x80096F14
-
-game/LaneManager_2.cpp:
-	.text       start:0x80096F14 end:0x800978BC
+	.text       start:0x80096EF0 end:0x800978BC
 	.ctors      start:0x801FC494 end:0x801FC498
 
 game/TripManager.cpp:

@@ -138,3 +138,10 @@ cleanup pass, re-running match.py on every unit that includes the header.
   DialogManager.h, DBLoader.h, CSoundWrapper.h) have incompatible guards: make one Task header.
 - game/PedestrianManager.cpp/_2 are the CGameSettings tail; replace their stand-in class with
   include/game/PedestrianManager.h.
+- Traffic.h: Traffic::Activate returns bool (Lane.cpp uses an extern "C" workaround). Lane.h must
+  be included before Traffic.h (GAME_LANE_TRAFFIC_TODO); fold Traffic.h's Lane block into Lane.h.
+- A shared pure3d inventory header (tInventory Find/Store, section helpers fn_80150090..754, the
+  iterator, tSafeEntityCaster, MakeUID fn_80146F38) is duplicated in LaneManager, cGridManager,
+  cGridLoader. LaneManager .data emits an extra tSafeEntityCasterBase vtable (0x160 vs 0x158).
+- DestructiveTripMission.h holds TODO copies of Mission/TripMission/DestructionMission/ScriptReader;
+  reconcile with the TripMission header. SimpleLoad.h's tScriptLoader lacks its virtual slots.

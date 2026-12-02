@@ -209,8 +209,13 @@ A unit whose functions all match **and** whose data split is exact is flipped to
   the functions that call it out of line.
 - A frame gap of unexplained stack space is usually a Vector/Matrix local CW scalarised but still
   reserved; add the named struct local (`rmt::Vector d = a - b;`).
-- OPEN: many functions show a target frame exactly 8 bytes larger than ours (ctors calling an
-  out-of-line base ctor, small getters like Lane::GetLength, SetTarget). Cause not found yet;
-  whoever finds it, document it here.
+- Target frame 8 bytes larger than ours: usually a value-returning inline accessor the original
+  called (`m_path->GetCount()` instead of `m_path->m_count`, `T* x = &g; return x;` helpers);
+  each such call adds one 8-byte slot (fixed Lane::GetEnd, MissionManager). Still unexplained
+  for some ctors that call an out-of-line base ctor.
+- .data vtable order is the reverse of where each class's key function (first declared
+  non-inline virtual) is defined; reorder virtual declarations to fix it.
+- To keep a Vector temporary on the stack: `rmt::Vector tmp; rmt::Vector* pt = &tmp;` with
+  pointer-taking helpers; a `const&` or named temporary gets scalarised into registers.
 - Grid moves: cGridManager inlines take `rmt::Vector pos` by value and forward via
   `rmt::Vector* p = &pos;`; test `object->m_cell` directly rather than via a local.

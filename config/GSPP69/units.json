@@ -1045,29 +1045,15 @@
  {
   "path": "game/Lane.cpp",
   "start": "800950CC",
-  "end": "80096AFC",
-  "funcs": 35,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SplineCVLocator.cpp",
-  "start": "80096AFC",
   "end": "80096EF0",
-  "funcs": 27,
+  "funcs": 62,
   "status": "NonMatching"
  },
  {
   "path": "game/LaneManager.cpp",
   "start": "80096EF0",
-  "end": "80096F14",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/LaneManager_2.cpp",
-  "start": "80096F14",
   "end": "800978BC",
-  "funcs": 17,
+  "funcs": 18,
   "status": "NonMatching"
  },
  {
