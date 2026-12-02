@@ -1122,43 +1122,22 @@
  {
   "path": "game/MissionManager.cpp",
   "start": "8009DBE4",
-  "end": "8009F164",
-  "funcs": 21,
-  "status": "NonMatching"
- },
- {
-  "path": "game/MissionManager_2.cpp",
-  "start": "8009F164",
-  "end": "8009F268",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DestructiveTripMission.cpp",
-  "start": "8009F268",
-  "end": "8009F4AC",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "game/MissionManager_3.cpp",
-  "start": "8009F4AC",
   "end": "8009F4B0",
-  "funcs": 1,
+  "funcs": 39,
   "status": "NonMatching"
  },
  {
   "path": "game/Player.cpp",
   "start": "8009F4B0",
-  "end": "8009FCF0",
-  "funcs": 14,
+  "end": "8009FCFC",
+  "funcs": 17,
   "status": "NonMatching"
  },
  {
   "path": "game/SuperCam.cpp",
-  "start": "8009FCF0",
+  "start": "8009FCFC",
   "end": "800A35F8",
-  "funcs": 37,
+  "funcs": 34,
   "status": "NonMatching"
  },
  {

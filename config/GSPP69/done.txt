@@ -142,3 +142,5 @@ game/PhizAICollSolver.cpp
 game/PhizSim.cpp
 game/Traffic.cpp
 game/TrafficManager.cpp
+game/MissionManager.cpp
+game/Player.cpp

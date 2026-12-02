@@ -596,24 +596,15 @@ pure3d/tSafeEntityCaster_PickupLocator_.cpp:
 	.text       start:0x8009DB7C end:0x8009DBE4
 
 game/MissionManager.cpp:
-	.text       start:0x8009DBE4 end:0x8009F164
-
-game/MissionManager_2.cpp:
-	.text       start:0x8009F164 end:0x8009F268
+	.text       start:0x8009DBE4 end:0x8009F4B0
 	.ctors      start:0x801FC4A4 end:0x801FC4A8
 
-game/DestructiveTripMission.cpp:
-	.text       start:0x8009F268 end:0x8009F4AC
-
-game/MissionManager_3.cpp:
-	.text       start:0x8009F4AC end:0x8009F4B0
-
 game/Player.cpp:
-	.text       start:0x8009F4B0 end:0x8009FCF0
+	.text       start:0x8009F4B0 end:0x8009FCFC
 	.ctors      start:0x801FC4A8 end:0x801FC4AC
 
 game/SuperCam.cpp:
-	.text       start:0x8009FCF0 end:0x800A35F8
+	.text       start:0x8009FCFC end:0x800A35F8
 	.ctors      start:0x801FC4AC end:0x801FC4B0
 
 game/unk_800A35F8.cpp:
