@@ -1094,183 +1094,54 @@ pure3d/tVectorCamera.cpp:
 pure3d/tVertexList.cpp:
 	.text       start:0x80163758 end:0x8016443C
 
-pure3d/tFrameControllerLoader.cpp:
-	.text       start:0x8016443C end:0x80166CBC
+pure3d/tView.cpp:
+	.text       start:0x8016443C end:0x80164B58
+
+pure3d/tFrameController.cpp:
+	.text       start:0x80164B58 end:0x80166CBC
 	.ctors      start:0x801FC55C end:0x801FC560
 
-pure3d/tAnimation.cpp:
-	.text       start:0x80166CBC end:0x80166D20
-
 pure3d/tCameraAnimation.cpp:
-	.text       start:0x80166D20 end:0x80166E18
+	.text       start:0x80166CBC end:0x80167820
 
-pure3d/tVectorChannel.cpp:
-	.text       start:0x80166E18 end:0x80166E64
-
-pure3d/tCameraAnimationController.cpp:
-	.text       start:0x80166E64 end:0x80167488
-
-pure3d/tChunkHandler_17.cpp:
-	.text       start:0x80167488 end:0x801674E4
-
-pure3d/tCameraAnimationLoader.cpp:
-	.text       start:0x801674E4 end:0x80167820
-
-pure3d/tEulerChannel3DOF.cpp:
-	.text       start:0x80167820 end:0x80169828
-
-pure3d/tVisibilityChannel.cpp:
-	.text       start:0x80169828 end:0x8016A42C
-
-pure3d/tColourChannel.cpp:
-	.text       start:0x8016A42C end:0x8016A454
-
-pure3d/tStaticEulerChannel.cpp:
-	.text       start:0x8016A454 end:0x8016A4B0
-
-pure3d/tStaticQuaternionChannel.cpp:
-	.text       start:0x8016A4B0 end:0x8016A50C
-
-pure3d/tStaticVectorChannel.cpp:
-	.text       start:0x8016A50C end:0x8016A568
-
-pure3d/tSafeEntityCaster_tEntity_.cpp:
-	.text       start:0x8016A568 end:0x8016A570
+pure3d/tChannel.cpp:
+	.text       start:0x80167820 end:0x8016A570
 
 pure3d/tCompoundMesh.cpp:
-	.text       start:0x8016A570 end:0x8016A74C
+	.text       start:0x8016A570 end:0x8016B028
 
-pure3d/tChunkHandler_18.cpp:
-	.text       start:0x8016A74C end:0x8016A7A8
+pure3d/tCompositeDrawable.cpp:
+	.text       start:0x8016B028 end:0x8016C7AC
 
-pure3d/tCompoundMeshLoader.cpp:
-	.text       start:0x8016A7A8 end:0x8016AFA8
-
-pure3d/tCompoundMesh_2.cpp:
-	.text       start:0x8016AFA8 end:0x8016B14C
-
-pure3d/tCompositeDrawable_2.cpp:
-	.text       start:0x8016B14C end:0x8016B230
-
-pure3d/tCompositeDrawable_DrawableElement.cpp:
-	.text       start:0x8016B230 end:0x8016B27C
-
-pure3d/tCompositeDrawable_3.cpp:
-	.text       start:0x8016B27C end:0x8016B730
-
-pure3d/tCompositeDrawable_DrawablePoseElement.cpp:
-	.text       start:0x8016B730 end:0x8016B984
-
-pure3d/tChunkHandler_19.cpp:
-	.text       start:0x8016B984 end:0x8016B9E0
-
-pure3d/tCompositeDrawableLoader.cpp:
-	.text       start:0x8016B9E0 end:0x8016C66C
-
-pure3d/tCompositeDrawable_DrawableEffectElement.cpp:
-	.text       start:0x8016C66C end:0x8016C754
-
-pure3d/tCompositeDrawable_4.cpp:
-	.text       start:0x8016C754 end:0x8016C7AC
+pure3d/tDrawablePose.cpp:
+	.text       start:0x8016C7AC end:0x8016C950
 
 pure3d/tEvent.cpp:
-	.text       start:0x8016C7AC end:0x8016CAEC
+	.text       start:0x8016C950 end:0x8016CBAC
 
-pure3d/tEventController.cpp:
-	.text       start:0x8016CAEC end:0x8016D238
+pure3d/tEventAnimation.cpp:
+	.text       start:0x8016CBAC end:0x8016D2C4
 
-pure3d/tEventAnimationLoader.cpp:
-	.text       start:0x8016D238 end:0x8016D2C4
-
-pure3d/tExpressionPreset.cpp:
-	.text       start:0x8016D2C4 end:0x8016DD38
-
-pure3d/tExpressionGroupLoader.cpp:
-	.text       start:0x8016DD38 end:0x8016DFE4
-
-pure3d/tChunkHandler_20.cpp:
-	.text       start:0x8016DFE4 end:0x8016E040
-
-pure3d/tEntityStore_2.cpp:
-	.text       start:0x8016E040 end:0x8016E094
-
-pure3d/tExpressionGroupLoader_tExpressionStore.cpp:
-	.text       start:0x8016E094 end:0x8016E6B0
-
-pure3d/tExpressionAnimChannel.cpp:
-	.text       start:0x8016E6B0 end:0x8016E87C
+pure3d/tExpression.cpp:
+	.text       start:0x8016D2C4 end:0x8016E6B0
 
 pure3d/tExpressionAnimation.cpp:
-	.text       start:0x8016E87C end:0x8016E958
-
-pure3d/tExpressionAnimationController.cpp:
-	.text       start:0x8016E958 end:0x8016F36C
-
-pure3d/tExpressionAnimationLoader.cpp:
-	.text       start:0x8016F36C end:0x8016F548
-
-pure3d/tChunkHandler_21.cpp:
-	.text       start:0x8016F548 end:0x8016F5A4
-
-pure3d/tExpressionAnimationLoader_2.cpp:
-	.text       start:0x8016F5A4 end:0x8016F628
-
-pure3d/tExpressionAnimationController_2.cpp:
-	.text       start:0x8016F628 end:0x8016F630
+	.text       start:0x8016E6B0 end:0x8016F630
 
 pure3d/tLightAnimation.cpp:
-	.text       start:0x8016F630 end:0x8016F708
-
-pure3d/tLightAnimationController.cpp:
-	.text       start:0x8016F708 end:0x8016FEEC
-
-pure3d/tChunkHandler_22.cpp:
-	.text       start:0x8016FEEC end:0x8016FF48
-
-pure3d/tLightAnimationLoader.cpp:
-	.text       start:0x8016FF48 end:0x8017020C
+	.text       start:0x8016F630 end:0x8017020C
 
 pure3d/tMultiController.cpp:
-	.text       start:0x8017020C end:0x80170724
-
-pure3d/tChunkHandler_23.cpp:
-	.text       start:0x80170724 end:0x80170780
-
-pure3d/tMultiControllerLoader.cpp:
-	.text       start:0x80170780 end:0x80170C5C
-
-pure3d/tSafeEntityCaster_tFrameController_.cpp:
-	.text       start:0x80170C5C end:0x80170C90
+	.text       start:0x8017020C end:0x80170C90
 
 pure3d/tPolySkin.cpp:
-	.text       start:0x80170C90 end:0x80170FDC
-
-pure3d/tChunkHandler_24.cpp:
-	.text       start:0x80170FDC end:0x80171044
-
-pure3d/tPolySkinLoader.cpp:
-	.text       start:0x80171044 end:0x80171524
-
-pure3d/tPolySkin_2.cpp:
-	.text       start:0x80171524 end:0x8017159C
+	.text       start:0x80170C90 end:0x8017159C
 
 pure3d/tPose.cpp:
-	.text       start:0x8017159C end:0x80171A00
+	.text       start:0x8017159C end:0x8017198C
 
-pure3d/tPoseAnimationConcrete.cpp:
-	.text       start:0x80171A00 end:0x80171CB8
-
-pure3d/tPoseAnimationMirrored.cpp:
-	.text       start:0x80171CB8 end:0x801728B8
-
-pure3d/tChunkHandler_25.cpp:
-	.text       start:0x801728B8 end:0x80172914
-
-pure3d/tPoseAnimationLoader.cpp:
-	.text       start:0x80172914 end:0x80172EB4
-
-pure3d/tPoseAnimationConcrete_2.cpp:
-	.text       start:0x80172EB4 end:0x80172EBC
+pure3d/tPoseAnimation.cpp:
+	.text       start:0x8017198C end:0x80172EBC
 
 pure3d/tPoseExpressionMixer.cpp:
 	.text       start:0x80172EBC end:0x80178D30

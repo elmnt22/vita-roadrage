@@ -63,6 +63,8 @@ class tDirectionalLight : public tLight {
 public:
     tDirectionalLight(); // 0x80145608
     virtual void vf14();
+
+    void SetDirection(float x, float y, float z); // 0x80145658
     unsigned char m_pad1C[0x14]; // size 0x30
 };
 extern "C" void fn_80145658(tDirectionalLight* light, float x, float y, float z); // direction
@@ -84,6 +86,7 @@ extern "C" void fn_8015BAC4(tSpotLight* light, float a, float b, float c);
 class tView;
 extern "C" void fn_801646D8(tView* view);                // remove all lights
 extern "C" void fn_80164644(tView* view, tLight* light); // add light
+extern "C" void fn_80164638(tView* view, tColour colour); // set ambient colour
 // end TODO(header)
 
 class tLightGroup : public tEntity {

@@ -2177,416 +2177,115 @@
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tFrameControllerLoader.cpp",
+  "path": "pure3d/tView.cpp",
   "start": "8016443C",
-  "end": "80166CBC",
-  "funcs": 64,
+  "end": "80164B58",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tAnimation.cpp",
-  "start": "80166CBC",
-  "end": "80166D20",
-  "funcs": 1,
+  "path": "pure3d/tFrameController.cpp",
+  "start": "80164B58",
+  "end": "80166CBC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tCameraAnimation.cpp",
-  "start": "80166D20",
-  "end": "80166E18",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVectorChannel.cpp",
-  "start": "80166E18",
-  "end": "80166E64",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCameraAnimationController.cpp",
-  "start": "80166E64",
-  "end": "80167488",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_17.cpp",
-  "start": "80167488",
-  "end": "801674E4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCameraAnimationLoader.cpp",
-  "start": "801674E4",
+  "start": "80166CBC",
   "end": "80167820",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tEulerChannel3DOF.cpp",
+  "path": "pure3d/tChannel.cpp",
   "start": "80167820",
-  "end": "80169828",
-  "funcs": 47,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVisibilityChannel.cpp",
-  "start": "80169828",
-  "end": "8016A42C",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tColourChannel.cpp",
-  "start": "8016A42C",
-  "end": "8016A454",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tStaticEulerChannel.cpp",
-  "start": "8016A454",
-  "end": "8016A4B0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tStaticQuaternionChannel.cpp",
-  "start": "8016A4B0",
-  "end": "8016A50C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tStaticVectorChannel.cpp",
-  "start": "8016A50C",
-  "end": "8016A568",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tEntity_.cpp",
-  "start": "8016A568",
   "end": "8016A570",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tCompoundMesh.cpp",
   "start": "8016A570",
-  "end": "8016A74C",
-  "funcs": 2,
+  "end": "8016B028",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler_18.cpp",
-  "start": "8016A74C",
-  "end": "8016A7A8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompoundMeshLoader.cpp",
-  "start": "8016A7A8",
-  "end": "8016AFA8",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompoundMesh_2.cpp",
-  "start": "8016AFA8",
-  "end": "8016B14C",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompositeDrawable_2.cpp",
-  "start": "8016B14C",
-  "end": "8016B230",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompositeDrawable_DrawableElement.cpp",
-  "start": "8016B230",
-  "end": "8016B27C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompositeDrawable_3.cpp",
-  "start": "8016B27C",
-  "end": "8016B730",
-  "funcs": 11,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompositeDrawable_DrawablePoseElement.cpp",
-  "start": "8016B730",
-  "end": "8016B984",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_19.cpp",
-  "start": "8016B984",
-  "end": "8016B9E0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompositeDrawableLoader.cpp",
-  "start": "8016B9E0",
-  "end": "8016C66C",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompositeDrawable_DrawableEffectElement.cpp",
-  "start": "8016C66C",
-  "end": "8016C754",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCompositeDrawable_4.cpp",
-  "start": "8016C754",
+  "path": "pure3d/tCompositeDrawable.cpp",
+  "start": "8016B028",
   "end": "8016C7AC",
-  "funcs": 2,
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tDrawablePose.cpp",
+  "start": "8016C7AC",
+  "end": "8016C950",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tEvent.cpp",
-  "start": "8016C7AC",
-  "end": "8016CAEC",
-  "funcs": 16,
+  "start": "8016C950",
+  "end": "8016CBAC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tEventController.cpp",
-  "start": "8016CAEC",
-  "end": "8016D238",
-  "funcs": 18,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tEventAnimationLoader.cpp",
-  "start": "8016D238",
+  "path": "pure3d/tEventAnimation.cpp",
+  "start": "8016CBAC",
   "end": "8016D2C4",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tExpressionPreset.cpp",
+  "path": "pure3d/tExpression.cpp",
   "start": "8016D2C4",
-  "end": "8016DD38",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExpressionGroupLoader.cpp",
-  "start": "8016DD38",
-  "end": "8016DFE4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_20.cpp",
-  "start": "8016DFE4",
-  "end": "8016E040",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tEntityStore_2.cpp",
-  "start": "8016E040",
-  "end": "8016E094",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExpressionGroupLoader_tExpressionStore.cpp",
-  "start": "8016E094",
   "end": "8016E6B0",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExpressionAnimChannel.cpp",
-  "start": "8016E6B0",
-  "end": "8016E87C",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tExpressionAnimation.cpp",
-  "start": "8016E87C",
-  "end": "8016E958",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExpressionAnimationController.cpp",
-  "start": "8016E958",
-  "end": "8016F36C",
-  "funcs": 10,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExpressionAnimationLoader.cpp",
-  "start": "8016F36C",
-  "end": "8016F548",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_21.cpp",
-  "start": "8016F548",
-  "end": "8016F5A4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExpressionAnimationLoader_2.cpp",
-  "start": "8016F5A4",
-  "end": "8016F628",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tExpressionAnimationController_2.cpp",
-  "start": "8016F628",
+  "start": "8016E6B0",
   "end": "8016F630",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tLightAnimation.cpp",
   "start": "8016F630",
-  "end": "8016F708",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tLightAnimationController.cpp",
-  "start": "8016F708",
-  "end": "8016FEEC",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_22.cpp",
-  "start": "8016FEEC",
-  "end": "8016FF48",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tLightAnimationLoader.cpp",
-  "start": "8016FF48",
   "end": "8017020C",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tMultiController.cpp",
   "start": "8017020C",
-  "end": "80170724",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_23.cpp",
-  "start": "80170724",
-  "end": "80170780",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tMultiControllerLoader.cpp",
-  "start": "80170780",
-  "end": "80170C5C",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSafeEntityCaster_tFrameController_.cpp",
-  "start": "80170C5C",
   "end": "80170C90",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tPolySkin.cpp",
   "start": "80170C90",
-  "end": "80170FDC",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_24.cpp",
-  "start": "80170FDC",
-  "end": "80171044",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPolySkinLoader.cpp",
-  "start": "80171044",
-  "end": "80171524",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPolySkin_2.cpp",
-  "start": "80171524",
   "end": "8017159C",
-  "funcs": 3,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tPose.cpp",
   "start": "8017159C",
-  "end": "80171A00",
-  "funcs": 7,
+  "end": "8017198C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tPoseAnimationConcrete.cpp",
-  "start": "80171A00",
-  "end": "80171CB8",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPoseAnimationMirrored.cpp",
-  "start": "80171CB8",
-  "end": "801728B8",
-  "funcs": 15,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_25.cpp",
-  "start": "801728B8",
-  "end": "80172914",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPoseAnimationLoader.cpp",
-  "start": "80172914",
-  "end": "80172EB4",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPoseAnimationConcrete_2.cpp",
-  "start": "80172EB4",
+  "path": "pure3d/tPoseAnimation.cpp",
+  "start": "8017198C",
   "end": "80172EBC",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {

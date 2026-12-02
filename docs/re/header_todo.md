@@ -472,3 +472,35 @@ Left:
 - Multiply-add: pure3d has no fmadds anywhere; workers used per-file `#pragma fp_contract off` or named temps.
   Candidate: build pure3d with `-fp_contract off` (rescore all pure3d units first).
 - Stand-in extern "C" fn_ declarations clash across headers (fn_801634D8 int vs size_t): keep each in one header.
+
+## Round 15 (pure3d 0x8016443C-0x80172EBC: view, frame controllers, camera animation, channels, compound mesh, composite drawable, drawable pose, events, expressions, light animation, multi-controller, poly skin, pose, pose animation)
+- tChunkFile.h: new GetString(char*) (GetPString with a nested inline level, one more stack slot). Different TUs
+  need different shapes; changing GetPString itself regressed 6 units. Loaders still short of frame slots
+  (tExpression*, tLightAnimation, tEntityChannel::Load) may match with GetString.
+- Systemic "frame too small by 0x8-0x28": each nested value-returning inline accessor adds a slot. Workers used
+  accessor inlines where found, otherwise `float pad[N]` fillers (tFrameController.cpp). Revisit fillers in the
+  final NONMATCHING pass.
+- Shared DebugStream header (operator<<(const char*), operator<<(int), fn_8013FE4C(int)): TODO blocks in
+  tCompoundMesh, tPoseAnimation, tPNGHandler, tImageConverter.
+- radmath quaternion/euler helpers fn_801A23BC/fn_801A2F74/fn_801A3084/fn_801A3134/fn_801A3430 (TODO in tPoseAnimation).
+- pddi hardware skinning extension (tContext +0xF4): Begin 0x20 / End 0x24 (TODO in tPolySkin).
+- tRefCounted.h: ReleaseRef / tRefRelease(T*&) release-and-null template still behind PURE3D_RELEASEREF_TODO
+  or private copies; ref-assign matched via a `tRefCounted*` local (tDrawablePose/tCompositeDrawable SetPose).
+- tChannel.h: tVectorChannelLoader/tRotationChannelLoader m_version is really the joint index set by Load.
+- tDrawablePose.h: tCompoundMesh has an unknown word at 0x1C right after tDrawablePose (size 0x1C); maybe tDrawablePose's.
+- tEvent.h: game-side tEventRecipient TODOs (Passenger_2, BurnsAi, Pedestrian) declare HandleEvent(tEvent*); the
+  real slot 0xC takes (tEvent*, void* userData) -> names.txt HandleEvent__...FP6tEvent may need `Pv`.
+  Passenger_2's tEvent TODO -> include tEvent.h (fn_8016CB88 = tGenericEvent::GetType, fn_8016CB98 = GetData).
+- Misnamed symbol: GetUID__Q218tCompositeDrawable15DrawableElementFv 0x8012D400 (from game/PhComposite.cpp) is
+  DrawablePropElement::GetUID.
+- Round-16 owners: fn_80178C84(tSkeleton*) creates a tPose (extern TODO in tDrawablePose.cpp, tAIMoveableObject.cpp);
+  tEffect (slots 0x20-0x2C, SetVisible 0x30) TODO in tCompositeDrawable; tDrawList entry RTTI name is
+  DisplayListDrawable (symbols say tDrawListEntry); tFrameController.cpp TODO blocks for tEffect, tTextureAnimation
+  (m_material 0x24), tVisibilityAnimation (GetSceneGraphUID 0x8017B180), Scenegraph, and controller ctors
+  0x8017B218 / 0x8017B618 / 0x8017944C / 0x8017E4A8 (+ SetMaterial 0x801795C8, SetEffect 0x8017E654).
+- tExpression.h: tPoseExpressionMixer (ctor 0x80172EBC) / tVertexOffsetExpressionMixer (ctor 0x8017A03C) TODO in tExpression.cpp.
+- Splitter: tTimeIndex::FindIndex's dead trailing blr was split off as fn_80167A54.
+- Codegen notes from workers: `new T[n]` for POD-with-ctor types emits __construct_new_array; the original used
+  `(T*)new char[n*sizeof(T)]` / `delete[] (char*)p`. CW evaluates inline-call arguments right to left. CW stops
+  inlining at 4 nested levels. `!(a<b)` instead of `a>=b` avoids cror. Weak tSafeEntityCaster<T>::Cast
+  instantiations are emitted in reverse order of first use.

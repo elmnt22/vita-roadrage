@@ -65,6 +65,15 @@ public:
         buf[len] = 0;
         return buf;
     }
+    // Same as GetPString, but reads the length straight from the stream: the inline shape the
+    // animation loaders (tFrameControllerLoader, tCameraAnimationLoader) were built with; it
+    // leaves no extra stack slot. Real name unknown.
+    char* GetString(char* buf) {
+        unsigned char len = m_stream->GetUChar();
+        GetData(buf, len, 1);
+        buf[len] = 0;
+        return buf;
+    }
 
     Chunk m_stack[32]; // 0x0
     int m_depth;       // 0x200 index of the innermost open chunk, -1 when none
