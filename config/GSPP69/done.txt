@@ -149,3 +149,10 @@ game/LaneManager.cpp
 game/TripMission.cpp
 game/TripManager.cpp
 game/CtfManager.cpp
+game/Locator_2.cpp
+game/Locator.cpp
+game/LocatorLoader.cpp
+game/LocatorCountLoader.cpp
+game/unk_800A3618.cpp
+game/SuperCam_2.cpp
+game/SuperCamDefLoader.cpp

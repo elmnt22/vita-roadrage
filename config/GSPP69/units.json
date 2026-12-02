@@ -1108,246 +1108,57 @@
  {
   "path": "game/unk_800A3618.cpp",
   "start": "800A3618",
-  "end": "800A425C",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800A425C.cpp",
-  "start": "800A425C",
   "end": "800A427C",
-  "funcs": 1,
+  "funcs": 4,
   "status": "NonMatching"
  },
  {
   "path": "game/SuperCam_2.cpp",
   "start": "800A427C",
-  "end": "800A4AB8",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800A4AB8.cpp",
-  "start": "800A4AB8",
   "end": "800A4B0C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_2.cpp",
-  "start": "800A4B0C",
-  "end": "800A4B54",
-  "funcs": 1,
+  "funcs": 5,
   "status": "NonMatching"
  },
  {
   "path": "game/SuperCamDefLoader.cpp",
-  "start": "800A4B54",
-  "end": "800A4F3C",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800A4F3C.cpp",
-  "start": "800A4F3C",
+  "start": "800A4B0C",
   "end": "800A4F90",
-  "funcs": 1,
+  "funcs": 5,
   "status": "NonMatching"
  },
  {
   "path": "game/Locator.cpp",
   "start": "800A4F90",
-  "end": "800A5238",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "game/TimedTriggerLocator.cpp",
-  "start": "800A5238",
   "end": "800A533C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_3.cpp",
-  "start": "800A533C",
-  "end": "800A5384",
-  "funcs": 1,
+  "funcs": 9,
   "status": "NonMatching"
  },
  {
   "path": "game/LocatorLoader.cpp",
-  "start": "800A5384",
+  "start": "800A533C",
   "end": "800A635C",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_4.cpp",
-  "start": "800A635C",
-  "end": "800A63A4",
-  "funcs": 1,
+  "funcs": 6,
   "status": "NonMatching"
  },
  {
   "path": "game/LocatorCountLoader.cpp",
-  "start": "800A63A4",
-  "end": "800A6508",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800A6508.cpp",
-  "start": "800A6508",
+  "start": "800A635C",
   "end": "800A6544",
-  "funcs": 1,
+  "funcs": 5,
   "status": "NonMatching"
  },
  {
   "path": "game/Locator_2.cpp",
   "start": "800A6544",
-  "end": "800A7614",
-  "funcs": 28,
-  "status": "NonMatching"
- },
- {
-  "path": "game/MissionThingLocator.cpp",
-  "start": "800A7614",
-  "end": "800A7688",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CutCamEventLocator.cpp",
-  "start": "800A7688",
-  "end": "800A76FC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/EventLocator.cpp",
-  "start": "800A76FC",
-  "end": "800A7760",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/WaypointLocator.cpp",
-  "start": "800A7760",
-  "end": "800A77D4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/IntersectionLocator.cpp",
-  "start": "800A77D4",
-  "end": "800A7848",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CameraLocator.cpp",
-  "start": "800A7848",
-  "end": "800A78BC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DropoffLocator.cpp",
-  "start": "800A78BC",
-  "end": "800A7930",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PickupLocator.cpp",
-  "start": "800A7930",
-  "end": "800A79A4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CarStartLocator.cpp",
-  "start": "800A79A4",
-  "end": "800A7A08",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Locator_3.cpp",
-  "start": "800A7A08",
-  "end": "800A7AC8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CutCamEventLocator_2.cpp",
-  "start": "800A7AC8",
-  "end": "800A7AD0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/AmbSoundLocator.cpp",
-  "start": "800A7AD0",
-  "end": "800A7AD8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PedestrianLocator.cpp",
-  "start": "800A7AD8",
-  "end": "800A7AE0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/MissionThingLocator_2.cpp",
-  "start": "800A7AE0",
-  "end": "800A7AE8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/WaypointLocator_2.cpp",
-  "start": "800A7AE8",
-  "end": "800A7AF0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/IntersectionLocator_2.cpp",
-  "start": "800A7AF0",
-  "end": "800A7AF8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/CameraLocator_2.cpp",
-  "start": "800A7AF8",
-  "end": "800A7B00",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DropoffLocator_2.cpp",
-  "start": "800A7B00",
-  "end": "800A7B08",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/PickupLocator_2.cpp",
-  "start": "800A7B08",
-  "end": "800A7B10",
-  "funcs": 1,
+  "end": "800A7B34",
+  "funcs": 51,
   "status": "NonMatching"
  },
  {
   "path": "game/TriggerVolume.cpp",
-  "start": "800A7B10",
+  "start": "800A7B34",
   "end": "800A85E8",
-  "funcs": 18,
+  "funcs": 14,
   "status": "NonMatching"
  },
  {

@@ -594,115 +594,34 @@ game/unk_800A35F8.cpp:
 	.ctors      start:0x801FC4B0 end:0x801FC4B4
 
 game/unk_800A3618.cpp:
-	.text       start:0x800A3618 end:0x800A425C
-
-game/unk_800A425C.cpp:
-	.text       start:0x800A425C end:0x800A427C
+	.text       start:0x800A3618 end:0x800A427C
 	.ctors      start:0x801FC4B4 end:0x801FC4B8
 
 game/SuperCam_2.cpp:
-	.text       start:0x800A427C end:0x800A4AB8
-
-game/unk_800A4AB8.cpp:
-	.text       start:0x800A4AB8 end:0x800A4B0C
+	.text       start:0x800A427C end:0x800A4B0C
 	.ctors      start:0x801FC4B8 end:0x801FC4BC
 
-pure3d/tChunkHandler_2.cpp:
-	.text       start:0x800A4B0C end:0x800A4B54
-
 game/SuperCamDefLoader.cpp:
-	.text       start:0x800A4B54 end:0x800A4F3C
-
-game/unk_800A4F3C.cpp:
-	.text       start:0x800A4F3C end:0x800A4F90
+	.text       start:0x800A4B0C end:0x800A4F90
 	.ctors      start:0x801FC4BC end:0x801FC4C0
 
 game/Locator.cpp:
-	.text       start:0x800A4F90 end:0x800A5238
-
-game/TimedTriggerLocator.cpp:
-	.text       start:0x800A5238 end:0x800A533C
-
-pure3d/tChunkHandler_3.cpp:
-	.text       start:0x800A533C end:0x800A5384
+	.text       start:0x800A4F90 end:0x800A533C
 
 game/LocatorLoader.cpp:
-	.text       start:0x800A5384 end:0x800A635C
+	.text       start:0x800A533C end:0x800A635C
 	.ctors      start:0x801FC4C0 end:0x801FC4C4
 
-pure3d/tChunkHandler_4.cpp:
-	.text       start:0x800A635C end:0x800A63A4
-
 game/LocatorCountLoader.cpp:
-	.text       start:0x800A63A4 end:0x800A6508
-
-game/unk_800A6508.cpp:
-	.text       start:0x800A6508 end:0x800A6544
+	.text       start:0x800A635C end:0x800A6544
 	.ctors      start:0x801FC4C4 end:0x801FC4C8
 
 game/Locator_2.cpp:
-	.text       start:0x800A6544 end:0x800A7614
+	.text       start:0x800A6544 end:0x800A7B34
 	.ctors      start:0x801FC4C8 end:0x801FC4CC
 
-game/MissionThingLocator.cpp:
-	.text       start:0x800A7614 end:0x800A7688
-
-game/CutCamEventLocator.cpp:
-	.text       start:0x800A7688 end:0x800A76FC
-
-game/EventLocator.cpp:
-	.text       start:0x800A76FC end:0x800A7760
-
-game/WaypointLocator.cpp:
-	.text       start:0x800A7760 end:0x800A77D4
-
-game/IntersectionLocator.cpp:
-	.text       start:0x800A77D4 end:0x800A7848
-
-game/CameraLocator.cpp:
-	.text       start:0x800A7848 end:0x800A78BC
-
-game/DropoffLocator.cpp:
-	.text       start:0x800A78BC end:0x800A7930
-
-game/PickupLocator.cpp:
-	.text       start:0x800A7930 end:0x800A79A4
-
-game/CarStartLocator.cpp:
-	.text       start:0x800A79A4 end:0x800A7A08
-
-game/Locator_3.cpp:
-	.text       start:0x800A7A08 end:0x800A7AC8
-
-game/CutCamEventLocator_2.cpp:
-	.text       start:0x800A7AC8 end:0x800A7AD0
-
-game/AmbSoundLocator.cpp:
-	.text       start:0x800A7AD0 end:0x800A7AD8
-
-game/PedestrianLocator.cpp:
-	.text       start:0x800A7AD8 end:0x800A7AE0
-
-game/MissionThingLocator_2.cpp:
-	.text       start:0x800A7AE0 end:0x800A7AE8
-
-game/WaypointLocator_2.cpp:
-	.text       start:0x800A7AE8 end:0x800A7AF0
-
-game/IntersectionLocator_2.cpp:
-	.text       start:0x800A7AF0 end:0x800A7AF8
-
-game/CameraLocator_2.cpp:
-	.text       start:0x800A7AF8 end:0x800A7B00
-
-game/DropoffLocator_2.cpp:
-	.text       start:0x800A7B00 end:0x800A7B08
-
-game/PickupLocator_2.cpp:
-	.text       start:0x800A7B08 end:0x800A7B10
-
 game/TriggerVolume.cpp:
-	.text       start:0x800A7B10 end:0x800A85E8
+	.text       start:0x800A7B34 end:0x800A85E8
 
 game/RectTriggerVolume.cpp:
 	.text       start:0x800A85E8 end:0x800A8664
