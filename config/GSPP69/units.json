@@ -1094,15 +1094,15 @@
  {
   "path": "game/SuperCam.cpp",
   "start": "8009FCFC",
-  "end": "800A35F8",
-  "funcs": 34,
+  "end": "800A2E60",
+  "funcs": 22,
   "status": "NonMatching"
  },
  {
   "path": "game/unk_800A35F8.cpp",
-  "start": "800A35F8",
+  "start": "800A2E60",
   "end": "800A3618",
-  "funcs": 1,
+  "funcs": 13,
   "status": "NonMatching"
  },
  {

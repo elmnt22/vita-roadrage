@@ -159,3 +159,5 @@ game/SuperCamDefLoader.cpp
 game/TriggerVolume.cpp
 game/TriggerVolumeLoader.cpp
 game/TriggerVolumeTracker.cpp
+game/SuperCam.cpp
+game/unk_800A35F8.cpp
