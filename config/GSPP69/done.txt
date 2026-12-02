@@ -156,3 +156,6 @@ game/LocatorCountLoader.cpp
 game/unk_800A3618.cpp
 game/SuperCam_2.cpp
 game/SuperCamDefLoader.cpp
+game/TriggerVolume.cpp
+game/TriggerVolumeLoader.cpp
+game/TriggerVolumeTracker.cpp

@@ -621,33 +621,15 @@ game/Locator_2.cpp:
 	.ctors      start:0x801FC4C8 end:0x801FC4CC
 
 game/TriggerVolume.cpp:
-	.text       start:0x800A7B34 end:0x800A85E8
-
-game/RectTriggerVolume.cpp:
-	.text       start:0x800A85E8 end:0x800A8664
-
-game/SphereTriggerVolume.cpp:
-	.text       start:0x800A8664 end:0x800A86E0
-
-pure3d/tChunkHandler_5.cpp:
-	.text       start:0x800A86E0 end:0x800A8728
+	.text       start:0x800A7B34 end:0x800A86E0
 
 game/TriggerVolumeLoader.cpp:
-	.text       start:0x800A8728 end:0x800A8C78
-
-game/unk_800A8C78.cpp:
-	.text       start:0x800A8C78 end:0x800A8CB4
+	.text       start:0x800A86E0 end:0x800A8CB4
 	.ctors      start:0x801FC4CC end:0x801FC4D0
 
 game/TriggerVolumeTracker.cpp:
-	.text       start:0x800A8CB4 end:0x800AA090
+	.text       start:0x800A8CB4 end:0x800AA0A4
 	.ctors      start:0x801FC4D0 end:0x801FC4D4
-
-game/Vehicle.cpp:
-	.text       start:0x800AA090 end:0x800AA098
-
-game/TriggerVolumeTracker_2.cpp:
-	.text       start:0x800AA098 end:0x800AA0A4
 
 pure3d/tChunkHandler_6.cpp:
 	.text       start:0x800AA0A4 end:0x800AA0EC

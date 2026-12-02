@@ -1157,64 +1157,22 @@
  {
   "path": "game/TriggerVolume.cpp",
   "start": "800A7B34",
-  "end": "800A85E8",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "game/RectTriggerVolume.cpp",
-  "start": "800A85E8",
-  "end": "800A8664",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SphereTriggerVolume.cpp",
-  "start": "800A8664",
   "end": "800A86E0",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_5.cpp",
-  "start": "800A86E0",
-  "end": "800A8728",
-  "funcs": 1,
+  "funcs": 18,
   "status": "NonMatching"
  },
  {
   "path": "game/TriggerVolumeLoader.cpp",
-  "start": "800A8728",
-  "end": "800A8C78",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_800A8C78.cpp",
-  "start": "800A8C78",
+  "start": "800A86E0",
   "end": "800A8CB4",
-  "funcs": 1,
+  "funcs": 5,
   "status": "NonMatching"
  },
  {
   "path": "game/TriggerVolumeTracker.cpp",
   "start": "800A8CB4",
-  "end": "800AA090",
-  "funcs": 30,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Vehicle.cpp",
-  "start": "800AA090",
-  "end": "800AA098",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/TriggerVolumeTracker_2.cpp",
-  "start": "800AA098",
   "end": "800AA0A4",
-  "funcs": 1,
+  "funcs": 32,
   "status": "NonMatching"
  },
  {
