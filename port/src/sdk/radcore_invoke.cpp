@@ -19,15 +19,9 @@ namespace {
 
 constexpr unsigned int kMaxArgs = 6;
 
-#if defined(__i386__) && defined(_WIN32)
-#define PORT_THISCALL __attribute__((thiscall))
-#else
-#define PORT_THISCALL
-#endif
-
 template <class... A>
 int CallSlot(void* object, unsigned int slot, A... a) {
-    typedef int(PORT_THISCALL * Fn)(void*, A...);
+    typedef int (*Fn)(void*, A...); // members take `this` first (see -mabi=sysv in CMakeLists.txt)
     void** vtable = *(void***)object;
     return ((Fn)vtable[slot])(object, a...);
 }

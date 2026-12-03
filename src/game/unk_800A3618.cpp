@@ -36,6 +36,11 @@ public:
     }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
     float Magnitude() const { return sqrtf(MagnitudeSqr()); }
+#ifdef PORT
+    // Port: this TU's inline Normalize (zero-safe) is not radmath's out-of-line one; keep it
+    // inlined so no copy collides with rmt::Vector::Normalize() at link time.
+    __attribute__((always_inline))
+#endif
     void Normalize() {
         float m = MagnitudeSqr();
         if (m > 0.0000001f) {

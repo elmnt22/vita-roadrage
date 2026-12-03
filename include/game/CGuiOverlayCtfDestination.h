@@ -218,8 +218,13 @@ public:
     CGuiSprite();          // 0x800496CC
     virtual ~CGuiSprite(); // 0x80049710
     virtual void Display();
+#ifdef PORT
+    void SetSprite(tSprite* sprite); // game/CGuiSprite.cpp
+    void ReleaseSprite();
+#else
     void SetSprite(tSprite* sprite) { fn_80049790(this, sprite); }
     void ReleaseSprite() { fn_800497EC(this); }
+#endif
 
     tSprite* m_sprite; // 0x4
     bool m_visible;    // 0x8

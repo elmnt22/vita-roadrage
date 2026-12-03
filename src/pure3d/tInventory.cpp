@@ -23,6 +23,10 @@ extern "C" int strcmp(const char* a, const char* b);
 // ---------------------------------------------------------------------------------------------
 
 // TODO(header): MSL <typeinfo> (CW RTTI record { name, bases }; typeid(*p) calls 0x800F9BFC)
+#ifdef PORT
+// Port: the compiler's own RTTI (a local std::type_info would clash with the C++ runtime's).
+#include <typeinfo>
+#else
 namespace std {
 class type_info {
 public:
@@ -33,6 +37,7 @@ public:
     const void* m_bases; // 0x4
 };
 } // namespace std
+#endif
 // end TODO(header)
 
 // TODO(header): CW va_list (MSL stdarg.h) and vsprintf / debug output

@@ -46,7 +46,11 @@ extern "C" Traffic* fn_80093A94(TrafficManager* manager);               // pop a
 extern "C" void fn_80093A64(TrafficManager* manager, Traffic* traffic); // push a free car
 class TrafficManager {
 public:
+#ifdef PORT
+    Traffic* PopFree(); // game/TrafficManager.cpp
+#else
     Traffic* PopFree() { return fn_80093A94(this); }
+#endif
     void PushFree(Traffic* traffic) { fn_80093A64(this, traffic); }
 
     unsigned char m_pad0[0x1C];

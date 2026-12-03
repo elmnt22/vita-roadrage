@@ -31,8 +31,13 @@ extern "C" void fn_801147B4(lPath* path, const char* name);
 extern "C" void fn_801148E0(lPath* path, int flags);
 class lPath {
 public:
+#ifdef PORT
+    lPath(const char* name); // scrooby/FeResourceTextBible.cpp
+    ~lPath();
+#else
     lPath(const char* name) { fn_801147B4(this, name); }
     ~lPath() { fn_801148E0(this, -1); }
+#endif
     const char* GetBaseName() const { return m_baseName; }
 
     char m_unk0[0x103];

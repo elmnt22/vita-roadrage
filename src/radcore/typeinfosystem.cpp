@@ -48,6 +48,26 @@
 // @data 0x802A9B20 g_radScriptHashIRefCount
 
 // TODO(header): MSL <typeinfo> (CW RTTI record { name, bases }; typeid(*p) calls 0x800F9BFC)
+#ifdef PORT
+// Port: the compiler's own RTTI. CodeWarrior's type_info::name() is the plain class name
+// ("Destination"); GCC's is mangled ("11Destination"), so it is demangled to match.
+// (No system string/stdlib headers here: their declarations clash with the decomp's own.)
+#include <typeinfo>
+extern "C" char* __cxa_demangle(const char* mangled, char* out, unsigned int* length, int* status);
+extern "C" void free(void* p);
+static const char* PortTypeName(const std::type_info& type, char* buffer, unsigned int size) {
+    int status = 0;
+    char* name = __cxa_demangle(type.name(), 0, 0, &status);
+    const char* src = status == 0 && name ? name : type.name();
+    unsigned int i = 0;
+    for (; i + 1 < size && src[i]; i++) {
+        buffer[i] = src[i];
+    }
+    buffer[i] = 0;
+    free(name);
+    return buffer;
+}
+#else
 namespace std {
 class type_info {
 public:
@@ -57,6 +77,7 @@ public:
     const void* m_bases; // 0x4
 };
 } // namespace std
+#endif
 // end TODO(header)
 
 // TODO(header): MSL stdio / ctype
@@ -132,7 +153,12 @@ IRadTypeInfo* radTypeInfoSystem::GetTypeInfo(IRefCount* object) {
     if (object != 0) {
         char name[128];
         int unused; // (keeps the original stack layout)
+#ifdef PORT
+        char typeName[120];
+        sprintf(name, "%s%s", "I", PortTypeName(typeid(*object), typeName, sizeof(typeName)));
+#else
         sprintf(name, "%s%s", "I", typeid(*object).name());
+#endif
         name[1] = msl_toupper(name[1]);
         unsigned int hash = radMakeKey(name);
         ref<IRadTypeInfo> typeInfo = 0;

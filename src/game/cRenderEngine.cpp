@@ -144,15 +144,24 @@ extern "C" void fn_80151FF8(tP3DFileHandler* handler, tChunkHandler* loader); //
 // (the inline wrappers' extra stack slots are needed: InstallLoaders' frame depends on them)
 class tLoadManager {
 public:
+#ifdef PORT
+    void AddHandler(tFileHandler* handler); // pure3d/tLoadManager.cpp
+    tP3DFileHandler* GetP3DHandler();
+#else
     void AddHandler(tFileHandler* handler) { fn_801529BC(this, handler); }
     tP3DFileHandler* GetP3DHandler() {
         tP3DFileHandler* h = fn_80152B44(this);
         return h;
     }
+#endif
 };
 class tP3DFileHandler {
 public:
+#ifdef PORT
+    void AddHandler(tChunkHandler* loader); // pure3d/tLoadManager.cpp
+#else
     void AddHandler(tChunkHandler* loader) { fn_80151FF8(this, loader); }
+#endif
 };
 inline tContext* p3dContext() {
     tContext* context = tPlatform::Get()->m_context;

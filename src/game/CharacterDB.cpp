@@ -19,7 +19,11 @@ extern "C" void fn_80075720(void* self, int bit);       // clear bit
 extern "C" bool fn_80075760(void* self, int bit);       // test bit
 
 struct UnkFlags {
+#ifdef PORT
+    UnkFlags(int count); // game/unk_800757A4.cpp
+#else
     UnkFlags(int count) { fn_80075560(this, count); }
+#endif
     int m_count;          // 0x0
     unsigned int* m_bits; // 0x4
 };

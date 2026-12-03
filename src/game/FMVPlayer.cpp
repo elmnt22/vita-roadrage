@@ -37,7 +37,11 @@ public:
 class tView : public tRefCounted {
 public:
     tView(); // 0x8016443C
+#ifdef PORT
+    void SetBackgroundColour(tColour c); // pure3d/tView.cpp
+#else
     void SetBackgroundColour(tColour c) { m_background = c; }
+#endif
     unsigned char m_pad8[0x18];
     tColour m_background; // 0x20
     unsigned char m_pad24[0x9C];

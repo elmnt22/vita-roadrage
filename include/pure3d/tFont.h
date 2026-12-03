@@ -30,7 +30,7 @@ public:
     // The tTextureFont TU inlines this dtor (vtable store + ~tEntity), so it is an inline {} in
     // the real header; tFont.cpp still defines it out of line (0x80149398) and is matched that
     // way. Units deriving from tFont define PURE3D_TFONT_INLINE_DTOR until that is resolved.
-#ifdef PURE3D_TFONT_INLINE_DTOR
+#if defined(PURE3D_TFONT_INLINE_DTOR) && !defined(PORT) // port: one out-of-line dtor
     virtual ~tFont() {}                                            // 0x08
 #else
     virtual ~tFont();                                              // 0x08 0x80149398

@@ -18,7 +18,11 @@ extern "C" void fn_80146EEC(tEntity* entity, const char* name);
 
 // TODO(header): TriggerVolume. The target inlines ~TriggerVolume() into the slot dtors, so the
 // original header defines it inline (its out-of-line copy 0x800A8584 is weak).
+#ifdef PORT
+// game/TriggerVolume.cpp defines it out of line
+#else
 inline TriggerVolume::~TriggerVolume() {}
+#endif
 // end TODO(header)
 
 extern "C" cGridManager lbl_8026A92C;

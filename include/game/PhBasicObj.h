@@ -77,6 +77,11 @@ public:
 class PhBasicObj : public tEntity {
 public:
     PhBasicObj();                                                          // 0x80132E98
+#ifdef PORT
+    // Port: the copy assignment is defined out of line in game/PhComposite.cpp (0x8012CB0C);
+    // declaring it stops GCC from also emitting an implicit inline one in every user.
+    PhBasicObj& operator=(const PhBasicObj& o);
+#endif
     virtual ~PhBasicObj();                                                 // 0x08
     virtual PhBasicObj* Clone();                                           // 0x0C
     virtual void GetPosition(rmt::Vector* out) { *out = m_position; }      // 0x10 (weak 0x80082D18)

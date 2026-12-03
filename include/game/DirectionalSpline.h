@@ -23,7 +23,11 @@ public:
         m_position.y = pos.y;
         m_position.z = pos.z;
     }
+#ifdef PORT
+    void SetSpline(DirectionalSpline* spline); // game/Locator_2.cpp
+#else
     void SetSpline(DirectionalSpline* spline) { fn_800A6CF4(this, spline); }
+#endif
     void SetIndex(unsigned int index) { m_index = index; }
 
     rmt::Vector m_position;      // 0x4

@@ -6,3 +6,8 @@
 game/gcSkinBuffer.cpp
 game/gcMISkinBuffer.cpp
 pure3d/tSafeEntityCaster_tTypeFace_.cpp
+
+# Units that only #include another unit to place the GameCube build's weak inline copies at
+# their original addresses; the port compiles the included unit once.
+game/CAIMessageRouter.cpp
+game/PedestrianManager_2.cpp

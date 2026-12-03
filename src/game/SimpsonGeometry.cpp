@@ -145,10 +145,17 @@ extern "C" int fn_80142C8C(tChunkFile* file);  // GetCurrentID
 
 class tChunkFile {
 public:
+#ifdef PORT
+    bool ChunksRemaining(); // pure3d/tChunkFile.cpp
+    void BeginChunk();
+    void EndChunk();
+    int GetCurrentID();
+#else
     bool ChunksRemaining() { return fn_80142984(this); }
     void BeginChunk() { fn_80142A00(this); }
     void EndChunk() { fn_80142C04(this); }
     int GetCurrentID() { return fn_80142C8C(this); }
+#endif
     unsigned char GetUChar() { return m_stream->GetUChar(); }
     long GetLong() { return m_stream->GetLong(); }
     float GetFloat() {
