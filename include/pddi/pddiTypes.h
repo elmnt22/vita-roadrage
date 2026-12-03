@@ -62,13 +62,19 @@ public:
 };
 
 // Reference-counted base of the pddi interfaces (device, display, render context, shader, texture,
-// prim buffer): the first four vtable slots.
+// prim buffer): the first four vtable slots. vtable 0x8025C67C; the out-of-line members live in
+// game/pddiObject.cpp: ctor 0x801A1D94, AddRef 0x801A1E00, Release 0x801A1E10 (deletes through
+// the virtual destructor when the count drops to 0), GetLastError 0x801A1E60, dtor 0x801A1DB4.
 class pddiObject {
 public:
+    pddiObject();               // refCount 0, lastError 1 (ok)
     virtual void AddRef();      // 0x08
     virtual void Release();     // 0x0C
     virtual int GetLastError(); // 0x10
-    virtual void vf14();        // 0x14
+    virtual ~pddiObject();      // 0x14
+
+    int m_refCount;  // 0x4
+    int m_lastError; // 0x8
 };
 
 #endif

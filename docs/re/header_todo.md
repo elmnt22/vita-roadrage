@@ -600,3 +600,27 @@ Left:
   fn_80188520/fn_80188598 tParticleUtil random helpers unnamed (C++ in tEmitter.h vs extern "C" in tGenerator.cpp).
   Quaternion arrays need `new char[]` / `delete[] (char*)` (real Quaternion has a ctor).
 - tSkeleton LoadObject frame 0x190 vs 0x198 (pre-existing).
+
+## Round 19 (pure3d Scenegraph + GC PDDI backend 0x8018FC1C-0x8019E300)
+New: include/pure3d/scenegraph.h, scenegraphLoader.h; include/pddi/gc/ (gcContext, gcPrimBuffer, gcDevice, gcDisplay, gcSurface,
+gcSkinBuffer, gcMISkinBuffer, gcTexture, gcExtBufferCopy, gcShader); pddiBaseContext.h, pddiBaseShader.h, pddiDisplay.h;
+include/sdk/ (types, os, gx, vi: real SDK names declared on the fn_ addresses). First CW `asm` functions (paired-single skinning loops).
+Follow-ups:
+- Switch scenegraph stand-ins to pure3d/scenegraph.h: CGuiSystem.h, DrawTrigger.h, CNisManager.h (fn_80192324 = Scenegraph::Loader),
+  cRenderEngine.cpp (L_80192324/L_801922A0 = Loader/Loader16, fn_801901F8 = TransformAnimationLoader ctor), CGuiHudScore/Timer,
+  tVisibilityAnimation (fn_80190A10 = Scenegraph::FindSubNode; Visibility::m_visible 0x28), Scenegraph_Drawable.cpp (0x8013E680 =
+  Drawable::GetDrawable; agree on one name). These four lost a reloc-name match after sync_names (CNisManager, DrawTrigger,
+  tPlatform, tSafeEntityCaster_tTypeFace_) for the same reason.
+- scenegraph.h keeps a tDrawList stand-in (PURE3D_TDRAWLIST_TODO) -> real tDrawList.h; s_identity uses an IdentityMatrix stand-in
+  (radmath Matrix(16 floats) ctor 0x801A1EEC missing).
+- pddi stand-ins to switch: tImageConverter.h, FMVPlayer.cpp (fn_80196D68 = gcDisplay member, blank video), tContext.cpp, tPlatform.cpp,
+  tTexture.cpp -> pddiDisplay.h/pddiDevice.h/gc/gcDisplay.h; tSafeEntityCaster_tTypeFace_.cpp -> gcPrimStream::Flush; AccessCounter.cpp,
+  tBillboardQuad.cpp own gcPrimStream copies; CPrimGroupShadow.h own pddiColour (clashes with pddiTypes.h).
+- sdk/types.h u32 = unsigned long: local game externs using unsigned int (tPrimGroup DCFlushRange) clash once they include sdk/os.h.
+- pddiShader vtable (0x8025A7E8) is 0x38 bytes: SetPass/SetupShader/EndShader/GetPasses belong to pddiBaseShader; callers
+  (gcContext.cpp, CPrimGroupShadow.cpp) need pddiBaseShader* first.
+- pddiObject header: aligned alloc fn_801A1E68 / free fn_801A1EC8 still local externs (pddiObject TU 0x801A0E38..).
+- pddiRenderState (0x8019E218, local class in pddiRenderState.cpp) is the head of the pddi state TU continuing at pddiViewState
+  0x8019E300: extend/merge next round. gcSurface .data precedes gcDisplay's: gcSurface may be part of the gcDisplay TU.
+- Not at the GC bar yet: gcTexture Swizzle32/Swizzle8/Swizzle4 (address reassociation), TransformAnimationController::UpdateBlended 92%.
+- Many +8 frame gaps: inline accessors that copy into a local before returning (GetFlags, p3dStack, pddiColour Red()) tune frame size.

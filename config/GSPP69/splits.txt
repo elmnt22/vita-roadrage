@@ -1215,161 +1215,59 @@ pure3d/tParticleCollision.cpp:
 	.text       start:0x8018E1B0 end:0x8018FC1C
 	.ctors      start:0x801FC580 end:0x801FC584
 
-game/Scenegraph_TransformAnimation.cpp:
-	.text       start:0x8018FC1C end:0x8018FCDC
+pure3d/sgTransformAnimation.cpp:
+	.text       start:0x8018FC1C end:0x801907B0
 
-game/Scenegraph_TransformAnimationController.cpp:
-	.text       start:0x8018FCDC end:0x801907B0
-
-game/Scenegraph_Transform.cpp:
-	.text       start:0x801907B0 end:0x801920DC
-
-game/Scenegraph_Visibility.cpp:
-	.text       start:0x801920DC end:0x80192160
-
-game/Scenegraph_Camera.cpp:
-	.text       start:0x80192160 end:0x80192200
-
-game/Scenegraph_LightGroup.cpp:
-	.text       start:0x80192200 end:0x801922A0
-
-pure3d/tChunkHandler_34.cpp:
-	.text       start:0x801922A0 end:0x80192300
-
-game/Scenegraph_Loader16.cpp:
-	.text       start:0x80192300 end:0x80192324
-
-pure3d/tChunkHandler_35.cpp:
-	.text       start:0x80192324 end:0x80192384
-
-game/Scenegraph_Loader.cpp:
-	.text       start:0x80192384 end:0x801923A8
-
-pure3d/tDrawable_5.cpp:
-	.text       start:0x801923A8 end:0x8019333C
-
-game/Scenegraph_Loader16_2.cpp:
-	.text       start:0x8019333C end:0x801933C0
-
-game/Scenegraph_Visibility_2.cpp:
-	.text       start:0x801933C0 end:0x801934AC
-
-game/Scenegraph_Drawable_2.cpp:
-	.text       start:0x801934AC end:0x801934D8
-
-game/Scenegraph_Drawable_3.cpp:
-	.text       start:0x801934D8 end:0x80193540
+pure3d/scenegraph.cpp:
+	.text       start:0x801907B0 end:0x80193550
 	.ctors      start:0x801FC584 end:0x801FC588
 
-game/Scenegraph_Drawable_4.cpp:
-	.text       start:0x80193540 end:0x80193550
-
 game/gcContext.cpp:
-	.text       start:0x80193550 end:0x80194F7C
-
-game/pddiPrimBuffer.cpp:
-	.text       start:0x80194F7C end:0x80195068
-
-game/gcPrimBuffer.cpp:
-	.text       start:0x80195068 end:0x80195DF4
-
-game/unk_80195DF4.cpp:
-	.text       start:0x80195DF4 end:0x80195E68
+	.text       start:0x80193550 end:0x801963DC
 	.ctors      start:0x801FC588 end:0x801FC58C
 
-game/gcPrimBufferStream.cpp:
-	.text       start:0x80195E68 end:0x80196474
-
 game/gcDevice.cpp:
-	.text       start:0x80196474 end:0x80196764
-
-game/pddiDevice.cpp:
-	.text       start:0x80196764 end:0x801967E0
+	.text       start:0x801963DC end:0x801967E0
 	.ctors      start:0x801FC58C end:0x801FC590
 
-game/pddiDisplay.cpp:
-	.text       start:0x801967E0 end:0x801968AC
-
 game/gcDisplay.cpp:
-	.text       start:0x801968AC end:0x80196F44
+	.text       start:0x801967E0 end:0x80196D9C
 
 game/gcSurface.cpp:
-	.text       start:0x80196F44 end:0x80196FF0
+	.text       start:0x80196D9C end:0x80196FF0
 
-game/gcSkinBufferStream.cpp:
+game/gcSkinBuffer.cpp:
 	.text       start:0x80196FF0 end:0x80198EF4
 	.ctors      start:0x801FC590 end:0x801FC594
 
-game/pddiPrimBuffer_2.cpp:
-	.text       start:0x80198EF4 end:0x80198F58
-
 game/gcMISkinBuffer.cpp:
-	.text       start:0x80198F58 end:0x8019971C
-
-game/gcMISkinBufferStream.cpp:
-	.text       start:0x8019971C end:0x80199738
+	.text       start:0x80198EF4 end:0x80199864
 	.ctors      start:0x801FC594 end:0x801FC598
 
-game/gcMISkinBufferStream_2.cpp:
-	.text       start:0x80199738 end:0x80199ED8
-
-game/pddiTexture.cpp:
-	.text       start:0x80199ED8 end:0x80199FAC
-
 game/gcTexture.cpp:
-	.text       start:0x80199FAC end:0x8019AF00
-
-game/unk_8019AF00.cpp:
-	.text       start:0x8019AF00 end:0x8019AF58
+	.text       start:0x80199864 end:0x8019AFB4
 	.ctors      start:0x801FC598 end:0x801FC59C
 
-game/pddiExtBufferCopy.cpp:
-	.text       start:0x8019AF58 end:0x8019B080
-
 game/gcExtBufferCopy.cpp:
-	.text       start:0x8019B080 end:0x8019B7D4
-
-game/pddiShader.cpp:
-	.text       start:0x8019B7D4 end:0x8019B8CC
-
-game/pddiBaseShader.cpp:
-	.text       start:0x8019B8CC end:0x8019B958
-
-game/pddiShader_2.cpp:
-	.text       start:0x8019B958 end:0x8019B9BC
+	.text       start:0x8019AFB4 end:0x8019B7D4
 
 game/SimpleShader.cpp:
-	.text       start:0x8019B9BC end:0x8019C7C4
-
-game/unk_8019C7C4.cpp:
-	.text       start:0x8019C7C4 end:0x8019C984
+	.text       start:0x8019B7D4 end:0x8019C984
 	.ctors      start:0x801FC59C end:0x801FC5A0
 
 game/ShadowShader.cpp:
-	.text       start:0x8019C984 end:0x8019CB04
-
-game/ShadowShader_2.cpp:
-	.text       start:0x8019CB04 end:0x8019CD5C
-
-game/unk_8019CD5C.cpp:
-	.text       start:0x8019CD5C end:0x8019CE30
+	.text       start:0x8019C984 end:0x8019CE30
 	.ctors      start:0x801FC5A0 end:0x801FC5A4
 
-game/pddiShader_3.cpp:
-	.text       start:0x8019CE30 end:0x8019CF10
-
 game/gcLightMapShader.cpp:
-	.text       start:0x8019CF10 end:0x8019DE18
-
-game/unk_8019DE18.cpp:
-	.text       start:0x8019DE18 end:0x8019DFD8
+	.text       start:0x8019CE30 end:0x8019DFD8
 	.ctors      start:0x801FC5A4 end:0x801FC5A8
 
 game/gcErrorShader.cpp:
-	.text       start:0x8019DFD8 end:0x8019E128
+	.text       start:0x8019DFD8 end:0x8019E218
 
-game/gcErrorShader_2.cpp:
-	.text       start:0x8019E128 end:0x8019E300
+game/pddiRenderState.cpp:
+	.text       start:0x8019E218 end:0x8019E300
 
 game/pddiViewState.cpp:
 	.text       start:0x8019E300 end:0x8019E430

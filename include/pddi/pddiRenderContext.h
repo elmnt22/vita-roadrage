@@ -4,6 +4,8 @@
 // pddiRenderContext: the pddi immediate-mode renderer (tContext +0xEC). Slot names follow the
 // pddi interface order (frame, clear, matrix stack, projection, prims, lights, cull / z-buffer,
 // ..., fog, state stack, extensions); vfNN slots are not used by decompiled code yet.
+// The vtable (0x8025B288, 0x184 bytes) ends at slot 0x180; pddiBaseContext (pddi/pddiBaseContext.h)
+// implements it and the GameCube context is gcContext (pddi/gc/gcContext.h).
 // BeginPrims hands out the GameCube stream (pddi/pddiPrimStream.h) whose inline writers pure3d
 // calls directly.
 #include "pddi/pddiTypes.h"
@@ -48,13 +50,13 @@ public:
     virtual void EndPrims(gcPrimStream* stream);                                    // 0x78
     virtual void DrawPrimBuffer(pddiShader* shader, pddiPrimBuffer* buffer);        // 0x7C
     virtual void DrawString(const char* text, int x, int y, tColour colour);        // 0x80
-    virtual void vf84();
+    virtual int GetMaxLights();                                                     // 0x84
 
     // lighting
     virtual void SetAmbientLight(tColour colour);                            // 0x88
-    virtual void vf8C();                                                     // 0x8C GetAmbientLight
+    virtual tColour GetAmbientLight();                                       // 0x8C
     virtual void EnableLight(int handle, bool enable);                       // 0x90
-    virtual void vf94();
+    virtual bool IsLightEnabled(int handle);                                 // 0x94
     virtual void SetLightType(int handle, int type);                         // 0x98
     virtual void vf9C();
     virtual void SetLightColour(int handle, tColour colour);                 // 0xA0
@@ -100,15 +102,15 @@ public:
     virtual void vf130();
     virtual void vf134();
     virtual void SetAlphaRef(float ref); // 0x138
-    virtual void vf13C();
-    virtual void vf140();
+    virtual float GetAlphaRef();          // 0x13C
+    virtual void vf140(int mode);         // 0x140 (pddiRenderState +0x14)
     virtual void vf144();
 
     // fog
     virtual void EnableFog(bool enable);                                // 0x148
     virtual bool IsFogEnabled();                                        // 0x14C
     virtual void SetFog(tColour colour, float nearPlane, float farPlane); // 0x150
-    virtual void vf154();
+    virtual void GetFog(pddiColour* colour, float* start, float* end); // 0x154
     virtual void vf158();
     virtual void vf15C();
 
@@ -119,6 +121,9 @@ public:
     virtual void PushState(int state);    // 0x16C
     virtual void PopState(int state);     // 0x170
     virtual pddiObject* GetExtension(unsigned int id); // 0x174
+    virtual bool VerifyExtension(unsigned int id);     // 0x178
+    virtual void vf17C();                              // 0x17C (pddiBaseContext: inline, empty)
+    virtual int vf180();                               // 0x180 (pddiBaseContext: inline, returns 0)
 };
 
 #endif

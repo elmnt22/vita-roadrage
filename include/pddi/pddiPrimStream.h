@@ -12,6 +12,8 @@
 #include "pddi/pddiTypes.h"
 #include "radmath/vector.hpp"
 
+class gcContext;
+
 class pddiPrimStream {
 public:
     virtual void Coord(float x, float y, float z);                                         // 0x08
@@ -40,6 +42,10 @@ public:
 
     void Next(); // 0x800527D0
     void End() { Next(); }
+    // Out of line in the gcContext TU (src/game/gcContext.cpp); called by gcContext's
+    // BeginPrims / EndPrims. count 0 = open-ended (batches of 0x30, restarted by Next).
+    void Begin(gcContext* context, int primType, unsigned int format, int count); // 0x80195AB4
+    void Flush(); // 0x80195C48 pads the current batch with the last vertex
 
     void Coord(float x, float y, float z) {
         m_verts[m_current].position.x = x;
@@ -87,7 +93,7 @@ public:
         Next();
     }
 
-    unsigned char m_pad0[0x4]; // 0x0
+    gcContext* m_context;      // 0x0
     int m_primType;            // 0x4 GX primitive
     unsigned int m_format;     // 0x8 bit 4 normals, bit 5 colours, low nibble = UV sets
     int m_remaining;           // 0xC vertices left in the current GXBegin batch

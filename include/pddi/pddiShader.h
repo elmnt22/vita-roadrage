@@ -6,7 +6,9 @@
 
 class pddiShader : public pddiObject {
 public:
-    virtual void vf18();
+    pddiShader() {}
+    virtual ~pddiShader() {} // 0x14 (inline: the shaders' dtors reset the vtable, then ~pddiObject)
+    virtual const char* GetType();                                        // 0x18 ("lightmap", ...)
     virtual void SetTexture(unsigned int param, pddiTexture* texture);    // 0x1C
     virtual void SetInt(unsigned int param, int value);                   // 0x20
     virtual void SetFloat(unsigned int param, float value);               // 0x24
@@ -17,6 +19,10 @@ public:
     virtual void SetPass(int pass);                                       // 0x38
     virtual void SetupShader();                                           // 0x3C
     virtual void EndShader();                                             // 0x40
+
+    // Identifies the shader setup; the GameCube context skips SetupShader when the same id is
+    // already current (gcContext.cpp, lbl_802A70A0).
+    unsigned int m_id; // 0xC
 };
 
 #endif

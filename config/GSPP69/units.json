@@ -2436,346 +2436,108 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/Scenegraph_TransformAnimation.cpp",
+  "path": "pure3d/sgTransformAnimation.cpp",
   "start": "8018FC1C",
-  "end": "8018FCDC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_TransformAnimationController.cpp",
-  "start": "8018FCDC",
   "end": "801907B0",
-  "funcs": 13,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/Scenegraph_Transform.cpp",
+  "path": "pure3d/scenegraph.cpp",
   "start": "801907B0",
-  "end": "801920DC",
-  "funcs": 43,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Visibility.cpp",
-  "start": "801920DC",
-  "end": "80192160",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Camera.cpp",
-  "start": "80192160",
-  "end": "80192200",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_LightGroup.cpp",
-  "start": "80192200",
-  "end": "801922A0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_34.cpp",
-  "start": "801922A0",
-  "end": "80192300",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Loader16.cpp",
-  "start": "80192300",
-  "end": "80192324",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_35.cpp",
-  "start": "80192324",
-  "end": "80192384",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Loader.cpp",
-  "start": "80192384",
-  "end": "801923A8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tDrawable_5.cpp",
-  "start": "801923A8",
-  "end": "8019333C",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Loader16_2.cpp",
-  "start": "8019333C",
-  "end": "801933C0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Visibility_2.cpp",
-  "start": "801933C0",
-  "end": "801934AC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Drawable_2.cpp",
-  "start": "801934AC",
-  "end": "801934D8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Drawable_3.cpp",
-  "start": "801934D8",
-  "end": "80193540",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/Scenegraph_Drawable_4.cpp",
-  "start": "80193540",
   "end": "80193550",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcContext.cpp",
   "start": "80193550",
-  "end": "80194F7C",
-  "funcs": 40,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiPrimBuffer.cpp",
-  "start": "80194F7C",
-  "end": "80195068",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/gcPrimBuffer.cpp",
-  "start": "80195068",
-  "end": "80195DF4",
-  "funcs": 19,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_80195DF4.cpp",
-  "start": "80195DF4",
-  "end": "80195E68",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/gcPrimBufferStream.cpp",
-  "start": "80195E68",
-  "end": "80196474",
-  "funcs": 22,
+  "end": "801963DC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcDevice.cpp",
-  "start": "80196474",
-  "end": "80196764",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiDevice.cpp",
-  "start": "80196764",
+  "start": "801963DC",
   "end": "801967E0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiDisplay.cpp",
-  "start": "801967E0",
-  "end": "801968AC",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcDisplay.cpp",
-  "start": "801968AC",
-  "end": "80196F44",
-  "funcs": 17,
+  "start": "801967E0",
+  "end": "80196D9C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcSurface.cpp",
-  "start": "80196F44",
+  "start": "80196D9C",
   "end": "80196FF0",
-  "funcs": 7,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/gcSkinBufferStream.cpp",
+  "path": "game/gcSkinBuffer.cpp",
   "start": "80196FF0",
   "end": "80198EF4",
-  "funcs": 50,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiPrimBuffer_2.cpp",
-  "start": "80198EF4",
-  "end": "80198F58",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcMISkinBuffer.cpp",
-  "start": "80198F58",
-  "end": "8019971C",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "game/gcMISkinBufferStream.cpp",
-  "start": "8019971C",
-  "end": "80199738",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/gcMISkinBufferStream_2.cpp",
-  "start": "80199738",
-  "end": "80199ED8",
-  "funcs": 20,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiTexture.cpp",
-  "start": "80199ED8",
-  "end": "80199FAC",
-  "funcs": 2,
+  "start": "80198EF4",
+  "end": "80199864",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcTexture.cpp",
-  "start": "80199FAC",
-  "end": "8019AF00",
-  "funcs": 28,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8019AF00.cpp",
-  "start": "8019AF00",
-  "end": "8019AF58",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiExtBufferCopy.cpp",
-  "start": "8019AF58",
-  "end": "8019B080",
-  "funcs": 3,
+  "start": "80199864",
+  "end": "8019AFB4",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcExtBufferCopy.cpp",
-  "start": "8019B080",
+  "start": "8019AFB4",
   "end": "8019B7D4",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiShader.cpp",
-  "start": "8019B7D4",
-  "end": "8019B8CC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiBaseShader.cpp",
-  "start": "8019B8CC",
-  "end": "8019B958",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiShader_2.cpp",
-  "start": "8019B958",
-  "end": "8019B9BC",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/SimpleShader.cpp",
-  "start": "8019B9BC",
-  "end": "8019C7C4",
-  "funcs": 30,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8019C7C4.cpp",
-  "start": "8019C7C4",
+  "start": "8019B7D4",
   "end": "8019C984",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/ShadowShader.cpp",
   "start": "8019C984",
-  "end": "8019CB04",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/ShadowShader_2.cpp",
-  "start": "8019CB04",
-  "end": "8019CD5C",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8019CD5C.cpp",
-  "start": "8019CD5C",
   "end": "8019CE30",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiShader_3.cpp",
-  "start": "8019CE30",
-  "end": "8019CF10",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcLightMapShader.cpp",
-  "start": "8019CF10",
-  "end": "8019DE18",
-  "funcs": 26,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8019DE18.cpp",
-  "start": "8019DE18",
+  "start": "8019CE30",
   "end": "8019DFD8",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/gcErrorShader.cpp",
   "start": "8019DFD8",
-  "end": "8019E128",
-  "funcs": 3,
+  "end": "8019E218",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/gcErrorShader_2.cpp",
-  "start": "8019E128",
+  "path": "game/pddiRenderState.cpp",
+  "start": "8019E218",
   "end": "8019E300",
-  "funcs": 9,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
