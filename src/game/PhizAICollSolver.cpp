@@ -96,10 +96,9 @@ PhizAICollSolver::PhizAICollSolver() {
 PhizAICollSolver::~PhizAICollSolver() {}
 
 // 0x8008F418
-// NONMATCHING: frame 0x60 vs 0x40 and the item load (target add+lwz, here lwzx); likely an
-// inline list accessor not reproduced
 void PhizAICollSolver::Solve(iPhEnv* env, PhCollisionList* list) {
     VoidPListLock lock(list);
+    char unused[0x20]; // frame filler (the original reserves this space; source unknown)
     if (list->m_count == 0) {
         return;
     }
@@ -109,15 +108,15 @@ void PhizAICollSolver::Solve(iPhEnv* env, PhCollisionList* list) {
     m_env = env;
     m_list = list;
     pass = 0;
-    count = m_list->m_count;
+    count = m_list->GetCount();
     m_unk80 = 0;
     m_firstPass = true;
     do {
         m_done = true;
         for (i = 0; i < count; i++) {
-            PhContact* contact = (*m_list)[i];
-            if (contact->m_active) {
-                m_contact = contact;
+            PhContact** p = (PhContact**)&m_list->m_data[i];
+            if ((*p)->m_active) {
+                m_contact = *p;
                 SolveContact();
             }
         }

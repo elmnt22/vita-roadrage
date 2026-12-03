@@ -16,10 +16,21 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
+// TODO(header): pure3d tPlatform::Get()->GetContext() and the p3d::inventory-style inline
+// accessors; going through the inline chain is what gives the original its extra stack slots.
+struct DestP3dPlatform {
+    tContext* GetContext() { return m_context; }
+    tContext* m_context; // 0x0
+};
+inline DestP3dPlatform* GetP3dPlatform() { return (DestP3dPlatform*)fn_801402F0(); }
+inline tContext* GetP3dContext() { return GetP3dPlatform()->GetContext(); }
+inline tInventory* GetP3dInventory() { return GetP3dContext()->m_inventory; }
+// end TODO(header)
+
 static const int kDestinationId = 0x19;
 
 // 0x80025618
-// NONMATCHING: stack frame differs (dead stack space in the original); code otherwise identical
+// NONMATCHING: only reloc names differ (vtable/.data labels)
 CGuiOverlayDestination::CGuiOverlayDestination(Scrooby::Screen* screen, CGuiEntity* parent)
     : CGuiOverlay(screen, parent, kDestinationId), m_name(0), m_nameShadow(0), m_loadState(0),
       m_resetPending(false) {
@@ -28,7 +39,7 @@ CGuiOverlayDestination::CGuiOverlayDestination(Scrooby::Screen* screen, CGuiEnti
     m_name = page->GetText("txtDestination");
     m_nameShadow = page->GetText("txtDestinationShadow");
     m_nameShadow->SetShadow(0, 0, 0);
-    fn_80150090((*fn_801402F0())->m_inventory, "Dest");
+    fn_80150090(GetP3dInventory(), "Dest");
     m_renderHandle = fn_8005EA30(lbl_8026A700.m_layer, &m_picture, 4, 0x13F0);
     lbl_80269D84.AddListener(this, 0x18, 0);
     lbl_80269D84.AddListener(this, 0x1D, 0);
@@ -36,12 +47,12 @@ CGuiOverlayDestination::CGuiOverlayDestination(Scrooby::Screen* screen, CGuiEnti
 }
 
 // 0x800257F0
-// NONMATCHING: stack frame differs (dead stack space in the original); code otherwise identical
+// NONMATCHING: stack frame 0x40 vs 0x38 (more inline-accessor slots in the original); code otherwise identical
 CGuiOverlayDestination::~CGuiOverlayDestination() {
     fn_8005EAAC(lbl_8026A700.m_layer, m_renderHandle);
     m_picture.ReleaseSprite();
-    fn_801503B8((*fn_801402F0())->m_inventory, "Dest");
-    fn_80150154((*fn_801402F0())->m_inventory, "Dest");
+    fn_801503B8(GetP3dInventory(), "Dest");
+    fn_80150154(GetP3dInventory(), "Dest");
     lbl_80269D84.RemoveListener(this, 0x18);
     lbl_80269D84.RemoveListener(this, 0x1D);
     lbl_80269D84.RemoveListener(this, 0x20);
@@ -151,31 +162,32 @@ void CGuiOverlayDestination::OnUpdate(float t) {
 }
 
 // 0x80025FF0
-// NONMATCHING: stack frame 0x98 vs 0x60 (dead stack space in the original); code otherwise identical
+// NONMATCHING: stack frame 0x98 vs 0x88 (more inline-accessor slots in the original); code otherwise identical
 void CGuiOverlayDestination::LoadPicture() {
     if (m_loadState == 0) {
         m_loadState = 1;
         char buf[64];
         sprintf(buf, "%d.1.png", fn_8009A188(&lbl_8026A434));
         tFile* file = new tFile(buf, false);
-        tFileHandler* handler = fn_80152A20((*fn_801402F0())->m_loadManager, "png");
+        tFileHandler* handler = fn_80152A20(GetP3dContext()->m_loadManager, "png");
         handler->SetFormat(2);
         handler->SetFlag(true);
-        fn_801503B8((*fn_801402F0())->m_inventory, "Dest");
-        fn_80152708((*fn_801402F0())->m_loadManager, file, "Dest", this, 0, 0);
+        fn_801503B8(GetP3dInventory(), "Dest");
+        fn_80152708(GetP3dContext()->m_loadManager, file, "Dest", this, 0, 0);
     }
 }
 
 // 0x8002610C
-// NONMATCHING: stack frame 0xC0 vs 0x80 (dead stack space in the original); code otherwise identical
+// NONMATCHING: stack frame 0xC0 vs 0xA0 (more inline-accessor slots in the original, probably a
+// deeper find); code otherwise identical
 void CGuiOverlayDestination::Done(int status) {
     if (status == 0) {
         m_loadState = 2;
         char buf[64];
         sprintf(buf, "%d.1.png", fn_8009A188(&lbl_8026A434));
-        fn_80150674((*fn_801402F0())->m_inventory, "Dest");
+        fn_80150674(GetP3dInventory(), "Dest");
         tSprite* sprite = p3dFind<tSprite>(buf);
-        fn_80150754((*fn_801402F0())->m_inventory);
+        fn_80150754(GetP3dInventory());
         m_picture.m_visible = false;
         m_picture.SetSprite(sprite);
         if (m_state != 3) {

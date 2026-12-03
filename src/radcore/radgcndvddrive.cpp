@@ -71,8 +71,6 @@ unsigned int radGcnDVDDrive::GetCapabilities() {
 }
 
 // 0x801DED30
-// NONMATCHING: the switch's compare tree pivots on 6 instead of 4 (same cases and blocks; case
-// order / grouping variants tried without effect).
 int radGcnDVDDrive::Initialize() {
     switch (fn_800D86A8()) {
     case 0:
@@ -90,6 +88,8 @@ int radGcnDVDDrive::Initialize() {
     case 8:
     case 9:
         m_unkC = 0;
+        break;
+    case -1: // DVD_STATE_FATAL_ERROR: left as is
         break;
     }
     m_unk10 = 0;

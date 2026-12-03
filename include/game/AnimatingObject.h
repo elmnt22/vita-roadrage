@@ -11,7 +11,7 @@
 #include "radmath/radmath.hpp"
 // end TODO(header)
 
-void Normalize(rmt::Vector* v);
+float Normalize(rmt::Vector* v);
 
 // TODO(header): pure3d animation / drawables
 class tFrameController : public tEntity {

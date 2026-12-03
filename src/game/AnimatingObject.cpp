@@ -64,17 +64,18 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
 // 0x800BE7D0
 inline float MagSqr(rmt::Vector* v) { return v->x * v->x + v->y * v->y + v->z * v->z; }
-void Normalize(rmt::Vector* v) {
+float Normalize(rmt::Vector* v) {
     float mag = MagSqr(v);
     if (mag > 1e-7f) {
-        mag = sqrtf(mag);
-        float scale = 1.0f / mag;
-        v->x *= scale;
-        v->y *= scale;
-        v->z *= scale;
+        mag = rmt::Sqrt(mag);
+        v->x *= 1.0f / mag;
+        v->y *= 1.0f / mag;
+        v->z *= 1.0f / mag;
     } else {
-        v->x = v->y = v->z = 0.0f;
+        mag = 0.0f;
+        v->x = v->y = v->z = mag;
     }
+    return mag;
 }
 
 // 0x800BE8AC

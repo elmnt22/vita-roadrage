@@ -160,14 +160,17 @@ float MoviePlayer::GetVolume() {
     return m_audio->GetVolume();
 }
 
-// NONMATCHING: GC backend; frame 0x10 smaller than the target (0x70 vs 0x80, the file header
-// local sits at 0x20 instead of 0x30), the w*h*(n+2)/n multiply is ordered differently
 // 0x801FACD8
 void MoviePlayer::Service() {
     if (m_state == radMoviePlayerState_NoData) {
         return;
     }
     HVQM4Header header;
+    unsigned int size;
+    radMemoryAllocator allocator;
+    int samples;
+    int pixels;
+    char unused[12]; // frame filler (0xC unused bytes in the target; maybe a dead HVQM4SeqObj-sized local)
     HVQM4GopHeader gop;
     if (m_waitingForReader) {
         if (!m_reader->IsReading()) {
@@ -183,8 +186,8 @@ void MoviePlayer::Service() {
             m_videoFramesLeft = header.num_video_frames;
             m_usecPerFrame = header.usec_per_frame;
             m_audioRecordsLeft = header.num_audio_frames;
-            unsigned int size = header.max_video_frame_size;
-            if (header.num_audio_frames != 0 && size < header.max_audio_frame_size) {
+            size = header.max_video_frame_size;
+            if (header.num_audio_frames != 0 && header.max_video_frame_size < header.max_audio_frame_size) {
                 size = header.max_audio_frame_size;
             }
             m_recordBuffer = fn_801D1564(m_thisAllocator, size);
@@ -196,13 +199,13 @@ void MoviePlayer::Service() {
             }
             fn_800F350C();
             fn_800F352C(&m_seqObj, &header.video);
-            radMemoryAllocator allocator = m_thisAllocator;
+            allocator = m_thisAllocator;
             m_decoderBuffer = fn_801D1564(allocator, fn_800F3550(&m_seqObj));
             memset(m_decoderBuffer, 0, fn_800F3550(&m_seqObj));
             fn_800F35C4(&m_seqObj, m_decoderBuffer);
-            int samples = m_seqObj.h_sampling * m_seqObj.v_sampling;
-            m_frameSize = ((m_seqObj.frame_width * m_seqObj.frame_height) * (samples + 2) / samples +
-                           31) & ~31;
+            samples = m_seqObj.h_sampling * m_seqObj.v_sampling;
+            pixels = m_seqObj.frame_width * m_seqObj.frame_height;
+            m_frameSize = (pixels * (samples + 2) / samples + 31) & ~31;
             m_prevRef = -1;
             m_lastRef = -1;
             m_frameBase = 0;

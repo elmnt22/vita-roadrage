@@ -17,10 +17,21 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
+// TODO(header): pure3d tPlatform::Get()->GetContext() and the p3d::inventory-style inline
+// accessors; going through the inline chain is what gives the original its extra stack slots.
+struct CtfP3dPlatform {
+    tContext* GetContext() { return m_context; }
+    tContext* m_context; // 0x0
+};
+inline CtfP3dPlatform* GetP3dPlatform() { return (CtfP3dPlatform*)fn_801402F0(); }
+inline tContext* GetP3dContext() { return GetP3dPlatform()->GetContext(); }
+inline tInventory* GetP3dInventory() { return GetP3dContext()->m_inventory; }
+// end TODO(header)
+
 static const int kCtfDestinationId = 0x20;
 
 // 0x80024204
-// NONMATCHING: stack frame 0x38 vs 0x28 (dead stack space in the original); code otherwise identical
+// NONMATCHING: only reloc names differ (.data label)
 CGuiOverlayCtfDestination::CGuiOverlayCtfDestination(Scrooby::Screen* screen, CGuiEntity* parent)
     : CGuiOverlay(screen, parent, kCtfDestinationId), m_name(0), m_nameShadow(0), m_name2(0),
       m_nameShadow2(0), m_loadState(0) {
@@ -32,20 +43,21 @@ CGuiOverlayCtfDestination::CGuiOverlayCtfDestination(Scrooby::Screen* screen, CG
     m_name2 = page->GetText("txtDestination2");
     m_nameShadow2 = page->GetText("txtDestinationShadow2");
     m_nameShadow2->SetShadow(0, 0, 0);
-    fn_80150090((*fn_801402F0())->m_inventory, "Dest");
+    fn_80150090(GetP3dInventory(), "Dest");
     m_renderHandle = fn_8005EA30(lbl_8026A700.m_layer, &m_picture, 4, 0x13F0);
     lbl_80269D84.AddListener(this, 0x28, 0);
     LoadPicture();
 }
 
 // 0x80024400
-// NONMATCHING: stack frame 0x58 vs 0x18 (dead stack space in the original); code otherwise identical
+// NONMATCHING: stack frame 0x58 vs 0x48; routing the pddi access through a further inline
+// accessor gives 0x58 but swaps r30/r31 (this / delete flag); code otherwise identical
 CGuiOverlayCtfDestination::~CGuiOverlayCtfDestination() {
     fn_8005EAAC(lbl_8026A700.m_layer, m_renderHandle);
-    (*fn_801402F0())->m_unkEC->fn_0x17C();
+    GetP3dContext()->m_unkEC->fn_0x17C();
     m_picture.ReleaseSprite();
-    fn_801503B8((*fn_801402F0())->m_inventory, "Dest");
-    fn_80150154((*fn_801402F0())->m_inventory, "Dest");
+    fn_801503B8(GetP3dInventory(), "Dest");
+    fn_80150154(GetP3dInventory(), "Dest");
     lbl_80269D84.RemoveListener(this, 0x28);
 }
 
@@ -150,13 +162,14 @@ void CGuiOverlayCtfDestination::HandleEvent(int id, void* data, unsigned int use
 }
 
 // 0x80024C90
-// NONMATCHING: stack frame 0x80 vs 0x30 (dead stack space in the original); code otherwise identical
+// NONMATCHING: stack frame 0x80 vs 0x68 (inline-accessor slots of the original's find, source
+// unknown); code otherwise identical
 void CGuiOverlayCtfDestination::Done(int status) {
     if (!lbl_80269DA4.fn_80017A8C(0x80) && status == 0) {
         m_loadState = 2;
-        fn_80150674((*fn_801402F0())->m_inventory, "Dest");
-        tSprite* sprite = (*fn_801402F0())->m_inventory->FindUID<tSprite>(m_pictureUID);
-        fn_80150754((*fn_801402F0())->m_inventory);
+        fn_80150674(GetP3dInventory(), "Dest");
+        tSprite* sprite = GetP3dInventory()->FindUID<tSprite>(m_pictureUID);
+        fn_80150754(GetP3dInventory());
         m_picture.m_visible = false;
         m_picture.SetSprite(sprite);
     }
@@ -179,7 +192,8 @@ void CGuiOverlayCtfDestination::OnUpdate(float t) {
 }
 
 // 0x80024E00
-// NONMATCHING: stack frame 0xB8 in the original; `this` stays in r31 and the tFile new-temp is copied r29->r30
+// NONMATCHING: stack frame 0xB8 vs 0x90; the original loads lbl_8026A4B8.m_flag through r5, and the
+// tFile new-temp is copied r29->r30
 void CGuiOverlayCtfDestination::LoadPicture() {
     if (!lbl_80269DA4.fn_80017A8C(0x80) && m_loadState == 0) {
         m_loadState = 1;
@@ -187,12 +201,12 @@ void CGuiOverlayCtfDestination::LoadPicture() {
         sprintf(buf, "%d.1.png", lbl_8026A4B8.m_flag->m_unk10);
         m_pictureUID = fn_80146F38(buf);
         tFile* file = new tFile(buf, false);
-        tFileHandler* handler = fn_80152A20((*fn_801402F0())->m_loadManager, "png");
+        tFileHandler* handler = fn_80152A20(GetP3dContext()->m_loadManager, "png");
         handler->SetFormat(2);
         handler->SetFlag(true);
-        (*fn_801402F0())->m_unkEC->fn_0x17C();
-        fn_801503B8((*fn_801402F0())->m_inventory, "Dest");
-        fn_80152708((*fn_801402F0())->m_loadManager, file, "Dest", this, 0, 0);
+        GetP3dContext()->m_unkEC->fn_0x17C();
+        fn_801503B8(GetP3dInventory(), "Dest");
+        fn_80152708(GetP3dContext()->m_loadManager, file, "Dest", this, 0, 0);
     }
 }
 

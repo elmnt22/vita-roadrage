@@ -68,7 +68,8 @@ inline float Fabs(float f) {
 }
 
 inline bool Epsilon(float v, float c, float e) {
-    return v >= -e + c && v <= c + e;
+    bool r = v >= -e + c && v <= c + e;
+    return r;
 }
 
 // The two button layouts (selected by fn_80006E84).
@@ -123,8 +124,9 @@ void CCarEngineController::fn_80006E84(int mappingIndex) {
 CCarEngineController::~CCarEngineController() {}
 
 // 0x80077064
-// NONMATCHING: code identical; only the stack offsets of the two inlined Fabs temporaries differ
-// (the original frame is 0x28 bytes bigger: ten inline-local words between them, see Epsilon)
+// NONMATCHING: code identical; frame 0x20 smaller: the first inlined Fabs temporaries sit at
+// 0x38/0x3C instead of 0x5C/0x60 (the target has 0x28 bytes of inline locals between the first and
+// second Fabs, i.e. from the first two Epsilon calls; the second Fabs and everything below match)
 int CCarEngineController::OnButton(int controllerId, int buttonId, float value) {
     if (m_engine == 0) {
         return 1;

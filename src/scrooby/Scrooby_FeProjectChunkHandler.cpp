@@ -10,148 +10,22 @@
 #include "scrooby/FeResourceUser.h"
 #include "scrooby/FeScreenResolution.h"
 #include "scrooby/Screen.h"
+#include "scrooby/FeProject.h"
+#include "scrooby/FePage.h"
+#include "scrooby/FeScreen.h"
+#include "scrooby/FeStringBuffer.h"
+#include "scrooby/FeResourceManager.h"
 
-// TODO(header): pure3d chunk file / file stream (as in src/game/CameraChainLoader.cpp)
-class tFileStream {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char GetUChar();                              // 0x20
-    virtual void vf24();
-    virtual long GetLong();                                        // 0x28
-    virtual void vf2C();
-    virtual void GetData(void* buf, unsigned int count, int size); // 0x30
-    float GetFloat() {
-        long value = GetLong();
-        return *(float*)&value;
-    }
-
-    int m_unk4;            // 0x4
-    const char* m_fileName; // 0x8
-};
-
-extern "C" bool fn_80142984(tChunkFile* file); // ChunksRemaining
-extern "C" int fn_80142A00(tChunkFile* file);  // BeginChunk
-extern "C" void fn_80142C04(tChunkFile* file); // EndChunk
-
-class tChunkFile {
-public:
-    bool ChunksRemaining() { return fn_80142984(this); }
-    int BeginChunk() { return fn_80142A00(this); }
-    void EndChunk() { fn_80142C04(this); }
-    unsigned char GetUChar() { return m_stream->GetUChar(); }
-    long GetLong() { return m_stream->GetLong(); }
-    float GetFloat() { return m_stream->GetFloat(); }
-    void GetData(void* buf, unsigned int count, int size) { m_stream->GetData(buf, count, size); }
-    void GetPString(char* buf) {
-        unsigned char len = GetUChar();
-        GetData(buf, len, 1);
-        buf[len] = 0;
-    }
-
-    unsigned char m_pad0[0x204];
-    tFileStream* m_stream; // 0x204
-};
-// end TODO(header)
-
-// TODO(header): the Scrooby string with a grow size (out of line at 0x8011C720..; called FeString
-// in scrooby/FeScreen.h, which clashes with scrooby/FeString.h)
-extern "C" void fn_8011C7CC(void* s, const char* str);   // ctor
-extern "C" void fn_8011CADC(void* s, const char* str);   // append
-extern "C" const char* fn_8011CDD0(const void* s);       // c_str
-class FeGrowString {
-public:
-    FeGrowString(const char* str) { fn_8011C7CC(this, str); }
-    ~FeGrowString(); // 0x8011C780
-    void Append(const char* str) { fn_8011CADC(this, str); }
-    const char* c_str() const { return fn_8011CDD0(this); }
-
-    char* m_buffer;  // 0x0
-    int m_length;    // 0x4
-    int m_capacity;  // 0x8
-    int m_grow;      // 0xC
-};
-// end TODO(header)
-
-// TODO(header): Scrooby::Project / Scrooby::Page / Scrooby::ResourceManagerCallback interfaces
-namespace Scrooby {
-class Project {
-public:
-    virtual void vf08();
-};
-class Page : public virtual Drawable {
-public:
-    virtual void vf08();
-};
-class ResourceManagerCallback {
-public:
-    virtual void vf08();
-};
-} // namespace Scrooby
-// end TODO(header)
-
-// TODO(header): FeProject (scrooby/FeProject.cpp, ctor 0x8010CE20; vtable __vt__9FeProject).
-// Layout: FeParent 0x0, FeEntity 0x10, Scrooby::ResourceManagerCallback 0x2C, vbptr to
-// Scrooby::Project 0x30, strings from 0x34, ...; size 0x2D0.
-class FeProject : public FeParent,
-                  public FeEntity,
-                  public Scrooby::ResourceManagerCallback,
-                  public virtual Scrooby::Project {
-public:
-    FeProject(const char* fileName); // 0x8010CE20
-
-    void AddPage(FePage* page);                // 0x8010D1CC (meaning guessed)
-    void fn_8010D42C(const char* string);
-    void fn_8010D450(const char* string);
-    void fn_8010D474(const char* string);
-
-    FeGrowString m_unk34; // 0x34
-    FeGrowString m_unk44; // 0x44
-    FeGrowString m_path;  // 0x54 (directory of the project file; meaning guessed)
-};
-// end TODO(header)
-
-// TODO(header): FePage (scrooby/FePage.cpp, ctor 0x8010AA6C): an FeOwner with the page resources
-// (FeResourceUser at 0x9C); size 0xF8.
-class FePage : public virtual Scrooby::Page, public FeOwner, public FeResourceUser {
-public:
-    FePage(const char* name, FeProject* project); // 0x8010AA6C
-    virtual void GetBoundingBoxSize(int& width, int& height);
-    virtual void GetBoundingBox(int& x1, int& y1, int& x2, int& y2);
-
-    unsigned char m_padB8[0x1C];
-};
-// end TODO(header)
-
-// TODO(header): FeScreen (scrooby/FeScreen.h; not included because its FeString stand-in clashes
-// with scrooby/FeString.h). Size 0xE0.
-class FeScreen : public virtual Scrooby::Screen, public FeOwner {
-public:
-    FeScreen(const char* name, FeProject* project); // 0x80111A38
-    FePage* AddPage(const char* name);              // 0x80111D14
-    virtual void GetBoundingBoxSize(int& width, int& height);
-    virtual void GetBoundingBox(int& x1, int& y1, int& x2, int& y2);
-    virtual void fn_80111E6C();
-    virtual Scrooby::Page* GetPage(tUID uid);
-    virtual Scrooby::Page* GetPage(const char* name);
-    virtual Scrooby::Page* GetPage(int index);
-    virtual int GetNumberOfPages();
-
-    FeProject* m_project;           // 0xA0
-    unsigned char m_padA4[0x10];    // 0xA4 (file name string)
-};
-// end TODO(header)
+#include "pure3d/tChunkFile.h"
 
 // TODO(header): the Scrooby core objects (fn_80104A3C instance getter)
 extern "C" void* fn_80104A3C();
-extern "C" void* fn_80105090(void* app);
+extern "C" FeResourceManager* fn_80105090(void* app);
 extern "C" void fn_801051F4(void* app, Scrooby::Project* project);
-extern "C" void fn_8011B630(void* loader, const char* path);
 // end TODO(header)
+
+// From a shared Scrooby header (as in scrooby/FeResourceManager.cpp): the first .rodata object.
+static const char sLanguageLetters[] = "EFGUDNISRJ";
 
 namespace Scrooby {
 
@@ -162,13 +36,12 @@ FeProjectChunkHandler::FeProjectChunkHandler() : tSimpleChunkHandler(0x18000) {
 }
 
 // 0x80105C98
-// NONMATCHING: stack frame 8 bytes smaller than target (local layout); code otherwise equal
 FeGroup* FeProjectChunkHandler::LoadGroup(tChunkFile* file) {
     char name[256];
     file->GetPString(name);
     FeGroup* group = new FeGroup(name);
-    file->GetLong();
-    file->GetLong();
+    short version = file->GetLong();
+    short numChildren = file->GetLong();
     while (file->ChunksRemaining()) {
         FeDrawable* child = 0;
         switch (file->BeginChunk()) {
@@ -199,10 +72,11 @@ FeGroup* FeProjectChunkHandler::LoadGroup(tChunkFile* file) {
 }
 
 // 0x80105E5C
-// NONMATCHING: stack frame/local offsets differ
+// NONMATCHING: only reloc names differ (.rodata name template; FeScreenResolution singleton is lbl_802A9808 in the target)
 tEntity* FeProjectChunkHandler::LoadObject(tChunkFile* file, tEntityStore* store) {
-    m_project = new FeProject(file->m_stream->m_fileName);
+    m_project = new FeProject(file->m_stream->GetFilename());
     char name[256] = "";
+    int pad; // frame filler
     file->GetPString(name);
     m_project->SetName(name);
     file->GetLong();
@@ -212,23 +86,23 @@ tEntity* FeProjectChunkHandler::LoadObject(tChunkFile* file, tEntityStore* store
     char unused[256];
     file->GetPString(unused);
     char string2[256];
-    file->GetPString(string2);
-    m_project->fn_8010D450(string2);
+    m_project->SetString44(file->GetPString(string2));
     char string3[256];
     file->GetPString(string3);
-    m_project->fn_8010D474(string3);
+    m_project->LoadResourceFile(string3);
     char string4[256];
-    file->GetPString(string4);
-    m_project->fn_8010D42C(string4);
-    FeGrowString path(m_project->m_path.c_str());
+    m_project->SetString74(file->GetPString(string4));
+    FeStringBuffer path(m_project->m_dir.c_str());
     path.Append(string3);
-    fn_8011B630(fn_80105090(fn_80104A3C()), path.c_str());
+    fn_80105090(fn_80104A3C())->SetPath(path.c_str());
     while (file->ChunksRemaining()) {
         unsigned int id = file->BeginChunk();
         if (id == 0x18001) {
-            m_project->AddChild(LoadScreen(file));
+            FeScreen* screen = LoadScreen(file);
+            m_project->AddChild(screen);
         } else if (id == 0x18002) {
-            m_project->AddPage(LoadPage(file));
+            FePage* page = LoadPage(file);
+            m_project->AddPage(page);
         }
         file->EndChunk();
     }
@@ -238,15 +112,16 @@ tEntity* FeProjectChunkHandler::LoadObject(tChunkFile* file, tEntityStore* store
 }
 
 // 0x80106188
-// NONMATCHING: stack frame 0x10 smaller; register swap around SetVisible
+// NONMATCHING: only the .rodata name-template label differs (reloc name)
 FeLayer* FeProjectChunkHandler::LoadLayer(tChunkFile* file) {
     char name[256] = "";
     file->GetPString(name);
     FeLayer* layer = new FeLayer(name);
-    file->GetLong();
-    layer->SetVisible(file->GetLong() != 0);
-    file->GetLong();
-    file->GetLong();
+    short version = file->GetLong();
+    bool visible = file->GetLong() != 0;
+    layer->SetVisible(visible);
+    short alpha = file->GetLong();
+    short numChildren = file->GetLong();
     while (file->ChunksRemaining()) {
         FeDrawable* child = 0;
         switch (file->BeginChunk()) {
@@ -282,9 +157,10 @@ FeDrawable* FeProjectChunkHandler::LoadMovie(tChunkFile* file) {
 }
 
 // 0x801063C8
-// NONMATCHING: stack frame 0x30 smaller (local buffer layout)
+// NONMATCHING: only the .rodata name-template label differs (reloc name)
 FePage* FeProjectChunkHandler::LoadPage(tChunkFile* file) {
     char name[256] = "";
+    int unused[3]; // frame filler
     file->GetPString(name);
     FePage* page = new FePage(name, m_project);
     m_page = page;
@@ -301,39 +177,43 @@ FePage* FeProjectChunkHandler::LoadPage(tChunkFile* file) {
         }
         case 0x18100: {
             char imageName[256] = "";
+            int version;
             char imageFile[256] = "";
             file->GetPString(imageName);
-            file->GetLong();
+            version = file->GetLong();
             file->GetPString(imageFile);
             m_page->AddImage(imageName, imageFile);
             break;
         }
         case 0x18102: {
             char styleName[256] = "";
+            int version;
             char styleFile[256] = "";
             file->GetPString(styleName);
-            file->GetLong();
+            version = file->GetLong();
             file->GetPString(styleFile);
             m_page->AddTextStyle(styleName, styleFile);
             break;
         }
         case 0x18103: {
             char bibleName[256] = "";
+            int version;
             char bibleFile[256] = "";
             file->GetPString(bibleName);
-            file->GetLong();
+            version = file->GetLong();
             file->GetPString(bibleFile);
             m_page->AddTextBible(bibleName, bibleFile);
             break;
         }
         case 0x18101: {
             char p3dName[256] = "";
+            int version;
             char p3dFile[256] = "";
             char inventory[256] = "";
             char camera[256] = "";
             char animation[256] = "";
             file->GetPString(p3dName);
-            file->GetLong();
+            version = file->GetLong();
             file->GetPString(p3dFile);
             file->GetPString(inventory);
             file->GetPString(camera);
@@ -349,58 +229,64 @@ FePage* FeProjectChunkHandler::LoadPage(tChunkFile* file) {
 }
 
 // 0x80106A94
-// NONMATCHING: stack frame and register allocation of loop counters differ
+// NONMATCHING: only the .rodata/.sdata2 constant labels differ (reloc names)
 FePolygon* FeProjectChunkHandler::LoadPolygon(tChunkFile* file) {
+    unsigned int count;
+    unsigned int j;
+    unsigned int i;
     char name[256] = "";
+    int unused; // frame filler
     file->GetPString(name);
     FePolygon* polygon = new FePolygon(name);
-    file->GetLong();
-    file->GetLong();
-    unsigned int count = file->GetLong();
-    polygon->SetNumOfVertices(count);
-    unsigned int i;
+    int version = file->GetLong();
+    int closed = file->GetLong();
+    count = file->GetLong();
+    int n = count;
+    polygon->SetNumOfVertices(n);
     for (i = 0; i < count; i++) {
         float x = file->GetFloat();
         float y = file->GetFloat();
-        file->GetLong();
+        float z = file->GetFloat();
         polygon->SetVertexLocationValue(i, x, y);
     }
-    for (i = 0; i < count; i++) {
+    for (j = 0; j < count; j++) {
         tColour colour;
         colour.c = file->GetLong();
-        polygon->SetVertexColourValue(i, colour.Red(), colour.Green(), colour.Blue());
-        polygon->SetVertexAlphaValue(i, colour.Alpha() / 255.0f);
+        polygon->SetVertexColourValue(j, colour.Red(), colour.Green(), colour.Blue());
+        float alpha = colour.Alpha() / 255.0f;
+        polygon->SetVertexAlphaValue(j, alpha);
     }
     return polygon;
 }
 
 // 0x80106CA8
-// NONMATCHING: stack frame/local offsets differ
+// NONMATCHING: only the .rodata name-template labels differ (reloc names)
 FePure3dObject* FeProjectChunkHandler::LoadPure3dObject(tChunkFile* file) {
     char name[256] = "";
     file->GetPString(name);
-    file->GetLong();
+    int version = file->GetLong();
     int x = file->GetLong();
     int y = file->GetLong();
     FePure3dObject* object = new FePure3dObject(name, x, y);
     int width = file->GetLong();
-    object->SetBoundingBoxSize(width, file->GetLong());
+    int height = file->GetLong();
+    object->SetBoundingBoxSize(width, height);
     int hJustify = file->GetLong();
-    object->SetVerticalJustification(file->GetLong());
+    int vJustify = file->GetLong();
+    object->SetVerticalJustification(vJustify);
     object->SetHorizontalJustification(hJustify);
     tColour colour;
     file->GetData(&colour, 4, 1);
     object->fn_80108264(colour);
-    file->GetLong();
-    file->GetLong();
+    int a = file->GetLong();
+    int b = file->GetLong();
     char p3dName[256] = "";
-    file->GetPString(p3dName);
-    object->AddPure3dFile(m_page->GetPure3dFile(p3dName));
+    object->AddPure3dFile(m_page->GetPure3dFile(file->GetPString(p3dName)));
     return object;
 }
 
 // 0x80106F5C
-// NONMATCHING: stack frame 4 bytes smaller (local layout); code otherwise equal
+// NONMATCHING: only the .rodata name-template label differs (reloc name)
 FeScreen* FeProjectChunkHandler::LoadScreen(tChunkFile* file) {
     char name[256] = "";
     file->GetPString(name);
@@ -409,7 +295,7 @@ FeScreen* FeProjectChunkHandler::LoadScreen(tChunkFile* file) {
     unsigned int count = file->GetLong();
     while (count != 0) {
         file->GetPString(name);
-        screen->AddPage(name);
+        FePage* p = screen->AddPage(name);
         count--;
     }
     while (file->ChunksRemaining()) {
@@ -427,25 +313,28 @@ FeScreen* FeProjectChunkHandler::LoadScreen(tChunkFile* file) {
 }
 
 // 0x80107108
-// NONMATCHING: stack frame/local offsets differ
+// NONMATCHING: only the .rodata name-template labels differ (reloc names)
 FeSprite* FeProjectChunkHandler::LoadSprite(tChunkFile* file) {
     char name[256] = "";
     file->GetPString(name);
-    file->GetLong();
+    int version = file->GetLong();
     int x = file->GetLong();
     int y = file->GetLong();
     FeSprite* sprite = new FeSprite(name, x, y);
     int width = file->GetLong();
-    sprite->SetBoundingBoxSize(width, file->GetLong());
+    int height = file->GetLong();
+    sprite->SetBoundingBoxSize(width, height);
     int hJustify = file->GetLong();
-    sprite->SetVerticalJustification(file->GetLong());
+    int vJustify = file->GetLong();
+    sprite->SetVerticalJustification(vJustify);
     sprite->SetHorizontalJustification(hJustify);
     tColour colour;
     file->GetData(&colour, 4, 1);
+    unsigned int c = colour.c; // frame filler (unused)
     colour.Set(colour.Green(), colour.Red(), colour.Alpha(), colour.Blue());
     sprite->fn_80108264(colour);
-    file->GetLong();
-    file->GetLong();
+    int a = file->GetLong();
+    int b = file->GetLong();
     unsigned int count = file->GetLong();
     for (unsigned int i = 0; i < count; i++) {
         char imageName[256] = "";
@@ -456,24 +345,27 @@ FeSprite* FeProjectChunkHandler::LoadSprite(tChunkFile* file) {
 }
 
 // 0x80107404
-// NONMATCHING: stack frame/local offsets differ
+// NONMATCHING: regalloc r23/r24 swap (name length / y vs. m_page); frame and code otherwise equal
 FeText* FeProjectChunkHandler::LoadText(tChunkFile* file) {
     char name[256] = "";
+    int unused; // frame filler
     file->GetPString(name);
     file->GetLong();
     int x = file->GetLong();
     int y = file->GetLong();
     FeText* text = new FeText(name, x, y);
     int width = file->GetLong();
-    text->SetBoundingBoxSize(width, file->GetLong());
+    int height = file->GetLong();
+    text->SetBoundingBoxSize(width, height);
     int hJustify = file->GetLong();
-    text->SetVerticalJustification(file->GetLong());
+    int vJustify = file->GetLong();
+    text->SetVerticalJustification(vJustify);
     text->SetHorizontalJustification(hJustify);
     tColour colour;
     file->GetData(&colour, 4, 1);
     text->fn_80108264(colour);
-    file->GetLong();
-    file->GetLong();
+    int a = file->GetLong();
+    int b = file->GetLong();
     char styleName[256] = "";
     file->GetPString(styleName);
     FePage* page = m_page;
@@ -490,8 +382,7 @@ FeText* FeProjectChunkHandler::LoadText(tChunkFile* file) {
         }
         case 0x1800C: {
             char string[256] = "";
-            file->GetPString(string);
-            text->AddHardCodedString(string);
+            text->AddHardCodedString(file->GetPString(string));
             break;
         }
         }

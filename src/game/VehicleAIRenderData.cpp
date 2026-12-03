@@ -39,12 +39,7 @@ extern "C" int strcmp(const char* a, const char* b);
 
 
 // TODO(header): radmath matrix / vector helpers (called by fn_ name)
-extern "C" void fn_801A24CC(rmt::Matrix* m, const rmt::Vector* v);  // FillTranslate
 // @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
-extern "C" void fn_801A2014(rmt::Matrix* m, float angle);           // FillRotateX
-extern "C" void fn_801A2094(rmt::Matrix* m, float angle);           // FillRotateY
-extern "C" void fn_801A2114(rmt::Matrix* m, float angle);           // FillRotateZ
-extern "C" void fn_801A3D30(rmt::Matrix* out, const rmt::Matrix* a, const rmt::Matrix* b); // Mult
 inline float FAbs(float x) {
     int i = *(int*)&x & 0x7FFFFFFF;
     return *(float*)&i;
@@ -428,7 +423,7 @@ VehicleAIRenderData::VehicleAIRenderData(Vehicle* vehicle, const char* name) {
     Reset();
 }
 
-// NONMATCHING: frame 0x50 vs 0x40 (two more inline slots, as in the ctor) and the first loop's induction registers are initialised in a different order
+// NONMATCHING: frame 0x50 vs 0x48 (the sqrtf volatiles sit 0x10 higher in the target, as in the ctor) and the first loop's induction registers are initialised in a different order
 // 0x800AA968
 void VehicleAIRenderData::Reset() {
     m_transform.Identity();
@@ -869,9 +864,9 @@ void VehicleAIRenderData::Update(unsigned int flags, float dt) {
             float angle = 2.0f * (PI * (revolutions * dt));
             rmt::Matrix rotation;
             rotation.Identity();
-            fn_801A2014(&rotation, angle);
+            rotation.FillRotateX(angle);
             rmt::Matrix result;
-            fn_801A3D30(&result, &m_wheelSpin[i], &rotation);
+            result.Mult(m_wheelSpin[i], rotation);
             m_wheelSpin[i] = result;
         }
     }
@@ -883,31 +878,31 @@ void VehicleAIRenderData::Update(unsigned int flags, float dt) {
         m_wheelSpin[3].Identity();
         m_wheelTimer = 0.0f;
     }
-    fn_801A2094(&m_wheelSteerLeft, -m_steer);
-    fn_801A2094(&m_wheelSteerRight, -m_steer);
+    m_wheelSteerLeft.FillRotateY(-m_steer);
+    m_wheelSteerRight.FillRotateY(-m_steer);
     rmt::Vector position;
     VehicleWheel* wheel;
     wheel = m_vehicle->m_wheels[0];
     position.x = wheel->m_position.x;
     position.y = wheel->m_position.y;
     position.z = wheel->m_position.z;
-    fn_801A24CC(&m_wheelSpin[0], &position);
+    m_wheelSpin[0].FillTranslate(position);
     wheel = m_vehicle->m_wheels[1];
     position.x = wheel->m_position.x;
     position.y = wheel->m_position.y;
     position.z = wheel->m_position.z;
-    fn_801A24CC(&m_wheelSpin[1], &position);
+    m_wheelSpin[1].FillTranslate(position);
     wheel = m_vehicle->m_wheels[2];
     position.x = wheel->m_position.x;
     position.y = wheel->m_position.y;
     position.z = wheel->m_position.z;
-    fn_801A24CC(&m_wheelSteerLeft, &position);
+    m_wheelSteerLeft.FillTranslate(position);
     wheel = m_vehicle->m_wheels[3];
     position.x = wheel->m_position.x;
     position.y = wheel->m_position.y;
     position.z = wheel->m_position.z;
-    fn_801A24CC(&m_wheelSteerRight, &position);
-    fn_801A2114(&m_steeringWheelTransform, m_steer * 1.5f);
+    m_wheelSteerRight.FillTranslate(position);
+    m_steeringWheelTransform.FillRotateZ(m_steer * 1.5f);
     if (flags == 1) {
         return;
     }
@@ -1181,31 +1176,27 @@ void VehicleAIRenderData::Update(unsigned int flags, float dt) {
     fn_80171734(m_driver->GetPose(), &m_driverTransform);
 }
 
-// NONMATCHING: frame 0xD8 vs 0xF0 and fp register allocation: the target keeps the transform's right / up rows in f25-f31 in a different assignment and computes the damping terms and the velocity steps in another order; logic identical
+// NONMATCHING: frame 0xD8 vs 0xD0 (one 8-byte slot short below rest; stack offsets of restWorld / translation / the fabs temps shift), the target schedules the rest.x load before the up/right row loads, and offset x/z land in swapped fp registers; fp register assignment otherwise identical
 // 0x800ADD78
 void VehicleAIRenderData::UpdateHeadSpring(float dt) {
+    rmt::Vector up = *(rmt::Vector*)m_transform.m[1];
+    rmt::Vector right = *(rmt::Vector*)m_transform.m[0];
     rmt::Vector rest = m_headSpring.m_rest;
-    float rightX = m_transform.m[0][0];
-    float rightY = m_transform.m[0][1];
-    float rightZ = m_transform.m[0][2];
-    float upX = m_transform.m[1][0];
-    float upY = m_transform.m[1][1];
-    float upZ = m_transform.m[1][2];
     rest.Transform(m_transform);
-    rmt::Vector d = rest - m_headSpring.m_world;
-    float localY = d.x * upX + d.y * upY + d.z * upZ;
-    float localX = d.x * rightX + d.y * rightY + d.z * rightZ;
-    float forceY = localY * m_headSpring.m_stiffness;
+    rmt::Vector d;
+    d.Sub(rest, m_headSpring.m_world);
+    float localY = d.DotProduct(up);
+    float localX = d.DotProduct(right);
     float forceX = localX * m_headSpring.m_stiffness;
+    float forceY = localY * m_headSpring.m_stiffness;
     if (localY > 0.0f) {
         forceY *= 2.0f;
     }
-    float dampX = m_headSpring.m_velocityX * m_headSpring.m_damping;
-    float dampY = m_headSpring.m_velocityY * m_headSpring.m_damping;
-    dampX = -1.0f * dampX;
-    dampY = -1.0f * dampY;
+    float dampX = -1.0f * (m_headSpring.m_velocityX * m_headSpring.m_damping);
+    float dampY = -1.0f * (m_headSpring.m_velocityY * m_headSpring.m_damping);
     m_headSpring.m_velocityX += dt * (forceX + dampX) / m_headSpring.m_mass;
-    m_headSpring.m_velocityY += dt * (dampY + (forceY + 0.0f)) / m_headSpring.m_mass;
+    float gravity = 0.0f;
+    m_headSpring.m_velocityY += dt * (dampY + (forceY + gravity)) / m_headSpring.m_mass;
     float stepX = m_headSpring.m_velocityX * dt;
     float stepY = m_headSpring.m_velocityY * dt;
     m_headSpring.m_local.x += stepX;
@@ -1232,40 +1223,34 @@ void VehicleAIRenderData::UpdateHeadSpring(float dt) {
     m_headSpring.m_world.Transform(m_transform);
     rmt::Vector restWorld = m_headSpring.m_rest;
     restWorld.Transform(m_transform);
-    rmt::Vector offset = m_headSpring.m_world - restWorld;
-    rmt::Vector translation(m_driverTransform.m[3][0], m_driverTransform.m[3][1],
-                            m_driverTransform.m[3][2]);
-    translation.x += offset.x;
-    translation.y += offset.y;
-    translation.z += offset.z;
-    fn_801A24CC(&m_driverTransform, &translation);
+    rmt::Vector offset;
+    offset.Sub(m_headSpring.m_world, restWorld);
+    rmt::Vector translation = *(rmt::Vector*)m_driverTransform.m[3];
+    translation.Add(offset);
+    m_driverTransform.FillTranslate(translation);
 }
 
-// NONMATCHING: same frame / fp register allocation differences as UpdateHeadSpring
+// NONMATCHING: frame 0xB0 vs 0xA8 and rest.x load scheduling, as in UpdateHeadSpring
 // 0x800AE064
 void VehicleAIRenderData::UpdatePassengerSpring(float dt) {
+    rmt::Vector up = *(rmt::Vector*)m_transform.m[1];
+    rmt::Vector right = *(rmt::Vector*)m_transform.m[0];
     rmt::Vector rest = m_passengerSpring.m_rest;
-    float rightX = m_transform.m[0][0];
-    float rightY = m_transform.m[0][1];
-    float rightZ = m_transform.m[0][2];
-    float upX = m_transform.m[1][0];
-    float upY = m_transform.m[1][1];
-    float upZ = m_transform.m[1][2];
     rest.Transform(m_transform);
-    rmt::Vector d = rest - m_passengerSpring.m_world;
-    float localY = d.x * upX + d.y * upY + d.z * upZ;
-    float localX = d.x * rightX + d.y * rightY + d.z * rightZ;
-    float forceY = localY * m_headSpring.m_stiffness;
+    rmt::Vector d;
+    d.Sub(rest, m_passengerSpring.m_world);
+    float localY = d.DotProduct(up);
+    float localX = d.DotProduct(right);
     float forceX = localX * m_passengerSpring.m_stiffness;
+    float forceY = localY * m_headSpring.m_stiffness;
     if (localY > 0.0f) {
         forceY *= 2.0f;
     }
-    float dampX = m_passengerSpring.m_velocityX * m_passengerSpring.m_damping;
-    float dampY = m_passengerSpring.m_velocityY * m_passengerSpring.m_damping;
-    dampX = -1.0f * dampX;
-    dampY = -1.0f * dampY;
+    float dampX = -1.0f * (m_passengerSpring.m_velocityX * m_passengerSpring.m_damping);
+    float dampY = -1.0f * (m_passengerSpring.m_velocityY * m_passengerSpring.m_damping);
     m_passengerSpring.m_velocityX += dt * (forceX + dampX) / m_passengerSpring.m_mass;
-    m_passengerSpring.m_velocityY += dt * (dampY + (forceY + 0.0f)) / m_passengerSpring.m_mass;
+    float gravity = 0.0f;
+    m_passengerSpring.m_velocityY += dt * (dampY + (forceY + gravity)) / m_passengerSpring.m_mass;
     float stepX = m_passengerSpring.m_velocityX * dt;
     float stepY = m_passengerSpring.m_velocityY * dt;
     m_passengerSpring.m_local.x += stepX;

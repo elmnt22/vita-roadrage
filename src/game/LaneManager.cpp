@@ -57,8 +57,15 @@ extern "C" void fn_80150754(tInventory* inv);                   // PopSection
 struct tContext {
     tInventory* m_inventory; // 0x0
 };
-extern "C" tContext** fn_801402F0(); // p3d::context
-inline tInventory* p3dInventory() { return (*fn_801402F0())->m_inventory; }
+#ifndef PURE3D_TPLATFORM_GET_TODO
+#define PURE3D_TPLATFORM_GET_TODO
+class tPlatform {
+public:
+    static tPlatform* Get(); // 0x801402F0
+    tContext* m_context;     // 0x0
+};
+#endif
+inline tInventory* p3dInventory() { return tPlatform::Get()->m_context->m_inventory; }
 
 // Iterates the entities of type T in the inventory's current section.
 template <class T>
@@ -187,7 +194,8 @@ void LaneManager::Update(unsigned int ms) {
 }
 
 // 0x800974D0
-// NONMATCHING: the loop counter and the cached count swap registers
+// NONMATCHING: the loop counter and the cached count swap registers (reading s_laneCount + 1
+// directly fixes the offset register but drops the GetNumLanes frame slot)
 bool LaneManager::IsClear(const rmt::Vector* pos) {
     unsigned int count = GetNumLanes();
     for (unsigned int i = 0; i < count; i++) {

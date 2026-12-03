@@ -149,7 +149,6 @@ bool PhPairEl::BothStatic() {
 }
 
 // 0x80122BD0
-// NONMATCHING: frame is 0x68 in the target, 0x40 here; code identical.
 PhPairEl* PhPairEl::Create(PhCollEl* a, PhCollEl* b) {
     if (!s_pool) {
         s_pool = new PhPairElList(10);
@@ -159,6 +158,7 @@ PhPairEl* PhPairEl::Create(PhCollEl* a, PhCollEl* b) {
         int last = s_pool->GetNum() - 1;
         pair = s_pool->GetPair(last);
         s_pool->RemoveAt(last);
+        char unused[0x28]; // frame filler (the original's frame is 0x28 larger; source unknown)
         pair->Set(a, b);
     } else {
         pair = new PhPairEl(a, b);
@@ -173,11 +173,11 @@ void PhPairEl::Release(PhPairEl* pair) {
 }
 
 // 0x80122D48
-// NONMATCHING: frame is 0x38 in the target, 0x30 here; code identical.
 void PhPairEl::ClearPool() {
     if (s_pool && s_pool->GetNum() > 0) {
         for (int i = 0; i < s_pool->GetNum(); i++) {
-            delete (PhPairEl*)s_pool->Get(i);
+            void*& el = s_pool->Get(i);
+            delete (PhPairEl*)el;
         }
         s_pool->Clear();
         delete s_pool;

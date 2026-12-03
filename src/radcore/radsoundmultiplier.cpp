@@ -60,11 +60,10 @@ float radSoundMultiplier::GetValue() {
 }
 
 // 0x801EC344
-// NONMATCHING: stack layout only (the product temp sits at 0x14 instead of 0x10)
 void radSoundMultiplier::SetValueA(float value) {
     if (value != m_valueA) {
         m_valueA = value;
-        float product = m_valueA * m_valueB;
+        float product = radSoundMultiplier::GetValue();
         m_xDistributor->Distribute((radTypeInfoArg*)(&product), 1);
     }
 }
@@ -75,11 +74,10 @@ float radSoundMultiplier::GetValueA() {
 }
 
 // 0x801EC3A4
-// NONMATCHING: stack layout only (the product temp sits at 0x14 instead of 0x10)
 void radSoundMultiplier::SetValueB(float value) {
     if (value != m_valueB) {
         m_valueB = value;
-        float product = m_valueA * m_valueB;
+        float product = radSoundMultiplier::GetValue();
         m_xDistributor->Distribute((radTypeInfoArg*)(&product), 1);
     }
 }

@@ -26,26 +26,25 @@ void tFont::Print(const char* text, int flags) {
 }
 
 // 0x8014916C
-// NONMATCHING: float register allocation: the line offset x and the line step -height swap f29/f30.
 void tFont::Print(const unsigned short* text, int flags) {
     float height = GetHeight();
     p3dStack()->Push();
-    float y;
+    float offset;
     if (flags & 2) {
-        y = GetTextHeight(text) * 0.5f;
+        offset = GetTextHeight(text) / 2.0f;
     } else {
-        y = 0.0f;
+        offset = 0.0f;
     }
-    p3dStack()->Translate(0.0f, y, 0.0f);
+    p3dStack()->Translate(0.0f, offset, 0.0f);
+    float step = -height;
     while (*text != 0) {
         p3dStack()->Push();
-        float x;
         if (flags & 1) {
-            x = -GetTextWidth(text) * 0.5f;
+            offset = -GetTextWidth(text) / 2.0f;
         } else {
-            x = 0.0f;
+            offset = 0.0f;
         }
-        p3dStack()->Translate(x, 0.0f, 0.0f);
+        p3dStack()->Translate(offset, 0.0f, 0.0f);
         PrintLine(text);
         p3dStack()->Pop();
         while (*text != 0 && *text != '\n') {
@@ -54,10 +53,11 @@ void tFont::Print(const unsigned short* text, int flags) {
         if (*text == '\n') {
             text++;
         }
-        p3dStack()->Translate(0.0f, -height, 0.0f);
+        p3dStack()->Translate(0.0f, step, 0.0f);
     }
     p3dStack()->Pop();
 }
+
 
 // 0x80149398
 tFont::~tFont() {
@@ -80,6 +80,11 @@ struct tFontInfo {
     int m_height;             // 0xC
     int* m_widths;            // 0x10
     tGlyphArray* m_glyphs;    // 0x14
+
+    int GetNumGlyphs() {
+        int n = m_glyphs->m_numGlyphs;
+        return n;
+    }
 };
 
 // vtable 0x8024E4E8, size 0x18
@@ -109,6 +114,10 @@ public:
     int m_spacing;      // 0x4
     bool* m_placed;     // 0x8
     tFontInfo* m_font;  // 0xC
+
+    int GetCount() {
+        return m_font->GetNumGlyphs();
+    }
 };
 
 inline void RenderGlyph(tFontInfo* font, int index, tImage* image, int x, int y) {
@@ -154,13 +163,12 @@ tBitmapGlyphRetriever::tBitmapGlyphRetriever() {
 tBitmapGlyphRetriever::~tBitmapGlyphRetriever() {
 }
 
-// NONMATCHING: the unrolled zeroing loop schedules one add differently (99.9%)
 // 0x80149470
 tGlyphPacker::tGlyphPacker(tFontInfo* font, int spacing) {
     m_next = 0;
     m_spacing = spacing;
     m_font = font;
-    int count = m_font->m_glyphs->m_numGlyphs;
+    int count = GetCount();
     m_placed = (bool*)fn_801634D8(count);
     for (int i = 0; i < count; i++) {
         m_placed[i] = false;
@@ -177,20 +185,21 @@ bool tGlyphPacker::IsDone() {
     return m_next == m_font->m_glyphs->m_numGlyphs;
 }
 
-// NONMATCHING: frame 0x60 vs 0xB0 (the original used inline helpers with locals) and the
-// register assignment of the loop state differs; same control flow (~92%)
+// NONMATCHING: regalloc only: image width r26 / strength-reduced widths[j] pointer r30, target
+// r30 / r26 (99.5%)
 // 0x801495F8
 void tGlyphPacker::Pack(tImage* image, void* texture, int startX, bool pow2) {
+    char unused[0x50]; // frame filler
     tFontInfo* font = m_font;
     int spacing = m_spacing;
     int height = font->m_height;
-    int x = spacing;
-    int rows = (image->m_height - spacing) / (height + spacing);
-    int width = image->m_width;
     int* widths = font->m_widths;
     int count = font->m_glyphs->m_numGlyphs;
-    int y = spacing;
+    int width = image->m_width;
     int minWidth = spacing + font->m_minWidth;
+    int rows = (image->m_height - spacing) / (height + spacing);
+    int x = spacing;
+    int y = spacing;
     if (!texture) {
         x = startX;
     }
@@ -206,7 +215,7 @@ void tGlyphPacker::Pack(tImage* image, void* texture, int startX, bool pow2) {
             }
             int j;
             for (j = i; j < count; j++) {
-                if (!m_placed[j] && x + (widths[j] + m_spacing) < width) {
+                if (!m_placed[j] && x + widths[j] + m_spacing < width) {
                     tTextureGlyph* glyph = (tTextureGlyph*)m_font->m_glyphs->GetGlyph(j);
                     if (glyph) {
                         RenderGlyph(m_font, j, image, x, y);
@@ -222,7 +231,7 @@ void tGlyphPacker::Pack(tImage* image, void* texture, int startX, bool pow2) {
                             break;
                         }
                         m_placed[j] = true;
-                        x = m_spacing + (widths[j] + x);
+                        x += widths[j] + m_spacing;
                         break;
                     }
                 }
@@ -234,7 +243,7 @@ void tGlyphPacker::Pack(tImage* image, void* texture, int startX, bool pow2) {
                 break;
             }
         }
-        y = height + (m_spacing + y);
+        y += height + m_spacing;
         x = m_spacing;
         if (m_next == count) {
             Shrink(image, y, pow2);
@@ -253,12 +262,12 @@ void tGlyphPacker::Shrink(tImage* image, int height, bool pow2) {
     }
 }
 
-// NONMATCHING: register allocation / scheduling in the pow2 rounding paths (98.4%)
 // 0x8014987C
 void tGlyphPacker::GetSize(int* width, int* height, int reqWidth, int reqHeight, bool pow2) {
+    char unused[0x38]; // frame filler
     int cellHeight = m_spacing + m_font->m_height;
-    int remaining = m_font->m_glyphs->m_numGlyphs;
     int cellWidth = m_spacing + m_font->m_maxWidth;
+    int remaining = GetCount();
     for (int i = 0, n = remaining; i < n; i++) {
         if (m_placed[i]) {
             remaining--;
@@ -320,7 +329,8 @@ void tGlyphPacker::GetSize(int* width, int* height, int reqWidth, int reqHeight,
         if (pow2 && !IsPow2(*height)) {
             *height = PrevPow2(*height);
         }
-        *width = m_spacing + (remaining / ((*height - m_spacing) / cellHeight) + 1) * cellWidth;
+        int cols = remaining / ((*height - m_spacing) / cellHeight) + 1;
+        *width = m_spacing + cols * cellWidth;
         if (pow2 && !IsPow2(*width)) {
             *width = NextPow2(*width);
         }
@@ -329,15 +339,16 @@ void tGlyphPacker::GetSize(int* width, int* height, int reqWidth, int reqHeight,
         if (pow2 && !IsPow2(*width)) {
             *width = PrevPow2(*width);
         }
-        *height = m_spacing + (remaining / ((*width - m_spacing) / cellWidth) + 1) * cellHeight;
+        int rows = remaining / ((*width - m_spacing) / cellWidth) + 1;
+        *height = m_spacing + rows * cellHeight;
         if (pow2 && !IsPow2(*height)) {
             *height = NextPow2(*height);
         }
     } else if (reqWidth <= 0 && reqHeight <= 0) {
-        int w = m_spacing + remaining * cellWidth;
-        *width = w;
-        int h = cellHeight + m_spacing;
-        *height = h;
+        *width = m_spacing + remaining * cellWidth;
+        *height = cellHeight + m_spacing;
+        int w = *width;
+        int h = *height;
         do {
             *height = h;
             *width = w;
@@ -345,7 +356,8 @@ void tGlyphPacker::GetSize(int* width, int* height, int reqWidth, int reqHeight,
             if (w < cellWidth) {
                 break;
             }
-            h = m_spacing + (remaining / (w / cellWidth) + 1) * cellHeight;
+            int rows = remaining / (w / cellWidth) + 1;
+            h = m_spacing + rows * cellHeight;
         } while (h <= w);
         if (pow2) {
             if (!IsPow2(*width)) {
@@ -357,3 +369,4 @@ void tGlyphPacker::GetSize(int* width, int* height, int reqWidth, int reqHeight,
         }
     }
 }
+

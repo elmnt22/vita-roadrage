@@ -9,39 +9,27 @@
 #include "pure3d/tPrimGroup.h"
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tEntityStore.h"
+#include "pddi/pddiPrimBuffer.h"
 
-// TODO(header): pddi hardware-skinning extension (tContext +0xF4, returned by GetDefaultShader)
-class pddiSkinExtension {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void Begin(); // 0x20
-    virtual void End();   // 0x24
-};
-inline pddiSkinExtension* p3dSkinExtension() {
-    pddiSkinExtension* ext = (pddiSkinExtension*)p3dContext()->GetDefaultShader();
-    return ext;
+
+// p3d::context in the form that keeps a local (one stack slot in the callers' frames).
+inline tContext* p3dSkinContext() {
+    tContext* context = tPlatform::Get()->m_context;
+    return context;
 }
-// end TODO(header)
 
 // 0x80170C90
-// NONMATCHING: the prim-group loop offset starts as slwi r31,r30,2 in the target (li here)
 tPolySkin::~tPolySkin() {
     delete[] m_matrices;
     int i;
     for (i = 0; i < m_numPrimGroups; i++) {
-        m_primGroups[i]->Release();
+        fn_8015A4C0(m_primGroups[i]);
     }
     delete[] m_primGroups;
     tRefCounted::Release(m_skeleton);
 }
 
 // 0x80170D64
-// NONMATCHING: register allocation only (the extension pointer goes through an extra register)
 void tPolySkin::Display(tPose* pose) {
     if (pose) {
         pose->Evaluate();
@@ -49,11 +37,11 @@ void tPolySkin::Display(tPose* pose) {
             m_matrices[i].Mult(m_skeleton->GetJoint(i)->inverseWorldMatrix,
                                pose->GetJoint(i)->worldMatrix);
         }
-        pddiSkinExtension* ext = p3dSkinExtension();
+        pddiExtHardwareSkinning* ext = p3dSkinContext()->GetDefaultShader();
         if (ext) {
             ext->Begin();
         }
-        for (int j = 0; j < m_numPrimGroups; j++) {
+        for (int j = 0; j < GetNumPrimGroups(); j++) {
             m_primGroups[j]->Display();
         }
         if (ext) {
@@ -63,16 +51,15 @@ void tPolySkin::Display(tPose* pose) {
 }
 
 // 0x80170E74
-// NONMATCHING: register allocation only (r28/r29 swapped for the extension and the loop offset)
 void tPolySkin::DisplayInstance(tPose* pose, int instance) {
     for (int i = 0; i < pose->GetNumJoints(); i++) {
         m_matrices[i] = pose->GetJoint(i)->worldMatrix;
     }
-    pddiSkinExtension* ext = p3dSkinExtension();
+    pddiExtHardwareSkinning* ext = p3dSkinContext()->GetDefaultShader();
     if (ext) {
         ext->Begin();
     }
-    for (int i = 0; i < m_numPrimGroups; i++) {
+    for (int i = 0; i < GetNumPrimGroups(); i++) {
         ((tPrimGroupSkinned*)m_primGroups[i])->DisplayInstance(instance);
     }
     if (ext) {
@@ -85,11 +72,9 @@ tPolySkinLoader::tPolySkinLoader() : tSimpleChunkHandler(0x10001) {
     m_hardware = true;
 }
 
-inline tSkeleton* FindSkeleton(tEntityStore* store, const char* name) {
-    return store->FindUID<tSkeleton>(tName::MakeUID(name));
-}
-
 // 0x80171044
+// NONMATCHING: stack layout only: frame 0x208 vs 0x220 (caster/float temps 0x10 lower, new-temp
+// and loader 4 bytes apart instead of 8, skeleton-name buffer 4 bytes larger); code identical
 tEntity* tPolySkinLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[128];
     char skeletonName[128];
@@ -100,12 +85,13 @@ tEntity* tPolySkinLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
 
     tPolySkin* skin = new tPolySkin(numPrimGroups);
     skin->SetName(name);
-    skin->m_skeleton = FindSkeleton(store, skeletonName);
+    skin->m_skeleton = store->Find<tSkeleton>(skeletonName);
     if (skin->m_skeleton) {
         skin->m_skeleton->AddRef();
         int count = skin->m_skeleton->m_numJoints + 1;
         skin->m_matrices = new rmt::Matrix[count];
-        skin->m_matrices[skin->m_skeleton->m_numJoints].Identity();
+        int last = skin->m_skeleton->m_numJoints;
+        skin->m_matrices[last].Identity();
     }
 
     int group = 0;

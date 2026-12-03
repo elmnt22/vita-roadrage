@@ -137,7 +137,15 @@ XMLNode* XMLParser::Parse(char* buffer, int size) {
 
 #pragma auto_inline reset
 
-// NONMATCHING: 99.5%: the GetTag() temporary sits at 0x14(r1) in the target (0x10 here).
+// Adds a parsed element as the last child / attribute (inlined: the pointer argument is the
+// lowest stack slot).
+inline void AddChild(XMLNode* node, XMLNode* child) {
+    node->m_children.Insert(child, node->m_children.m_size);
+}
+inline void AddAttribute(XMLNode* node, XMLAttribute* attribute) {
+    node->m_attributes.Insert(attribute, node->m_attributes.m_size);
+}
+
 // @rename 0x8011E6A0 ParseNode__9XMLParserFPPc
 XMLNode* XMLParser::ParseNode(char** cursor) {
     FeStringBuffer tag = GetTag(cursor);
@@ -148,8 +156,7 @@ XMLNode* XMLParser::ParseNode(char** cursor) {
                 XMLNode* child = ParseNode(cursor);
                 while (child) {
                     if (child->m_type == XMLNode::TYPE_ELEMENT || child->m_type == XMLNode::TYPE_EMPTY) {
-                        XMLNode* item = child;
-                        node->m_children.Insert(item, node->m_children.m_size);
+                        AddChild(node, child);
                     } else {
                         delete child;
                     }
@@ -190,7 +197,6 @@ FeStringBuffer XMLParser::GetTag(char** cursor) {
     return tag;
 }
 
-// NONMATCHING: 94%: the target saves one more register (r28) and moves its temporaries by 4 bytes; `delete node` gets a second null check here.
 // @rename 0x8011E920 CreateNode__9XMLParserFR14FeStringBuffer
 XMLNode* XMLParser::CreateNode(FeStringBuffer& tag) {
     XMLNode* node = new (lbl_802A4D48) XMLNode;
@@ -198,9 +204,7 @@ XMLNode* XMLParser::CreateNode(FeStringBuffer& tag) {
     node->m_name = tag.Token(' ');
     if (node->m_name.Contains('/')) {
         // a closing tag
-        if (node) {
-            delete node;
-        }
+        delete node;
         return 0;
     }
     if (node->m_name.Contains('?') || node->m_name.Contains('!')) {
@@ -231,7 +235,7 @@ XMLNode* XMLParser::CreateNode(FeStringBuffer& tag) {
             } else {
                 attribute->m_value = text.Token('"');
             }
-            node->m_attributes.Insert(attribute, node->m_attributes.m_size);
+            AddAttribute(node, attribute);
             if (text.Contains('/')) {
                 node->m_type = XMLNode::TYPE_EMPTY;
             }

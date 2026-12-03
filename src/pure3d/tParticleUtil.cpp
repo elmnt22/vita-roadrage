@@ -41,12 +41,16 @@ int fn_80188598(int base, int range) {
     return 0;
 }
 
+// int -> float through an inline: the conversion temp gets its own 8-byte frame slot.
+inline float ToFloat(int i) {
+    return (float)i;
+}
+
 // 0x80188624
-// NONMATCHING: frame 0x48 vs target 0x50; code otherwise identical
 void fn_80188624(tGeneratorCurve* curve, float* out, int count, float frames, float def) {
     if (curve) {
         float frame = 0.0f;
-        float step = frames / (float)count;
+        float step = frames / ToFloat(count);
         for (int i = 0; i < count; i++) {
             float value = curve->GetValue(frame);
             frame += step;
@@ -60,11 +64,10 @@ void fn_80188624(tGeneratorCurve* curve, float* out, int count, float frames, fl
 }
 
 // 0x80188760
-// NONMATCHING: colour temp at 0x20 vs target 0x24
 void fn_80188760(tColourChannel* channel, tColour* out, int count, float frames, const tColour& def) {
     if (channel) {
         unsigned int colour;
-        float step = frames / (float)count;
+        float step = frames / ToFloat(count);
         float frame = 0.0f;
         for (int i = 0; i < count; i++) {
             channel->GetValue(frame, (tColour*)&colour);
@@ -79,7 +82,8 @@ void fn_80188760(tColourChannel* channel, tColour* out, int count, float frames,
 }
 
 // 0x801888D4
-// NONMATCHING: frame 0x68 vs target 0x58 and CrossProduct argument load order
+// NONMATCHING: frame 0x68 vs target 0x58 (the target keeps no stack tPlane, but returning a
+// constructed tPlane reschedules the tail) and CrossProduct argument / f3-f4 order
 tPlane fn_801888D4(rmt::Matrix m, rmt::Vector a, rmt::Vector b, rmt::Vector c) {
     tPlane plane;
     a.Transform(m);

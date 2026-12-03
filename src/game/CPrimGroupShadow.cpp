@@ -242,7 +242,6 @@ struct Vector4 {
 // end TODO(header)
 
 
-extern "C" void fn_801A3E64(rmt::Vector* out, const rmt::Vector* a, const rmt::Vector* b); // CrossProduct
 
 // TODO(header): Dolphin GX (write-gather pipe and vertex setup)
 union PPCWGPipe {
@@ -282,13 +281,14 @@ extern "C" tShader* lbl_802A9358;    // shadow texture shader
 // end TODO(header)
 
 // 0x800BCAA8
-// NONMATCHING: frame 0x50 vs 0x38 (0x18 more temporaries below the colour copies); code identical
+// NONMATCHING: frame matches; the pddiColour temporaries / SetColour argument copy sit 4 bytes
+// lower than the target's (0x40/0x38/0x28 vs 0x44/0x3C/0x30); code identical
 CShadowGenerator::CShadowGenerator()
     : m_lightDir(1.0f, -1.0f, 0.0f), m_unk20(0), m_unk24(10.0f) {
     m_unk28 = new tShader;
     m_unk28->AddRef();
     m_colour = pddiColour(0, 0, 0, 0);
-    lbl_802A9350 = (pddiExtBufferCopy*)p3dContext()->m_renderContext->GetExtension(0x00600001);
+    lbl_802A9350 = (pddiExtBufferCopy*)p3dContext()->GetRenderContext()->GetExtension(0x00600001);
     lbl_802A9354 = lbl_802A9350->CreateDepthTexture(0x280, 0x210, 8);
     lbl_802A9350->CopyDepth(lbl_802A9354, false, 8, 8);
     lbl_802A9358 = new tShader("shadow", 0);
@@ -409,7 +409,7 @@ void fn_800BCF84(float z, float u0, float u1, float v0, float v1) {
 }
 
 // 0x800BD3EC
-// NONMATCHING: frame 0x48 vs 0x38 (0x10 more temporaries below the colour copies); code identical
+// NONMATCHING: frame matches; the SetColour argument copy is at 0x2C vs the target's 0x28; code identical
 CPrimGroupShadow::CPrimGroupShadow(tPrimGroup* primGroup)
     : m_primType(0), m_numTriangles(0), m_numEdges(0), m_maxEdges(0), m_triangles(0),
       m_vertices(0), m_normals(0), m_facing(0), m_edges(0), m_primGroup(0) {
@@ -428,8 +428,8 @@ CPrimGroupShadow::CPrimGroupShadow(tPrimGroup* primGroup)
     }
     lbl_802A934C->SetColour(0x46464944, pddiColour(0x19, 0, 0, 4));
     lbl_802A934C->m_shader->SetInt(0x444D4853, 0);
-    lbl_802A934C->m_shader->SetInt(0x0054494C, 0);
-    lbl_802A934C->m_shader->SetInt(0x444D4C42, 0);
+    lbl_802A934C->GetShader()->SetInt(0x0054494C, 0);
+    lbl_802A934C->GetShader()->SetInt(0x444D4C42, 0);
     Build();
 }
 
@@ -500,10 +500,11 @@ void CPrimGroupShadow::FindNeighbours() {
 }
 
 // 0x800BD914
-// NONMATCHING: frame 0x70 vs 0x80 and register allocation in the first loop (the target keeps
-// the counter in r29 and steps the index pointers by (unsigned short)stride * 2)
+// NONMATCHING: frame 0x70 vs 0x80 (0x10 more below e2 in the target) and the first loop copies
+// the index base pointer (addi r10,r4,0) where the target uses it directly
 void CPrimGroupShadow::Build() {
-    int stride = 0;
+    unsigned short i;
+    unsigned short stride = 0;
     switch (m_primGroup->m_primType) {
     case 0:
         stride = 3;
@@ -513,10 +514,9 @@ void CPrimGroupShadow::Build() {
         break;
     }
     unsigned short* indices = m_primGroup->m_indices;
-    int a = 0;
-    int b = 1;
-    int c = 2;
-    unsigned short i;
+    unsigned short a = 0;
+    unsigned short b = 1;
+    unsigned short c = 2;
     for (i = 0; i < m_numTriangles; i++) {
         m_triangles[i].m_vertex[0] = indices[a];
         m_triangles[i].m_vertex[1] = indices[b];
@@ -541,7 +541,7 @@ void CPrimGroupShadow::Build() {
         rmt::Vector e2;
         e1.Sub(p1, p0);
         e2.Sub(p2, p1);
-        fn_801A3E64(&m_normals[i], &e1, &e2);
+        m_normals[i].CrossProduct(e1, e2);
         a += stride;
         b += stride;
         c += stride;

@@ -10,6 +10,8 @@
 #include "scrooby/FeResourceTextBible.h"
 #include "scrooby/FeTextChildHardCodedString.h"
 #include "scrooby/FeTextChildTextBibleString.h"
+#include "scrooby/FeResourceManager.h"
+#include "scrooby/FeTextStyle.h"
 extern "C" unsigned long strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
 
@@ -17,7 +19,7 @@ extern "C" char* strcpy(char* dst, const char* src);
 class tFont;
 class tTextString {
 public:
-    tTextString(tFont* font, const char* string, int unk, float scale); // 0x8015E958
+    tTextString(tFont* font, unsigned short* text, float scale, bool ownsText); // 0x8015E958
     virtual void vf08();
     virtual void Display(); // +0xC
     void SetColour(tColour colour); // 0x8015EDA0
@@ -75,14 +77,7 @@ extern "C" Pure2DCore* fn_80104900();
 extern "C" void fn_80115F2C(Pure2DCore* core, float scale, FeText* text, tFont* font,
                             const char* string, void* resource);
 extern "C" void* fn_80104A3C();                          // the Scrooby app
-extern "C" void* fn_80105090(void* app);                 // app -> resource manager
-struct FeTextStyleResource;
-extern "C" tFont* fn_8011A18C(void* manager, int id);                    // resource manager: font
-extern "C" FeResourceTextBible* fn_8011A1C8(void* manager, int id);      // : text bible
-extern "C" FeTextStyleResource* fn_8011A1DC(void* manager, int id);      // : text style
-extern "C" float fn_8011C4F0(FeTextStyleResource* style);                // text style: scale
-extern "C" tColour fn_8011C4F8(FeTextStyleResource* style);              // text style: colour
-extern "C" int fn_8011C504(FeTextStyleResource* style);                  // text style: font
+extern "C" FeResourceManager* fn_80105090(void* app);    // app -> resource manager
 extern "C" void fn_8011DD94(const char* message);        // debug print (empty)
 // end TODO(header)
 
@@ -119,12 +114,12 @@ void FeText::fn_80107E04() {
 void FeText::Refresh() {
     m_string = dynamic_cast<FeTextChildString*>(GetChild(m_index))->GetString();
     const char* string = m_string.c_str();
-    void* manager = fn_80105090(fn_80104A3C());
-    FeTextStyleResource* style = fn_8011A1DC(manager, m_textStyle);
+    FeResourceManager* manager = fn_80105090(fn_80104A3C());
+    FeTextStyle* style = manager->GetTextStyle(m_textStyle);
     if (style != 0) {
-        int fontId = fn_8011C504(style);
-        float scale = fn_8011C4F0(style);
-        tFont* font = fn_8011A18C(manager, fontId);
+        int fontId = style->GetFont();
+        float scale = style->GetSize();
+        tFont* font = manager->GetFont(fontId);
         if (m_resource != 0) {
             fn_80115F2C(fn_80104900(), scale, this, font, string, m_resource);
         } else {
@@ -138,14 +133,14 @@ void FeText::Refresh() {
 void FeText::DrawDirect(tColour colour) {
     m_string = dynamic_cast<FeTextChildString*>(GetChild(m_index))->GetString();
     const char* string = m_string.c_str();
-    void* manager = fn_80105090(fn_80104A3C());
-    FeTextStyleResource* style = fn_8011A1DC(manager, m_textStyle);
+    FeResourceManager* manager = fn_80105090(fn_80104A3C());
+    FeTextStyle* style = manager->GetTextStyle(m_textStyle);
     if (style != 0) {
-        tFont* font = fn_8011A18C(manager, fn_8011C504(style));
+        tFont* font = manager->GetFont(style->GetFont());
         if (font != 0) {
             tColour c = colour;
             ModulateColour(c);
-            tTextString* text = new tTextString(font, string, 0, 1.0f);
+            tTextString* text = new tTextString(font, (unsigned short*)string, 1.0f, false);
             c.SetRed(c.Red() - m_redOffset);
             c.SetGreen(c.Green() - m_greenOffset);
             c.SetBlue(c.Blue() - m_blueOffset);
@@ -294,13 +289,13 @@ void FeText::fn_80108264(tColour colour) {
 
 // 0x801137FC
 void FeText::SetColourOffsets(int red, int green, int blue, int alpha) {
-    void* manager = fn_80105090(fn_80104A3C());
-    FeTextStyleResource* style = fn_8011A1DC(manager, m_textStyle);
+    FeResourceManager* manager = fn_80105090(fn_80104A3C());
+    FeTextStyle* style = manager->GetTextStyle(m_textStyle);
     if (style != 0) {
-        int styleRed = fn_8011C4F8(style).Red();
-        int styleGreen = fn_8011C4F8(style).Green();
-        int styleBlue = fn_8011C4F8(style).Blue();
-        int styleAlpha = fn_8011C4F8(style).Alpha();
+        int styleRed = style->GetColour().Red();
+        int styleGreen = style->GetColour().Green();
+        int styleBlue = style->GetColour().Blue();
+        int styleAlpha = style->GetColour().Alpha();
         m_redOffset = red - styleRed;
         m_greenOffset = green - styleGreen;
         m_blueOffset = blue - styleBlue;
@@ -310,13 +305,13 @@ void FeText::SetColourOffsets(int red, int green, int blue, int alpha) {
 
 // 0x801138BC
 const tColour& FeText::GetColour() {
-    void* manager = fn_80105090(fn_80104A3C());
-    FeTextStyleResource* style = fn_8011A1DC(manager, m_textStyle);
+    FeResourceManager* manager = fn_80105090(fn_80104A3C());
+    FeTextStyle* style = manager->GetTextStyle(m_textStyle);
     if (style != 0) {
-        PackColour(m_colour, m_redOffset + fn_8011C4F8(style).Red(),
-                   m_greenOffset + fn_8011C4F8(style).Green(),
-                   m_blueOffset + fn_8011C4F8(style).Blue(),
-                   m_alphaOffset + fn_8011C4F8(style).Alpha());
+        PackColour(m_colour, m_redOffset + style->GetColour().Red(),
+                   m_greenOffset + style->GetColour().Green(),
+                   m_blueOffset + style->GetColour().Blue(),
+                   m_alphaOffset + style->GetColour().Alpha());
     } else {
         fn_8011DD94("ERROR - FeText::GetColour - text style not loaded?\n");
     }
@@ -352,9 +347,9 @@ int FeText::GetIndex() {
 }
 
 // 0x80113AE8
-// NONMATCHING: stack frame 0x30 vs 0x18; code otherwise identical
 void FeText::UpdateJustification() {
     FeBoundedDrawable::UpdateJustification();
+    int box[6]; // frame filler
     ((Pure2DObject*)fn_80107B0C())->GetBoundingBox(m_unk130);
 }
 
@@ -362,9 +357,9 @@ void FeText::UpdateJustification() {
 // NONMATCHING: float-op scheduling and stack slots of the int->float conversions differ
 void FeText::ModulateColour(tColour& colour) {
     fn_80108610(colour);
-    FeTextStyleResource* style = fn_8011A1DC(fn_80105090(fn_80104A3C()), m_textStyle);
+    FeTextStyle* style = fn_80105090(fn_80104A3C())->GetTextStyle(m_textStyle);
     if (style != 0) {
-        tColour s = fn_8011C4F8(style);
+        tColour s = style->GetColour();
         tColour result;
         PackColour(result, (int)(255.0f * (float)(s.Red() * colour.Red()) / 65025.0f),
                    (int)(255.0f * (float)(s.Green() * colour.Green()) / 65025.0f),
@@ -403,7 +398,7 @@ FeTextChildTextBibleString::~FeTextChildTextBibleString() {
 // 0x80113F14
 FeString FeTextChildTextBibleString::GetString() {
     int textBible = m_textBible;
-    FeResourceTextBible* bible = fn_8011A1C8(fn_80105090(fn_80104A3C()), textBible);
+    FeResourceTextBible* bible = fn_80105090(fn_80104A3C())->GetTextBible(textBible);
     FeString s;
     if (bible == 0) {
         s = "BIBLE NOT YET LOADED";

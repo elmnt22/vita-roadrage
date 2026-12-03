@@ -300,11 +300,11 @@ extern "C" void* fn_801507E0(tInventory* inventory, int section, tSafeEntityCast
 }
 
 // 0x801508A4
-// NONMATCHING: the loop start pointer is &m_tables[1] computed at run time (li 1; slwi; add) in the
-// target; CW folds it to addi here.
+// Release is called directly (not through the inline tRefCounted::Release wrapper): with the
+// wrapper CW folds the loop start pointer to addi instead of li 1; slwi; add.
 extern "C" void fn_801508A4(tInventory* inventory) {
     for (int i = 1; i < inventory->m_count; i++) {
-        inventory->m_sections[i]->Release();
+        fn_8015A4C0(inventory->m_sections[i]);
         inventory->m_sections[i] = 0;
     }
     inventory->m_count = 1;

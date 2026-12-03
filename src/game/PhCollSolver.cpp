@@ -41,9 +41,9 @@ PhCollSolver::PhCollSolver() {
 PhCollSolver::~PhCollSolver() {}
 
 // 0x8012BB08
-// NONMATCHING: register allocation of the list/env loop (89%)
 void PhCollSolver::Solve(iPhEnv* env, PhCollisionList* list) {
     VoidPListLock lock(list);
+    char unused[0x1c]; // frame filler (the original reserves 0x1C bytes here; source unknown)
     if (list->GetCount() == 0) {
         return;
     }
@@ -56,9 +56,9 @@ void PhCollSolver::Solve(iPhEnv* env, PhCollisionList* list) {
     do {
         m_done = true;
         for (i = 0; i < m_list->GetCount(); i++) {
-            PhContact* contact = m_list->Get(i);
-            if (contact->m_active) {
-                m_contact = contact;
+            PhContact** p = (PhContact**)&m_list->m_data[i];
+            if ((*p)->m_active) {
+                m_contact = *p;
                 SolveContact();
             }
         }
@@ -256,24 +256,23 @@ void PhCollSolver::fn_8012C108(rmt::Vector* impulse, float* depth) {
 }
 
 // 0x8012C618
-// NONMATCHING: float register order in the restitution clamp (98.4%)
+// NONMATCHING: 99.5%: d = m_unk54 - depth lands in f1 (target f3) and the frame is 0x38 smaller (the |normalVel| temp sits at 0x7C in the target)
 float PhCollSolver::fn_8012C618(float depth, float normalVel) {
     static bool s_unk = true;
     if (m_env && depth < m_unk54) {
         float nv2 = normalVel * normalVel;
-        if (nv2 <= m_env->m_gravityMagnitude * (2.0f * s_unk4F1C * m_unk54)) {
+        if (nv2 <= 2.0f * s_unk4F1C * m_unk54 * m_env->GetGravity()) {
         m_unk5A = s_unk;
-        float limit = m_unk54;
-        float d = limit - depth;
+        float d = m_unk54 - depth;
         float scale;
-        if (d > limit) {
+        if (d > m_unk54) {
             scale = s_unk4F28;
         } else {
-            scale = s_unk4F2C + d * (s_unk4F28 - s_unk4F2C) / limit;
+            scale = s_unk4F2C + d * (s_unk4F28 - s_unk4F2C) / m_unk54;
         }
-        float r = scale * sqrtf(2.0f * limit * m_env->m_gravityMagnitude);
-        r = r / rmt::Abs(normalVel);
-        return rmt::Max(s_unk4F24, rmt::Min(s_unk4F20, r));
+        float r = rmt::Sqrt(2.0f * m_unk54 * m_env->GetGravity());
+        r *= scale;
+        return rmt::Max(s_unk4F24, rmt::Min(s_unk4F20, r / rmt::Abs(normalVel)));
         }
     }
     m_unk5A = 1;

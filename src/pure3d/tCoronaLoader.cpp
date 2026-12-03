@@ -62,6 +62,7 @@ tEntity* tCoronaLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
 tLensFlareLoader::tLensFlareLoader() : tSimpleChunkHandler(0x16001) {}
 
 // 0x8017D79C
+// NONMATCHING: stack offsets only (inline-temp slot order and frame size differ; code identical)
 tEntity* tLensFlareLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
     file->GetPString(name);
@@ -106,6 +107,7 @@ tEntity* tLensFlareLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
 tCoronaLoaderV13::tCoronaLoaderV13() : tSimpleChunkHandler(0x2400) {}
 
 // 0x8017DBA4
+// NONMATCHING: stack offsets only (inline-temp slot order and frame size differ; code identical)
 tEntity* tCoronaLoaderV13::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
     file->GetPString(name);
@@ -137,6 +139,7 @@ tEntity* tCoronaLoaderV13::LoadObject(tChunkFile* file, tEntityStore* store) {
 tLensFlareLoaderV13::tLensFlareLoaderV13() : tSimpleChunkHandler(0x2401) {}
 
 // 0x8017DF18
+// NONMATCHING: stack offsets only (inline-temp slot order and frame size differ; code identical)
 tEntity* tLensFlareLoaderV13::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
     file->GetPString(name);

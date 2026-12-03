@@ -195,7 +195,8 @@ inline radCementLibraryEntry* radCementLibrary::FindEntry(unsigned int hash) {
         }
         radCementLibraryEntry* entry = &m_entries[middle];
         if (hash == entry->m_hash) {
-            return entry;
+            radCementLibraryEntry* found = entry;
+            return found;
         }
         if (entry->m_hash < hash) {
             low = middle + 1;
@@ -210,7 +211,7 @@ inline radCementLibraryEntry* radCementLibrary::FindEntry(unsigned int hash) {
 }
 
 // 0x801D99FC
-// NONMATCHING: frame 8 bytes smaller, hash / search registers allocated differently
+// NONMATCHING: regalloc only: hash / high / middle get r6/r8/r4 instead of r8/r4/r6
 int radCementLibrary::FindFile(const char* fileName, void* arg, IRadFile** file, unsigned int* offset,
                                unsigned int* size) {
     int result = 3;

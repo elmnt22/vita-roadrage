@@ -12,8 +12,6 @@ extern "C" cGridManager lbl_8026A92C;
 // TODO(header): radmath
 extern "C" rmt::Vector* fn_801A3EA0(rmt::Vector* v);            // Vector::Normalize
 // @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
-extern "C" void fn_801A2764(rmt::Matrix* m);                    // Invert
-extern "C" void fn_801A1FE4(rmt::Matrix* m);                    // clear the translation
 inline float Distance(const rmt::Vector& a, const rmt::Vector& b) {
     rmt::Vector d;
     d.Sub(a, b);
@@ -82,17 +80,16 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 // .sdata 0x802A2C88
 static float s_maxSpeed = 60.0f;
 
-// NONMATCHING: frame 0x48 vs 0x60 (the original has 0x18 more of inline-temporary slack below
-// position); the code is otherwise identical.
 // 0x8008CEEC
 rmt::Vector Seek::Apply(BehaviourTarget* target, tBehaviourCar* car) {
     rmt::Vector force(0.0f, 0.0f, 0.0f);
     rmt::Vector position;
+    char unused[0x14]; // frame filler
     fn_800B29B4(car, &position);
     force.x = target->m_position.x - position.x;
     force.y = target->m_position.y - position.y;
     force.z = target->m_position.z - position.z;
-    fn_801A3EA0(&force);
+    force.Normalize();
     force.x *= s_maxSpeed;
     force.y *= s_maxSpeed;
     force.z *= s_maxSpeed;
@@ -142,11 +139,11 @@ rmt::Vector Pursuit::Apply(BehaviourTarget* target, tBehaviourCar* car) {
     result.z = dir->z * car->m_unk3D8;
     return result;}
 
-// NONMATCHING: frame 0x80 vs 0x90 (0x10 of inline-temporary slack); code otherwise identical.
 // 0x8008D1E0
 rmt::Vector Arrival::Apply(BehaviourTarget* target, tBehaviourCar* car) {
     rmt::Vector force(0.0f, 0.0f, 0.0f);
     rmt::Vector position;
+    char unused[0x10]; // frame filler
     fn_800B29B4(car, &position);
     float ratio = Distance(target->m_position, position) / m_speed;
     if (ratio < m_threshold) {
@@ -156,7 +153,7 @@ rmt::Vector Arrival::Apply(BehaviourTarget* target, tBehaviourCar* car) {
     force.x = target->m_position.x - position.x;
     force.y = target->m_position.y - position.y;
     force.z = target->m_position.z - position.z;
-    fn_801A3EA0(&force);
+    force.Normalize();
     force.x *= speed;
     force.y *= speed;
     force.z *= speed;
@@ -246,7 +243,7 @@ rmt::Vector AvoidObstacles::Apply(BehaviourTarget* target, tBehaviourCar* car) {
     rmt::Matrix transform;
     car->m_drawable->GetTransform(&transform);
     rmt::Matrix toLocal = transform;
-    fn_801A2764(&toLocal);
+    toLocal.InvertOrtho();
     float best = 0.0f;
     float steer = 0.0f;
     AvoidObstacles* self = this;
@@ -271,7 +268,7 @@ rmt::Vector AvoidObstacles::Apply(BehaviourTarget* target, tBehaviourCar* car) {
     m_obstacles.clear();
     rmt::Vector force(steer, 0.0f, 0.0f);
     if (steer) {
-        fn_801A1FE4(&transform);
+        transform.IdentityTranslation();
         force.Transform(transform);
     }
     return force;

@@ -83,7 +83,7 @@ void PhSymMat::Rotate(const rmt::Matrix& r) {
 }
 
 // 0x8013C1E8
-// NONMATCHING: float register allocation
+// NONMATCHING: 93.9%: first block only: our scheduler hoists the m_xy load, so v.z/v.y land in f8/f7 (target f6/f5)
 void PhSymMat::CrossMult(const rmt::Vector& v) {
     PhSymMat t;
     float a = -m_yy * v.z + m_yz * v.y;
@@ -93,10 +93,12 @@ void PhSymMat::CrossMult(const rmt::Vector& v) {
     t.m_xz = -c * v.y + a * v.x;
     t.m_xy = c * v.z - b * v.x;
     a = m_xx * v.z - m_xz * v.x;
-    t.m_yy = a * v.z - (m_xz * v.z - m_zz * v.x) * v.x;
+    b = m_xz * v.z - m_zz * v.x;
+    t.m_yy = a * v.z - b * v.x;
     t.m_yz = -a * v.y;
     a = -m_xx * v.y + m_xy * v.x;
-    t.m_zz = -a * v.y + (-m_xy * v.y + m_yy * v.x) * v.x;
+    b = -m_xy * v.y + m_yy * v.x;
+    t.m_zz = -a * v.y + b * v.x;
     *this = t;
 }
 

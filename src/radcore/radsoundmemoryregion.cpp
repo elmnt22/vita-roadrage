@@ -154,12 +154,13 @@ void radSoundMemoryRegion::GetStats(unsigned int* freeBytes, unsigned int* numOb
 }
 
 // 0x801F0428
-// NONMATCHING: frame 8 bytes smaller than the target (stack offsets of the status locals only)
+// NONMATCHING: frame 8 bytes smaller; the target has 8 more bytes below the inlined recursion's
+// status locals (an inline-level local after the recursive call?), so all status slots sit 8 higher
 void radSoundMemoryRegion::AddStats(unsigned int* freeBytes, unsigned int* numObjects,
                                     unsigned int* largestFree, bool recursive) {
-    unsigned int regionObjects;
-    unsigned int regionLargest;
     unsigned int regionFree;
+    unsigned int regionLargest;
+    unsigned int regionObjects;
     m_xHeap->GetStatus(freeBytes != 0 ? &regionFree : 0, largestFree != 0 ? &regionLargest : 0,
                        numObjects != 0 ? &regionObjects : 0);
     if (freeBytes != 0) {

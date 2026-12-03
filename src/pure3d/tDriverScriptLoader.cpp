@@ -47,13 +47,17 @@ inline tDsContext* p3dContext() {
     return context;
 }
 inline tDsInventory* p3dInventory() {
-    tDsContext* context = p3dContext();
-    tDsInventory* inventory = context->m_inventory;
+    tDsInventory* inventory = p3dContext()->m_inventory;
     return inventory;
+}
+inline void p3dStore(tEntity* entity) {
+    tDsInventory* inventory = p3dInventory();
+    inventory->Store(entity);
 }
 template <class T>
 inline T* p3dFind(const char* name) {
-    return p3dInventory()->Find<T>(name);
+    T* result = p3dInventory()->Find<T>(name);
+    return result;
 }
 // end TODO(header)
 
@@ -79,7 +83,7 @@ int tDriverScriptLoader::Process(ScriptReader* s) {
             if (strcmp(token, "driverscript") == 0) {
                 DriverScript* script = LoadScript(s);
                 if (script) {
-                    p3dInventory()->Store(script);
+                    p3dStore(script);
                 }
             }
         }
@@ -88,8 +92,8 @@ int tDriverScriptLoader::Process(ScriptReader* s) {
 }
 
 // 0x800BBBD0
-// NONMATCHING: stack layout: the caster and the list::insert temporaries sit 4 bytes off and the
-// token buffers 4 bytes higher in the target (same instructions otherwise)
+// NONMATCHING: stack layout only: `end` and the list::insert temporaries sit 4 bytes lower in the
+// target (a 4-byte gap above `end`); same instructions
 DriverScript* tDriverScriptLoader::LoadScript(ScriptReader* s) {
     char token[128];
     s->GetToken(token, 128);
@@ -128,7 +132,8 @@ DriverScript* tDriverScriptLoader::LoadScript(ScriptReader* s) {
 }
 
 // 0x800BBDC0
-// NONMATCHING: frame 8 bytes smaller than the target; every stack slot shifts (same instructions)
+// NONMATCHING: stack layout only: frame 8 bytes smaller than the target (target has a 4-byte gap
+// above `action`, like `end` in LoadScript); same instructions
 bool tDriverScriptLoader::LoadActions(ScriptReader* s, DriverScript* script) {
     char token[128];
     s->GetToken(token, 128);
@@ -159,8 +164,6 @@ bool tDriverScriptLoader::LoadActions(ScriptReader* s, DriverScript* script) {
 }
 
 // 0x800BBF00
-// NONMATCHING: the token buffers sit 4 bytes lower than in the target and `param = 0` is scheduled
-// before the Find("{") call instead of after it
 bool tDriverScriptLoader::LoadAction(ScriptReader* s, Action** action) {
     char token[128];
     char value[128];
@@ -168,8 +171,9 @@ bool tDriverScriptLoader::LoadAction(ScriptReader* s, Action** action) {
     if (strcmp(token, "action") != 0) {
         return false;
     }
+    bool found = s->Find("{");
     unsigned int param = 0;
-    if (!s->Find("{")) {
+    if (!found) {
         return false;
     }
     while (s->More()) {
