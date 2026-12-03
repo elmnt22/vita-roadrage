@@ -21,7 +21,7 @@ public:
     virtual void AddString(const char* str, bool enabled);
     virtual bool IsEnabled(int index) { return m_enabled.m_data[index]; }
     virtual void ClearStrings();
-    virtual void SetArrows(Scrooby::BoundedDrawable* up, Scrooby::BoundedDrawable* down);
+    virtual void SetArrows(Scrooby::Sprite* up, Scrooby::Sprite* down);
     void SetSelection(int index);
     void SetTop(int index);
     void Refresh();
@@ -29,8 +29,8 @@ public:
     sr::CArray<char*> m_strings;        // 0x8
     sr::CArray<bool> m_enabled;         // 0x18
     sr::CArray<Scrooby::Text*> m_texts; // 0x28
-    Scrooby::BoundedDrawable* m_upArrow;   // 0x38
-    Scrooby::BoundedDrawable* m_downArrow; // 0x3C
+    Scrooby::Sprite* m_upArrow;         // 0x38
+    Scrooby::Sprite* m_downArrow;       // 0x3C
     int m_top;                          // 0x40
     int m_selection;                    // 0x44
     tColour m_colour;                   // 0x48

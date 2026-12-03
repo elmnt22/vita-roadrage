@@ -30,13 +30,13 @@ extern "C" int fn_8011DD98(const char* justification); // "left"/"centre"/... to
 #include "scrooby/FePage.h"
 #include "scrooby/FeProject.h"
 
-// TODO(header): FeApp and FeResourceManager (scrooby/FeResourceManager.h can't be included: its rVector clashes with scrooby/rVector.h)
-class FeResourceManager;
+#include "scrooby/FeResourceManager.h"
+
+// TODO(header): FeApp (Scrooby application object)
 class FeApp;
 extern "C" FeApp* fn_80104A3C();                                         // FeApp::GetInstance
 extern "C" FeResourceManager* fn_80105090(FeApp* app);                   // GetResourceManager
 extern "C" void fn_801051F4(FeApp* app, Scrooby::Project* project);      // project loaded
-extern "C" void fn_8011B630(FeResourceManager* rm, const char* filename); // SetPath__17FeResourceManagerFPCc
 // end TODO(header)
 
 #include "pure3d/tFile.h"
@@ -50,12 +50,6 @@ inline tColour MakeColour(int red, int green, int blue, int alpha) {
     colour.c = (alpha << 24) | ((red << 16) | (blue | (green << 8)));
     return colour;
 }
-// end TODO(header)
-
-// TODO(header): FeMovie::fn_80109AEC takes the
-// movie clip; FeParent::fn_8010B620 takes no argument (removes all children)
-extern "C" void fn_80109AEC(FeMovie* movie, int movieClip);
-extern "C" void fn_8010B620(FeParent* parent);
 // end TODO(header)
 
 // 0x8010DD24
@@ -129,7 +123,7 @@ void FeProjectLoader::OnPageLoaded(int size, char* buffer) {
         int unused; // frame filler
         FeStringBuffer filename(m_project->m_dir.c_str());
         filename.Append(m_project->m_resourceFile.c_str());
-        fn_8011B630(fn_80105090(fn_80104A3C()), filename.c_str());
+        fn_80105090(fn_80104A3C())->SetPath(filename.c_str());
         FeProjectLoader::OnResourceLoadComplete();
     } else {
         LoadPage(next);
@@ -457,8 +451,7 @@ void FeProjectLoader::LoadText(XMLTree* node, FeOwner* owner) {
     FePage* page = dynamic_cast<FePage*>(m_pages->Current());
     text->SetTextStyle(page->GetTextStyle(textStyle.c_str()));
     if (existing) {
-        // text->FeParent::fn_8010B620() (no null check on the conversion)
-        fn_8010B620((FeParent*)((char*)text + 0xB8));
+        text->fn_8010B620();
     }
     if (fn_8011D7F8(type.c_str(), "Text") == 0) {
         node->Find("String");
@@ -534,7 +527,7 @@ void FeProjectLoader::LoadMovie(XMLTree* node, FeOwner* owner) {
         int unused; // stack padding in the original frame
         node->GetAttribute("name", movieClip);
         FePage* page = dynamic_cast<FePage*>(m_pages->Current());
-        fn_80109AEC(movie, page->GetMovieClip(movieClip.c_str()));
+        movie->fn_80109AEC(page->GetMovieClip(movieClip.c_str()));
     }
     if (existing) {
         movie->Refresh();

@@ -22,10 +22,6 @@ struct cRenderEngineScreenView {
 extern "C" cRenderEngineScreenView lbl_8026A700;
 // end TODO(header)
 
-// TODO(header): CGuiWindow::AddSequencer (0x8004C288)
-extern "C" void fn_8004C288(CGuiWindow* window, CGuiSequencer* sequencer);
-// end TODO(header)
-
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector, unknown 8-byte handle
 #include "radmath/radmath.hpp"
@@ -171,7 +167,7 @@ void CGuiScreenBackground::Reset() {
         step = new CGuiSequencerStep(sign, 75, sequencer);
         step->Move(0, 0, 10, 0);
         sequencer->AddStep(step);
-        fn_8004C288(this, sequencer);
+        AddSequencer(sequencer);
 
         sequencer = new CGuiSequencer(this);
         step = new CGuiSequencerStep(title, 300, sequencer);
@@ -183,7 +179,7 @@ void CGuiScreenBackground::Reset() {
         step = new CGuiSequencerStep(title, 75, sequencer);
         step->Move(0, 0, 10, 0);
         sequencer->AddStep(step);
-        fn_8004C288(this, sequencer);
+        AddSequencer(sequencer);
     } else {
         sign->SetVisible(false);
     }
@@ -204,13 +200,13 @@ void CGuiScreenBackground::Hide() {
         step = new CGuiSequencerStep(sign, 300, sequencer);
         step->Move(0, 0, 0, 125);
         sequencer->AddStep(step);
-        fn_8004C288(this, sequencer);
+        AddSequencer(sequencer);
 
         sequencer = new CGuiSequencer(this);
         step = new CGuiSequencerStep(title, 300, sequencer);
         step->Move(0, 0, 0, 125);
         sequencer->AddStep(step);
-        fn_8004C288(this, sequencer);
+        AddSequencer(sequencer);
     }
 }
 

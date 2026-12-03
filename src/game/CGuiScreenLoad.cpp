@@ -465,7 +465,7 @@ void CGuiScreenLoad::Hide() {
 }
 
 // The name of the card slot the current file / card is in ("Memory Card Slot A/B").
-#define SLOT_NAME     (((CMemoryCardSlotInfo&)m_info).m_slot == 1 ? fn_800C91C0(&lbl_8027ADAC, 0x80) : fn_800C91C0(&lbl_8027ADAC, 0x81))
+#define SLOT_NAME     (((CMemoryCardSlotInfo&)m_info).m_slot == 1 ? lbl_8027ADAC.GetString(0x80) : lbl_8027ADAC.GetString(0x81))
 
 // 0x8003BFF0
 void CGuiScreenLoad::Update() {
@@ -488,7 +488,7 @@ void CGuiScreenLoad::Update() {
         break;
     case 9:
         m_saveLoad->SetTitle((const char*)&m_info + 0x110, 2);
-        m_saveLoad->ShowMessage(fn_800C91C0(&lbl_8027ADAC, 0x5B), fn_800C91C0(&lbl_8027ADAC, 0x5C), "", 0, 0, 0, 0);
+        m_saveLoad->ShowMessage(lbl_8027ADAC.GetString(0x5B), lbl_8027ADAC.GetString(0x5C), "", 0, 0, 0, 0);
         m_saveLoad->fn_80031220();
         break;
     case 11:
@@ -501,7 +501,7 @@ void CGuiScreenLoad::Update() {
         break;
     case 5:
     case 6:
-        m_saveLoad->ShowMessage(fn_800C91C0(&lbl_8027ADAC, 0x55), fn_800C91C0(&lbl_8027ADAC, 0x56), "", 0, 0, 0, 0);
+        m_saveLoad->ShowMessage(lbl_8027ADAC.GetString(0x55), lbl_8027ADAC.GetString(0x56), "", 0, 0, 0, 0);
         break;
     case 10:
         m_saveLoad->fn_80030440(0);
@@ -517,38 +517,38 @@ void CGuiScreenLoad::Update() {
         switch (((CMemoryCardSlotInfo&)m_info).m_status) {
         case 8:
             m_saveLoad->SetTitle(SLOT_NAME, 1);
-            m_saveLoad->ShowMessageEDE0(fn_800C91C0(&lbl_8027ADAC, 0x52), fn_800C91C0(&lbl_8027ADAC, 0x53),
-                                        fn_800C91C0(&lbl_8027ADAC, 0x54), 0);
+            m_saveLoad->ShowMessageEDE0(lbl_8027ADAC.GetString(0x52), lbl_8027ADAC.GetString(0x53),
+                                        lbl_8027ADAC.GetString(0x54), 0);
             m_saveLoad->fn_80031220();
             break;
         case 4:
             m_saveLoad->SetTitle(SLOT_NAME, 1);
-            m_saveLoad->ShowMessage092C(fn_800C91C0(&lbl_8027ADAC, 0x67), fn_800C91C0(&lbl_8027ADAC, 0x68),
-                                        fn_800C91C0(&lbl_8027ADAC, 0x69), 0);
+            m_saveLoad->ShowMessage092C(lbl_8027ADAC.GetString(0x67), lbl_8027ADAC.GetString(0x68),
+                                        lbl_8027ADAC.GetString(0x69), 0);
             break;
         case 5:
             m_saveLoad->SetTitle(SLOT_NAME, 1);
-            m_saveLoad->ShowMessageF334(fn_800C91C0(&lbl_8027ADAC, 0x6A), fn_800C91C0(&lbl_8027ADAC, 0x6B),
-                                        fn_800C91C0(&lbl_8027ADAC, 0x6C), 0);
+            m_saveLoad->ShowMessageF334(lbl_8027ADAC.GetString(0x6A), lbl_8027ADAC.GetString(0x6B),
+                                        lbl_8027ADAC.GetString(0x6C), 0);
             ((CMemoryCardSlotInfo&)m_info).m_unk8 = true;
             break;
         case 7:
             m_saveLoad->SetTitle(SLOT_NAME, 1);
-            m_saveLoad->ShowMessageF334(fn_800C91C0(&lbl_8027ADAC, 0x70), fn_800C91C0(&lbl_8027ADAC, 0x71),
-                                        fn_800C91C0(&lbl_8027ADAC, 0x72), 0);
+            m_saveLoad->ShowMessageF334(lbl_8027ADAC.GetString(0x70), lbl_8027ADAC.GetString(0x71),
+                                        lbl_8027ADAC.GetString(0x72), 0);
             ((CMemoryCardSlotInfo&)m_info).m_unk8 = true;
             break;
         case 6:
             m_saveLoad->SetTitle(SLOT_NAME, 1);
-            m_saveLoad->ShowMessageF334(fn_800C91C0(&lbl_8027ADAC, 0x6D), fn_800C91C0(&lbl_8027ADAC, 0x6E),
-                                        fn_800C91C0(&lbl_8027ADAC, 0x6F), 0);
+            m_saveLoad->ShowMessageF334(lbl_8027ADAC.GetString(0x6D), lbl_8027ADAC.GetString(0x6E),
+                                        lbl_8027ADAC.GetString(0x6F), 0);
             ((CMemoryCardSlotInfo&)m_info).m_unk8 = true;
             break;
         default:
             if (((CMemoryCardSlotInfo&)m_info).m_unformatted) {
                 m_saveLoad->SetTitle(SLOT_NAME, 1);
-                m_saveLoad->ShowMessageEDE0(fn_800C91C0(&lbl_8027ADAC, 0x52), fn_800C91C0(&lbl_8027ADAC, 0x53),
-                                            fn_800C91C0(&lbl_8027ADAC, 0x54), 0);
+                m_saveLoad->ShowMessageEDE0(lbl_8027ADAC.GetString(0x52), lbl_8027ADAC.GetString(0x53),
+                                            lbl_8027ADAC.GetString(0x54), 0);
                 m_saveLoad->fn_80031220();
             } else {
                 if (lbl_80269DA4.GetLanguage() == 2) {
@@ -556,8 +556,8 @@ void CGuiScreenLoad::Update() {
                 } else {
                     m_saveLoad->SetTitle(SLOT_NAME, 3);
                 }
-                m_saveLoad->ShowMessageF334(fn_800C91C0(&lbl_8027ADAC, 0x5E), fn_800C91C0(&lbl_8027ADAC, 0x5F),
-                                            fn_800C91C0(&lbl_8027ADAC, 0x60), 0);
+                m_saveLoad->ShowMessageF334(lbl_8027ADAC.GetString(0x5E), lbl_8027ADAC.GetString(0x5F),
+                                            lbl_8027ADAC.GetString(0x60), 0);
                 ((CMemoryCardSlotInfo&)m_info).m_unk8 = true;
             }
             break;
@@ -569,35 +569,35 @@ void CGuiScreenLoad::Update() {
         } else {
             m_saveLoad->SetTitle(SLOT_NAME, 3);
         }
-        m_saveLoad->ShowMessage0D84(fn_800C91C0(&lbl_8027ADAC, 0x5E), fn_800C91C0(&lbl_8027ADAC, 0x5F),
-                                    fn_800C91C0(&lbl_8027ADAC, 0x60), 0, 1);
+        m_saveLoad->ShowMessage0D84(lbl_8027ADAC.GetString(0x5E), lbl_8027ADAC.GetString(0x5F),
+                                    lbl_8027ADAC.GetString(0x60), 0, 1);
         break;
     case 16:
         m_saveLoad->SetTitle(SLOT_NAME, 1);
-        m_saveLoad->ShowMessage0D84(fn_800C91C0(&lbl_8027ADAC, 0x61), fn_800C91C0(&lbl_8027ADAC, 0x62),
-                                    fn_800C91C0(&lbl_8027ADAC, 0x63), 0, 1);
+        m_saveLoad->ShowMessage0D84(lbl_8027ADAC.GetString(0x61), lbl_8027ADAC.GetString(0x62),
+                                    lbl_8027ADAC.GetString(0x63), 0, 1);
         m_saveLoad->fn_80031220();
         break;
     case 18:
         m_saveLoad->SetTitle(SLOT_NAME, 3);
-        m_saveLoad->ShowMessage0D84(fn_800C91C0(&lbl_8027ADAC, 0x64), fn_800C91C0(&lbl_8027ADAC, 0x65),
-                                    fn_800C91C0(&lbl_8027ADAC, 0x66), 0, 0);
+        m_saveLoad->ShowMessage0D84(lbl_8027ADAC.GetString(0x64), lbl_8027ADAC.GetString(0x65),
+                                    lbl_8027ADAC.GetString(0x66), 0, 0);
         m_saveLoad->fn_80031220();
         break;
     case 19:
         lbl_80269DA4.m_memCard = m_info;
-        m_saveLoad->ShowMessage092C(fn_800C91C0(&lbl_8027ADAC, 0x76), "", "", 0);
+        m_saveLoad->ShowMessage092C(lbl_8027ADAC.GetString(0x76), "", "", 0);
         break;
     case 20:
-        m_saveLoad->ShowMessage092C(fn_800C91C0(&lbl_8027ADAC, 0x77), "", "", 0);
+        m_saveLoad->ShowMessage092C(lbl_8027ADAC.GetString(0x77), "", "", 0);
         break;
     case 25:
         m_parent->HandleMessage(0x1E, 2, 0);
         break;
     case 21:
         m_saveLoad->SetTitle(SLOT_NAME, 1);
-        m_saveLoad->ShowMessage(fn_800C91C0(&lbl_8027ADAC, 0x29), fn_800C91C0(&lbl_8027ADAC, 0x2A),
-                                fn_800C91C0(&lbl_8027ADAC, 0x2B), 1, 0, 0, 1);
+        m_saveLoad->ShowMessage(lbl_8027ADAC.GetString(0x29), lbl_8027ADAC.GetString(0x2A),
+                                lbl_8027ADAC.GetString(0x2B), 1, 0, 0, 1);
         m_saveLoad->fn_80031220();
         break;
     case 22:
@@ -611,14 +611,14 @@ void CGuiScreenLoad::Update() {
         break;
     case 24:
         m_saveLoad->SetTitle(SLOT_NAME, 2);
-        m_saveLoad->ShowMessage092C(fn_800C91C0(&lbl_8027ADAC, 0x49), fn_800C91C0(&lbl_8027ADAC, 0x4A),
-                                    fn_800C91C0(&lbl_8027ADAC, 0x4B), 0);
+        m_saveLoad->ShowMessage092C(lbl_8027ADAC.GetString(0x49), lbl_8027ADAC.GetString(0x4A),
+                                    lbl_8027ADAC.GetString(0x4B), 0);
         m_saveLoad->fn_80031220();
         break;
     case 17:
         m_saveLoad->SetTitle(SLOT_NAME, 1);
-        m_saveLoad->ShowMessage092C(fn_800C91C0(&lbl_8027ADAC, 0x73), fn_800C91C0(&lbl_8027ADAC, 0x74),
-                                    fn_800C91C0(&lbl_8027ADAC, 0x75), 0);
+        m_saveLoad->ShowMessage092C(lbl_8027ADAC.GetString(0x73), lbl_8027ADAC.GetString(0x74),
+                                    lbl_8027ADAC.GetString(0x75), 0);
         m_saveLoad->fn_80031220();
         break;
     }

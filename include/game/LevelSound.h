@@ -14,17 +14,13 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): DynaStreamCallback (also declared in game/CNisPlayer.h, which is not guarded)
-#ifndef GAME_DYNASTREAMCALLBACK_TODO_DECLARED
-#define GAME_DYNASTREAMCALLBACK_TODO_DECLARED
+// Dialogue stream notifications (LevelSound::QueueStream; CNisPlayer implements it).
 class DynaStreamCallback {
 public:
     virtual void OnStreamQueued(bool failed) = 0; // 0x8
     virtual void OnStreamPlaying() = 0;           // 0xC
     virtual void OnStreamDone() = 0;              // 0x10
 };
-#endif
-// end TODO(header)
 
 // TODO(header): radcore sound objects looked up by name (players / emitters). Only the slots
 // LevelSound uses are named.
@@ -56,12 +52,7 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): DialogQueue (game/DialogQueue.cpp)
-class DialogQueue : public IRefCount {};
-extern "C" void fn_800733E0(DialogQueue** out, radMemoryAllocator allocator);
-extern "C" void fn_800721AC(DialogQueue* queue);
-extern "C" void fn_80072DA0(DialogQueue* queue);
-// end TODO(header)
+class DialogQueue; // game/DialogQueue.h
 
 // Size 0x70. Singleton: lbl_802A9030.
 class LevelSound : public GlobalSoundCallback,

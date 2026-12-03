@@ -10,15 +10,9 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* dst, const char* format, ...);
 extern "C" int fn_800FF94C(); // rand
 
-// TODO(header): radsoundmath.cpp's semitones -> pitch ratio (no header yet).
-extern "C" float fn_801EA770(float value);
-// end TODO(header)
+#include "radcore/radsoundmath.h" // fn_801EA770
 
-// TODO(header): the ducking object at 0x80072xxx (game/DialogQueue.cpp?)
-extern "C" void fn_800733E0(IRefCount** out, radMemoryAllocator allocator);
-extern "C" void fn_80072120(IRefCount* p);
-extern "C" void fn_80072130(IRefCount* p);
-// end TODO(header)
+#include "game/DialogQueue.h"
 
 // 0x80067904
 soundPlayer::soundPlayer(radMemoryAllocator allocator)
@@ -51,7 +45,7 @@ soundPlayer::soundPlayer(radMemoryAllocator allocator)
       m_unk98(false),
       m_children(0),
       m_clipPlayer(0),
-      m_unkA4(0),
+      m_dialogQueue(0),
       m_unkB0(0),
       m_unkB4(0),
       m_parent(0),
@@ -94,13 +88,13 @@ soundPlayer::~soundPlayer() {
         m_parent->RemoveChild(this);
         m_parent = 0;
     }
-    if (m_unkA4) {
+    if (m_dialogQueue) {
         if (m_ducking) {
-            fn_80072130(m_unkA4);
+            m_dialogQueue->Unpause();
         }
         ClearEventCallback(EventCallback);
-        m_unkA4->Release();
-        m_unkA4 = 0;
+        m_dialogQueue->Release();
+        m_dialogQueue = 0;
     }
     ReleaseClipPlayer();
     ReleaseStreamPlayer();
@@ -187,14 +181,14 @@ void soundPlayer::OnEvent(int event) {
     case 2:
         break;
     case 3:
-        if (m_unkA4) {
-            fn_80072120(m_unkA4);
+        if (m_dialogQueue) {
+            m_dialogQueue->Pause();
             m_ducking = true;
         }
         break;
     case 4:
-        if (m_unkA4) {
-            fn_80072130(m_unkA4);
+        if (m_dialogQueue) {
+            m_dialogQueue->Unpause();
             m_ducking = false;
         }
         if (m_unk98) {
@@ -245,8 +239,8 @@ void soundPlayer::AcquireClipPlayer() {
         IRadSoundClip* clip;
         if (m_parent) {
             clip = m_parent->GetClip();
-            if (m_unkA4 == 0) {
-                fn_800733E0(&m_unkA4, m_allocator);
+            if (m_dialogQueue == 0) {
+                DialogQueue::GetInstance(&m_dialogQueue, m_allocator);
             }
         } else {
             clip = m_clips[m_clipIndex];
@@ -437,9 +431,9 @@ void soundPlayer::ReleaseClip(unsigned int index) {
 void soundPlayer::ReleaseClipPlayer() {
     if (m_clipPlayer) {
         ClearEventCallback(EventCallback);
-        if (m_parent && m_unkA4) {
-            m_unkA4->Release();
-            m_unkA4 = 0;
+        if (m_parent && m_dialogQueue) {
+            m_dialogQueue->Release();
+            m_dialogQueue = 0;
         }
         m_playerManager->fn_8006700C(m_clipPlayer);
         m_clipPlayer = 0;

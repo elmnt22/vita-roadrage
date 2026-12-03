@@ -52,8 +52,20 @@ public:
     }
 };
 
+// The tInventory section functions are still defined under their addresses in
+// src/pure3d/tInventory.cpp (about 25 game/scrooby TUs declare them that way); the members
+// below forward to them so callers can use the member syntax now. Caveat: an inlined forwarder
+// adds a stack slot to its caller when the argument is not a constant (DataLoadManager), so
+// such callers still call the fn_ name. To finish: define them as members in tInventory.cpp,
+// drop these externs and the forwarding bodies, and switch every extern "C" user in the same
+// change (then sync_names).
 class tInventory;
-extern "C" void fn_80150090(tInventory* inventory, const char* name); // select/add a section
+extern "C" void fn_80150090(tInventory* inventory, const char* name); // AddSection
+extern "C" void fn_80150154(tInventory* inventory, const char* name); // DeleteSection
+extern "C" void fn_80150290(tInventory* inventory, unsigned long long uid); // DeleteSection(tUID)
+extern "C" void fn_801503B8(tInventory* inventory, const char* name); // RemoveSectionElements
+extern "C" void fn_80150674(tInventory* inventory, const char* name); // PushSection
+extern "C" void fn_80150754(tInventory* inventory);                   // PopSection
 
 class tEntityTable;
 
@@ -65,10 +77,23 @@ public:
     virtual ~tInventory();
     virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
     virtual void Store(tEntity* entity);                                       // 0x10
-    virtual void fn_80150060();                                                // 0x14
+    virtual void Remove(tEntity* entity);                                      // 0x14 (0x80150060)
 
     int SelectSection(unsigned long long uid); // 0x801505F4: makes it current; its index, or -1
     unsigned long long GetCurrentSectionUID(); // 0x80150778
+
+    // 0x80150090: adds a section (no-op if it exists)
+    void AddSection(const char* name) { fn_80150090(this, name); }
+    // 0x80150154: releases a section and closes the gap (never section 0)
+    void DeleteSection(const char* name) { fn_80150154(this, name); }
+    // 0x80150290 (fn_80150290 above) is DeleteSection(tUID); a forwarding member changes its callers'
+    // argument code (DataLoadManager::UnloadSections), so it waits for the real member definition.
+    // 0x801503B8: empties a section
+    void RemoveSectionElements(const char* name) { fn_801503B8(this, name); }
+    // 0x80150674: selects a section, pushing it on the section stack
+    void PushSection(const char* name) { fn_80150674(this, name); }
+    // 0x80150754: pops the section stack and makes the previous section current
+    void PopSection() { fn_80150754(this); }
 
     tEntityTable* GetSection(int i) {
         tEntityTable* table = m_sections[i];

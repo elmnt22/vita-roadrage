@@ -164,8 +164,6 @@ public:
 // TODO(header): CGuiWindow helpers and globals shared by the screens
 #ifndef GAME_CGUISCREEN_EXTERNS_TODO_GUISCR
 #define GAME_CGUISCREEN_EXTERNS_TODO_GUISCR
-extern "C" bool fn_8004C3BC(CGuiWindow* window); // gates controller input (window active?)
-extern "C" void fn_8004C2D0(CGuiWindow* window);
 extern "C" void fn_8006F3C8(int sound);           // play a front-end sound
 extern "C" void fn_8006F474(int sound);           // stop a front-end sound
 extern "C" int lbl_802A1298;                      // id of the screen that asked for "back"
@@ -374,7 +372,7 @@ CGuiScreenOptions::~CGuiScreenOptions() {
 // 0x8003F17C
 void CGuiScreenOptions::HandleMessage(int message, unsigned int param1, unsigned int param2) {
     if (m_state == 1 || m_state == 2) {
-        if (message > 1 && message < 16 && !fn_8004C3BC(this)) {
+        if (message > 1 && message < 16 && !UpdateSequencers()) {
             return;
         }
         if (message > 1 && message < 16 && param2 != 0 && !m_animating) {
@@ -728,7 +726,7 @@ void CGuiScreenOptions::InitColours() {
 
 // 0x80040F5C
 void CGuiScreenOptions::TruckIn() {
-    fn_8004C2D0(this);
+    ClearSequencers();
     Scrooby::Sprite* truckD = m_page->GetSprite(s_truckD);
     CGuiSequencerStep* step;
     CGuiSequencer* sequencer = new CGuiSequencer(this);
@@ -745,7 +743,7 @@ void CGuiScreenOptions::TruckIn() {
 
 // 0x80041054
 void CGuiScreenOptions::TruckOut() {
-    fn_8004C2D0(this);
+    ClearSequencers();
     Scrooby::Sprite* truckD = m_page->GetSprite(s_truckD);
     CGuiSequencerStep* step;
     CGuiSequencer* sequencer = new CGuiSequencer(this);
@@ -1147,9 +1145,8 @@ void CGuiScreenOptions::CreateMainMenu() {
     m_menu->AddString(lbl_8027ADAC.GetString(2), true);
     m_menu->AddString(lbl_8027ADAC.GetString(5), true);
     m_menu->AddString(lbl_8027ADAC.GetString(6), true);
-    // the target passes the sprite pointers to SetArrows unconverted
-    m_menu->SetArrows(reinterpret_cast<Scrooby::BoundedDrawable*>(m_page->GetSprite("spt_UpArrow")),
-                      reinterpret_cast<Scrooby::BoundedDrawable*>(m_page->GetSprite("spt_DownArrow")));
+    m_menu->SetArrows(m_page->GetSprite("spt_UpArrow"),
+                      m_page->GetSprite("spt_DownArrow"));
     m_menu->SetSelection(m_mainSelection);
     m_menu->SetTop(m_mainTop);
     Scrooby::Text* help = m_page->GetText("mtxt_HelpText");

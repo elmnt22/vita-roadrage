@@ -41,21 +41,8 @@ typedef void (*radSoundCallbackFn)(void* userData);
 
 typedef void (*radSoundEventFn)(void* userData, int event);
 
-#ifndef RAD_CEMENT_LIBRARY_TODO
-#define RAD_CEMENT_LIBRARY_TODO
-class IRadCementLibrary {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-    virtual void vf0x10() = 0;
-    virtual void vf0x14() = 0;
-    virtual void vf0x18() = 0;
-    virtual void vf0x1c() = 0;
-    virtual void vf0x20() = 0;
-    virtual void WaitForCompletion() = 0; // 0x24
-};
+#include "radcore/radcementlibrary.h" // IRadCementLibrary
 extern "C" void fn_801DA9AC(IRadCementLibrary** library, const char* fileName, int cacheSize, int unk1, int unk2);
-#endif
 
 // end TODO(header)
 

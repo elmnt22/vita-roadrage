@@ -9,8 +9,6 @@
 // TODO(header): CGuiWindow helpers (0x8004BFA8-0x8004C3EC) and globals shared by the screens
 #ifndef GAME_CGUISCREEN_EXTERNS_TODO_GUISCR
 #define GAME_CGUISCREEN_EXTERNS_TODO_GUISCR
-extern "C" bool fn_8004C3BC(CGuiWindow* window); // gates controller input (window active?)
-extern "C" void fn_8004C2D0(CGuiWindow* window);
 extern "C" void fn_8006F3C8(int sound);           // play a front-end sound
 extern "C" void fn_8006F474(int sound);           // stop a front-end sound
 extern "C" int lbl_802A1298;                      // id of the screen that asked for "back"

@@ -8,14 +8,7 @@
 #include "game/AccessCounter.h"
 
 // TODO(header): pddi / pure3d stand-ins (only what this TU uses)
-class pddiColour {
-public:
-    int Red() const { int v = (c >> 16) & 0xFF; return v; }
-    int Green() const { int v = (c >> 8) & 0xFF; return v; }
-    int Blue() const { int v = c & 0xFF; return v; }
-    int Alpha() const { int v = (c >> 24) & 0xFF; return v; }
-    unsigned int c;
-};
+#include "pddi/pddiTypes.h" // pddiColour
 
 class gcPrimStream {
 public:

@@ -19,6 +19,7 @@ namespace Scrooby {
 class Drawable;
 class Text;
 class BoundedDrawable;
+class Sprite;
 }
 
 // TODO(header): tColour (pure3d), packed ARGB

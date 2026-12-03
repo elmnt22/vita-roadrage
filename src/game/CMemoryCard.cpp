@@ -152,7 +152,7 @@ const char* CMemoryCard::GetFileName(unsigned int index) {
 }
 
 // 0x80019FC0
-unsigned int CMemoryCard::GetNumFiles() {
+int CMemoryCard::GetNumFiles() {
     if (m_fileListValid) {
         return m_numFiles;
     }

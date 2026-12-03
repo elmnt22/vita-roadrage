@@ -45,10 +45,7 @@ struct NavPlayer {
         NavCamera* camera = fn_800A302C(m_cameraOwner);
         return camera;
     }
-    NavVehicle* GetVehicle() {
-        NavVehicle* vehicle = m_vehicle;
-        return vehicle;
-    }
+    NavVehicle* GetVehicle() { return m_vehicle; }
 };
 extern "C" void fn_800B29B4(NavVehicle* vehicle, rmt::Vector* out);   // vehicle position
 extern "C" void fn_801558E8(NavCamera* camera, rmt::Vector* out);     // camera up/position

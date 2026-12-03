@@ -24,11 +24,7 @@ public:
 // end TODO(header)
 
 // TODO(header): pure3d context, pddi render context, entities, view, camera, lights
-class pddiColour {
-public:
-    pddiColour(int r, int g, int b, int a = 255) { m_c = b | (g << 8) | (r << 16) | (a << 24); }
-    unsigned int m_c;
-};
+#include "pddi/pddiTypes.h" // pddiColour
 class pddiRenderContext {
 public:
     virtual void vf8();

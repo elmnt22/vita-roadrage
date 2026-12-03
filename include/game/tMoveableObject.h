@@ -95,7 +95,7 @@ public:
     virtual void SetTransform(rmt::Matrix* m);           // 0x24
     virtual void vf28();
     virtual void vf2C();
-    virtual void OnCollision(struct tCollision* collision, void* unk, float impulse); // 0x30
+    virtual void OnCollision(struct tCollision* collision, const rmt::Vector* pos, float impulse); // 0x30
     virtual void vf34();
     virtual int vf38() { return 0; }                     // 0x38
     virtual void vf3C();

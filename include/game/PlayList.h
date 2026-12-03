@@ -71,7 +71,7 @@ public:
     int m_unk2C;                            // 0x2C
     bool m_globalSoundReady;                // 0x30
     bool m_ducked;                          // 0x31
-    IRefCount* m_ducker;                    // 0x34
+    DialogQueue* m_ducker;                  // 0x34
     bool m_scriptPending;                   // 0x38
     PlayListFadeCallback* m_fadeCallback;   // 0x3C
     GlobalSound* m_globalSound;             // 0x40

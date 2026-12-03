@@ -13,8 +13,6 @@
 
 // TODO(header): rmt vector helpers (radmath)
 extern "C" rmt::Vector* fn_801A3E28(rmt::Vector* self, const rmt::Vector* v); // CrossProduct(v), returns this
-extern "C" void fn_801A3E64(rmt::Vector* out, const rmt::Vector* a, const rmt::Vector* b); // CrossProduct
-extern "C" void fn_801A3EA0(rmt::Vector* v);                                               // Normalize
 // end TODO(header)
 
 
@@ -107,8 +105,8 @@ extern "C" void fn_8005885C(void* context, CellObject* object) {
                 e2.x = tri[2].x - tri[0].x;
                 e2.y = tri[2].y - tri[0].y;
                 e2.z = tri[2].z - tri[0].z;
-                fn_801A3E64(&mgr->m_normal, &e1, &e2);
-                fn_801A3EA0(&mgr->m_normal);
+                mgr->m_normal.CrossProduct(e1, e2);
+                mgr->m_normal.Normalize();
                 mgr->m_surface = prim->m_type;
                 mgr->m_unk2C = j;
                 mgr->m_unk30 = i;
@@ -162,8 +160,8 @@ extern "C" bool fn_80058B40(int tri, tIntersectPrimGroup* prim, float* height, r
         e2.x = v[2].x - v[0].x;
         e2.y = v[2].y - v[0].y;
         e2.z = v[2].z - v[0].z;
-        fn_801A3E64(normal, &e1, &e2);
-        fn_801A3EA0(normal);
+        normal->CrossProduct(e1, e2);
+        normal->Normalize();
         if (surface) {
             *surface = prim->m_type;
         }

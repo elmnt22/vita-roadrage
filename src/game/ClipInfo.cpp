@@ -5,39 +5,10 @@
 #include "radcore/radsoundclip.h" // IRadSoundClip, IRadSoundClipPlayer, fn_801F1718
 #include "game/soundPlayer.h" // ISoundPlayer
 #include "game/DialogQueue.h"
+#include "game/LevelSound.h"
 
-// TODO(header): LevelSound (game/LevelSound.h clashes with game/DialogQueue.h: it declares its
-// own DialogQueue stand-in). Only the members used here; the vtable is padded to AddRef at 0x38.
-class IRadSoundObject;
-class LevelSoundCallback;
 
-class LevelSound {
-public:
-    virtual void vf08() = 0;
-    virtual void vf0C() = 0;
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void AddRef() = 0;  // 0x38
-    virtual void Release() = 0; // 0x3C
-
-    bool FindDuckInfo(const char* name, IRadSoundObject** out);
-    bool FindPlayer(const char* name, IRadSoundObject** out);
-    static void GetInstance(LevelSound** out, const char* name, LevelSoundCallback* callback,
-                            radMemoryAllocator allocator);
-};
-// end TODO(header)
-
-// TODO(header): radsoundmath.cpp (no header yet).
-extern "C" float fn_801EA80C(float cents); // radSoundCentsToPitch-like
-// end TODO(header)
+#include "radcore/radsoundmath.h" // fn_801EA80C
 
 
 // 0x80078EF0

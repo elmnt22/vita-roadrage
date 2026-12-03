@@ -55,10 +55,10 @@ void fn_8013FDD8(int channel, const char* msg);                       // debug m
 class tEntityTable : public tEntity {
 public:
     tEntityTable(); // 0x801472E4
+    void Remove(tEntity* entity); // 0x80147954
     unsigned char m_pad10[0x20];
 };
 extern "C" void fn_80147868(tEntityTable* table, tEntity* entity); // store
-extern "C" void fn_80147954(tEntityTable* table);
 extern "C" void fn_80147414(tEntityTable* table); // remove all
 extern "C" int fn_801474C0(tEntityTable* table, int unk);
 
@@ -144,8 +144,8 @@ void tInventory::Store(tEntity* entity) {
 }
 
 // 0x80150060
-void tInventory::fn_80150060() {
-    fn_80147954(m_sections[m_current]);
+void tInventory::Remove(tEntity* entity) {
+    m_sections[m_current]->Remove(entity);
 }
 
 // 0x80150090

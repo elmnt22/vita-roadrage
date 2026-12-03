@@ -2,8 +2,61 @@
 // UNIT-NOTE: the three weak DialogCallback overrides at 0x8009FCF0-0x8009FCFC (the head of the
 // provisional unit game/SuperCam.cpp) belong to this TU; they follow its __sinit.
 #include "game/Player.h"
+#include "game/PhizObjectManager.h"
 #include "game/DBLoader.h"
 #include "game/CGameSettings.h"
+
+// TODO(header): VehicleWheel (same layout as PhizCarWheel in game/PhizObjectManager.h)
+class VehicleWheel {
+public:
+    PhObj* GetPhysics() { return m_physics; }
+
+    unsigned char m_pad0[0x10];
+    PhObj* m_physics; // 0x10
+};
+// end TODO(header)
+
+// TODO(header): Vehicle (the player car, vtable __vt__7Vehicle, size 0x3CC; ctor 0x800B0D58)
+class Vehicle {
+public:
+    virtual ~Vehicle();
+    PhObj* GetPhysics() { return m_physics; }
+    VehicleWheel* GetWheel(int i) { return m_wheels[i]; }
+
+    unsigned char m_pad4[0x124];
+    PhObj* m_physics;          // 0x128
+    unsigned char m_pad12C[0x6C];
+    VehicleWheel* m_wheels[4]; // 0x198
+};
+extern "C" void fn_800B0D58(Vehicle* self, int player, const char* mesh, class Player* owner);
+extern "C" void fn_800B3204(Vehicle* self, unsigned int flags, float dt); // update
+extern "C" void fn_800B3014(Vehicle* self, unsigned int flags);
+extern "C" void fn_800B4088(Vehicle* self, unsigned int flags, float dt);
+extern "C" void fn_800B29B4(Vehicle* self, rmt::Vector* position);         // GetPosition
+extern "C" void fn_800B2950(Vehicle* self);
+// end TODO(header)
+
+// TODO(header): SuperCam (the player camera, vtable __vt__8SuperCam, size 0x130; ctor 0x8009FCFC)
+class SuperCam {
+public:
+    virtual ~SuperCam();
+};
+extern "C" void fn_8009FCFC(SuperCam* self);
+extern "C" void fn_800A00EC(SuperCam* self, Vehicle* vehicle, int car, int player,
+                            rmt::Vector offset);
+extern "C" void fn_800A0458(SuperCam* self, float ms);
+// end TODO(header)
+
+// TODO(header): PhSphere (physics collision sphere, size 0x44; ctor 0x80129900)
+class PhSphere {
+public:
+    virtual ~PhSphere();
+
+    rmt::Vector m_center; // 0x4
+};
+extern "C" void fn_80129900(PhSphere* self, rmt::Vector* center, float radius);
+extern "C" void fn_801285C4(PhSphere* self, int type);
+// end TODO(header)
 
 extern "C" char* strcpy(char* dst, const char* src);
 
@@ -36,6 +89,10 @@ extern "C" void fn_801282C4(PhCollData* data);
 extern "C" void fn_8012312C(PhCollDetect* detect, PhSphere* sphere, void* other);
 extern "C" float lbl_802A2D74;
 // end TODO(header)
+
+inline void Player::SetCarCollision(PhObj* physics, bool enable) {
+    m_phiz->SetCarCollision(physics, enable);
+}
 
 // TODO(header): accessors (PhizObjectManager / tWorldObject); the original reads these through
 // value-returning inlines (each adds a frame slot)
@@ -227,15 +284,15 @@ void Player::Update(int unused, unsigned int flags, float dt) {
 }
 
 // 0x8009FA58
-void Player::vf24() {
-    fn_800B3014(m_vehicle);
+void Player::vf24(unsigned int flags) {
+    fn_800B3014(m_vehicle, flags);
     UpdatePhysicsObjects();
     m_phiz->SyncMoveables();
 }
 
 // 0x8009FA98
-void Player::vf28() {
-    fn_800B4088(m_vehicle);
+void Player::vf28(unsigned int flags, float dt) {
+    fn_800B4088(m_vehicle, flags, dt);
 }
 
 // 0x8009FABC

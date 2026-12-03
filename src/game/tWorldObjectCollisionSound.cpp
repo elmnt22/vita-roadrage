@@ -11,7 +11,7 @@
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" float fn_80103010(float x); // log10f
+#include "msl/math.h" // fn_80103010 (log10f)
 
 // TODO(header): the game globals used here
 extern "C" bool lbl_802A8D05; // sound disabled

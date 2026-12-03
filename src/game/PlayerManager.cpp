@@ -5,10 +5,7 @@
 #include "radcore/radsoundclip.h"         // IRadSoundClipPlayer, fn_801F2BC4
 #include "radcore/radsoundstreamplayer.h" // IRadSoundStreamPlayer, fn_801F51AC
 
-// Other units (not named yet)
-extern "C" void fn_800733E0(void** out, radMemoryAllocator allocator);
-extern "C" void fn_80072C40(void* p, DuckVolumeCallback* cb);
-extern "C" void fn_80073254(void* p, DuckVolumeCallback* cb);
+#include "game/DialogQueue.h"
 
 static PlayerManager* lbl_802A9038;
 
@@ -51,10 +48,10 @@ PlayerManager::~PlayerManager() {
         fn_801D1654(0, m_streamPlayers);
         m_streamPlayers = 0;
     }
-    if (m_unk28 != 0) {
-        fn_80073254(m_unk28, this);
-        ((IRefCount*)m_unk28)->Release();
-        m_unk28 = 0;
+    if (m_dialogQueue != 0) {
+        m_dialogQueue->RemoveDuckCallback(this);
+        m_dialogQueue->Release();
+        m_dialogQueue = 0;
     }
     ((IRefCount*)m_globalSound)->Release();
     m_globalSound = 0;
@@ -102,7 +99,7 @@ void PlayerManager::fn_800670B0(IRadSoundStreamPlayer* player) {
 // 0x8006716C
 void PlayerManager::fn_8006716C(IRadSoundClipPlayer** out) {
     if (!m_unk30) {
-        fn_80072C40(m_unk28, this);
+        m_dialogQueue->AddDuckCallback(this);
         m_unk30 = true;
     }
     if (m_clipPlayers == 0) {
@@ -149,7 +146,7 @@ void PlayerManager::fn_80067238() {
         }
     }
     unk->Release();
-    fn_800733E0(&m_unk28, m_allocator);
+    DialogQueue::GetInstance(&m_dialogQueue, m_allocator);
 }
 
 // 0x8006744C

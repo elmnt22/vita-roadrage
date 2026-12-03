@@ -3,6 +3,7 @@
 // (Action::Action, Action::Timeout, Action::HandleEvent, tSafeEntityCaster<Action>::Cast); it
 // #includes this file. __sinit is 0x800B9720.
 #include "game/DriverScript.h"
+#include "game/PtrListIterator.h"
 #include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 #include "radmath/vector.hpp" // rmt::CartesianToPolar
 #include "game/EventListener.h"
@@ -154,12 +155,6 @@ class Behaviour {
 public:
     virtual rmt::Vector Apply(DriverTarget* target, Vehicle* car) = 0; // 0x8
     virtual unsigned int GetType() = 0;                                // 0xC
-};
-struct DriverListIterator {
-    DriverListIterator() {}
-    DriverListIterator(std::__list_node_base* node); // 0x800396EC
-    bool operator!=(const DriverListIterator& x) const { return node_ != x.node_; }
-    std::__list_node_base* node_;
 };
 class DriverAi {
 public:
@@ -393,7 +388,7 @@ DriverScript::DriverScript() {
 // ctor fn_800396EC and keeps it in a stack slot); loop code identical
 DriverScript::~DriverScript() {
     std::__list_node_base* end = &m_list.end_;
-    for (std::__list_node_base* node = m_list.end_.next_; node != DriverListIterator(end).node_;
+    for (std::__list_node_base* node = m_list.end_.next_; node != PtrListIterator(end).node_;
          node = node->next_) {
         Scrooby::Drawable*& value = ((std::list<Scrooby::Drawable*>::node*)node)->value_;
         fn_8015A4C0((tRefCounted*)value);
@@ -708,8 +703,8 @@ void DriveToDestination::Update(float dt, DriverAi* driver) {
         fn_800BB374(driver);
         return;
     }
-    for (DriverListIterator it(driver->m_behaviours.end_.next_);
-         it != DriverListIterator(&driver->m_behaviours.end_); it.node_ = it.node_->next_) {
+    for (PtrListIterator it(driver->m_behaviours.end_.next_);
+         it != PtrListIterator(&driver->m_behaviours.end_); it.node_ = it.node_->next_) {
         Behaviour*& behaviour =
             *(Behaviour**)&((std::list<Scrooby::Drawable*>::node*)it.node_)->value_;
         if (driver->m_behaviourMask & behaviour->GetType()) {
@@ -807,8 +802,8 @@ void ChasePlayer::Update(float dt, DriverAi* driver) {
     fn_800B29B4(driver->m_vehicle, &position);
     position.y = 0.0f;
     driver->m_vehicle->m_unk3D4 = (float)GetParam(0) / 1000.0f;
-    for (DriverListIterator it(driver->m_behaviours.end_.next_);
-         it != DriverListIterator(&driver->m_behaviours.end_); it.node_ = it.node_->next_) {
+    for (PtrListIterator it(driver->m_behaviours.end_.next_);
+         it != PtrListIterator(&driver->m_behaviours.end_); it.node_ = it.node_->next_) {
         Behaviour*& behaviour =
             *(Behaviour**)&((std::list<Scrooby::Drawable*>::node*)it.node_)->value_;
         if (driver->m_behaviourMask & behaviour->GetType()) {

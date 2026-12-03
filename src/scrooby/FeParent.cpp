@@ -65,7 +65,7 @@ FeEntity* FeParent::GetChild(int index) {
 
 // 0x8010B744
 int FeParent::GetChildCount() {
-    return m_children->m_count;
+    return m_children->GetCount(); // the nested inline accessor gives the GetXxx(tUID) frames
 }
 
 // Depth-first search of the subtree for an element of the given type and uid.
@@ -74,7 +74,7 @@ int FeParent::GetChildCount() {
     for (int i = 0; i < count; i++) {                                           \
         FeEntity* child = GetChild(i);                                          \
         FeType* found = dynamic_cast<FeType*>(child);                           \
-        if (found != 0 && uid == child->m_uid) {                                \
+        if (found != 0 && uid == child->GetUID()) {                             \
             return found;                                                       \
         }                                                                       \
         FeParent* parent = dynamic_cast<FeParent*>(child);                      \
@@ -93,7 +93,6 @@ Scrooby::Group* FeParent::GetGroup(const char* name) {
 }
 
 // 0x8010B790
-// NONMATCHING: 99.9% ignoring reloc names; the target frame is 0x38 bytes larger (iterator at sp+0x60): more slots for the inlined GetChild(int); source unknown
 Scrooby::Group* FeParent::GetGroup(tUID uid) {
     FEPARENT_FIND(Scrooby::Group, FeGroup, GetGroup)
 }
@@ -104,7 +103,6 @@ Scrooby::Layer* FeParent::GetLayer(const char* name) {
 }
 
 // 0x8010B904
-// NONMATCHING: same frame difference as GetGroup
 Scrooby::Layer* FeParent::GetLayer(tUID uid) {
     FEPARENT_FIND(Scrooby::Layer, Scrooby::Layer, GetLayer)
 }
@@ -115,7 +113,6 @@ Scrooby::Polygon* FeParent::GetPolygon(const char* name) {
 }
 
 // 0x8010BA6C
-// NONMATCHING: same frame difference as GetGroup
 Scrooby::Polygon* FeParent::GetPolygon(tUID uid) {
     FEPARENT_FIND(Scrooby::Polygon, Scrooby::Polygon, GetPolygon)
 }
@@ -126,7 +123,6 @@ Scrooby::Sprite* FeParent::GetSprite(const char* name) {
 }
 
 // 0x8010BBD4
-// NONMATCHING: same frame difference as GetGroup
 Scrooby::Sprite* FeParent::GetSprite(tUID uid) {
     FEPARENT_FIND(Scrooby::Sprite, FeSprite, GetSprite)
 }
@@ -137,7 +133,6 @@ Scrooby::Text* FeParent::GetText(const char* name) {
 }
 
 // 0x8010BD48
-// NONMATCHING: same frame difference as GetGroup
 Scrooby::Text* FeParent::GetText(tUID uid) {
     FEPARENT_FIND(Scrooby::Text, FeText, GetText)
 }
@@ -148,7 +143,6 @@ Scrooby::Movie* FeParent::GetMovie(const char* name) {
 }
 
 // 0x8010BEBC
-// NONMATCHING: same frame difference as GetGroup
 Scrooby::Movie* FeParent::GetMovie(tUID uid) {
     FEPARENT_FIND(Scrooby::Movie, FeMovie, GetMovie)
 }
@@ -159,7 +153,6 @@ Scrooby::Pure3dObject* FeParent::GetPure3dObject(const char* name) {
 }
 
 // 0x8010C030
-// NONMATCHING: same frame difference as GetGroup
 Scrooby::Pure3dObject* FeParent::GetPure3dObject(tUID uid) {
     FEPARENT_FIND(Scrooby::Pure3dObject, FePure3dObject, GetPure3dObject)
 }

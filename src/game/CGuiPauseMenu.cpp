@@ -50,7 +50,6 @@ public:
 extern "C" EventManager lbl_80269D84;
 extern "C" GameLoop lbl_80269D14;
 extern "C" void fn_8006F3C8(int sound);         // play a front-end sound
-extern "C" void fn_8004C2D0(CGuiWindow* window); // CGuiWindow (0x8004C2D0, after AddSequencer)
 // (CGameControllerSystem.h redefines EventListener, so only the two methods used are declared)
 class CGameControllerSystem {
 public:
@@ -238,7 +237,7 @@ void CGuiPauseMenu::HandleMessage(int message, unsigned int param1, unsigned int
             return;
         }
         Hide();
-        fn_8004C2D0(this);
+        ClearSequencers();
         m_state = 0;
     } else {
         CGuiWindow::HandleMessage(message, param1, param2);

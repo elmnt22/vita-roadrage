@@ -20,7 +20,7 @@ public:
     Pedestrian();                                                          // 0x8008696C
     virtual ~Pedestrian();                                                 // 0x800869BC
     virtual void Display();                                                // 0x0C
-    virtual void OnCollision(tCollision* collision, void* unk, float impulse); // 0x30
+    virtual void OnCollision(tCollision* collision, const rmt::Vector* pos, float impulse); // 0x30
     virtual bool HandleMessage(unsigned int state, AIMessage* message, int unk);   // 0x68
     virtual void vf6C(unsigned int state) {}                                         // 0x6C
     virtual float vf7C();                                                  // 0x7C

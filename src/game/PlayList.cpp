@@ -3,15 +3,13 @@
 // game/PlayList.cpp also covers 0x8006B9D8-0x8006BABC (fn_8006B9D8 = the ragePlayList factory,
 // fn_8006BA1C = ragePlayList's ctor), which belong to the ragePlayList TU.
 #include "game/PlayList.h"
+#include "game/DialogQueue.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* dst, const char* format, ...);
 
-// TODO(header): radcore sound HAL system / dialog ducking (game/DialogQueue)
-extern "C" void fn_800733E0(IRefCount** out, radMemoryAllocator allocator);
-extern "C" void fn_80072C40(IRefCount* ducker, DuckVolumeCallback* callback);
-extern "C" void fn_80073254(IRefCount* ducker, DuckVolumeCallback* callback);
+// TODO(header): GlobalSound
 // GlobalSound::ClearMusicCallback really takes the callback to remove (GlobalSound.h declares
 // it without parameters).
 extern "C" void ClearMusicCallback__11GlobalSoundFv(GlobalSound* globalSound, MusicCallback* callback);
@@ -71,7 +69,7 @@ PlayList::~PlayList() {
         if (m_ducked) {
             UnduckVolume();
         }
-        fn_80073254(m_ducker, this);
+        m_ducker->RemoveDuckCallback(this);
         m_ducker->Release();
         m_ducker = 0;
     }
@@ -202,8 +200,8 @@ void PlayList::OnLoadQueueComplete() {
             m_pending[i] = 0;
         }
     }
-    fn_800733E0(&m_ducker, m_allocator);
-    fn_80072C40(m_ducker, this);
+    DialogQueue::GetInstance(&m_ducker, m_allocator);
+    m_ducker->AddDuckCallback(this);
     m_system->RemoveFromLoadQueue(this);
 }
 

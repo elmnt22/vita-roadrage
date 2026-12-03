@@ -4,11 +4,6 @@
 #include "pure3d/tPlatform.h"
 #include "pure3d/tMatrixStack.h"
 
-// TODO(header): FeDrawable::fn_80107B40 is a non-static member (callers pass `this` in r3, the body
-// ignores it); scrooby/FeDrawable.h declares it static. Called through this alias until fixed.
-extern "C" void fn_80107B40(FeDrawable* drawable, float x, float y, int& outX, int& outY);
-// end TODO(header)
-
 // TODO(header): the Scrooby core object returned by fn_80104900 (FeApp; slots used here)
 class FeCore {
 public:
@@ -125,7 +120,7 @@ void FePolygon::GetBoundingBox(int& x1, int& y1, int& x2, int& y2) {
     for (int i = 0; i < m_numPoints; i++) {
         int x;
         int y;
-        ::fn_80107B40(this, m_points[i].x + m_posX, m_points[i].y + m_posY, x, y);
+        fn_80107B40(m_points[i].x + m_posX, m_points[i].y + m_posY, x, y);
         if (!found) {
             found = true;
             x1 = x;
@@ -173,8 +168,8 @@ void FePolygon::GetBoundingBoxSize(int& width, int& height) {
     int x2 = 0;
     int y1 = 0;
     int y2 = 0;
-    ::fn_80107B40(this, minX, minY, x1, y1);
-    ::fn_80107B40(this, maxX, maxY, x2, y2);
+    fn_80107B40(minX, minY, x1, y1);
+    fn_80107B40(maxX, maxY, x2, y2);
     width = x2 - x1;
     height = y2 - y1;
 }
@@ -197,7 +192,7 @@ tColour FePolygon::GetVertexColour(int index) {
 
 // 0x8010C780
 void FePolygon::GetVertexLocation(int index, int& x, int& y) {
-    ::fn_80107B40(this, m_points[index].x, m_points[index].y, x, y);
+    fn_80107B40(m_points[index].x, m_points[index].y, x, y);
 }
 
 // 0x8010C7B8

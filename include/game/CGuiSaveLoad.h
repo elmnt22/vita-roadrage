@@ -4,7 +4,8 @@
 // CGuiScreen.h first: it carries the fullest Scrooby stand-ins (shared include guards).
 #include "game/CGuiScreen.h"
 #include "game/CGuiMenuScroll.h"
-#include "game/CGuiScreenHighScores.h" // CNameEntry
+#include "game/CNameEntry.h"
+#include "game/CGuiScreenHighScores.h"
 #include "msl/list"
 
 // TODO(header): memory card manager records (CMemoryCardManager TU, 0x800C4DC8-0x800C4F44)

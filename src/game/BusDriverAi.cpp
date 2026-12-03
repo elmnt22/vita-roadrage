@@ -174,7 +174,7 @@ void BusDriverAi::SetStop(SplineCVLocator* stop) {
             SetScript("bus");
             m_target->SetPosition(m_stopPosition);
             m_target->m_unk0 = 0.0f;
-            m_player->m_unk34 = 0;
+            m_player->m_driverAi = 0;
             m_atStop = true;
             SetEnabled(true);
         } else {

@@ -7,7 +7,6 @@
 #include "game/CGameSettings.h"
 
 // TODO(header): CGuiWindow helpers and front-end globals shared by the screens
-extern "C" bool fn_8004C3BC(CGuiWindow* window); // gates controller input (window active?)
 extern "C" void fn_8006F3C8(int sound);           // play a front-end sound
 extern "C" int lbl_802A1298;                      // id of the screen that asked for "back"
 struct GuiFlowView {
@@ -37,11 +36,6 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 static UnkColour s_unkColour0(0xFFFFFFFF);
 static UnkColour s_unkColour1(0xFF7F7F7F);
 
-// TODO(header): CGuiWindow::GetId() (an inline accessor: it costs the frame one slot)
-static inline int GetId(CGuiWindow* window) {
-    return window->m_id;
-}
-
 // 0x8003623C
 CGuiScreenChooseCharacterSinglePlayer::CGuiScreenChooseCharacterSinglePlayer(Scrooby::Screen* screen,
                                                                              CGuiEntity* parent)
@@ -55,13 +49,13 @@ CGuiScreenChooseCharacterSinglePlayer::~CGuiScreenChooseCharacterSinglePlayer() 
 // 0x800362E0
 void CGuiScreenChooseCharacterSinglePlayer::HandleMessage(int message, unsigned int param1, unsigned int param2) {
     if (m_state == 2) {
-        if (message > 1 && message < 16 && !fn_8004C3BC(this)) {
+        if (message > 1 && message < 16 && !UpdateSequencers()) {
             return;
         }
         switch (message) {
         case 9:
             fn_8006F3C8(0);
-            lbl_802A1298 = GetId(this);
+            lbl_802A1298 = GetId();
             m_parent->HandleMessage(0x1E, 0xF, 0);
             break;
         case 8:

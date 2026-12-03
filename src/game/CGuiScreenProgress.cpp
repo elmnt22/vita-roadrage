@@ -135,7 +135,7 @@ void CGuiScreenProgress::HandleMessage(int message, unsigned int param1, unsigne
                 }
                 break;
             case 1:
-                if (fn_8004C3BC(this)) {
+                if (UpdateSequencers()) {
                     m_phase = 3;
                     m_phaseTime = 0;
                     m_gainDigits->Start(0, 0);
@@ -215,7 +215,7 @@ void CGuiScreenProgress::HandleMessage(int message, unsigned int param1, unsigne
                 }
                 break;
             case 4:
-                if (fn_8004C3BC(this)) {
+                if (UpdateSequencers()) {
                     if (!m_menuShown) {
                         m_congratulations->SetVisible(false);
                         m_newReward->SetVisible(false);
@@ -257,7 +257,7 @@ void CGuiScreenProgress::HandleMessage(int message, unsigned int param1, unsigne
                 }
                 break;
             case 5:
-                if (fn_8004C3BC(this)) {
+                if (UpdateSequencers()) {
                     char buf[268];
                     int total = lbl_80269DA4.fn_80017968();
                     fn_80018AF0(lbl_80269DA4.fn_80017A38(total) - total, buf, true, ',');
@@ -281,11 +281,11 @@ void CGuiScreenProgress::HandleMessage(int message, unsigned int param1, unsigne
                     if (RewardState() == 1) {
                         cars++;
                     }
-                    sprintf(buf, fn_800C91C0(&lbl_8027ADAC, 0x12), cars, 17);
+                    sprintf(buf, lbl_8027ADAC.GetString(0x12), cars, 17);
                     m_carsNumber->SetString(0, buf);
-                    sprintf(buf, fn_800C91C0(&lbl_8027ADAC, 0x12), GetRegions(), 6);
+                    sprintf(buf, lbl_8027ADAC.GetString(0x12), GetRegions(), 6);
                     m_regionsNumber->SetString(0, buf);
-                    sprintf(buf, fn_800C91C0(&lbl_8027ADAC, 0x12), lbl_80269DA4.fn_800183E0(), 10);
+                    sprintf(buf, lbl_8027ADAC.GetString(0x12), lbl_80269DA4.fn_800183E0(), 10);
                     m_missionsNumber->SetString(0, buf);
 
                     m_carsLabel->SetVisible(true);
@@ -356,7 +356,7 @@ void CGuiScreenProgress::HandleMessage(int message, unsigned int param1, unsigne
                 }
                 break;
             case 6:
-                if (fn_8004C3BC(this)) {
+                if (UpdateSequencers()) {
                     m_phase = 7;
                 }
                 break;

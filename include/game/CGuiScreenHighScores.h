@@ -5,34 +5,7 @@
 #include "game/CGuiScreen.h"
 #include "game/CGuiScreenBackground.h"
 
-// TODO(header): name entry grid (provisional unit pure3d/tSafeEntityCaster_tCamera_,
-// 0x8004B278-0x8004B770): a cursor over a letter grid (rows of 11; row 3 holds the
-// "delete" and "end" keys) and the name being typed. size 0xC
-#ifndef GAME_CNAMEENTRY_TODO_GUISCR
-#define GAME_CNAMEENTRY_TODO_GUISCR
-struct CNameEntryPos {
-    short x; // 0x0
-    short y; // 0x2
-};
-class CNameEntry {
-public:
-    CNameEntry();  // 0x8004B278
-    ~CNameEntry(); // 0x8004B3C0
-    void MoveLeft();  // 0x8004B414 (direction guessed)
-    void MoveUp();    // 0x8004B4B8 (direction guessed)
-    void MoveDown();  // 0x8004B548 (direction guessed)
-    void MoveRight(); // 0x8004B5D8 (direction guessed)
-    int GetCursorPos(); // 0x8004B668: a CNameEntryPos returned in r3
-    bool Select();      // 0x8004B6B8: types the letter under the cursor (or deletes one)
-
-    short m_row;    // 0x0
-    short m_col;    // 0x2
-    char* m_name;   // 0x4 (new char[0x101])
-    short m_length; // 0x8
-    short m_maxLen; // 0xA
-};
-#endif
-// end TODO(header)
+#include "game/CNameEntry.h"
 
 // The high-score table screen; also takes the player's name for a new entry
 // (vtable 0x80209340). size 0x120

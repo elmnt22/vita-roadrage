@@ -1,40 +1,7 @@
 #ifndef GAME_CGUIOVERLAY_H
 #define GAME_CGUIOVERLAY_H
 
-// TODO(header): CGuiEntity (implemented in the CGuiHudCtf unit: ctor 0x8001BF0C, dtor 0x8001BF20)
-#ifndef GAME_CGUIENTITY_TODO_GUI2
-#define GAME_CGUIENTITY_TODO_GUI2
-class CGuiEntity {
-public:
-    CGuiEntity(CGuiEntity* parent);
-    virtual ~CGuiEntity();
-    CGuiEntity* m_parent; // 0x4
-};
-#endif
-// end TODO(header)
-
-// TODO(header): CGuiWindow (implemented at 0x8004BFA8-0x8004C2D0, CNis unit)
-// vtable: { dtor, HandleMessage, 3 pure virtuals }
-#ifndef GAME_CGUIWINDOW_TODO_GUI2
-#define GAME_CGUIWINDOW_TODO_GUI2
-class CGuiSequencer;
-class CGuiWindow : public CGuiEntity {
-public:
-    CGuiWindow(int id, CGuiEntity* parent);                                             // 0x8004BFA8
-    virtual ~CGuiWindow();                                                              // 0x8004C018
-    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2); // 0x8004C0A0
-    virtual void Reset() = 0; // +0x10
-    virtual void Show() = 0;  // +0x14
-    virtual void Hide() = 0;  // +0x18
-
-    void AddSequencer(CGuiSequencer* sequencer); // 0x8004C288
-
-    int m_state;                // 0x8
-    unsigned char m_padC[0x14]; // 0xC (0x10: sr::CArray<CGuiSequencer*>)
-    int m_id;                   // 0x20
-};
-#endif
-// end TODO(header)
+#include "game/CGuiWindow.h"
 
 // TODO(header): Scrooby (front-end library) stand-ins; only the slots used by the overlays.
 // Page elements use virtual inheritance: word 0 is the virtual-base pointer and the element's
@@ -173,7 +140,10 @@ extern "C" void fn_80085F78(float seconds); // takes 2.0f when a time bonus is g
 #endif
 // end TODO(header)
 
-// TODO(header): game timer (lbl_8026A41C) and text bible (lbl_8027ADAC)
+// text bible (lbl_8027ADAC)
+#include "game/TextBible.h"
+
+// TODO(header): game timer (lbl_8026A41C)
 #ifndef GAME_GLOBALS_OVERLAY_TODO_GUI2
 #define GAME_GLOBALS_OVERLAY_TODO_GUI2
 struct CGameTimerView {
@@ -182,14 +152,6 @@ struct CGameTimerView {
     unsigned char m_padC[0xC];
 };
 extern "C" CGameTimerView lbl_8026A41C;
-
-struct TextBible;
-extern "C" const char* fn_800C91C0(TextBible* bible, int id);
-struct TextBible {
-    const char* GetString(int id) { return fn_800C91C0(this, id); }
-    unsigned char m_pad[0x100]; // real size 4; padded to keep it out of .sbss addressing
-};
-extern "C" TextBible lbl_8027ADAC;
 #endif
 // end TODO(header)
 

@@ -10,20 +10,7 @@
 #include "pure3d/tDriverScriptLoader.h"
 
 // TODO(header): IRadCementLibrary (radcore)
-#ifndef RAD_CEMENT_LIBRARY_TODO
-#define RAD_CEMENT_LIBRARY_TODO
-class IRadCementLibrary {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-    virtual void vf0x10() = 0;
-    virtual void vf0x14() = 0;
-    virtual void vf0x18() = 0;
-    virtual void vf0x1c() = 0;
-    virtual void vf0x20() = 0;
-    virtual void WaitForCompletion() = 0; // 0x24
-};
-#endif
+#include "radcore/radcementlibrary.h" // IRadCementLibrary
 
 // TODO(header): pddiRenderContext (tContext+0xEC; slot 0x17C) - no shared pddi header yet
 class tContextUnkEC {

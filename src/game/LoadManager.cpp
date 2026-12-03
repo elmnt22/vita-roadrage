@@ -17,291 +17,22 @@ extern "C" int sprintf(char* s, const char* format, ...);
 // TODO(header): rmt::Vector (radmath)
 #include "radmath/radmath.hpp"
 
-// TODO(header): pure3d (only what is used here)
-struct tColour {
-    tColour(int r, int g, int b, int a) : c((a << 24) | (r << 16) | (g << 8) | b) {}
-    unsigned int c;
-};
+// pure3d: context, view, camera, sprite, multi-controller, inventory, load manager, png handler
+#define PURE3D_SAFECASTER_CTOR_OUTOFLINE // the tSafeEntityCasterBase ctor is called out of line
+#include "pure3d/tColour.h"
+#include "pure3d/tEntityStore.h"
+#include "pure3d/tLoadManager.h"
+#include "pure3d/tImageHandler.h"
+#include "pure3d/tFileFTT.h"
+#include "pure3d/tSprite.h"
+#include "pure3d/tView.h"
+#include "pure3d/tCamera.h"
+#include "pure3d/tMultiController.h"
+#include "pure3d/tMatrixStack.h"
+#include "pddi/pddiRenderContext.h"
 
-struct tBox3D {
-    rmt::Vector low;  // 0x0
-    rmt::Vector high; // 0xC
-};
-
-class tRefCounted {
-public:
-    virtual void vf08();
-    void AddRef() { m_refCount++; }
-    int m_refCount; // 0x4
-};
-class tEntity : public tRefCounted {
-public:
-    unsigned char m_pad8[0x8];
-};
-class tDrawable : public tEntity {
-public:
-    virtual void Display();                          // 0x0C
-    virtual void vf10();
-    virtual void vf14();
-    virtual void GetBoundingBox(tBox3D* box);        // 0x18
-};
-class tSprite : public tDrawable {};
-class tFrameController : public tEntity {
-public:
-    virtual void Advance(float deltaMs, bool update); // 0x0C
-    virtual void vf10();
-    virtual void vf14();
-    virtual void SetFrame(float frame);               // 0x18
-    unsigned char m_pad10[0x18];
-    bool m_cycle;                                     // 0x28
-};
-class tMultiController : public tFrameController {};
-
-class tView : public tRefCounted {
-public:
-    tView(); // 0x8016443C
-    void SetBackgroundColour(tColour c) { m_background = c; }
-    unsigned char m_pad8[0x18];
-    tColour m_background; // 0x20
-    unsigned char m_pad24[0x8];
-    int m_unk2C;          // 0x2C
-    unsigned char m_pad30[0x90];
-};
-class tCamera : public tRefCounted {
-public:
-    tCamera(); // 0x80141AF4
-    virtual void SetFOV(float fov, float aspect); // 0x0C
-    virtual void vf10();
-    virtual void SetNearPlane(float n);           // 0x14
-    virtual void vf18();
-    virtual void SetFarPlane(float f);            // 0x1C
-    unsigned char m_pad8[0xE8];
-};
-// @rename 0x8016443C __ct__5tViewFv
-// @rename 0x80141AF4 __ct__7tCameraFv
-extern "C" void fn_80164638(tView* view, tColour colour);    // set ambient colour
-extern "C" void fn_801645CC(tView* view, tCamera* camera);   // set camera
-extern "C" void fn_8016474C(tView* view);                    // begin render
-extern "C" void fn_80164AE8(tView* view);                    // end render
-extern "C" void fn_8015D314(tSprite* sprite, tColour colour); // set colour
-extern "C" void fn_8015A4C0(tRefCounted* object);            // release
-
-class tSafeEntityCasterBase {
-public:
-    tSafeEntityCasterBase();
-    virtual void* Cast(tEntity* entity) = 0;
-};
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual void* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
-extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
-
-class tInventory {
-public:
-    virtual void vf08();
-    virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0x0C
-    template <class T>
-    T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
-    }
-    template <class T>
-    T* FindUID(unsigned long long uid) {
-        tSafeEntityCaster<T> caster;
-        return (T*)Find(&caster, uid);
-    }
-};
-extern "C" void fn_80150090(tInventory* inventory, const char* section); // add section
-extern "C" void fn_80150154(tInventory* inventory, const char* section); // delete section
-extern "C" void fn_801503B8(tInventory* inventory, const char* section); // remove section elements
-extern "C" void fn_80150674(tInventory* inventory, const char* section); // push section
-extern "C" void fn_80150754(tInventory* inventory);                      // pop section
-
-class tFileStream {
-public:
-    tFileStream(const char* name, bool sync); // 0x801482F0
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void AddRef();  // 0x54
-    virtual void Release(); // 0x58
-    unsigned char m_pad4[0x70];
-};
-
-class tFileHandler {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void SetFormat(int format) = 0; // 0x2C
-    virtual int GetFormat() = 0;            // 0x30
-    virtual void SetFlag(bool flag) = 0;    // 0x34
-};
-
-class tLoadManager;
-extern "C" tFileHandler* fn_80152A20(tLoadManager* manager, const char* extension);
-extern "C" int fn_80152598(tLoadManager* manager, tFileStream* file, int handler); // sync load
-
-class pddiRenderContext {
-public:
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54(int mode); // 0x54
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void SetProjection(float n, float f, float fov, float aspect); // 0x64
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void SetCullMode(int mode); // 0xD0
-    virtual int GetCullMode(); // 0xD4
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0(int mode); // 0xE0
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138(float value); // 0x138
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14C();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual void vf160();
-    virtual void vf164();
-    virtual void vf168();
-    virtual void PushState(int state); // 0x16C
-    virtual void PopState(int state); // 0x170
-    virtual void vf174();
-    virtual void vf178();
-    virtual void vf17C(); // 0x17C
-};
-
-class tMatrixStack {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void LoadIdentity();                       // 0x10
-    virtual void Push();                               // 0x14
-    virtual void Pop();                                // 0x18
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void Translate(const rmt::Vector& v);      // 0x34
-    virtual void Translate(float x, float y, float z); // 0x38
-};
-
-class tContext {
-public:
-    tInventory* GetInventory() { return m_inventory; }
-    tLoadManager* GetLoadManager() { return m_loadManager; }
-    pddiRenderContext* GetPddi() { return m_pddi; }
-    tInventory* m_inventory;           // 0x0
-    tLoadManager* m_loadManager;       // 0x4
-    unsigned char m_pad8[0xE4];
-    pddiRenderContext* m_pddi;         // 0xEC
-};
-// fn_801402F0 returns the current-context holder (the context pointer is its first word)
-struct tContextHolder {
-    tContext* Get() { return m_context; }
-    tContext* m_context;
-};
-extern "C" tContextHolder* fn_801402F0();
-extern "C" void fn_80142F54(tContext* context);              // begin frame
-extern "C" void fn_801430DC(tContext* context, int swap);    // end frame
-extern "C" tMatrixStack* fn_80143198(tContext* context, int i);
-inline tContext* GetContext() { return fn_801402F0()->Get(); }
-inline tMatrixStack* GetStack() { return fn_80143198(GetContext(), 0); }
-// end TODO(header)
+inline tContext* GetContext() { return tPlatform::Get()->GetContext(); }
+inline tMatrixStack* GetStack() { return GetContext()->GetMatrixStack(0); }
 
 extern "C" void fn_801DA9AC(IRadCementLibrary** library, const char* fileName, int cacheSize, int unk1, int unk2);
 
@@ -329,15 +60,15 @@ LoadManager::LoadManager()
     tView* view = new tView;
     m_view = view;
     m_view->AddRef();
-    m_view->SetBackgroundColour(tColour(0, 0, 0, 0));
-    fn_80164638(m_view, tColour(0x80, 0x80, 0x80, 0xFF));
-    m_view->m_unk2C = 7;
+    m_view->SetClearColour(tColour(0, 0, 0, 0));
+    m_view->SetBackgroundColour(tColour(0x80, 0x80, 0x80, 0xFF));
+    m_view->m_clearMask = 7;
     m_camera = new tCamera;
     m_camera->AddRef();
     m_camera->SetFarPlane(10.0f);
     m_camera->SetNearPlane(0.1f);
     m_camera->SetFOV(1.5707f, 1.33333f);
-    fn_801645CC(m_view, m_camera);
+    m_view->SetCamera(m_camera);
 }
 
 // 0x8004FA30
@@ -428,7 +159,7 @@ void LoadManager::HandleEvent(int id, void* data, unsigned int) {
             m_mode = 2;
         } else if (m_mode != 0) {
             m_active = false;
-            GetContext()->GetPddi()->vf17C();
+            GetContext()->GetRenderContext()->vf17C();
             fn_801503B8(GetContext()->GetInventory(), s_sectionName);
             switch (m_mode) {
             case 1:
@@ -457,29 +188,29 @@ void LoadManager::LoadLogos() {
     fn_801DA9AC(&library, "loading.rcf", 0, 0, 0);
     library->WaitForCompletion();
     fn_80150674(GetContext()->GetInventory(), s_sectionName);
-    tFileHandler* handler = fn_80152A20(GetContext()->GetLoadManager(), "png");
-    int format = handler->GetFormat();
-    handler->SetFormat(2);
-    handler->SetFlag(true);
+    tImageHandler* handler = (tImageHandler*)GetContext()->GetLoadManager()->GetHandler("png");
+    int format = handler->GetLoadType();
+    handler->SetLoadType(2);
+    handler->SetFullPath(true);
     char eaName[] = "ea_logo.png";
     {
-        tFileStream* file = new tFileStream(eaName, true);
+        tFileFTT* file = new tFileFTT(eaName, true);
         file->AddRef();
-        fn_80152598(GetContext()->GetLoadManager(), file, 0);
+        GetContext()->GetLoadManager()->Load(file, 0);
         file->Release();
     }
-    m_eaLogo = GetContext()->GetInventory()->Find<tSprite>(eaName);
+    m_eaLogo = GetContext()->GetInventory()->tEntityStore::Find<tSprite>(eaName);
     m_eaLogo->AddRef();
     char foxName[] = "fox_logo.png";
     {
-        tFileStream* file = new tFileStream(foxName, true);
+        tFileFTT* file = new tFileFTT(foxName, true);
         file->AddRef();
-        fn_80152598(GetContext()->GetLoadManager(), file, 0);
+        GetContext()->GetLoadManager()->Load(file, 0);
         file->Release();
     }
-    m_foxLogo = GetContext()->GetInventory()->Find<tSprite>(foxName);
+    m_foxLogo = GetContext()->GetInventory()->tEntityStore::Find<tSprite>(foxName);
     m_foxLogo->AddRef();
-    handler->SetFormat(format);
+    handler->SetLoadType(format);
     fn_80150754(GetContext()->GetInventory());
     library->Release();
 }
@@ -514,33 +245,33 @@ void LoadManager::UpdateLogos(unsigned int elapsedMs) {
 // NONMATCHING: frame 0x78 vs 0xA8 and r30 saved but unused in the original (an inline helper
 // whose argument was propagated away); the colour temps sit in 8-byte slots there
 void LoadManager::DrawLogos() {
-    fn_80142F54(fn_801402F0()->m_context);
-    fn_8016474C(m_view);
+    tPlatform::Get()->m_context->BeginFrame();
+    m_view->BeginRender();
     unsigned int t = m_elapsed;
     if (t < 3000) {
         if (t < 3350) {
             int alpha = (int)(255.0f * ((float)(t - 3000) / 350.0f));
-            fn_8015D314(m_eaLogo, tColour(0xFF, 0xFF, 0xFF, alpha));
+            m_eaLogo->SetColour(tColour(0xFF, 0xFF, 0xFF, alpha));
         } else if (t > 2650) {
             int alpha = (int)(255.0f * (1.0f - (float)(t - 2650) / 350.0f));
-            fn_8015D314(m_eaLogo, tColour(0xFF, 0xFF, 0xFF, alpha));
+            m_eaLogo->SetColour(tColour(0xFF, 0xFF, 0xFF, alpha));
         }
         DrawSprite(m_eaLogo, 0.0f, 0.0f);
     } else if (t < 5500) {
         if (t < 3350) {
             int alpha = (int)(255.0f * ((float)(t - 3000) / 350.0f));
-            fn_8015D314(m_foxLogo, tColour(0xFF, 0xFF, 0xFF, alpha));
+            m_foxLogo->SetColour(tColour(0xFF, 0xFF, 0xFF, alpha));
         } else if (t > 5150) {
             int alpha = (int)(255.0f * (1.0f - (float)(t - 5150) / 350.0f));
-            fn_8015D314(m_foxLogo, tColour(0xFF, 0xFF, 0xFF, alpha));
+            m_foxLogo->SetColour(tColour(0xFF, 0xFF, 0xFF, alpha));
         }
         DrawSprite(m_foxLogo, 0.0f, 0.0f);
     } else {
         m_logosDone = true;
     }
-    fn_80164AE8(m_view);
-    fn_801430DC(fn_801402F0()->m_context, 1);
-    GetContext()->GetPddi()->vf17C();
+    m_view->EndRender();
+    tPlatform::Get()->m_context->EndFrame(true);
+    GetContext()->GetRenderContext()->vf17C();
 }
 
 // 0x8005041C
@@ -551,42 +282,42 @@ void LoadManager::LoadLoadScreen() {
     library->WaitForCompletion();
     fn_80150674(GetContext()->GetInventory(), s_sectionName);
     {
-        tFileStream* file = new tFileStream("load.p3d", true);
+        tFileFTT* file = new tFileFTT("load.p3d", true);
         file->AddRef();
-        fn_80152598(GetContext()->GetLoadManager(), file, 0);
+        GetContext()->GetLoadManager()->Load(file, 0);
         file->Release();
     }
-    m_controller = GetContext()->GetInventory()->Find<tMultiController>("MasterController");
+    m_controller = GetContext()->GetInventory()->tEntityStore::Find<tMultiController>("MasterController");
     m_controller->AddRef();
     m_controller->m_cycle = true;
     m_controller->SetFrame(0.0f);
-    m_shape = GetContext()->GetInventory()->Find<tDrawable>("loadscreenShape");
+    m_shape = GetContext()->GetInventory()->tEntityStore::Find<tDrawable>("loadscreenShape");
     m_shape->AddRef();
-    tFileHandler* handler = fn_80152A20(GetContext()->GetLoadManager(), "png");
-    int format = handler->GetFormat();
-    handler->SetFormat(2);
-    handler->SetFlag(true);
+    tImageHandler* handler = (tImageHandler*)GetContext()->GetLoadManager()->GetHandler("png");
+    int format = handler->GetLoadType();
+    handler->SetLoadType(2);
+    handler->SetFullPath(true);
     char logoName[] = "logo.png";
     {
-        tFileStream* file = new tFileStream(logoName, true);
+        tFileFTT* file = new tFileFTT(logoName, true);
         file->AddRef();
-        fn_80152598(GetContext()->GetLoadManager(), file, 0);
+        GetContext()->GetLoadManager()->Load(file, 0);
         file->Release();
     }
-    m_logo = GetContext()->GetInventory()->Find<tSprite>(logoName);
+    m_logo = GetContext()->GetInventory()->tEntityStore::Find<tSprite>(logoName);
     m_logo->AddRef();
     const char* languages[] = { "e", "u", "g", "f", "s", "i", "j" };
     char textName[32];
     sprintf(textName, "loadtxt%s.png", languages[lbl_80269DA4.GetLanguage()]);
     {
-        tFileStream* file = new tFileStream(textName, true);
+        tFileFTT* file = new tFileFTT(textName, true);
         file->AddRef();
-        fn_80152598(GetContext()->GetLoadManager(), file, 0);
+        GetContext()->GetLoadManager()->Load(file, 0);
         file->Release();
     }
-    m_loadText = GetContext()->GetInventory()->Find<tSprite>(textName);
+    m_loadText = GetContext()->GetInventory()->tEntityStore::Find<tSprite>(textName);
     m_loadText->AddRef();
-    handler->SetFormat(format);
+    handler->SetLoadType(format);
     fn_80150754(GetContext()->GetInventory());
     library->Release();
 }
@@ -621,44 +352,44 @@ void LoadManager::UpdateLoadScreen(unsigned int elapsedMs) {
 
 // 0x80050978
 void LoadManager::DrawLoadScreen() {
-    fn_80142F54(fn_801402F0()->m_context);
-    fn_8016474C(m_view);
+    tPlatform::Get()->m_context->BeginFrame();
+    m_view->BeginRender();
     DrawSprite(m_logo, 0.0f, 0.0f);
     DrawSprite(m_loadText, -0.25f, 0.2f);
-    GetContext()->GetPddi()->PushState(-1);
-    GetContext()->GetPddi()->vfE0(1);
+    GetContext()->GetRenderContext()->PushState(-1);
+    GetContext()->GetRenderContext()->EnableZBuffer(1);
     GetStack()->Push();
     GetStack()->Translate(2.0f, -2.0f, 5.0f);
     m_shape->Display();
     GetStack()->Pop();
-    GetContext()->GetPddi()->PopState(-1);
-    fn_80164AE8(m_view);
-    fn_801430DC(fn_801402F0()->m_context, 1);
-    GetContext()->GetPddi()->vf17C();
+    GetContext()->GetRenderContext()->PopState(-1);
+    m_view->EndRender();
+    tPlatform::Get()->m_context->EndFrame(true);
+    GetContext()->GetRenderContext()->vf17C();
 }
 
 // 0x80050AF0
 // NONMATCHING: frame 0x150 vs 0x138, and the half-extent multiply has its operands swapped
 void LoadManager::DrawSprite(tSprite* sprite, float x, float y) {
-    GetContext()->GetPddi()->PushState(1);
-    GetContext()->GetPddi()->PushState(2);
-    GetContext()->GetPddi()->vfE0(0);
-    GetContext()->GetPddi()->vf54(1);
-    GetContext()->GetPddi()->vf138(1.0f / 127.0f);
-    int cullMode = GetContext()->GetPddi()->GetCullMode();
-    GetContext()->GetPddi()->SetCullMode(0);
-    GetContext()->GetPddi()->SetProjection(0.4f, 10.0f, 1.5707f, 1.33f);
+    GetContext()->GetRenderContext()->PushState(1);
+    GetContext()->GetRenderContext()->PushState(2);
+    GetContext()->GetRenderContext()->EnableZBuffer(0);
+    GetContext()->GetRenderContext()->SetProjectionMode(1);
+    GetContext()->GetRenderContext()->SetAlphaRef(1.0f / 127.0f);
+    int cullMode = GetContext()->GetRenderContext()->GetCullMode();
+    GetContext()->GetRenderContext()->SetCullMode(0);
+    GetContext()->GetRenderContext()->SetProjection(0.4f, 10.0f, 1.5707f, 1.33f);
     GetStack()->Push();
     GetStack()->LoadIdentity();
     GetStack()->Translate(x, y, 0.5f);
     tBox3D box;
     sprite->GetBoundingBox(&box);
-    GetStack()->Translate(-((box.high.x - box.low.x) * 0.5f), -((box.high.y - box.low.y) * 0.5f), 0.0f);
+    GetStack()->Translate(-((box.m_high[0] - box.m_low[0]) * 0.5f), -((box.m_high[1] - box.m_low[1]) * 0.5f), 0.0f);
     sprite->Display();
     GetStack()->Pop();
-    GetContext()->GetPddi()->SetCullMode(cullMode);
-    GetContext()->GetPddi()->PopState(1);
-    GetContext()->GetPddi()->PopState(2);
+    GetContext()->GetRenderContext()->SetCullMode(cullMode);
+    GetContext()->GetRenderContext()->PopState(1);
+    GetContext()->GetRenderContext()->PopState(2);
 }
 
 // 0x80050DAC

@@ -3,8 +3,15 @@
 
 // rVector<T>: Scrooby's growable array (vtable { dtor }), size 0x14. Instantiated in the XML TU
 // (game/XMLNode.cpp: rVector<XMLNode *> 0x8011E240, rVector<XMLAttribute *> 0x8011E2A8) and in
-// FeResourceManager. Same template as the copy in scrooby/FeResourceManager.h (which should
-// include this header instead; until then a TU can only include one of the two).
+// FeResourceManager (one rVector per resource kind).
+//
+// The two TUs that instantiate it need two shapes (one template, knob SCROOBY_RVECTOR_XML_FORM,
+// defined by scrooby/XMLNode.h before including this header):
+// - FeResourceManager inlines GetSize/operator[] (operator[] returns a reference) and copies in
+//   Resize through the extra Copy() level;
+// - the XML TU calls GetSize/operator[] out of line (operator[] returns the element by value,
+//   0x8011E094 / 0x8011E19C, defined in src/game/XMLNode.cpp) and assigns directly in Resize
+//   (Copy() costs Insert an 8-byte frame slot there).
 
 template <class T>
 class rVector {
@@ -19,6 +26,7 @@ public:
         m_capacity = 0;
     }
     void Insert(const T& item, int index);
+    // The extra inline level keeps FeResourceManager's entry operator= out of line (0x801182CC).
     static void Copy(T& dst, const T& src) { dst = src; }
     void Resize(int capacity) {
         T* data = new T[capacity];
@@ -26,16 +34,30 @@ public:
             m_size = capacity;
         }
         for (int i = 0; i < m_size; i++) {
+#ifdef SCROOBY_RVECTOR_XML_FORM
             data[i] = m_data[i];
+#else
+            Copy(data[i], m_data[i]);
+#endif
         }
         delete[] m_data;
         m_data = data;
         m_capacity = capacity;
     }
-    // Defined in the XML parser TU (src/game/XMLNode.cpp), not here: the XMLTree TU calls them
-    // out of line.
+#ifdef SCROOBY_RVECTOR_XML_FORM
     int GetSize();
     T operator[](int index);
+#else
+    int GetSize() { return m_size; }
+    T& operator[](int i) { return m_data[i]; }
+#endif
+    // Load state of entry i (0 when out of range); FeResourceManager entries only.
+    int GetState(int i) {
+        if (i >= m_size) {
+            return 0;
+        }
+        return m_data[i].GetState();
+    }
 
     T* m_data;      // 0x4
     int m_size;     // 0x8

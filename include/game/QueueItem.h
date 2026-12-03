@@ -8,6 +8,7 @@
 
 #include "game/GlobalSound.h"
 #include "game/IVoiceDialog.h"
+class DialogQueue; // game/DialogQueue.h
 
 // TODO(header): radcore stream player (the slots QueueItem uses; GlobalSound.h's
 // IRadSoundStreamPlayer stand-in types vf2C / vfB0 differently).

@@ -9,20 +9,20 @@ extern "C" char* strcpy(char* dst, const char* src);
 // @data 0x8020F7D4 __vt__13IDriverDialog
 
 // 0x80073470
-driverDialog::driverDialog(const char* name, DialogCallback* callback, int unk24, radMemoryAllocator allocator) {
+driverDialog::driverDialog(const char* name, DialogCallback* callback, IVoiceDialog** slot, radMemoryAllocator allocator) {
     m_callback = callback;
-    m_unk24 = unk24;
+    m_slot = slot;
     m_refCount = 1;
-    m_unk38 = false;
+    m_loaded = false;
     strcpy(m_name, name);
-    m_manager = fn_8007117C(allocator);
+    m_manager = voiceDialogManager::GetInstance(allocator);
     m_manager->AddRef();
     GlobalSound::GetInstance(&m_globalSound, this, allocator);
 }
 
 // 0x8007353C
 driverDialog::~driverDialog() {
-    fn_80070918(m_manager, &m_unk10, &m_queue2, &m_queue1, &m_globalSound, m_unk24);
+    m_manager->ReleaseDialog(&m_buffer, (IRefCount**)&m_queue, (IRefCount**)&m_lookUp, (IRefCount**)&m_globalSound, m_slot);
     m_manager = 0;
 }
 
@@ -41,7 +41,7 @@ void driverDialog::Release() {
 
 // 0x80073620
 void driverDialog::vf18() {
-    fn_80072058(m_queue2);
+    m_queue->Clear();
 }
 
 // 0x80073644
@@ -60,48 +60,48 @@ int driverDialog::GetType() {
 }
 
 // 0x80073660
-void driverDialog::GetQueue(DialogQueue** out) {
-    if (m_queue1 != 0) {
-        m_queue1->AddRef();
+void driverDialog::GetLookUp(DialogLookUp** out) {
+    if (m_lookUp != 0) {
+        m_lookUp->AddRef();
     }
-    *out = m_queue1;
+    *out = m_lookUp;
 }
 
 // 0x800736B8
 void driverDialog::fn_slot0() {
-    fn_800709E8(m_manager, &m_unkC, &m_unk8, &m_unk28, this, 1, m_name);
+    m_manager->LoadDialogFile(&m_loadState, &m_fileSize, &m_file, (IVoiceDialog*)this, 1, m_name);
 }
 
 // 0x80073700
-void driverDialog::vf30() {
-    fn_80070C70(m_manager, &m_unkC, &m_unk8, &m_unk28, this, &m_unk10, &m_unk38, &m_queue1, 1,
-                &m_queue2, m_callback);
+void driverDialog::OnFileLoaded() {
+    m_manager->OnFileStep(&m_loadState, &m_fileSize, &m_file, (IVoiceDialog*)this, &m_buffer, &m_loaded, &m_lookUp, 1,
+                          &m_queue, (IRefCount*)m_callback);
 }
 
 // 0x80073764
-void driverDialog::vf10(int event) {
-    unsigned int id = fn_800706D4(m_manager);
-    fn_80070E00(m_manager, this, event, m_unk38, m_queue1, m_queue2, 0, id);
+bool driverDialog::vf10(int event) {
+    unsigned int id = m_manager->NextSerial();
+    return m_manager->QueueLine(this, event, m_loaded, m_lookUp, m_queue, 0, id);
 }
 
 // 0x800737D0
 bool driverDialog::fn_800737D0(int event, int mode, unsigned int id) {
-    return fn_80070E00(m_manager, this, event, m_unk38, m_queue1, m_queue2, mode, id);
+    return m_manager->QueueLine(this, event, m_loaded, m_lookUp, m_queue, mode, id);
 }
 
 // 0x80073820
 bool driverDialog::fn_80073820(int event, IVoiceDialog* first, IVoiceDialog* second,
                                unsigned int id) {
-    const char* file1 = 0;
-    const char* file2 = 0;
-    int a = 0;
+    unsigned int file1 = 0;
+    unsigned int file2 = 0;
+    int priority = 0;
     unsigned int volume1 = 0;
     unsigned int volume2 = 0;
-    int b = 0;
-    int c = 0;
-    if (fn_800719BC(m_queue1, event, &file1, &file2, &a, &volume1, &volume2, &b, &c)) {
-        fn_80071CE4(m_queue2, first, event, file1, a, 1, volume1, b, id);
-        fn_80071CE4(m_queue2, second, event, file2, a, 2, volume2, c, id);
+    DialogLine* line1 = 0;
+    DialogLine* line2 = 0;
+    if (m_lookUp->fn_800719BC(event, &file1, &file2, &priority, &volume1, &volume2, &line1, &line2)) {
+        m_queue->Add(first, event, file1, priority, 1, volume1, line1, id);
+        m_queue->Add(second, event, file2, priority, 2, volume2, line2, id);
         return true;
     }
     return false;
@@ -109,8 +109,8 @@ bool driverDialog::fn_80073820(int event, IVoiceDialog* first, IVoiceDialog* sec
 
 // 0x80073904
 void driverDialog::vf14(int event) {
-    if (m_unk38) {
-        fn_8007329C(m_queue2, this, event);
+    if (m_loaded) {
+        m_queue->OnLoaded(this, event);
     }
 }
 
@@ -127,8 +127,8 @@ void driverDialog::ClearCallback() {
 // IDriverDialog-in-driverDialog thunks:
 // @rename 0x8007395C @4@Release__12driverDialogFv
 // @rename 0x80073964 @4@AddRef__12driverDialogFv
-// @rename 0x8007396C @4@GetQueue__12driverDialogFPP11DialogQueue
-// @rename 0x80073974 @4@vf30__12driverDialogFv
+// @rename 0x8007396C @4@GetLookUp__12driverDialogFPP12DialogLookUp
+// @rename 0x80073974 @4@OnFileLoaded__12driverDialogFv
 // @rename 0x8007397C @4@GetCallback__12driverDialogFPP14DialogCallback
 // @rename 0x80073984 @4@GetType__12driverDialogFv
 // @rename 0x8007398C @4@GetName__12driverDialogFv

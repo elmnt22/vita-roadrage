@@ -43,14 +43,6 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 #include "pure3d/scenegraph.h"
 #include "pddi/pddiRenderContext.h"
 
-// TODO(header): tInventory section functions (pure3d/tEntityStore.h; names unknown)
-extern "C" void fn_80150090(tInventory* inventory, const char* section); // AddSection
-extern "C" void fn_80150674(tInventory* inventory, const char* section); // SelectSection
-extern "C" void fn_80150754(tInventory* inventory);                      // pop section
-extern "C" void fn_801503B8(tInventory* inventory, const char* section); // RemoveSectionElements
-extern "C" void fn_80150154(tInventory* inventory, const char* section); // DeleteSection
-// end TODO(header)
-
 template <class T>
 inline T* p3dFind(const char* name) {
     return tPlatform::Get()->m_context->m_inventory->tEntityStore::Find<T>(name);
@@ -147,7 +139,7 @@ void CGuiSystem::fn_80049FB4() {
 }
 
 // 0x8004A008
-void CGuiSystem::HandleMessage(int message, int param1, int param2) {
+void CGuiSystem::HandleMessage(int message, unsigned int param1, unsigned int param2) {
     switch (message) {
     case 0:
         fn_8004AD60(param1);
@@ -246,11 +238,11 @@ void CGuiSystem::OnEnter(FlowServer*, int, unsigned int oldState, unsigned int n
         return;
     }
     if (!(oldState & 0x480C) && (newState & 0x480C)) {
-        fn_80150090(tPlatform::Get()->m_context->m_inventory, "FERoad");
-        fn_80150674(tPlatform::Get()->m_context->m_inventory, "FERoad");
+        tPlatform::Get()->m_context->m_inventory->AddSection("FERoad");
+        tPlatform::Get()->m_context->m_inventory->PushSection("FERoad");
         tLoadManager* loadManager = tPlatform::Get()->m_context->m_loadManager;
         loadManager->Load(fn_80163438("road.p3d", 1), 0);
-        fn_80150754(tPlatform::Get()->m_context->m_inventory);
+        tPlatform::Get()->m_context->m_inventory->PopSection();
         m_scene = p3dFind<Scenegraph::Scenegraph>("RoadScene");
         if (m_scene) {
             m_scene->AddRef();
@@ -366,8 +358,8 @@ void CGuiSystem::OnLeave(FlowServer*, int, unsigned int oldState, unsigned int n
             m_camera->Release();
             m_camera = 0;
         }
-        fn_801503B8(tPlatform::Get()->m_context->m_inventory, "FERoad");
-        fn_80150154(tPlatform::Get()->m_context->m_inventory, "FERoad");
+        tPlatform::Get()->m_context->m_inventory->RemoveSectionElements("FERoad");
+        tPlatform::Get()->m_context->m_inventory->DeleteSection("FERoad");
     }
 }
 
@@ -586,7 +578,7 @@ void CGuiSystem::fn_8004B030() {
 // (merged from game/CGuiSystem_2.cpp)
 // @rename 0x80049E34 __dt__10CGuiSystemFv
 // @rename 0x80049FB4 fn_80049FB4__10CGuiSystemFv
-// @rename 0x8004A008 HandleMessage__10CGuiSystemFiii
+// @rename 0x8004A008 HandleMessage__10CGuiSystemFiUiUi
 // @rename 0x8004A200 OnUpdate__10CGuiSystemFP10FlowServeriUiUiUii
 // @rename 0x8004A39C OnUpdate2__10CGuiSystemFP10FlowServeriUiUiUiUii
 // @rename 0x8004A3D4 OnEnter__10CGuiSystemFP10FlowServeriUiUii

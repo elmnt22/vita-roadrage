@@ -61,7 +61,7 @@ public:
     virtual void bvf18();
 };
 
-// The arrows handed to SetArrows are really sprites (the callers pass Sprite* unconverted), so
+// The scroll arrows are sprites (CGuiMenuScroll::SetArrows), so
 // reaching Drawable::SetVisible takes two virtual-base hops.
 class Sprite : public virtual BoundedDrawable {};
 
@@ -427,7 +427,7 @@ void CGuiMenuScroll::ClearStrings() {
 }
 
 // 0x800221AC
-void CGuiMenuScroll::SetArrows(Scrooby::BoundedDrawable* up, Scrooby::BoundedDrawable* down) {
+void CGuiMenuScroll::SetArrows(Scrooby::Sprite* up, Scrooby::Sprite* down) {
     m_upArrow = up;
     m_downArrow = down;
 }
@@ -471,10 +471,10 @@ void CGuiMenuScroll::Refresh() {
         }
     }
     if (m_upArrow != 0) {
-        reinterpret_cast<Scrooby::Sprite*>(m_upArrow)->SetVisible(m_top > 0);
+        m_upArrow->SetVisible(m_top > 0);
     }
     if (m_downArrow != 0) {
-        reinterpret_cast<Scrooby::Sprite*>(m_downArrow)->SetVisible(m_top + m_texts.Count() < m_strings.Count());
+        m_downArrow->SetVisible(m_top + m_texts.Count() < m_strings.Count());
     }
 }
 

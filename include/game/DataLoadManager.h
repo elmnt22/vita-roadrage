@@ -13,18 +13,8 @@
 class DynamicDataObj;
 class CellObject;
 
-// TODO(header): pure3d tLoadManager (async load callback; vtable 0x80204AD0 { Done })
-#ifndef PURE3D_TLOADMANAGER_DLM_TODO
-#define PURE3D_TLOADMANAGER_DLM_TODO
-class tLoadManager {
-public:
-    class AsyncDone {
-    public:
-        virtual void Done(int status, int unused, void* userData) = 0;
-    };
-};
-#endif
-// end TODO(header)
+// pure3d tLoadManager (async load callback; this class's AsyncDone vtable is 0x80204AD0 { Done })
+#include "pure3d/tLoadManager.h"
 
 // vtable 0x8021749C (Task part, AsyncDone part at +0x24), size 0xBBC0
 class DataLoadManager : public Task, public tLoadManager::AsyncDone {
@@ -65,7 +55,7 @@ public:
     int FindSection(unsigned long long uid);
     void RemoveSection(unsigned long long uid);
     void RemoveLoaded(int index);
-    virtual void Done(int status, int unused, void* userData);
+    virtual void Done(int status, unsigned int id, void* userData);
     static void AddCandidate(void* context, CellObject* object);
     static int CompareAscending(const void* a, const void* b);
     static int CompareDescending(const void* a, const void* b);

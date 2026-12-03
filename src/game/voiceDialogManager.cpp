@@ -2,6 +2,8 @@
 // .sbss lbl_802A9070.
 #include "game/voiceDialogManager.h"
 #include "game/soundInfo.h" // ISoundInfo
+#include "game/passengerDialog.h" // driverDialog, passengerDialog
+#include "game/pedestrianDialog.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" unsigned long strlen(const char* s);
@@ -14,50 +16,6 @@ extern "C" void fn_801D1654(radMemoryAllocator allocator, void* p);
 extern "C" void fn_801DA96C(IRadFile** file, const char* name, int, int, int, int, int, int); // radFileOpen
 // end TODO(header)
 
-// TODO(header): driverDialog / passengerDialog / pedestrianDialog
-#define VOICE_DIALOG_OVERRIDES                  \
-    virtual void AddRef();                      \
-    virtual void Release();                     \
-    virtual void fn_slot0();                    \
-    virtual void vf10();                        \
-    virtual void vf14(int id);                  \
-    virtual void vf18();                        \
-    virtual void vf1C();                        \
-    virtual void vf20();                        \
-    virtual const char* GetName();              \
-    virtual int GetType();                      \
-    virtual void vf2C();                        \
-    virtual void OnFileLoaded();                \
-    virtual void GetLookUp(DialogLookUp** out);
-
-class IDriverDialog : public IVoiceDialog {};
-class IPassengerDialog : public IVoiceDialog {};
-class IPedestrianDialog : public IVoiceDialog {};
-
-class driverDialog : public GlobalSoundCallback, public IDriverDialog {
-public:
-    driverDialog(const char* name, unsigned int unk, IVoiceDialog** slot, radMemoryAllocator allocator);
-    VOICE_DIALOG_OVERRIDES
-
-    char m_unk08[0x74]; // 0x08
-};
-
-class passengerDialog : public GlobalSoundCallback, public IPassengerDialog {
-public:
-    passengerDialog(const char* name, unsigned int unk, IVoiceDialog** slot, radMemoryAllocator allocator);
-    VOICE_DIALOG_OVERRIDES
-
-    char m_unk08[0x88]; // 0x08
-};
-
-class pedestrianDialog : public GlobalSoundCallback, public IPedestrianDialog {
-public:
-    pedestrianDialog(const char* name, unsigned int unk, IVoiceDialog** slot, radMemoryAllocator allocator);
-    VOICE_DIALOG_OVERRIDES
-
-    char m_unk08[0x74]; // 0x08
-};
-// end TODO(header)
 
 static const char* s_typeNames[] = {"Driver", "Passenge", "Pedestri"};
 
@@ -124,18 +82,18 @@ void voiceDialogManager::ClearDialog() {
 }
 
 // 0x80070668
-void voiceDialogManager::GetDriverDialog(const char* name, IVoiceDialog** out, unsigned int unk) {
-    GetDialog(name, out, unk, 1);
+void voiceDialogManager::GetDriverDialog(const char* name, IVoiceDialog** out, DialogCallback* callback) {
+    GetDialog(name, out, callback, 1);
 }
 
 // 0x8007068C
-void voiceDialogManager::GetPassengerDialog(const char* name, IVoiceDialog** out, unsigned int unk) {
-    GetDialog(name, out, unk, 2);
+void voiceDialogManager::GetPassengerDialog(const char* name, IVoiceDialog** out, DialogCallback* callback) {
+    GetDialog(name, out, callback, 2);
 }
 
 // 0x800706B0
-void voiceDialogManager::GetPedestrianDialog(const char* name, IVoiceDialog** out, unsigned int unk) {
-    GetDialog(name, out, unk, 3);
+void voiceDialogManager::GetPedestrianDialog(const char* name, IVoiceDialog** out, DialogCallback* callback) {
+    GetDialog(name, out, callback, 3);
 }
 
 // 0x800706D4
@@ -145,7 +103,7 @@ unsigned int voiceDialogManager::NextSerial() {
 }
 
 // 0x800706E8
-void voiceDialogManager::GetDialog(const char* name, IVoiceDialog** out, unsigned int unk, int type) {
+void voiceDialogManager::GetDialog(const char* name, IVoiceDialog** out, DialogCallback* callback, int type) {
     IVoiceDialog* dialog = Find(name, type);
     if (dialog == 0) {
         unsigned int i = 0;
@@ -154,13 +112,13 @@ void voiceDialogManager::GetDialog(const char* name, IVoiceDialog** out, unsigne
         }
         switch (type) {
         case 1:
-            dialog = new driverDialog(name, unk, &m_dialogs[i], m_allocator);
+            dialog = new driverDialog(name, callback, &m_dialogs[i], m_allocator);
             break;
         case 2:
-            dialog = new passengerDialog(name, unk, &m_dialogs[i], m_allocator);
+            dialog = new passengerDialog(name, callback, &m_dialogs[i], m_allocator);
             break;
         case 3:
-            dialog = new pedestrianDialog(name, unk, &m_dialogs[i], m_allocator);
+            dialog = new pedestrianDialog(name, callback, &m_dialogs[i], m_allocator);
             break;
         }
         m_dialogs[i] = dialog;
@@ -209,7 +167,7 @@ void voiceDialogManager::ReleaseDialog(void** buffer, IRefCount** a, IRefCount**
 }
 
 // 0x800709E8
-void voiceDialogManager::LoadDialogFile(unsigned int* state, unsigned int* size, IRadFile** file, void* userData,
+void voiceDialogManager::LoadDialogFile(int* state, unsigned int* size, IRadFile** file, void* userData,
                                         int type, const char* name) {
     char shortName[20];
     ISoundInfo* info;

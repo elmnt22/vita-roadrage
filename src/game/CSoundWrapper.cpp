@@ -30,7 +30,7 @@ extern "C" CGameSettings lbl_80269DA4;
 
 class CGuiSystem {
 public:
-    void HandleMessage(int message, int param1, int param2);
+    void HandleMessage(int message, unsigned int param1, unsigned int param2);
     unsigned char m_pad[0x6C];
 };
 extern "C" CGuiSystem lbl_8026A1E4;

@@ -8,9 +8,9 @@
 extern "C" inline float sqrtf(float x);
 // end TODO(header)
 
-// TODO(header): rmt::Vector / rmt::Matrix / rmt::Box / rmt::Sphere (radmath)
 #include "radmath/radmath.hpp"
-// (the Vector members DrawPassenger uses)
+#include "radmath/geometry.hpp" // rmt::Box3D, rmt::Sphere
+// TODO(header): (the Vector members DrawPassenger uses)
 inline void VectorSub(rmt::Vector& a, const rmt::Vector& b) {
     a.x -= b.x;
     a.y -= b.y;
@@ -18,20 +18,6 @@ inline void VectorSub(rmt::Vector& a, const rmt::Vector& b) {
 }
 inline float VectorMagnitudeSqr(const rmt::Vector& a) { return a.x * a.x + a.y * a.y + a.z * a.z; }
 inline float VectorMagnitude(const rmt::Vector& a) { return sqrtf(VectorMagnitudeSqr(a)); }
-namespace rmt {
-class Box {
-public:
-    Vector low;  // 0x0
-    Vector high; // 0xC
-};
-class Sphere {
-public:
-    Sphere() {}
-    Sphere(const Vector& c, float r) : centre(c), radius(r) {}
-    Vector centre; // 0x0
-    float radius;  // 0xC
-};
-}
 // end TODO(header)
 
 // TODO(header): pure3d (tDrawable, context, matrix stack, pddi render context, camera)
@@ -41,7 +27,7 @@ public:
     virtual void Display();                            // +0xC
     virtual void vf10();
     virtual void vf14();
-    virtual void GetBoundingBox(rmt::Box* box);        // +0x18
+    virtual void GetBoundingBox(rmt::Box3D* box);        // +0x18
     virtual void GetBoundingSphere(rmt::Sphere* s);    // +0x1C
 };
 

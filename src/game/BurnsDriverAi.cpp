@@ -21,7 +21,7 @@ extern "C" int fn_800FF94C();                   // rand
 extern "C" rmt::Vector* fn_801A3EA0(rmt::Vector* v);                  // Vector::Normalize
 // end TODO(header)
 
-// TODO(header): view-volume test and the human players (lbl_8026AA48[2], size 0x30)
+// TODO(header): view-volume test (cRenderEngine TU) and the players' camera
 class cScaledVolume;
 struct BurnsSphere { // rmt::Sphere
     BurnsSphere(const rmt::Vector& c, float r) : centre(c), radius(r) {}
@@ -29,18 +29,14 @@ struct BurnsSphere { // rmt::Sphere
     float radius;
 };
 bool fn_8005B904(cScaledVolume* volume, const float* sphere, float farPlane);
-struct BurnsSuperCam {
+// SuperCam (game/SuperCam.h: its tPointCamera at 0x8). SuperCam.h cannot be included yet
+// (CameraSpline.h's tEntity stand-in clashes with pure3d/tEntity.h); its header static
+// s_superCamOffset is below.
+class SuperCam {
+public:
     unsigned char m_pad0[0x8];
-    cScaledVolume* m_volume; // 0x8
+    cScaledVolume* m_camera; // 0x8
 };
-struct BurnsPlayer {
-    unsigned char m_pad0[0xC];
-    Vehicle* m_vehicle;      // 0xC
-    BurnsSuperCam* m_camera; // 0x10
-    Vehicle* GetVehicle() { return m_vehicle; }
-    unsigned char m_pad14[0x1C];
-};
-extern "C" BurnsPlayer lbl_8026AA48[2];
 // end TODO(header)
 
 // TODO(header): event payloads
@@ -213,8 +209,8 @@ void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
         rmt::Vector position = locator->m_position;
         bool seen = false;
         for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
-            BurnsPlayer* p = &lbl_8026AA48[i];
-            cScaledVolume* volume = p->m_camera->m_volume;
+            Player* p = GetPlayer(i);
+            cScaledVolume* volume = p->m_camera->m_camera;
             BurnsSphere sphere(position, 10.0f);
             if (fn_8005B904(volume, (const float*)&sphere, 150.0f)) {
                 seen = true;
@@ -252,14 +248,11 @@ void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
     }
 }
 
-// The human players (Player::GetVehicle inlines; each accessor level costs frame slots in GetTarget)
-inline BurnsPlayer* BurnsGetPlayer(int i) { return &lbl_8026AA48[i]; }
-
 // 0x800BA388
 void BurnsDriverAi::GetTarget(DriverTarget* target) {
     if (!m_atStop) {
-        fn_800B29B4(BurnsGetPlayer(m_chased)->GetVehicle(), &target->m_position);
-        rmt::Vector* velocity = &BurnsGetPlayer(m_chased)->GetVehicle()->GetPhysics()->m_velocity;
+        fn_800B29B4(GetPlayer(m_chased)->GetVehicle(), &target->m_position);
+        rmt::Vector* velocity = &GetPlayer(m_chased)->GetVehicle()->GetPhysics()->m_velocity;
         target->m_velocity.x = velocity->x;
         target->m_velocity.y = velocity->y;
         target->m_velocity.z = velocity->z;
@@ -282,7 +275,7 @@ void BurnsDriverAi::Spawn(rmt::Vector* position, int player) {
     m_atStop = false;
     m_chased = player;
     SetEnabled(true);
-    m_player->m_unk34 = 0;
+    m_player->m_driverAi = 0;
     if (m_burns) {
         m_burns->m_unk120 = 0.0f;
     }

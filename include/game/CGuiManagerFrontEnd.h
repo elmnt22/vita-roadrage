@@ -10,7 +10,7 @@ public:
     CGuiManagerFrontEnd(Scrooby::Project* project, CGuiManagerUnk24* unk, CGuiEntity* parent);
     virtual ~CGuiManagerFrontEnd();
     virtual void Populate();
-    virtual void HandleMessage(int message, int param1, int param2);
+    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2);
     virtual void OnGotoScreenComplete();
     void RegisterEvents();
     virtual void HandleEvent(int id, void* data, unsigned int userData);

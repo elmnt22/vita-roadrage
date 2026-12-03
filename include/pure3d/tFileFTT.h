@@ -10,30 +10,7 @@
 #include "pure3d/tFile.h"
 #include "radcore/IRefCount.h"
 
-// TODO(header): radcore IRadFile / IRadFileCompletionCallback (other stand-ins in
-// game/CarSound.h, game/CMemoryCard.h, game/voiceDialogManager.h, scrooby/AsyncFileLoader.h)
-#ifndef RADCORE_IRADFILE_FTT_TODO
-#define RADCORE_IRADFILE_FTT_TODO
-class IRadFileCompletionCallback : public IRefCount {
-public:
-    virtual void OnFileOperationsComplete(void* userData) = 0; // 0x10
-};
-
-class IRadFile : public IRefCount {
-public:
-    virtual void ReadAsync(void* buffer, unsigned int size) = 0; // 0x10
-    virtual void vf14() = 0;
-    virtual void SetPositionAsync(int position) = 0;            // 0x18
-    virtual void vf1C() = 0;
-    virtual void GetSizeAsync(unsigned int* size) = 0;          // 0x20
-    virtual int GetSize() = 0;                                  // 0x24
-    virtual void vf28() = 0;
-    virtual void AddCompletionCallback(IRadFileCompletionCallback* cb, void* userData) = 0; // 0x2C
-    virtual void vf30() = 0;
-    virtual void WaitForCompletion() = 0;                       // 0x34
-};
-#endif
-// end TODO(header)
+#include "radcore/radfile.h" // IRadFile, IRadFileCompletionCallback
 
 // vtable 0x8024E3CC (IRadFileCompletionCallback part at +0x3C), size 0x74
 class tFileFTT : public tFile, public IRadFileCompletionCallback {

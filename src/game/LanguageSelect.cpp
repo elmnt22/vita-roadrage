@@ -8,276 +8,24 @@
 #include "game/GameLoopInfo.h"
 #include "radmath/radmath.hpp"
 
-// TODO(header): pure3d stand-ins (tRefCounted, tEntity, tDrawable, tSprite, tView, tPointCamera,
-// inventory, load manager, file stream, context, matrix stack, pddi render context)
-extern "C" void fn_8015A4C0(void* object); // tRefCounted::Release
+// pure3d: context, view, point camera, sprite, inventory, load manager, png handler, file
+#define PURE3D_SAFECASTER_CTOR_OUTOFLINE // the tSafeEntityCasterBase ctor is called out of line
+#include "pure3d/tColour.h"
+#include "pure3d/tEntityStore.h"
+#include "pure3d/tLoadManager.h"
+#include "pure3d/tImageHandler.h"
+#include "pure3d/tFileFTT.h"
+#include "pure3d/tSprite.h"
+#include "pure3d/tView.h"
+#include "pure3d/tPointCamera.h"
+#include "pure3d/tMatrixStack.h"
+#include "pddi/pddiRenderContext.h"
 
-class tRefCounted {
-public:
-    virtual ~tRefCounted();
-    void AddRef() { m_refCount++; }
-    int m_refCount; // 0x4
-};
-
-class tEntity : public tRefCounted {
-public:
-    unsigned char m_pad8[0x8];
-};
-
-struct tBox {
-    rmt::Vector m_min; // 0x0
-    rmt::Vector m_max; // 0xC
-};
-
-class tDrawable : public tEntity {
-public:
-    virtual void Display();                // 0xC
-    virtual void vf10();
-    virtual void vf14();
-    virtual void GetBoundingBox(tBox* box); // 0x18
-};
-class tSprite : public tDrawable {};
-
-struct tColour {
-    tColour(int r, int g, int b, int a) : c((a << 24) | (r << 16) | (g << 8) | b) {}
-    unsigned int c;
-};
-
-class tView : public tRefCounted {
-public:
-    tView(); // 0x8016443C
-    void SetBackgroundColour(tColour c) { m_background = c; }
-    unsigned char m_pad8[0x18];
-    tColour m_background; // 0x20
-    unsigned char m_pad24[0x8];
-    int m_unk2C; // 0x2C
-    unsigned char m_pad30[0x90];
-};
-class tPointCamera : public tRefCounted {
-public:
-    tPointCamera(); // 0x80155774
-    unsigned char m_pad8[0x110];
-};
-extern "C" void fn_80164638(tView* view, tColour colour);              // SetClearColour?
-extern "C" void fn_801645CC(tView* view, tPointCamera* camera);        // SetCamera
-extern "C" void fn_80155868(tPointCamera* camera, const rmt::Vector& position);
-extern "C" void fn_8016474C(tView* view);                              // BeginRender
-extern "C" void fn_80164AE8(tView* view);                              // EndRender
-
-class tSafeEntityCasterBase {
-public:
-    tSafeEntityCasterBase();
-    virtual void* Cast(tEntity* entity) = 0;
-};
-
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual void* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
-
-extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
-
-class tInventory {
-public:
-    virtual void vf08();
-    virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
-
-    template <class T>
-    T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
-    }
-    template <class T>
-    T* FindUID(unsigned long long uid) {
-        tSafeEntityCaster<T> caster;
-        return (T*)Find(&caster, uid);
-    }
-};
-extern "C" void fn_80150090(tInventory* inventory, const char* section); // add section
-extern "C" void fn_80150154(tInventory* inventory, const char* section); // delete section
-extern "C" void fn_801503B8(tInventory* inventory, const char* section); // remove section elements
-extern "C" void fn_80150674(tInventory* inventory, const char* section); // push section
-extern "C" void fn_80150754(tInventory* inventory);                      // pop section
-
-class tFileStream {
-public:
-    tFileStream(const char* name, bool sync);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void AddRef();  // 0x54
-    virtual void Release(); // 0x58
-    unsigned char m_pad4[0x70];
-};
-
-class tFileHandler {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void SetFormat(int format) = 0; // 0x2C
-    virtual int GetFormat() = 0;            // 0x30
-    virtual void SetFlag(bool flag) = 0;    // 0x34
-};
-
-class tLoadManager;
-extern "C" void fn_80152598(tLoadManager* manager, tFileStream* file, int unk); // load synchronously
-extern "C" tFileHandler* fn_80152A20(tLoadManager* manager, const char* extension);
-
-class pddiRenderContext {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void SetUnk54(int v); // 0x54
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void SetProjection(float a, float b, float c, float d); // 0x64
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void SetZCompare(int mode); // 0xD0
-    virtual int GetZCompare();          // 0xD4
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void SetUnkE0(int v); // 0xE0
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void SetUnk138(float v); // 0x138
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14C();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual void vf160();
-    virtual void vf164();
-    virtual void vf168();
-    virtual void Enable(int state);  // 0x16C
-    virtual void Disable(int state); // 0x170
-};
-
-class tMatrixStack {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void LoadIdentity();                       // 0x10
-    virtual void Push();                               // 0x14
-    virtual void Pop();                                // 0x18
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void Translate(float x, float y, float z); // 0x38
-};
-
-struct tContextData {
-    tInventory* m_inventory;            // 0x0
-    tLoadManager* m_loadManager;        // 0x4
-    unsigned char m_pad8[0xE4];
-    pddiRenderContext* m_renderContext; // 0xEC
-};
-
-struct tContext {
-    tContextData* m_data; // 0x0
-};
-
-extern "C" tContext* fn_801402F0();                             // p3d context accessor
-extern "C" tMatrixStack* fn_80143198(tContextData* ctx, int i); // matrix stack accessor
-extern "C" void fn_80142F54(tContextData* ctx);                 // BeginFrame
-extern "C" void fn_801430DC(tContextData* ctx, int swap);       // EndFrame
-
-inline tContextData* p3dData() {
-    tContext* context = fn_801402F0();
-    tContextData* data = context->m_data;
-    return data;
+// The p3d::context-style inlines this TU goes through (each named local is a stack slot).
+inline tContext* p3dData() {
+    tPlatform* platform = tPlatform::Get();
+    tContext* context = platform->m_context;
+    return context;
 }
 inline pddiRenderContext* p3dPddi() {
     pddiRenderContext* pddi = p3dData()->m_renderContext;
@@ -292,8 +40,8 @@ inline tLoadManager* p3dLoadManager() {
     tLoadManager* manager = p3dData()->m_loadManager;
     return manager;
 }
-inline tMatrixStack* p3dStack() { return fn_80143198(p3dData(), 0); }
-// end TODO(header)
+inline tMatrixStack* p3dStack() { return p3dData()->GetMatrixStack(0); }
+
 
 // TODO(header): IRadCementLibrary (radcore)
 class IRadCementLibrary {
@@ -363,29 +111,29 @@ void LanguageSelect::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned
     if (m_done) {
         lbl_80269D14.ResetState(0x8000, false);
     } else if (m_time > 1000) {
-        fn_80142F54(p3dData());
-        fn_8016474C(m_view);
-        p3dPddi()->Enable(1);
-        p3dPddi()->Enable(2);
-        p3dPddi()->SetUnkE0(0);
-        p3dPddi()->SetUnk54(1);
-        p3dPddi()->SetUnk138(1.0f / 127.0f);
-        p3dPddiD()->SetZCompare(0);
+        p3dData()->BeginFrame();
+        m_view->BeginRender();
+        p3dPddi()->PushState(1);
+        p3dPddi()->PushState(2);
+        p3dPddi()->EnableZBuffer(false);
+        p3dPddi()->SetProjectionMode(1);
+        p3dPddi()->SetAlphaRef(1.0f / 127.0f);
+        p3dPddiD()->SetCullMode(0);
         p3dPddi()->SetProjection(0.4f, 10.0f, 1.5707f, 1.33f);
         p3dStack()->Push();
         p3dStack()->LoadIdentity();
         p3dStack()->Translate(0.0f, 0.0f, 0.5f);
-        tBox box;
+        tBox3D box;
         char pad[4]; // frame filler
         m_flags[m_selection]->GetBoundingBox(&box);
-        p3dStack()->Translate(-((box.m_max.x - box.m_min.x) / 2.0f),
-                              -((box.m_max.y - box.m_min.y) / 2.0f), 0.0f);
+        p3dStack()->Translate(-((box.m_high[0] - box.m_low[0]) / 2.0f),
+                              -((box.m_high[1] - box.m_low[1]) / 2.0f), 0.0f);
         m_flags[m_selection]->Display();
         p3dStack()->Pop();
-        p3dPddiD()->Disable(1);
-        p3dPddiD()->Disable(2);
-        fn_80164AE8(m_view);
-        fn_801430DC(p3dData(), 1);
+        p3dPddiD()->PopState(1);
+        p3dPddiD()->PopState(2);
+        m_view->EndRender();
+        p3dData()->EndFrame(true);
     }
 }
 
@@ -401,21 +149,21 @@ bool LanguageSelect::OnInput(FlowServer*, int, unsigned int, unsigned int newSta
         library->WaitForCompletion();
         fn_80150090(p3dInventory(), s_section);
         fn_80150674(p3dInventory(), s_section);
-        tFileHandler* handler = fn_80152A20(p3dLoadManager(), "png");
-        int format = handler->GetFormat();
-        handler->SetFormat(2);
-        handler->SetFlag(true);
+        tImageHandler* handler = (tImageHandler*)p3dLoadManager()->GetHandler("png");
+        int format = handler->GetLoadType();
+        handler->SetLoadType(2);
+        handler->SetFullPath(true);
 
         m_view = new tView;
         m_view->AddRef();
-        m_view->SetBackgroundColour(tColour(0, 0, 0, 0xFF));
-        fn_80164638(m_view, tColour(0x80, 0x80, 0x80, 0xFF));
-        m_view->m_unk2C = 7;
+        m_view->SetClearColour(tColour(0, 0, 0, 0xFF));
+        m_view->SetBackgroundColour(tColour(0x80, 0x80, 0x80, 0xFF));
+        m_view->m_clearMask = 7;
         rmt::Vector position(0.0f, 0.0f, -300.0f);
         m_camera = new tPointCamera;
         m_camera->AddRef();
-        fn_80155868(m_camera, position);
-        fn_801645CC(m_view, m_camera);
+        m_camera->SetPosition(position);
+        m_view->SetCamera(m_camera);
 
         char english[] = "cflage.png";
         char french[] = "cflagf.png";
@@ -423,42 +171,42 @@ bool LanguageSelect::OnInput(FlowServer*, int, unsigned int, unsigned int newSta
         char italian[] = "cflagi.png";
         char spanish[] = "cflags.png";
 
-        tFileStream* file = new tFileStream(english, true);
+        tFileFTT* file = new tFileFTT(english, true);
         file->AddRef();
-        fn_80152598(p3dLoadManager(), file, 0);
+        p3dLoadManager()->Load(file, 0);
         file->Release();
-        m_flags[0] = p3dInventory()->Find<tSprite>(english);
+        m_flags[0] = p3dInventory()->tEntityStore::Find<tSprite>(english);
         m_flags[0]->AddRef();
 
-        file = new tFileStream(french, true);
+        file = new tFileFTT(french, true);
         file->AddRef();
-        fn_80152598(p3dLoadManager(), file, 0);
+        p3dLoadManager()->Load(file, 0);
         file->Release();
-        m_flags[1] = p3dInventory()->Find<tSprite>(french);
+        m_flags[1] = p3dInventory()->tEntityStore::Find<tSprite>(french);
         m_flags[1]->AddRef();
 
-        file = new tFileStream(german, true);
+        file = new tFileFTT(german, true);
         file->AddRef();
-        fn_80152598(p3dLoadManager(), file, 0);
+        p3dLoadManager()->Load(file, 0);
         file->Release();
-        m_flags[2] = p3dInventory()->Find<tSprite>(german);
+        m_flags[2] = p3dInventory()->tEntityStore::Find<tSprite>(german);
         m_flags[2]->AddRef();
 
-        file = new tFileStream(italian, true);
+        file = new tFileFTT(italian, true);
         file->AddRef();
-        fn_80152598(p3dLoadManager(), file, 0);
+        p3dLoadManager()->Load(file, 0);
         file->Release();
-        m_flags[3] = p3dInventory()->Find<tSprite>(italian);
+        m_flags[3] = p3dInventory()->tEntityStore::Find<tSprite>(italian);
         m_flags[3]->AddRef();
 
-        file = new tFileStream(spanish, true);
+        file = new tFileFTT(spanish, true);
         file->AddRef();
-        fn_80152598(p3dLoadManager(), file, 0);
+        p3dLoadManager()->Load(file, 0);
         file->Release();
-        m_flags[4] = p3dInventory()->Find<tSprite>(spanish);
+        m_flags[4] = p3dInventory()->tEntityStore::Find<tSprite>(spanish);
         m_flags[4]->AddRef();
 
-        handler->SetFormat(format);
+        handler->SetLoadType(format);
         fn_80150754(p3dInventory());
         library->Release();
     }

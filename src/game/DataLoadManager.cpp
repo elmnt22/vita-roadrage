@@ -1,6 +1,10 @@
 // The DataLoadManager TU: .text 0x800C0868-0x800C2324 (__sinit 0x800C22D0), then its weak tail
 // in the provisional unit game/DynamicDataObj.cpp (see the UNIT-NOTE there).
+#define PURE3D_P3DCONTEXT_GAME_FORM
 #include "game/DataLoadManager.h"
+#include "pure3d/tEntityStore.h"
+#include "pure3d/tFileFTT.h"
+#include "pddi/pddiRenderContext.h"
 #include "game/DynamicDataObj.h"
 #include "game/cGridManager.h"
 #include "game/CGameSettings.h"
@@ -44,132 +48,14 @@ inline double sqrt(double x) {
 }
 // end TODO(header)
 
-// TODO(header): pure3d context, inventory, load manager, file stream
-class tInventory;
-extern "C" void fn_80150090(tInventory* inventory, const char* section); // AddSection
-extern "C" void fn_80150154(tInventory* inventory, const char* section); // DeleteSection
-extern "C" void fn_801503B8(tInventory* inventory, const char* section); // RemoveSectionElements
-extern "C" void fn_80150674(tInventory* inventory, const char* section); // PushSection
-extern "C" void fn_80150754(tInventory* inventory);                      // PopSection
+// pure3d context, inventory, load manager, file stream. The game TUs reach them through
+// p3d::context-style inlines that keep a named local each (one stack slot per level).
+// The tInventory section functions are called by address (pure3d/tEntityStore.h): its inline
+// forwarding members add a stack slot per call when the argument is not a constant.
+// TODO(header): tInventory 0x80150410 (frees up to <budget> bytes of a section; returns the
+// amount freed), still defined under its address in src/pure3d/tInventory.cpp.
 extern "C" int fn_80150410(tInventory* inventory, unsigned long long section, int budget);
-extern "C" void fn_80150290(tInventory* inventory, unsigned long long section);
-class tFileStream {
-public:
-    tFileStream(const char* name, bool sync);
-    unsigned char m_pad0[0x74];
-};
-extern "C" void fn_80152824(tLoadManager* manager); // cancel all
-extern "C" void fn_80152598(tLoadManager* manager, tFileStream* file, int unk);
-extern "C" void fn_80152708(tLoadManager* manager, tFileStream* file, const char* section,
-                            tLoadManager::AsyncDone* done, void* userData, int unk);
-class tContextUnkEC {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14C();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual void vf160();
-    virtual void vf164();
-    virtual void vf168();
-    virtual void vf16C();
-    virtual void vf170();
-    virtual void vf174();
-    virtual void vf178();
-    virtual void Flush(); // 0x17C
-};
-struct tContext {
-    tInventory* m_inventory;     // 0x0
-    tLoadManager* m_loadManager; // 0x4
-    unsigned char m_pad8[0xE4];
-    tContextUnkEC* m_unkEC;      // 0xEC
-};
-extern "C" tContext** fn_801402F0(); // p3d::context
-inline tContext* p3dContext() {
-    tContext* context = *fn_801402F0();
-    return context;
-}
+// end TODO(header)
 inline tContext* p3dCurrentContext() {
     tContext* context = p3dContext();
     return context;
@@ -178,16 +64,14 @@ inline tInventory* p3dInventory() {
     tInventory* inventory = p3dCurrentContext()->m_inventory;
     return inventory;
 }
-inline tContextUnkEC* p3dUnkEC() {
-    tContextUnkEC* unk = p3dContext()->m_unkEC;
-    return unk;
+inline pddiRenderContext* p3dRenderContext() {
+    pddiRenderContext* context = p3dContext()->m_renderContext;
+    return context;
 }
 inline tLoadManager* p3dLoadManager() {
     tLoadManager* manager = p3dContext()->m_loadManager;
     return manager;
 }
-extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
-// end TODO(header)
 
 class SuperCam;
 // TODO(header): Player / Vehicle (lbl_8026AA48[2]); only what UpdateCandidates reads
@@ -346,8 +230,8 @@ void DataLoadManager::OnLeave(FlowServer* server, int id, unsigned int oldState,
     if ((oldState & 0x13F0) && !(newState & 0x13F0)) {
         int mode = lbl_80269DA4.m_unk4;
         if (mode == 2 || mode == 3) {
-            fn_80152824(p3dLoadManager());
-            p3dUnkEC()->Flush();
+            p3dLoadManager()->WaitAsync();
+            p3dRenderContext()->vf17C();
             for (int i = 0; i < m_loadedCount; i++) {
                 m_loaded[i]->Unload();
                 fn_801503B8(p3dInventory(), m_loaded[i]->GetDataName());
@@ -448,15 +332,15 @@ void DataLoadManager::LoadNext() {
             DynamicDataObj* object = m_candidates[index];
             object->SetState(DynamicDataObj::LOADING);
             m_loading = 1;
-            int section = FindSection(fn_80146F38(object->GetDataName()));
+            int section = FindSection(tName::MakeUID(object->GetDataName()));
             if (section >= 0) {
                 m_sections[section].m_state = 2;
             }
             char name[256];
             sprintf(name, "%s.p3d", object->GetDataName());
-            tFileStream* file = new tFileStream(name, false);
+            tFileFTT* file = new tFileFTT(name, false);
             fn_80150090(p3dInventory(), object->GetDataName());
-            fn_80152708(p3dLoadManager(), file, object->GetDataName(),
+            p3dLoadManager()->AsyncLoad(file, object->GetDataName(),
                         this, object, 0);
         }
     }
@@ -471,10 +355,10 @@ void DataLoadManager::LoadAll() {
                 DynamicDataObj* object = m_candidates[i];
                 char name[256];
                 sprintf(name, "%s.p3d", lbl_8027CDD0[object->m_dataUID].c_str());
-                tFileStream* file = new tFileStream(name, true);
+                tFileFTT* file = new tFileFTT(name, true);
                 fn_80150090(p3dInventory(), lbl_8027CDD0[object->m_dataUID].c_str());
                 fn_80150674(p3dInventory(), lbl_8027CDD0[object->m_dataUID].c_str());
-                fn_80152598(p3dLoadManager(), file, 0);
+                p3dLoadManager()->Load(file, 0);
                 fn_80150754(p3dInventory());
                 AddSection(lbl_8027CDD0[object->m_dataUID].c_str());
                 ActivateLoaded(-1);
@@ -485,7 +369,7 @@ void DataLoadManager::LoadAll() {
 
 // 0x800C180C
 bool DataLoadManager::IsSectionLoaded(const char* name) {
-    unsigned long long uid = fn_80146F38(name);
+    unsigned long long uid = tName::MakeUID(name);
     for (int i = 0; i < m_sectionCount; i++) {
         if (uid == m_sections[i].m_uid && m_sections[i].m_state == 0) {
             return true;
@@ -523,7 +407,7 @@ void DataLoadManager::AddLoaded(DynamicDataObj* object) {
 // 0x800C19D8
 void DataLoadManager::AddSection(const char* name) {
     if (!IsSectionLoaded(name)) {
-        m_sections[m_sectionCount].m_uid = fn_80146F38(name);
+        m_sections[m_sectionCount].m_uid = tName::MakeUID(name);
         m_sections[m_sectionCount].m_state = 0;
         m_sectionCount++;
     }
@@ -536,9 +420,9 @@ void DataLoadManager::ReleaseUnused(int max) {
         if (!(m_loaded[i]->m_flags & 0x40) && m_loaded[i]->IsDisplayed() == 0) {
             if (IsSectionLoaded(m_loaded[i]->GetDataName())) {
                 int users = 0;
-                unsigned long long uid = fn_80146F38(m_loaded[i]->GetDataName());
+                unsigned long long uid = tName::MakeUID(m_loaded[i]->GetDataName());
                 for (int j = 0; j < m_candidateCount; j++) {
-                    if (fn_80146F38(m_candidates[j]->GetDataName()) == uid) {
+                    if (tName::MakeUID(m_candidates[j]->GetDataName()) == uid) {
                         users++;
                     }
                 }
@@ -562,7 +446,7 @@ void DataLoadManager::UnloadSections(int budget) {
     int used = 0;
     for (i = used; i < m_sectionCount && used < budget; i++) {
         if (m_sections[i].m_state == 1) {
-            p3dContext()->m_unkEC->Flush();
+            p3dContext()->m_renderContext->vf17C();
             int remaining = budget - used;
             if ((used += fn_80150410(p3dInventory(), m_sections[i].m_uid, remaining)) == 0) {
                 fn_80150290(p3dInventory(), m_sections[i].m_uid);
@@ -606,9 +490,9 @@ void DataLoadManager::RemoveLoaded(int index) {
 
 // NONMATCHING: in the target the second (AddSection) GetDataName sits one inline level deeper: allocator ctor, ~pair and __rep::c_str are called out of line; frame 0x10 smaller. Extra inline wrappers push map[] itself out of line
 // 0x800C1E90
-void DataLoadManager::Done(int status, int unused, void* userData) {
+void DataLoadManager::Done(int status, unsigned int id, void* userData) {
     DynamicDataObj* object = (DynamicDataObj*)userData;
-    int section = FindSection(fn_80146F38(lbl_8027CDD0[object->m_dataUID].c_str()));
+    int section = FindSection(tName::MakeUID(lbl_8027CDD0[object->m_dataUID].c_str()));
     if (section >= 0) {
         m_sections[section].m_state = 0;
     } else {

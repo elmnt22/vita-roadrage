@@ -33,6 +33,7 @@ public:
     void SetCamera(tCamera* camera);                             // 0x801645CC
     void SetWindow(float left, float top, float right, float bottom); // 0x80164624
     void SetBackgroundColour(tColour colour);                    // 0x80164638
+    void SetClearColour(tColour colour) { m_clearColour = colour; }
     int AddLight(tLight* light);                                 // 0x80164644 (-1 when full)
     void RemoveLight(int index);                                 // 0x80164694
     void RemoveAllLights();                                      // 0x801646D8

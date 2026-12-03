@@ -12,6 +12,7 @@
 #include "scrooby/Project.h"
 #include "scrooby/FeStringBuffer.h"
 #include "scrooby/AsyncFileLoader.h"
+#include "scrooby/rVector.h"
 
 // 0x8011DBC4 AsyncFileLoader::LoadCementLibrary, called by FeResourceManager::Update without a
 // file name (r4 is not set); kept as a plain call for that reason.
@@ -27,50 +28,6 @@ public:
 };
 } // namespace Scrooby
 // end TODO(header)
-
-// Scrooby's growable array (vtable { dtor }), size 0x14.
-template <class T>
-class rVector {
-public:
-    rVector() : m_data(0), m_size(0), m_capacity(0), m_grow(10) {}
-    virtual ~rVector() { Clear(); }
-
-    void Clear() {
-        delete[] m_data;
-        m_data = 0;
-        m_size = 0;
-        m_capacity = 0;
-    }
-    void Insert(const T& item, int index);
-    // The extra inline level keeps the entries' base operator= out of line here (0x801182CC).
-    static void Copy(T& dst, const T& src) { dst = src; }
-    void Resize(int capacity) {
-        T* data = new T[capacity];
-        if (m_size > capacity) {
-            m_size = capacity;
-        }
-        for (int i = 0; i < m_size; i++) {
-            Copy(data[i], m_data[i]);
-        }
-        delete[] m_data;
-        m_data = data;
-        m_capacity = capacity;
-    }
-    int GetSize() { return m_size; }
-    T& operator[](int i) { return m_data[i]; }
-    // Load state of entry i (0 when out of range).
-    int GetState(int i) {
-        if (i >= m_size) {
-            return 0;
-        }
-        return m_data[i].GetState();
-    }
-
-    T* m_data;      // 0x4
-    int m_size;     // 0x8
-    int m_capacity; // 0xC
-    int m_grow;     // 0x10
-};
 
 class FeTextStyle;
 class FeMovieClip;
@@ -356,17 +313,5 @@ public:
     char* m_path;                         // 0xC8
     void (*m_loadCallback)(bool);         // 0xCC
 };
-
-template <class T>
-void rVector<T>::Insert(const T& item, int index) {
-    if (m_size + 1 > m_capacity) {
-        Resize(m_size + m_grow);
-    }
-    for (int i = m_size; i > index; i--) {
-        m_data[i + 1] = m_data[i];
-    }
-    m_data[index] = item;
-    m_size++;
-}
 
 #endif

@@ -544,7 +544,7 @@ void PedestrianEventRecipient::HandleEvent(tEvent* event, void* userData) {}
 
 // 0x800878B4
 // NONMATCHING: the two Fabs temporaries sit at 0x28/0x2C instead of 0x2C/0x30; code otherwise identical
-void Pedestrian::OnCollision(tCollision* collision, void* unk, float impulse) {
+void Pedestrian::OnCollision(tCollision* collision, const rmt::Vector* pos, float impulse) {
     if (Fabs(impulse) < 0.00001f) {
         return;
     }
@@ -552,7 +552,7 @@ void Pedestrian::OnCollision(tCollision* collision, void* unk, float impulse) {
         Pedestrian* pedestrian = this;
         lbl_80269D84.TriggerEvent(0x27, &pedestrian);
     }
-    tAIMoveableObject::OnCollision(collision, unk, impulse);
+    tAIMoveableObject::OnCollision(collision, pos, impulse);
 }
 
 // 0x80087968

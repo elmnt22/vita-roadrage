@@ -37,21 +37,9 @@ extern "C" void fn_80104AD8();                           // FeApp::DeleteInstanc
 extern "C" FeResourceManager* fn_80105090(FeApp* app);   // FeApp::GetResourceManager
 // end TODO(header)
 
-// TODO(header): radcore radFileOpen / radLoadCementLibrary
-class IRadCementLibrary {
-public:
-    virtual void vf08() = 0;
-    virtual void vf0C() = 0;
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void WaitForCompletion() = 0; // +0x24
-    virtual void vf28() = 0;
-    virtual bool IsOpen() = 0;            // +0x2C
-};
-extern "C" void fn_801DA96C(IRadFile** file, const char* name, int, int, int, int, int, int);
+#include "radcore/radcementlibrary.h"
+
+// TODO(header): radLoadCementLibrary (0x801DA9AC) is not declared in radcore/radcementlibrary.h yet
 extern "C" void fn_801DA9AC(IRadCementLibrary** library, const char* name, int, int, int);
 // end TODO(header)
 

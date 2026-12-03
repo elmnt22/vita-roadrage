@@ -10,8 +10,6 @@ extern "C" void* fn_801D15B8(radMemoryAllocator allocator, unsigned int size, un
 extern "C" void fn_801D1654(radMemoryAllocator allocator, void* p);
 // end TODO(header)
 
-// DialogQueue.h has the real DialogQueue: skip IVoiceDialog.h's stand-in.
-#define GAME_VOICEDIALOGMANAGER_TODO_DECLARED
 #include "game/QueueItem.h"
 
 DialogQueue* DialogQueue::s_instance;

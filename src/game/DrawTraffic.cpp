@@ -3,23 +3,8 @@
 #include "game/DrawTraffic.h"
 #include "game/CGameSettings.h"
 
-// TODO(header): rmt::Vector / rmt::Matrix / rmt::Box / rmt::Sphere (radmath)
 #include "radmath/radmath.hpp"
-namespace rmt {
-class Box {
-public:
-    Vector low;  // 0x0
-    Vector high; // 0xC
-};
-class Sphere {
-public:
-    Sphere() {}
-    Sphere(const Vector& c, float r) : centre(c), radius(r) {}
-    Vector centre; // 0x0
-    float radius;  // 0xC
-};
-}
-// end TODO(header)
+#include "radmath/geometry.hpp" // rmt::Box3D, rmt::Sphere
 
 // TODO(header): pure3d (tDrawable, context, matrix stack, pddi render context, camera)
 class tDrawable {
@@ -28,7 +13,7 @@ public:
     virtual void Display();                            // +0xC
     virtual void vf10();
     virtual void vf14();
-    virtual void GetBoundingBox(rmt::Box* box);        // +0x18
+    virtual void GetBoundingBox(rmt::Box3D* box);        // +0x18
     virtual void GetBoundingSphere(rmt::Sphere* s);    // +0x1C
 };
 
@@ -289,7 +274,7 @@ void Lane::fn_800531D0(CPrimGroupShadow* shadow) {
         sphere.centre.y = m.m[3][1];
         sphere.centre.z = m.m[3][2];
         if (s_camera->SphereVisible(sphere.centre, sphere.radius)) {
-            rmt::Box box;
+            rmt::Box3D box;
             bool draw = false;
             vehicle->m_drawable->GetBoundingBox(&box);
             if (vehicle->m_onGround) {

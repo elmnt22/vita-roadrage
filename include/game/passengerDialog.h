@@ -18,19 +18,19 @@ public:
     virtual void vf4C() = 0;                                          // 0x4C
     virtual bool vf50(int event) = 0;                                 // 0x50
     virtual void vf54() = 0;                                          // 0x54
-    virtual void vf58() = 0;                                          // 0x58
-    virtual void vf5C() = 0;                                          // 0x5C
-    virtual void vf60() = 0;                                          // 0x60
-    virtual void vf64() = 0;                                          // 0x64
+    virtual void vf58(float x, float y, float z) = 0;                 // 0x58 (DialogQueue::fn_80072E40)
+    virtual void vf5C(float x, float y, float z) = 0;                 // 0x5C (DialogQueue::fn_80072ED8)
+    virtual void vf60(float x, float y, float z) = 0;                 // 0x60 (DialogQueue::fn_80072F70)
+    virtual void vf64(float x, float y, float z) = 0;                 // 0x64 (DialogQueue::fn_80073008)
 };
 
 class passengerDialog : public GlobalSoundCallback, public IPassengerDialog {
 public:
-    passengerDialog(const char* name, DialogCallback* callback, int unk38, radMemoryAllocator allocator);
+    passengerDialog(const char* name, DialogCallback* callback, IVoiceDialog** slot, radMemoryAllocator allocator);
     virtual ~passengerDialog();
     virtual void AddRef();
     virtual void Release();
-    virtual void vf10(int event);
+    virtual bool vf10(int event);
     virtual void vf14(int event);
     virtual void vf38(int base, IDriverDialog* driver);
     virtual bool vf3C(IDriverDialog* driver, int event);
@@ -46,12 +46,12 @@ public:
     virtual int GetType();
     virtual void SetCallback(DialogCallback* callback);
     virtual void ClearCallback();
-    virtual void vf30();
-    virtual void GetQueue(DialogQueue** out);
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
+    virtual void OnFileLoaded();
+    virtual void GetLookUp(DialogLookUp** out);
+    virtual void vf58(float x, float y, float z);
+    virtual void vf5C(float x, float y, float z);
+    virtual void vf60(float x, float y, float z);
+    virtual void vf64(float x, float y, float z);
 
     virtual void fn_slot0();
 
@@ -63,21 +63,21 @@ public:
     int m_event;                  // 0x8
     int m_unkC;                   // 0xC
     int m_unk10;                  // 0x10
-    int m_unk14;                  // 0x14
-    int m_unk18;                  // 0x18
-    int m_unk1C;                  // 0x1C
+    unsigned int m_fileSize;      // 0x14
+    int m_loadState;              // 0x18
+    void* m_buffer;               // 0x1C (the .dlg file)
     DialogCallback* m_callback;   // 0x20
-    DialogQueue* m_queue1;        // 0x24
-    DialogQueue* m_queue2;        // 0x28
+    DialogLookUp* m_lookUp;       // 0x24
+    DialogQueue* m_queue;         // 0x28
     driverDialog* m_driver;       // 0x2C
     GlobalSound* m_globalSound;   // 0x30
     bool m_unk34;                 // 0x34
-    int m_unk38;                  // 0x38
-    int m_unk3C;                  // 0x3C
+    IVoiceDialog** m_slot;        // 0x38 (voiceDialogManager::m_dialogs entry)
+    IRadFile* m_file;             // 0x3C
     int m_unk40;                  // 0x40
     voiceDialogManager* m_manager; // 0x44
     unsigned int m_refCount;      // 0x48
-    bool m_unk4C;                 // 0x4C
+    bool m_loaded;                // 0x4C
     char m_name[64];              // 0x4D
 };
 

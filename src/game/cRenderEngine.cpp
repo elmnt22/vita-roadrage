@@ -20,11 +20,7 @@ extern "C" char* strcpy(char* dst, const char* src);
 #include "pure3d/tPlatform.h"
 
 // TODO(header): pure3d context, load manager, pddi render context (only the slots used here)
-class pddiColour {
-public:
-    pddiColour(int r, int g, int b, int a = 255) { m_c = b | (g << 8) | (r << 16) | (a << 24); }
-    unsigned int m_c;
-};
+#include "pddi/pddiTypes.h" // pddiColour
 class pddiRenderContext {
 public:
     virtual void vf08();

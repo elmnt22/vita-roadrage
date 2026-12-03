@@ -233,13 +233,7 @@ bool ScriptReader::Restore() {
 #include "pure3d/tPlatform.h"
 #include "pure3d/tContext.h"
 extern "C" tShader* lbl_802A934C; // the shadow volume shader
-// TODO(header): rmt::Vector4 (radmath has none yet)
-namespace rmt {
-struct Vector4 {
-    float x, y, z, w;
-};
-}
-// end TODO(header)
+#include "radmath/geometry.hpp" // rmt::Vector4
 
 
 

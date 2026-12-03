@@ -80,7 +80,7 @@ public:
     virtual ~Traffic();                                                        // 0x80091EB8
     virtual void SetPosition(rmt::Vector* pos);                                // 0x20
     virtual void OnHit(void* unused, const rmt::Vector* pos, float impulse);   // 0x2C
-    virtual void OnCollision(tCollision* collision, void* pos, float impulse);   // 0x30
+    virtual void OnCollision(tCollision* collision, const rmt::Vector* pos, float impulse); // 0x30
     virtual bool IsTraffic();                                                  // 0x40
     virtual void vf44Traffic();                                                // 0x44
     virtual int vf5C() { return 1; }                                          // 0x5C

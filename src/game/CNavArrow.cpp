@@ -188,8 +188,6 @@ inline tMatrixStack* p3dStack() {
     return stack;
 }
 
-// NavPlayer::GetVehicle without the named result (the header copy costs an extra frame slot here)
-inline NavVehicle* NavVehicleOf(NavPlayer* p) { return p->m_vehicle; }
 
 // One call site in Display goes through one more inline level (an extra frame slot); which
 // one is not determinable from the code (every choice gives the same instructions).
@@ -256,7 +254,7 @@ void CNavArrow::Display() {
 // 0x8007B9A0
 void CNavArrow::Update() {
     rmt::Vector pos;
-    fn_800B29B4(NavVehicleOf(m_player), &pos);
+    fn_800B29B4(m_player->GetVehicle(), &pos);
     rmt::Vector heading;
     heading.x = m_target.x - pos.x;
     heading.y = m_target.y - pos.y;
@@ -297,7 +295,7 @@ void CNavArrow::SetTarget(rmt::Vector* target) {
 // 0x8007BB40
 void CNavArrow::GetDirection(rmt::Vector* out) {
     rmt::Vector pos;
-    fn_800B29B4(NavVehicleOf(m_player), &pos);
+    fn_800B29B4(m_player->GetVehicle(), &pos);
     out->x = m_target.x - pos.x;
     out->y = m_target.y - pos.y;
     out->z = m_target.z - pos.z;

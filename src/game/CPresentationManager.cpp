@@ -7,7 +7,7 @@
 class CGuiSystem {
 public:
     virtual ~CGuiSystem();
-    virtual void HandleMessage(int message, int param1, int param2);
+    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2);
     unsigned char m_pad4[0x68];
 };
 extern "C" CGuiSystem lbl_8026A1E4;

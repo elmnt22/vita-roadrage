@@ -12,18 +12,7 @@ extern "C" EventManager lbl_80269D84;
 #include "radmath/radmath.hpp"
 // end TODO(header)
 
-// TODO(header): CGuiEntity (implemented in the CGuiHudCtf unit: ctor 0x8001BF0C, dtor 0x8001BF20)
-#ifndef GAME_CGUIENTITY_TODO_GUI2
-#define GAME_CGUIENTITY_TODO_GUI2
-class CGuiEntity {
-public:
-    CGuiEntity(CGuiEntity* parent);
-    virtual ~CGuiEntity();
-    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2); // +0xC
-    CGuiEntity* m_parent; // 0x4
-};
-#endif
-// end TODO(header)
+#include "game/CGuiWindow.h"
 
 // TODO(header): front-end flow state (lbl_8026A1E4); only the field written by the overlays
 #ifndef GAME_GUIFLOW_TODO_OVL
@@ -184,20 +173,7 @@ public:
 #endif
 // end TODO(header)
 
-// game/CGuiOverlay.h's GAME_GLOBALS_OVERLAY_TODO_GUI2 block holds a TextBible stand-in (and the
-// game timer view, unused here): skip it and take the real TextBible header.
-#include "game/TextBible.h"
-#ifndef GAME_GLOBALS_OVERLAY_TODO_GUI2
-#define GAME_GLOBALS_OVERLAY_TODO_GUI2
-#endif
 #include "game/CGuiOverlay.h"
-
-// TODO(header): CGuiOverlayCtfGameOver.cpp and CGuiOverlayDestination.cpp (which include this
-// header) still call TextBible::GetString / GetDestinationName by address; drop these once they
-// call lbl_8027ADAC.GetString(...) / GetDestinationName(...).
-extern "C" const char* fn_800C91C0(TextBible* bible, int id); // TextBible::GetString
-extern "C" const char* fn_800C9288(TextBible* bible, int id); // TextBible::GetDestinationName
-// end TODO(header)
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -206,201 +182,24 @@ extern "C" void fn_8006F3C8(int sound);
 // end TODO(header)
 
 
-// TODO(header): pure3d (tRefCounted/tEntity/tDrawable/tSprite, inventory, load manager, context)
-class tRefCounted {
-public:
-    virtual ~tRefCounted();
-    int m_refCount; // 0x4
-};
-class tEntity : public tRefCounted {
-public:
-    unsigned char m_pad8[0x8];
-};
-class tDrawable : public tEntity {
-public:
-    virtual void Display();
-};
-class tSprite : public tDrawable {};
+// pure3d: sprite, inventory, load manager (the png handler is a tImageHandler), context
+#include "pure3d/tSprite.h"
+#include "pure3d/tEntityStore.h"
+#include "pure3d/tLoadManager.h"
+#include "pure3d/tImageHandler.h"
+#include "pure3d/tFileFTT.h"
+#include "pddi/pddiRenderContext.h"
 
-class tSafeEntityCasterBase {
-public:
-    tSafeEntityCasterBase() {}
-    virtual void* Cast(tEntity* entity) = 0;
-};
-
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual void* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
-
-extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
-
-class tInventory {
-public:
-    virtual void vf08();
-    virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // +0xC
-
-    template <class T>
-    T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
-    }
-    template <class T>
-    T* FindUID(unsigned long long uid) {
-        tSafeEntityCaster<T> caster;
-        return (T*)Find(&caster, uid);
-    }
-};
-extern "C" void fn_80150090(tInventory* inventory, const char* section); // add section
-extern "C" void fn_80150154(tInventory* inventory, const char* section); // delete section
-extern "C" void fn_801503B8(tInventory* inventory, const char* section); // remove section elements
-extern "C" void fn_80150674(tInventory* inventory, const char* section); // push section
-extern "C" void fn_80150754(tInventory* inventory);                      // pop section
-
-class tFile {
-public:
-    tFile(const char* name, bool sync); // 0x801482F0
-    unsigned char m_pad0[0x74];
-};
-
-class tFileHandler {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void SetFormat(int format) = 0; // +0x2C
-    virtual int GetFormat() = 0;            // +0x30
-    virtual void SetFlag(bool flag) = 0;    // +0x34
-};
-
-class tLoadManager {
-public:
-    class AsyncDone {
-    public:
-        virtual void Done(int status) = 0;
-    };
-};
-extern "C" void fn_80152708(tLoadManager* manager, tFile* file, const char* section,
-                            tLoadManager::AsyncDone* done, int, int);
-extern "C" tFileHandler* fn_80152A20(tLoadManager* manager, const char* extension);
-
-class tContextUnkEC {
-public:
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14C();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual void vf160();
-    virtual void vf164();
-    virtual void vf168();
-    virtual void vf16C();
-    virtual void vf170();
-    virtual void vf174();
-    virtual void vf178();
-    virtual void fn_0x17C() = 0;
-};
-
-struct tContext {
-    tInventory* m_inventory;     // 0x0
-    tLoadManager* m_loadManager; // 0x4
-    unsigned char m_pad8[0xE4];  // 0x8
-    tContextUnkEC* m_unkEC;      // 0xEC
-};
-extern "C" tContext** fn_801402F0();
+// The p3d::context / p3d::inventory-style inline accessors these overlays go through.
+inline tContext* GetP3dContext() { return tPlatform::Get()->GetContext(); }
+inline tInventory* GetP3dInventory() { return GetP3dContext()->m_inventory; }
 
 template <class T>
 inline T* p3dFind(const char* name) {
-    return (*fn_801402F0())->m_inventory->Find<T>(name);
+    // tInventory's own Find(caster, uid) hides the tEntityStore template
+    tEntityStore* store = tPlatform::Get()->m_context->m_inventory;
+    return store->Find<T>(name);
 }
-// end TODO(header)
 
 // TODO(header): IRenderable / CGuiSprite (CGuiSprite unit, 0x800496CC-0x80049A0C)
 #ifndef GAME_IRENDERABLE_DECLARED
@@ -476,7 +275,7 @@ public:
     virtual void Show();
     virtual void Hide();
     virtual void HandleEvent(int id, void* data, unsigned int userData);
-    virtual void Done(int status);
+    virtual void Done(int status, unsigned int id, void* user);
     virtual void OnComplete();
     virtual void OnUpdate(float t);
     void LoadPicture();

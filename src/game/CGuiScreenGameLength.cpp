@@ -113,7 +113,7 @@ Scrooby::Drawable* CGuiScreenGameLength::GetTitle() {
 // 0x80039CFC
 void CGuiScreenGameLength::OnSelectionChanged(int index) {
     if (m_state == 2) {
-        fn_8004C2D0(this);
+        ClearSequencers();
         int length;
         switch (index) {
         case 0:

@@ -124,7 +124,7 @@ public:
     bool GetStatus(bool* noCard);
     bool CanSave(bool* noCard);
     const char* GetFileName(unsigned int index);
-    unsigned int GetNumFiles();
+    int GetNumFiles();
     bool SelectFirstCard(CMemoryCardSelectCardCallback* cb);
     bool SelectNextCard(CMemoryCardSelectCardCallback* cb);
     void Format(CMemoryCardFormatCallback* cb);

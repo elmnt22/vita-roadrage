@@ -47,25 +47,25 @@ static PassengerEvents s_passengerEvents[27] = {
 };
 
 // 0x800739BC
-passengerDialog::passengerDialog(const char* name, DialogCallback* callback, int unk38,
+passengerDialog::passengerDialog(const char* name, DialogCallback* callback, IVoiceDialog** slot,
                                  radMemoryAllocator allocator) {
     m_unkC = 0;
     m_unk10 = 0;
     m_callback = callback;
     m_driver = 0;
     m_unk34 = false;
-    m_unk38 = unk38;
+    m_slot = slot;
     m_refCount = 1;
-    m_unk4C = false;
+    m_loaded = false;
     strcpy(m_name, name);
-    m_manager = fn_8007117C(allocator);
+    m_manager = voiceDialogManager::GetInstance(allocator);
     m_manager->AddRef();
     GlobalSound::GetInstance(&m_globalSound, this, allocator);
 }
 
 // 0x80073A98
 passengerDialog::~passengerDialog() {
-    fn_80070918(m_manager, &m_unk1C, &m_queue2, &m_queue1, &m_globalSound, m_unk38);
+    m_manager->ReleaseDialog(&m_buffer, (IRefCount**)&m_queue, (IRefCount**)&m_lookUp, (IRefCount**)&m_globalSound, m_slot);
     m_manager = 0;
 }
 
@@ -84,7 +84,7 @@ void passengerDialog::Release() {
 
 // 0x80073B7C
 void passengerDialog::vf18() {
-    fn_80072058(m_queue2);
+    m_queue->Clear();
 }
 
 // 0x80073BA0
@@ -103,11 +103,11 @@ int passengerDialog::GetType() {
 }
 
 // 0x80073BBC
-void passengerDialog::GetQueue(DialogQueue** out) {
-    if (m_queue1 != 0) {
-        m_queue1->AddRef();
+void passengerDialog::GetLookUp(DialogLookUp** out) {
+    if (m_lookUp != 0) {
+        m_lookUp->AddRef();
     }
-    *out = m_queue1;
+    *out = m_lookUp;
 }
 
 // 0x80073C14
@@ -154,24 +154,24 @@ inline int passengerDialog::LookupSecond(int base) {
 }
 
 inline bool passengerDialog::Play(int event, int mode, unsigned int id) {
-    return fn_80070E00(m_manager, this, event, m_unk4C, m_queue1, m_queue2, mode, id);
+    return m_manager->QueueLine(this, event, m_loaded, m_lookUp, m_queue, mode, id);
 }
 
 // 0x80073CA4
 void passengerDialog::fn_slot0() {
-    fn_800709E8(m_manager, &m_unk18, &m_unk14, &m_unk3C, this, 2, m_name);
+    m_manager->LoadDialogFile(&m_loadState, &m_fileSize, &m_file, (IVoiceDialog*)this, 2, m_name);
 }
 
 // 0x80073CEC
-void passengerDialog::vf30() {
-    fn_80070C70(m_manager, &m_unk18, &m_unk14, &m_unk3C, this, &m_unk1C, &m_unk4C, &m_queue1, 2,
-                &m_queue2, m_callback);
+void passengerDialog::OnFileLoaded() {
+    m_manager->OnFileStep(&m_loadState, &m_fileSize, &m_file, (IVoiceDialog*)this, &m_buffer, &m_loaded, &m_lookUp, 2,
+                          &m_queue, (IRefCount*)m_callback);
 }
 
 // 0x80073D50
-void passengerDialog::vf10(int event) {
-    unsigned int id = fn_800706D4(m_manager);
-    fn_80070E00(m_manager, this, event, m_unk4C, m_queue1, m_queue2, 0, id);
+bool passengerDialog::vf10(int event) {
+    unsigned int id = m_manager->NextSerial();
+    return m_manager->QueueLine(this, event, m_loaded, m_lookUp, m_queue, 0, id);
 }
 
 // 0x80073DBC
@@ -183,7 +183,7 @@ void passengerDialog::vf48() {
 bool passengerDialog::vf50(int event) {
     bool driverPlayed = false;
     m_unk10 = event;
-    unsigned int id = fn_800706D4(m_manager);
+    unsigned int id = m_manager->NextSerial();
     if (m_driver != 0) {
         driverPlayed = m_driver->fn_800737D0(20, 1, id);
     }
@@ -196,7 +196,7 @@ void passengerDialog::vf38(int base, IDriverDialog* driver) {
     m_driver = (driverDialog*)driver;
     m_event = LookupSecond(base);
     driverDialog* d = (driverDialog*)driver;
-    unsigned int id = fn_800706D4(m_manager);
+    unsigned int id = m_manager->NextSerial();
     d->fn_80073820(m_event, this, driver, id);
 }
 
@@ -206,7 +206,7 @@ bool passengerDialog::vf3C(IDriverDialog* driver, int event) {
     m_unkC = event;
     m_event = LookupFirst();
     driverDialog* d = (driverDialog*)driver;
-    unsigned int id = fn_800706D4(m_manager);
+    unsigned int id = m_manager->NextSerial();
     m_unk34 = d->fn_80073820(m_event, driver, this, id);
     if (!m_unk34) {
         d->fn_800737D0(1, 1, id);
@@ -220,8 +220,8 @@ bool passengerDialog::vf3C(IDriverDialog* driver, int event) {
 
 // 0x80074110
 void passengerDialog::vf14(int event) {
-    if (m_unk4C) {
-        fn_8007329C(m_queue2, this, event);
+    if (m_loaded) {
+        m_queue->OnLoaded(this, event);
     }
 }
 
@@ -269,30 +269,30 @@ void passengerDialog::SetCallback(DialogCallback* callback) {
 }
 
 // 0x800742F8
-void passengerDialog::vf58() {
-    if (m_unk4C) {
-        fn_80072E40(m_queue2, this);
+void passengerDialog::vf58(float x, float y, float z) {
+    if (m_loaded) {
+        m_queue->fn_80072E40(this, x, y, z);
     }
 }
 
 // 0x80074338
-void passengerDialog::vf5C() {
-    if (m_unk4C) {
-        fn_80072ED8(m_queue2, this);
+void passengerDialog::vf5C(float x, float y, float z) {
+    if (m_loaded) {
+        m_queue->fn_80072ED8(this, x, y, z);
     }
 }
 
 // 0x80074378
-void passengerDialog::vf60() {
-    if (m_unk4C) {
-        fn_80072F70(m_queue2, this);
+void passengerDialog::vf60(float x, float y, float z) {
+    if (m_loaded) {
+        m_queue->fn_80072F70(this, x, y, z);
     }
 }
 
 // 0x800743B8
-void passengerDialog::vf64() {
-    if (m_unk4C) {
-        fn_80073008(m_queue2, this);
+void passengerDialog::vf64(float x, float y, float z) {
+    if (m_loaded) {
+        m_queue->fn_80073008(this, x, y, z);
     }
 }
 
@@ -304,8 +304,8 @@ void passengerDialog::ClearCallback() {
 // IPassengerDialog-in-passengerDialog thunks:
 // @rename 0x80074404 @4@Release__15passengerDialogFv
 // @rename 0x8007440C @4@AddRef__15passengerDialogFv
-// @rename 0x80074414 @4@GetQueue__15passengerDialogFPP11DialogQueue
-// @rename 0x8007441C @4@vf30__15passengerDialogFv
+// @rename 0x80074414 @4@GetLookUp__15passengerDialogFPP12DialogLookUp
+// @rename 0x8007441C @4@OnFileLoaded__15passengerDialogFv
 // @rename 0x80074424 @4@GetCallback__15passengerDialogFPP14DialogCallback
 // @rename 0x8007442C @4@GetType__15passengerDialogFv
 // @rename 0x80074434 @4@GetName__15passengerDialogFv
@@ -314,10 +314,10 @@ void passengerDialog::ClearCallback() {
 // @rename 0x8007444C @4@vf18__15passengerDialogFv
 // @rename 0x80074454 @4@vf14__15passengerDialogFi
 // @rename 0x8007445C @4@vf10__15passengerDialogFi
-// @rename 0x80074464 @4@vf64__15passengerDialogFv
-// @rename 0x8007446C @4@vf60__15passengerDialogFv
-// @rename 0x80074474 @4@vf5C__15passengerDialogFv
-// @rename 0x8007447C @4@vf58__15passengerDialogFv
+// @rename 0x80074464 @4@vf64__15passengerDialogFfff
+// @rename 0x8007446C @4@vf60__15passengerDialogFfff
+// @rename 0x80074474 @4@vf5C__15passengerDialogFfff
+// @rename 0x8007447C @4@vf58__15passengerDialogFfff
 // @rename 0x80074484 @4@vf54__15passengerDialogFv
 // @rename 0x8007448C @4@vf50__15passengerDialogFi
 // @rename 0x80074494 @4@vf4C__15passengerDialogFv

@@ -26,7 +26,7 @@ void FeMovie::DrawDirect(tColour colour) {
 }
 
 // 0x80109AEC
-void FeMovie::fn_80109AEC() {
+void FeMovie::fn_80109AEC(int movieClip) {
 }
 
 // 0x80109AF0

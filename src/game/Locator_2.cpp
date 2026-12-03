@@ -20,19 +20,7 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int fn_800FF94C(); // rand
 // end TODO(header)
 
-// TODO(header): pure3d tContext / tInventory
-class tInventory {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void Remove(tEntity* entity); // 0x14
-};
-struct tContext {
-    tInventory* m_inventory; // 0x0
-};
-extern "C" tContext** fn_801402F0();
-// end TODO(header)
+#include "pure3d/tEntityStore.h"
 
 // TODO(header): SplineCVLocator (its vtable and inline virtuals are emitted in the Lane TU,
 // vtable 0x80213A64; see include/game/DirectionalSpline.h)
@@ -316,7 +304,7 @@ LocatorPool::~LocatorPool() {
         }
         LocatorPoolEntry* pool = &s_pools[type > 6 ? type - 1 : type];
         for (unsigned int i = 0; i < pool->m_count; i++) {
-            (*fn_801402F0())->m_inventory->Remove(GetLocator(*pool, i));
+            tPlatform::Get()->GetContext()->GetInventory()->Remove(GetLocator(*pool, i));
         }
         if (pool->m_data != 0) {
             switch (pool->m_type) {

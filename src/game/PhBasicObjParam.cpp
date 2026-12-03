@@ -28,9 +28,11 @@ public:
     unsigned char m_pad4C[0xC];
 };
 extern "C" void fn_801285C4(PhVolume* volume, int mode);
-class PhObj : public tEntity {
+// PhBasicObj (game/PhBasicObj.h; its tEntity stand-in clashes here), only the slots used
+class PhBasicObj : public tEntity {
 public:
-    virtual PhObj* GetObject(); // 0xC
+    PhBasicObj(); // 0x80132E98
+    virtual PhBasicObj* Clone(); // 0xC
     virtual void vf10();
     virtual void vf14();
     virtual void vf18();
@@ -54,13 +56,16 @@ public:
     virtual void vf60();
     virtual void vf64();
     virtual void vf68();
-    virtual void SetVolume(PhVolume* volume); // 0x6C
+    virtual void SetVolume(PhVolume* volume); // 0x6C (SetCollEl)
+
+    void fn_801332B8(); // update the bounds
 
     void* m_owner;          // 0x10
     unsigned char m_pad14[0x28];
     PhVolume* m_volume;     // 0x3C
     unsigned char m_pad40[0x18];
 };
+class PhObj : public PhBasicObj {};
 // The rigid body of the moveable objects (only the velocities this file touches).
 class PhRgdBody : public PhObj {
 public:
@@ -77,22 +82,20 @@ public:
     unsigned char m_pad58[0x58];
     rmt::Vector m_velocity; // 0xB0
     unsigned char m_padBC[0x44];
+    void SetAngularVelocity(float x, float y, float z);
+
     rmt::Vector m_angular;  // 0x100
 };
-extern "C" void fn_801332B8(PhObj* obj);                            // update the bounds
-extern "C" void fn_80135BB4(PhObj* obj, float x, float y, float z); // SetAngularVelocity
-class PhBasicObj : public PhObj {
-public:
-    PhBasicObj(); // 0x80132E98
-};
+// PhWorld (game/PhWorld.h; includes the real PhBasicObj)
 class PhWorld {
 public:
     virtual void vf08();
     virtual void Add(PhObj* obj, int unk); // 0xC
+
+    void Remove(PhBasicObj* obj);
+    void EnablePair(PhBasicObj* a, PhBasicObj* b);
+    void DisablePair(PhBasicObj* a, PhBasicObj* b);
 };
-extern "C" void fn_8013CD4C(PhWorld* world, PhObj* a, PhObj* b); // enable the pair's collision
-extern "C" void fn_8013CE24(PhWorld* world, PhObj* a, PhObj* b); // disable the pair's collision
-extern "C" void fn_8013CB04(PhWorld* world, PhObj* obj);         // remove
 // end TODO(header)
 
 // TODO(header): tMoveableObject (see game/tMoveableObject.h; its tWorldObject stand-in conflicts
@@ -111,11 +114,12 @@ public:
 // TODO(header): the car and the grid's dynamic objects
 extern "C" float fn_800B2B70(PhizCar* car);                     // speed
 extern "C" void fn_800B29B4(PhizCar* car, rmt::Vector* out);    // GetPosition
-struct DynamicDataObj {
+struct DynamicDataObj { // game/DynamicDataObj.h (m_object typed tRefCounted* there)
+    int GetState();
+
     unsigned char m_pad0[0x18];
     tWorldObject* m_object; // 0x18
 };
-extern "C" int fn_800C247C(DynamicDataObj* object); // state
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -142,7 +146,7 @@ inline void DampVelocity(PhRgdBody* physics) {
     a.x *= 0.9f;
     a.y *= 0.9f;
     a.z *= 0.9f;
-    fn_80135BB4(physics, a.x, a.y, a.z);
+    physics->SetAngularVelocity(a.x, a.y, a.z);
 }
 
 inline void AssignController(tMoveableObject* object) {
@@ -240,7 +244,7 @@ void PhizObjectManager::ClearMoveables() {
 
 // The original reads the static branch's state through an inline with a local (one frame slot)
 static inline int DynState(DynamicDataObj* d) {
-    int s = fn_800C247C(d);
+    int s = d->GetState();
     return s;
 }
 
@@ -277,7 +281,7 @@ void PhizObjectManager::Collect(void* context, CellObject* cell) {
         tMoveableObject* object;
         if (cell->m_flags & 0x40000000) {
             DynamicDataObj* dynamic = (DynamicDataObj*)cell->m_object;
-            if (fn_800C247C(dynamic) == 0) {
+            if (dynamic->GetState() == 0) {
                 object = (tMoveableObject*)dynamic->m_object;
             } else {
                 return;
@@ -306,11 +310,11 @@ void PhizObjectManager::Collect(void* context, CellObject* cell) {
 inline void PhizObjectManager::UpdateBounds() {
     for (int i = 0; i < m_numNearStatics; i++) {
         tWorldObject* object = m_nearStatics[i];
-        fn_801332B8(object->m_physics);
+        object->m_physics->fn_801332B8();
     }
     for (int i = 0; i < m_numNearMoveables; i++) {
         tMoveableObject* object = m_nearMoveables[i].m_object;
-        fn_801332B8(object->m_physics);
+        object->m_physics->fn_801332B8();
     }
 }
 
@@ -344,9 +348,9 @@ inline void PhizObjectManager::ActivateNear(float radius) {
 
 inline void PhizObjectManager::LinkStatic(tWorldObject* object, tWorldObject* other) {
     if (other->TestPlayerFlag(m_player)) {
-        fn_8013CD4C(m_world, object->m_physics, other->m_physics);
+        m_world->EnablePair(object->m_physics, other->m_physics);
     } else if (AddStatic(other)) {
-        fn_8013CD4C(m_world, object->m_physics, other->m_physics);
+        m_world->EnablePair(object->m_physics, other->m_physics);
     }
 }
 
@@ -374,11 +378,11 @@ inline void PhizObjectManager::Propagate() {
                         tMoveableObject* other = m_nearMoveables[j].m_object;
                         if (other && InRange(other, reach, &center)) {
                             if (other->TestPlayerFlag(m_player)) {
-                                fn_8013CD4C(m_world, object->m_physics, other->m_physics);
+                                m_world->EnablePair(object->m_physics, other->m_physics);
                             } else if (AddMoveable(other, false)) {
                                 m_nearMoveables[j].m_level = level;
                                 changed = true;
-                                fn_8013CD4C(m_world, object->m_physics, other->m_physics);
+                                m_world->EnablePair(object->m_physics, other->m_physics);
                             }
                         }
                     }
@@ -488,7 +492,7 @@ bool PhizObjectManager::AddMoveable(tMoveableObject* object, bool keep) {
             m_world->Add(object->m_physics, 0);
             m_world->Add(object->fn_80082CEC(), 0);
             PhObj* physics = object->m_physics;
-            fn_8013CD4C(m_world, physics, object->fn_80082CEC());
+            m_world->EnablePair(physics, object->fn_80082CEC());
             object->fn_8008289C();
             object->SetActive(true);
             object->SetPlayerFlag(m_player, true);
@@ -510,7 +514,7 @@ bool PhizObjectManager::AddMoveable(tMoveableObject* object, bool keep) {
                     m_world->Add(object->m_physics, 0);
                     m_world->Add(object->fn_80082CEC(), 0);
                     PhObj* physics = object->m_physics;
-                    fn_8013CD4C(m_world, physics, object->fn_80082CEC());
+                    m_world->EnablePair(physics, object->fn_80082CEC());
                     object->fn_8008289C();
                     object->SetActive(true);
                     m_numMoveables++;
@@ -527,22 +531,22 @@ bool PhizObjectManager::AddMoveable(tMoveableObject* object, bool keep) {
 void PhizObjectManager::SetCarCollision(PhObj* physics, bool enable) {
     PhObj* car = m_car->m_physics;
     if (enable) {
-        fn_8013CD4C(m_world, physics, car);
+        m_world->EnablePair(physics, car);
     } else {
-        fn_8013CE24(m_world, physics, car);
+        m_world->DisablePair(physics, car);
     }
 }
 
 // 0x80089DE4
 void PhizObjectManager::AddCarCollisions(PhObj* physics) {
-    fn_8013CD4C(m_world, physics, m_car->m_physics);
+    m_world->EnablePair(physics, m_car->m_physics);
     PhizCarWheel* wheels[4];
     PhObj* objects[4];
     rmt::Vector unused[3]; // never touched; the target frame has these 0x24 bytes below objects
     for (int i = 0; i < 4; i++) {
         wheels[i] = m_car->m_wheels[i];
         objects[i] = wheels[i]->m_physics;
-        fn_8013CD4C(m_world, physics, objects[i]);
+        m_world->EnablePair(physics, objects[i]);
     }
 }
 
@@ -609,7 +613,7 @@ void PhizObjectManager::ReleaseStatics() {
                 hit |= m_statics[i]->TestPlayerHit(j);
             }
             if (!hit) {
-                fn_8013CB04(m_world, m_statics[i]->m_physics);
+                m_world->Remove(m_statics[i]->m_physics);
                 m_statics[i]->SetActive(false);
             }
             m_statics[i] = 0;
@@ -631,8 +635,8 @@ void PhizObjectManager::ReleaseMoveables(int unused) {
                     hit |= m_moveables[i]->TestPlayerHit(j);
                 }
                 if (!hit) {
-                    fn_8013CB04(m_world, m_moveables[i]->m_physics);
-                    fn_8013CB04(m_world, m_moveables[i]->fn_80082CEC());
+                    m_world->Remove(m_moveables[i]->m_physics);
+                    m_world->Remove(m_moveables[i]->fn_80082CEC());
                     m_moveables[i]->SetActive(false);
                     m_moveables[i]->vf44();
                     m_moveables[i]->fn_80082CD0()->m_inUse = false;
@@ -659,8 +663,8 @@ void PhizObjectManager::RemoveMoveable(tMoveableObject* object) {
             }
             if (!hit) {
                 m_moveables[i]->m_physics->SetMode(2);
-                fn_8013CB04(m_world, m_moveables[i]->m_physics);
-                fn_8013CB04(m_world, m_moveables[i]->fn_80082CEC());
+                m_world->Remove(m_moveables[i]->m_physics);
+                m_world->Remove(m_moveables[i]->fn_80082CEC());
                 m_moveables[i]->SetActive(false);
                 m_moveables[i]->vf44();
                 m_moveables[i]->fn_80082CD0()->m_inUse = false;
@@ -759,7 +763,7 @@ PhizPose::PhizPose() {
     m_volume = new PhPlaneVolume(&position, &normal);
     fn_801285C4(m_volume, 3);
     m_object->SetVolume(m_volume);
-    fn_801332B8(m_object);
+    m_object->fn_801332B8();
     m_object->m_owner = 0;
 }
 

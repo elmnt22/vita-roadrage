@@ -3,6 +3,7 @@
 #include "game/GlobalSound.h"
 #include "game/PlayerManager.h"
 #include "game/LevelSound.h"
+#include "game/DialogQueue.h"
 
 // TODO(header): radcore sound system functions (shared with GlobalSound.cpp)
 extern "C" IRefCount* fn_8006A81C(radMemoryAllocator allocator); // soundPlayer
@@ -44,7 +45,7 @@ LevelSound::LevelSound(const char* name, LevelSoundCallback* callback, radMemory
     AddCallback(callback);
     PlayerManager::fn_8006785C(&m_playerManager, m_allocator);
     GlobalSound::GetInstanceNoInline(&m_globalSound, this, m_allocator);
-    fn_800733E0(&m_dialogQueue, m_allocator);
+    DialogQueue::GetInstance(&m_dialogQueue, m_allocator);
     if (m_scriptRequested) {
         LoadScript();
     }
@@ -145,7 +146,7 @@ void LevelSound::OnStreamEvent(int event) {
                 m_streamState = 2;
                 m_streamCallback->OnStreamPlaying();
                 if (m_dialogPlaying) {
-                    fn_800721AC(m_dialogQueue);
+                    m_dialogQueue->DuckVolume();
                 }
             }
             break;
@@ -203,7 +204,7 @@ void LevelSound::StopStream() {
 // 0x80065C6C
 void LevelSound::fn_80065C6C() {
     if (m_dialogPlaying) {
-        fn_80072DA0(m_dialogQueue);
+        m_dialogQueue->UnduckVolume();
         m_dialogPlaying = false;
     }
 }

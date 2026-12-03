@@ -4,21 +4,13 @@
 #include "game/QueueItem.h"
 #include "game/CGameSettings.h"
 #include "game/soundInfo.h"
+#include "game/DialogQueue.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
 // @data 0x80205BA0 __vt__19GlobalSoundCallback
 // @data 0x80205F64 __vt__9IRefCount
 
-// TODO(header): DialogQueue (game/DialogQueue.cpp); the methods QueueItem calls
-extern "C" void fn_800733E0(DialogQueue** out, radMemoryAllocator allocator); // GetInstance
-extern "C" QueueItem* fn_80072574(DialogQueue* self, IVoiceDialog* dialog); // the playing item
-extern "C" bool fn_8007336C(DialogQueue* self, QueueItemStreamPlayer** out);   // get a player
-extern "C" void fn_800733BC(DialogQueue* self, QueueItemStreamPlayer* player); // return it
-extern "C" void fn_80072170(DialogQueue* self);
-extern "C" void fn_800721AC(DialogQueue* self);
-extern "C" void fn_80072DA0(DialogQueue* self);
-// end TODO(header)
 
 // 0x800749F4
 QueueItem::QueueItem(IVoiceDialog* dialog, int event, const char* file, int unk44, int index,
@@ -62,9 +54,9 @@ QueueItem::QueueItem(IVoiceDialog* dialog, int event, const char* file, int unk4
         volume = 127;
     }
     m_volume = m_globalSound->VolumeToFloat(volume);
-    fn_800733E0(&m_queue, allocator);
+    DialogQueue::GetInstance(&m_queue, allocator);
     SetState(0);
-    if (fn_80072574(m_queue, dialog) == 0) {
+    if (m_queue->Find(dialog) == 0) {
         Prepare();
     }
 }
@@ -74,7 +66,7 @@ QueueItem::~QueueItem() {
     if (m_player != 0) {
         m_player->Stop();
         m_player->RemoveCallback(StreamCallback, this);
-        fn_800733BC(m_queue, m_player);
+        m_queue->ReleaseStreamPlayer((IRadSoundStreamPlayer*)m_player);
         m_player = 0;
     }
     m_queue->Release();
@@ -150,7 +142,7 @@ bool QueueItem::IsPlaying() {
 
 // 0x80074D88
 void QueueItem::Prepare() {
-    if (fn_8007336C(m_queue, &m_player)) {
+    if (m_queue->GetStreamPlayer((IRadSoundStreamPlayer**)&m_player)) {
         SetState(1);
         m_player->SetFile(0);
         m_player->SetPositional(m_positional);
@@ -229,7 +221,7 @@ void QueueItem::Play() {
     }
     if (!m_queued) {
         m_queued = true;
-        fn_800721AC(m_queue);
+        m_queue->DuckVolume();
     }
     unsigned int volume;
     if (m_positional) {
@@ -250,7 +242,7 @@ void QueueItem::fn_80075150() {
 // 0x8007515C
 void QueueItem::fn_8007515C() {
     if (m_queued) {
-        fn_80072DA0(m_queue);
+        m_queue->UnduckVolume();
         m_queued = false;
     }
 }
@@ -353,7 +345,7 @@ inline void QueueItem::Finish() {
             callback->vf10(m_event);
         }
         Stop();
-        fn_80072170(m_queue);
+        m_queue->Service();
     }
 }
 
@@ -375,7 +367,7 @@ void QueueItem::StreamCallback(void* userData, int event) {
         case 1:
             item->m_state = 2;
             if (item->m_unk2C) {
-                fn_8007329C(item->m_queue, item->m_dialog, item->m_event);
+                item->m_queue->OnLoaded(item->m_dialog, item->m_event);
             }
             break;
         case 4:

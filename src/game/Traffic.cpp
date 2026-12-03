@@ -619,8 +619,7 @@ inline float AbsImpulse(float impulse) {
 
 // 0x800931BC
 // NONMATCHING: frame and code match; the fabs temporaries sit 4 bytes lower (0x28/0x2c vs 0x2c/0x30)
-void Traffic::OnCollision(tCollision* collision, void* unk, float impulse) {
-    const rmt::Vector* pos = (const rmt::Vector*)unk;
+void Traffic::OnCollision(tCollision* collision, const rmt::Vector* pos, float impulse) {
     if (AbsImpulse(impulse) < 0.00001f) {
         return;
     }

@@ -114,17 +114,8 @@ inline T* p3dFind(const char* name) {
 }
 // end TODO(header)
 
-// TODO(header): rmt::Box3D / rmt::Sphere
-namespace rmt {
-struct Box3D {
-    Vector low;  // 0x0
-    Vector high; // 0xC
-};
-struct Sphere {
-    Vector centre; // 0x0
-    float radius;  // 0xC
-};
-} // namespace rmt
+#include "radmath/geometry.hpp" // rmt::Box3D, rmt::Sphere
+// TODO(header): bounds as stored in the drawable chunks
 struct VectorData {
     float x, y, z;
 };

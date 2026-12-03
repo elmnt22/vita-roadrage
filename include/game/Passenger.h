@@ -159,7 +159,7 @@ class Passenger : public tAIMoveableObject {
 public:
     Passenger(int character);
     virtual ~Passenger();
-    virtual void OnCollision(tCollision* collision, void* unk, float impulse); // 0x30
+    virtual void OnCollision(tCollision* collision, const rmt::Vector* pos, float impulse); // 0x30
     virtual bool HandleMessage(unsigned int state, AIMessage* message, int unk);     // 0x68
     virtual void vf6C(unsigned int state);                                             // 0x6C
     virtual void vf70();                                                    // 0x70

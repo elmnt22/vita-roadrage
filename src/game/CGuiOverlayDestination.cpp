@@ -16,17 +16,6 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
-// TODO(header): pure3d tPlatform::Get()->GetContext() and the p3d::inventory-style inline
-// accessors; going through the inline chain is what gives the original its extra stack slots.
-struct DestP3dPlatform {
-    tContext* GetContext() { return m_context; }
-    tContext* m_context; // 0x0
-};
-inline DestP3dPlatform* GetP3dPlatform() { return (DestP3dPlatform*)fn_801402F0(); }
-inline tContext* GetP3dContext() { return GetP3dPlatform()->GetContext(); }
-inline tInventory* GetP3dInventory() { return GetP3dContext()->m_inventory; }
-// end TODO(header)
-
 static const int kDestinationId = 0x19;
 
 // 0x80025618
@@ -39,7 +28,7 @@ CGuiOverlayDestination::CGuiOverlayDestination(Scrooby::Screen* screen, CGuiEnti
     m_name = page->GetText("txtDestination");
     m_nameShadow = page->GetText("txtDestinationShadow");
     m_nameShadow->SetShadow(0, 0, 0);
-    fn_80150090(GetP3dInventory(), "Dest");
+    GetP3dInventory()->AddSection("Dest");
     m_renderHandle = fn_8005EA30(lbl_8026A700.m_layer, &m_picture, 4, 0x13F0);
     lbl_80269D84.AddListener(this, 0x18, 0);
     lbl_80269D84.AddListener(this, 0x1D, 0);
@@ -51,8 +40,8 @@ CGuiOverlayDestination::CGuiOverlayDestination(Scrooby::Screen* screen, CGuiEnti
 CGuiOverlayDestination::~CGuiOverlayDestination() {
     fn_8005EAAC(lbl_8026A700.m_layer, m_renderHandle);
     m_picture.ReleaseSprite();
-    fn_801503B8(GetP3dInventory(), "Dest");
-    fn_80150154(GetP3dInventory(), "Dest");
+    GetP3dInventory()->RemoveSectionElements("Dest");
+    GetP3dInventory()->DeleteSection("Dest");
     lbl_80269D84.RemoveListener(this, 0x18);
     lbl_80269D84.RemoveListener(this, 0x1D);
     lbl_80269D84.RemoveListener(this, 0x20);
@@ -74,7 +63,7 @@ void CGuiOverlayDestination::HandleMessage(int message, unsigned int param1, uns
 // 0x800259A8
 // NONMATCHING: original reserves extra dead stack, which shifts the GetBounds outputs and changes scheduling
 void CGuiOverlayDestination::Reset() {
-    const char* name = fn_800C9288(&lbl_8027ADAC, fn_8009A188(&lbl_8026A434));
+    const char* name = lbl_8027ADAC.GetDestinationName(fn_8009A188(&lbl_8026A434));
     m_name->SetString(0, name);
     m_nameShadow->SetString(0, name);
 
@@ -168,26 +157,26 @@ void CGuiOverlayDestination::LoadPicture() {
         m_loadState = 1;
         char buf[64];
         sprintf(buf, "%d.1.png", fn_8009A188(&lbl_8026A434));
-        tFile* file = new tFile(buf, false);
-        tFileHandler* handler = fn_80152A20(GetP3dContext()->m_loadManager, "png");
-        handler->SetFormat(2);
-        handler->SetFlag(true);
-        fn_801503B8(GetP3dInventory(), "Dest");
-        fn_80152708(GetP3dContext()->m_loadManager, file, "Dest", this, 0, 0);
+        tFile* file = new tFileFTT(buf, false);
+        tImageHandler* handler = (tImageHandler*)GetP3dContext()->m_loadManager->GetHandler("png");
+        handler->SetLoadType(2);
+        handler->SetFullPath(true);
+        GetP3dInventory()->RemoveSectionElements("Dest");
+        GetP3dContext()->m_loadManager->AsyncLoad(file, "Dest", this, 0, 0);
     }
 }
 
 // 0x8002610C
 // NONMATCHING: stack frame 0xC0 vs 0xA0 (more inline-accessor slots in the original, probably a
 // deeper find); code otherwise identical
-void CGuiOverlayDestination::Done(int status) {
+void CGuiOverlayDestination::Done(int status, unsigned int id, void* user) {
     if (status == 0) {
         m_loadState = 2;
         char buf[64];
         sprintf(buf, "%d.1.png", fn_8009A188(&lbl_8026A434));
-        fn_80150674(GetP3dInventory(), "Dest");
+        GetP3dInventory()->PushSection("Dest");
         tSprite* sprite = p3dFind<tSprite>(buf);
-        fn_80150754(GetP3dInventory());
+        GetP3dInventory()->PopSection();
         m_picture.m_visible = false;
         m_picture.SetSprite(sprite);
         if (m_state != 3) {
@@ -204,6 +193,6 @@ void CGuiOverlayDestination::Done(int status) {
 // (merged from game/CGuiOverlayDestination_3.cpp)
 // @rename 0x8002627C @40@HandleEvent__22CGuiOverlayDestinationFiPvUi
 // @rename 0x80026284 @40@__dt__22CGuiOverlayDestinationFv
-// @rename 0x8002628C @48@Done__22CGuiOverlayDestinationFi
+// @rename 0x8002628C @48@Done__22CGuiOverlayDestinationFiUiPv
 // @rename 0x80026294 @52@OnComplete__22CGuiOverlayDestinationFv
 // @rename 0x8002629C @52@OnUpdate__22CGuiOverlayDestinationFf

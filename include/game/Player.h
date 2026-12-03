@@ -5,9 +5,14 @@
 // weak DialogCallback overrides 0x8009FCF0-0x8009FCFC at the head of game/SuperCam.cpp),
 // .data 0x80214C98-0x80214D00.
 // One human player: owns its car, its camera and the per-player physics object manager. The
-// global instances are lbl_8026AA48[2]; AiPlayer (lbl_8026AE20[2], size 0x38) derives from it.
+// global instances are lbl_8026AA48[2] (GetPlayer(i)); AiPlayer (game/AiPlayer.h,
+// lbl_8026AE20[2], size 0x38) derives from it.
 
-#include "game/PhizObjectManager.h"
+#include "radmath/radmath.hpp"
+
+class PhObj;
+class PhWorld;
+class PhizObjectManager; // game/PhizObjectManager.h
 
 // TODO(header): DialogCallback (vtable lbl_8021152C). Three callback slots and no virtual
 // destructor: Player overrides all three with empty functions (0x8009FCF0..0x8009FCF8) and
@@ -24,77 +29,34 @@ public:
 #endif
 // end TODO(header)
 
-// TODO(header): VehicleWheel (same layout as PhizCarWheel in game/PhizObjectManager.h)
-class VehicleWheel {
-public:
-    PhObj* GetPhysics() { return m_physics; }
-
-    unsigned char m_pad0[0x10];
-    PhObj* m_physics; // 0x10
-};
-// end TODO(header)
-
-// TODO(header): Vehicle (the player car, vtable __vt__7Vehicle, size 0x3CC; ctor 0x800B0D58)
-class Vehicle {
-public:
-    virtual ~Vehicle();
-    PhObj* GetPhysics() { return m_physics; }
-    VehicleWheel* GetWheel(int i) { return m_wheels[i]; }
-
-    unsigned char m_pad4[0x124];
-    PhObj* m_physics;          // 0x128
-    unsigned char m_pad12C[0x6C];
-    VehicleWheel* m_wheels[4]; // 0x198
-};
-extern "C" void fn_800B0D58(Vehicle* self, int player, const char* mesh, class Player* owner);
-extern "C" void fn_800B3204(Vehicle* self, unsigned int flags, float dt); // update
-extern "C" void fn_800B3014(Vehicle* self);
-extern "C" void fn_800B4088(Vehicle* self);
-extern "C" void fn_800B29B4(Vehicle* self, rmt::Vector* position);         // GetPosition
-extern "C" void fn_800B2950(Vehicle* self);
-// end TODO(header)
-
-// TODO(header): SuperCam (the player camera, vtable __vt__8SuperCam, size 0x130; ctor 0x8009FCFC)
-class SuperCam {
-public:
-    virtual ~SuperCam();
-};
-extern "C" void fn_8009FCFC(SuperCam* self);
-extern "C" void fn_800A00EC(SuperCam* self, Vehicle* vehicle, int car, int player,
-                            rmt::Vector offset);
-extern "C" void fn_800A0458(SuperCam* self, float ms);
-// end TODO(header)
-
-// TODO(header): PhSphere (physics collision sphere, size 0x44; ctor 0x80129900)
-class PhSphere {
-public:
-    virtual ~PhSphere();
-
-    rmt::Vector m_center; // 0x4
-};
-extern "C" void fn_80129900(PhSphere* self, rmt::Vector* center, float radius);
-extern "C" void fn_801285C4(PhSphere* self, int type);
-// end TODO(header)
+class Vehicle;  // game/Vehicle.h (vtable __vt__7Vehicle, size 0x3CC; ctor 0x800B0D58)
+class SuperCam; // game/SuperCam.h (size 0x130; ctor 0x8009FCFC)
+class PhSphere; // game/PhSphere.h (size 0x44; ctor 0x80129900)
 
 // vtable 0x80214CB4, size 0x30
 class Player : public DialogCallback {
 public:
     Player();
-    virtual ~Player();
-    virtual void vf18();
-    virtual void Init(int player, PhWorld* world);
-    virtual void Shutdown();
-    virtual void Update(int unused, unsigned int flags, float dt);
-    virtual void vf24();
-    virtual void vf28();
-    virtual void EnableCarCollisions();
-    virtual void DisableCarCollisions();
+    virtual ~Player();                                             // 0x14
+    virtual void vf18();                                           // 0x18
+    virtual void Init(int player, PhWorld* world);                 // 0x1C
+    virtual void Shutdown();                                       // 0x20
+    virtual void Update(int unused, unsigned int flags, float dt); // 0x24
+    // 0x28 / 0x2C: Player's versions pass flags (r4) / dt (f1) on to the car untouched.
+    virtual void vf24(unsigned int flags);                         // 0x28
+    virtual void vf28(unsigned int flags, float dt);               // 0x2C
+    virtual void EnableCarCollisions();                            // 0x30
+    virtual void DisableCarCollisions();                           // 0x34
+    // Inline: emitted weak (kept at 0x8009FCF0..0x8009FCF8, after the Player TU's __sinit).
     virtual void vf08() {}
     virtual void vf0C(int event) {}
     virtual void vf10(int event) {}
 
     Vehicle* GetVehicle() { return m_vehicle; }
-    void SetCarCollision(PhObj* physics, bool enable) { m_phiz->SetCarCollision(physics, enable); }
+    int GetIndex() { return m_index; }
+    PhizObjectManager* GetPhiz() { return m_phiz; }
+    // Inline (defined in Player.cpp, where PhizObjectManager is complete).
+    void SetCarCollision(PhObj* physics, bool enable);
 
     void UpdatePhysicsObjects();
     void fn_8009FB44();
@@ -116,6 +78,8 @@ public:
     PhSphere* m_sphere;        // 0x2C
 };
 
+// The two human players.
 extern "C" Player lbl_8026AA48[2];
+inline Player* GetPlayer(int index) { return &lbl_8026AA48[index]; }
 
 #endif

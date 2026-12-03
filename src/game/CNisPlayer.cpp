@@ -83,10 +83,10 @@ void CNisPlayer::PlayRandom(int min, int max, int left, int top, int right, int 
 void CNisPlayer::Reset() {
     m_state = kNisPlayerIdle;
     m_timer = 0;
-    DynaStream* stream = 0;
+    LevelSound* stream = 0;
     fn_8006E384(lbl_8026A0A0, &stream);
     if (stream) {
-        fn_80065F20(stream, 0, this);
+        stream->QueueStream(0, this);
         stream->Release();
     }
     lbl_8026A260.CancelLoad();
@@ -95,13 +95,13 @@ void CNisPlayer::Reset() {
 
 // 0x8004D0F8
 void CNisPlayer::OnNisLoaded() {
-    DynaStream* stream = 0;
+    LevelSound* stream = 0;
     fn_8006E384(lbl_8026A0A0, &stream);
     if (stream) {
         char name[256];
         GetStreamName(name);
-        fn_80065F20(stream, 0, this);
-        if (!fn_80065F20(stream, name, this)) {
+        stream->QueueStream(0, this);
+        if (!stream->QueueStream(name, this)) {
             OnStreamQueued(true);
         }
         stream->Release();
@@ -121,11 +121,11 @@ void CNisPlayer::OnNisDone() {
 // 0x8004D224
 void CNisPlayer::OnStreamQueued(bool failed) {
     if (!failed) {
-        DynaStream* stream = 0;
+        LevelSound* stream = 0;
         fn_8006E384(lbl_8026A0A0, &stream);
         if (stream) {
             m_streamDone = false;
-            fn_80066408(stream);
+            stream->PlayDialog();
             stream->Release();
         }
     } else {

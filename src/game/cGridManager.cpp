@@ -3,6 +3,7 @@
 // The provisional unit game/cGridManager_2.cpp (0x8005D5FC-0x8005D7D4) is that weak tail; it
 // #includes this file.
 #include "game/cGridManager.h"
+#include "game/PtrListIterator.h"
 #include "game/cGridRenderable.h"
 #include "game/cViewDisplay.h"
 #include "game/CGameSettings.h"
@@ -34,21 +35,9 @@ extern "C" tContext** fn_801402F0(); // p3d::context
 inline tContext* p3dContext() { return *fn_801402F0(); }
 // end TODO(header)
 
-// TODO(header): the out-of-line std::list<T*> iterator constructor (0x800396EC) that the
-// original calls for begin()/end() in its loops over the pointer lists (msl/list inlines it).
-struct cGridPtrIterator {
-    cGridPtrIterator(std::__list_node_base* node); // 0x800396EC
-    Scrooby::Drawable*& operator*() const { return ((cGridPtrList::node*)node_)->value_; }
-    bool operator!=(const cGridPtrIterator& x) const { return node_ != x.node_; }
-    cGridPtrIterator& operator++() {
-        node_ = node_->next_;
-        return *this;
-    }
-    std::__list_node_base* node_;
-};
-inline cGridPtrIterator GridBegin(cGridPtrList& list) { return cGridPtrIterator(list.end_.next_); }
-inline cGridPtrIterator GridEnd(cGridPtrList& list) { return cGridPtrIterator(&list.end_); }
-// end TODO(header)
+// The pointer-list loops build begin()/end() through the out-of-line iterator(node*) ctor.
+inline PtrListIterator GridBegin(cGridPtrList& list) { return PtrListIterator(list.end_.next_); }
+inline PtrListIterator GridEnd(cGridPtrList& list) { return PtrListIterator(&list.end_); }
 
 // TODO(header): query callbacks (cGridLoader TU) and cell list head update
 extern "C" void fn_8005885C(void* context, CellObject* object); // height query
@@ -135,7 +124,7 @@ void cGridManager::CreateRenderables() {
         lbl_8026A700.CreatePlayerView(i);
         m_views[i] = lbl_8026A700.m_playerViews[i];
     }
-    for (cGridPtrIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+    for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
         if (((cGrid*)*it)->m_flags & 0x400008F) {
             cGridRenderable* objects = new cGridRenderable((cGrid*)*it, 0x8);
             m_renderables.push_back((Scrooby::Drawable*&)objects);
@@ -198,7 +187,7 @@ void cGridManager::DestroyRenderables() {
         }
         m_ids[i].clear();
     }
-    for (cGridPtrIterator it = GridBegin(m_renderables); it != GridEnd(m_renderables); ++it) {
+    for (PtrListIterator it = GridBegin(m_renderables); it != GridEnd(m_renderables); ++it) {
         delete (cGridRenderable*)*it;
     }
     m_renderables.clear();
@@ -221,7 +210,7 @@ bool cGridManager::GetHeight(void* owner, float* height, rmt::Vector* normal, in
     if (surface) {
         *surface = 1;
     }
-    for (cGridPtrIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+    for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
         if (((cGrid*)*it)->m_flags & 0x8000040) {
             ((cGrid*)*it)->ForEach(x, z, 0x8000040, (cGridCellCallback)fn_8005885C, this);
             if (m_found) {
@@ -246,7 +235,7 @@ bool cGridManager::GetHeight(void* owner, float* height, rmt::Vector* normal, in
 // NONMATCHING: frame 0x78 vs 0xB0; ForEach argument scheduling differs
 void cGridManager::ForEach(unsigned int mask, cGridCellCallback callback, void* context,
                            bool sameWorld, int world, float x, float z, float radius) {
-    for (cGridPtrIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+    for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
         if (!sameWorld) {
             ((cGrid*)*it)->ForEach(x, z, radius, mask, callback, context);
         } else if (sameWorld) {
@@ -260,7 +249,7 @@ void cGridManager::ForEach(unsigned int mask, cGridCellCallback callback, void* 
 // 0x8005D1C4
 // NONMATCHING: frame 0x48 vs 0x78 (the out-of-line iterator returns use larger temps); code otherwise identical
 CellObject* cGridManager::Add(void* object, unsigned int flags, rmt::Vector* pos) {
-    for (cGridPtrIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+    for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
         CellObject* cell = fn_80056F1C((cGrid*)*it, object, flags, *pos);
         if (cell) {
             return cell;
@@ -272,7 +261,7 @@ CellObject* cGridManager::Add(void* object, unsigned int flags, rmt::Vector* pos
 // 0x8005D26C
 // NONMATCHING: frame 0x48 vs 0x70; code otherwise identical
 void cGridManager::Add(CellObject* object, rmt::Vector* pos) {
-    for (cGridPtrIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+    for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
         if (fn_80057060((cGrid*)*it, object, object->m_flags, *pos)) {
             break;
         }
@@ -308,7 +297,7 @@ bool cGridManager::GetWorld(int* world, float x, float z) {
     m_found = false;
     m_x = x;
     m_z = z;
-    for (cGridPtrIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+    for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
         if (((cGrid*)*it)->m_flags & 0x8000040) {
             m_grid = (cGrid*)*it;
             ((cGrid*)*it)->ForEach(x, z, 0x8000040, (cGridCellCallback)fn_80058E7C, this);
@@ -329,7 +318,7 @@ int cGridManager::GetWorld(float x, float z) {
     m_found = false;
     m_x = x;
     m_z = z;
-    for (cGridPtrIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+    for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
         if (((cGrid*)*it)->m_flags & 0x8000040) {
             m_grid = (cGrid*)*it;
             ((cGrid*)*it)->ForEach(x, z, 0x8000040, (cGridCellCallback)fn_80058E7C, this);

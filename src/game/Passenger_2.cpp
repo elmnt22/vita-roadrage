@@ -1646,7 +1646,7 @@ void Passenger::vf74(const char* anim) {
 
 // 0x80086690
 // NONMATCHING: frame 0x50 vs 0x48 and the fabs temporaries sit 0xC higher; code identical
-void Passenger::OnCollision(tCollision* collision, void* unk, float impulse) {
+void Passenger::OnCollision(tCollision* collision, const rmt::Vector* pos, float impulse) {
     if (rmt::Abs(impulse) < 0.00001f) {
         return;
     }
@@ -1654,7 +1654,7 @@ void Passenger::OnCollision(tCollision* collision, void* unk, float impulse) {
         Passenger* passenger = this;
         lbl_80269D84.TriggerEvent(0x27, &passenger);
     }
-    tAIMoveableObject::OnCollision(collision, unk, impulse);
+    tAIMoveableObject::OnCollision(collision, pos, impulse);
 }
 
 // 0x80086744

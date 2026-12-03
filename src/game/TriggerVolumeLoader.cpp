@@ -16,10 +16,8 @@ extern "C" void fn_801A3EA0(rmt::Vector* v);                                    
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tEntityStore.h"
 
-// TODO(header): pure3d inventory section push / pop (unnamed tInventory members)
-extern "C" void fn_80150674(tInventory* inventory, const char* section); // PushSection
-extern "C" void fn_80150754(tInventory* inventory);                      // PopSection
-// end TODO(header)
+// The section push / pop are called by address (declared in pure3d/tEntityStore.h): the inline
+// tInventory::PushSection / PopSection forwarders cost this function stack slots.
 
 inline tContext* p3dCurrentContext() {
     tContext* context = p3dContext();

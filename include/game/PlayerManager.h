@@ -4,6 +4,7 @@
 #include "game/duckInfo.h" // IRefCount, radMemoryAllocator (radcore TODO block)
 
 class GlobalSound;
+class DialogQueue; // game/DialogQueue.h
 class IRadSoundClipPlayer;
 class IRadSoundStreamPlayer;
 
@@ -78,7 +79,7 @@ public:
     unsigned int m_numStreamPlayers; // 0x1C
     ClipEntry* m_clipPlayers;       // 0x20
     StreamEntry* m_streamPlayers;   // 0x24
-    void* m_unk28;                  // 0x28
+    DialogQueue* m_dialogQueue;     // 0x28 (ducks the players while dialog plays)
     GlobalSound* m_globalSound;     // 0x2C
     bool m_unk30;                   // 0x30
     unsigned int m_refCount;        // 0x34

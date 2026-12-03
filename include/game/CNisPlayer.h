@@ -10,50 +10,17 @@
 #include "game/Task.h"
 #include "game/CNisManager.h"
 
-// TODO(header): IRadCementLibrary (radcore; same block as in game/GameStateWatcher.h)
-#ifndef RAD_CEMENT_LIBRARY_TODO
-#define RAD_CEMENT_LIBRARY_TODO
-class IRadCementLibrary {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-    virtual void vf0x10() = 0;
-    virtual void vf0x14() = 0;
-    virtual void vf0x18() = 0;
-    virtual void vf0x1c() = 0;
-    virtual void vf0x20() = 0;
-    virtual void WaitForCompletion() = 0; // 0x24
-};
-#endif
+#include "radcore/radcementlibrary.h" // IRadCementLibrary
 extern "C" void fn_801DA9AC(IRadCementLibrary** library, const char* fileName, int cacheSize, int unk1, int unk2);
-// end TODO(header)
 
 #include "game/EventListener.h"
 extern "C" EventManager lbl_80269D84;
 
-// TODO(header): dialogue stream (game/LevelSound.cpp) and the sound wrapper (game/CSoundWrapper.cpp)
-class DynaStreamCallback;
-class DynaStream {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void Release(); // +0x3C
-};
+#include "game/LevelSound.h" // LevelSound (the dialogue stream), DynaStreamCallback
+
+// TODO(header): the sound wrapper (game/CSoundWrapper.h)
 extern "C" unsigned char lbl_8026A0A0[]; // sound wrapper
-extern "C" void fn_8006E384(void* soundWrapper, DynaStream** stream);                    // get the dialogue stream
-extern "C" bool fn_80065F20(DynaStream* stream, const char* name, DynaStreamCallback* callback); // queue (0: stop)
-extern "C" void fn_80066408(DynaStream* stream);                                         // play
+extern "C" void fn_8006E384(void* soundWrapper, LevelSound** stream); // CSoundWrapper::GetLevelSound
 // end TODO(header)
 
 // TODO(header): misc
@@ -63,14 +30,6 @@ extern "C" int fn_800FF94C();                   // rand
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int sprintf(char* dst, const char* format, ...);
 // end TODO(header)
-
-// Dialogue stream notifications (slot names guessed).
-class DynaStreamCallback {
-public:
-    virtual void OnStreamQueued(bool failed) = 0; // +0x8
-    virtual void OnStreamPlaying() = 0;           // +0xC
-    virtual void OnStreamDone() = 0;              // +0x10
-};
 
 // NIS sets (m_type)
 enum {

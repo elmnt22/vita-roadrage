@@ -46,6 +46,16 @@ public:
         }
         m_count = 0;
     }
+    // Deletes the elements (pointer instantiations only) and empties the array.
+    void DeleteAll() {
+        for (int i = 0; i < m_capacity; i++) {
+            if (i < m_count) {
+                delete m_data[i];
+            }
+            m_data[i] = 0;
+        }
+        m_count = 0;
+    }
     T& operator[](int i) { return m_data[i]; }
     T Get(int i) const { return m_data[i]; }
     int Count() const { return m_count; }

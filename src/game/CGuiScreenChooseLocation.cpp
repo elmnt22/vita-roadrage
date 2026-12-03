@@ -76,7 +76,7 @@ void CGuiScreenChooseLocation::HandleMessage(int message, unsigned int param1, u
             if (message != 9 && message != 8 && param1 != lbl_80269DA4.fn_80017948(0)) {
                 return;
             }
-            if (!fn_8004C3BC(this)) {
+            if (!UpdateSequencers()) {
                 return;
             }
         }

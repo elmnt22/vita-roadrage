@@ -713,3 +713,43 @@ Follow-ups:
 - PhBasicObjParam.cpp local stand-ins -> real headers: PhWorld::Remove/EnablePair (fn_8013CB04/fn_8013CD4C), PhRgdBody::SetAngularVelocity (fn_80135BB4), DynamicDataObj::GetState.
 - tChunkFile::GetLong with a named local fixes tParticleSystemLoader frame but grows other loaders: needs per-call-site variant.
 - Frame-filler comments from round 22 use two styles (`// frame filler`, `// TODO: frame space of the original`); unify later.
+
+## Round 23 (final shared-header cleanup) follow-ups
+New shared headers: game/PtrListIterator.h (one std::list<T*> iterator for DriverAi/cGridManager/DriverScript/Locator),
+radmath/geometry.hpp (rmt::Vector4/Sphere/Box3D), radcore/radsoundmath.h. CGuiEntity::HandleMessage is
+(int, unsigned int, unsigned int) everywhere; tInventory slot 0x14 = Remove(tEntity*).
+
+### GUI / overlays
+- CGuiHudCtf/HudScore/HudTimer/HudMissionCounter.cpp keep own CGuiEntity/CGuiWindow copies (different Scrooby layout) and call fn_8004C288.
+- CGuiOverlay.h still holds Scrooby, sequencer, TripManager and game-timer stand-ins; CGuiOverlayDestination.h fn_8009A188 = TripManager::GetDestinationId; CGuiOverlayCtfDestination.h fn_8005EA30/EAAC = cViewDisplay::Add/Remove.
+- CGuiManagerInGame.cpp builds windows from an InGameWindow<Size> template copy (real HUD ctors differ, CGuiHudCtf takes Project*).
+- CGuiManager.h local Scrooby::GotoScreenCallback / Project / CGuiManagerUnk24 copies -> scrooby/Project.h.
+- Header-level statics (UnkHandle/UnkColour, rmt::Vector statics) repeated in every GUI TU; CMemoryCardManager.cpp client-callback and radcore banner/icon copies.
+- pddiRenderContext slot vf17C unnamed; LanguageSelect/LoadManager pddi slot names partly guessed (0x16C/0x170 Push/PopState, 0xE0 EnableZBuffer, 0x54 SetProjectionMode, 0x138 SetAlphaRef).
+
+### pure3d inventory / loaders
+- tInventory section functions are still extern "C" fn_80150090/154/290/3B8/674/754 in tInventory.cpp with inline forwarders in tEntityStore.h (a forwarder adds a stack slot for non-constant args; DataLoadManager/TriggerVolumeLoader still call fn_). Make them real members and switch the ~25 users at once (CameraChainLoader, CameraSplineLoader, cGridLoader, cGridManager, CSoundWrapper, CtfManager, DynamicDataObj, LaneManager, LocatorLoader, NavSolver, SimpleLoad, SplineLoader, SuperCam, TripManager, tWorldObject, tWorldObjectCollisionSound, FeResourceManager, CNisManager.h), then sync_names.
+- fn_80150410 (free N bytes of a section) and fn_80150470 (SelectSection by name) unnamed.
+- pure3d/Pure2DPoly.h tEntity(u64)/tDrawable/tShader/gcPrimStream/pddiRenderContext/tContext stand-ins block FeResourceManager.cpp from real pure3d headers.
+
+### scrooby
+- XMLNode dtor: inlined rVector member dtors test `this` twice, +8 frame; rVector.h keeps SCROOBY_RVECTOR_XML_FORM knob for the two shapes.
+- radcementlibrary.h lacks radLoadCementLibrary (fn_801DA9AC); 8 scrooby/AsyncFileLoader units keep a local extern.
+- radfile.h radFileOpen still all-int (copies left in CarSound, voiceDialogManager, tFileFTT, Console_ObjectScripterTodo.h).
+
+### AI / player / objects
+- 0x800396EC (std::__list_imp<const void*>::iterator(node_base*)) has no C++ name: PtrListIterator callers get reloc-name diffs, Locator.cpp keeps fn_800396EC, NavSolver.h has its own iterator.
+- SuperCam.h not includable in DriverAi/BurnsDriverAi (CameraSpline.h tEntity stand-in clash); static-init order says SuperCam.h came after the common-statics header.
+- Vehicle copies: AiVehicle.h (GAME_VEHICLE_AI_TODO), Vehicle.h, stand-ins in Player.cpp/AiPlayer.cpp/VehicleWheel.cpp/CameraChain.cpp (+ ChainPlayer/ChainAiPlayer).
+- DriverAi.h Action/DriverScript stand-ins; DriverScript.cpp DriverAi copy.
+- ~TriggerLocator inline in Locator.h needs msl/list out-of-line helpers at the original depths (0x800A51C8/0x800396E0/0x8003924C).
+- PhBasicObjParam.cpp / tMoveableObject.h physics + tWorldObject stand-ins until PhBasicObj.h drops its own tRefCounted/tEntity.
+
+### sound / dialog / geometry
+- DialogCallback guarded stand-in (GAME_DIALOGCALLBACK_TODO_DECLARED) in IVoiceDialog.h, DriverAi.h, Passenger.h, Player.h, VehicleAIRenderData.h; slot 0 disputed. voiceDialogManager::OnFileStep last param is the DialogCallback (passed as IRefCount*); ReleaseDialog takes IRefCount** (casts in the dialogs).
+- QueueItem.h QueueItemStreamPlayer duplicates IRadSoundStreamPlayer; CNisPlayer.h fn_8006E384 (CSoundWrapper::GetLevelSound) + lbl_8026A0A0.
+- tBox3D/tSphere/::Sphere copies (SimpsonGeometry.h, AvoidObstacles, VehicleAIRenderData, scrooby Fe*, pure3d drawables) -> radmath/geometry.hpp.
+- SkidMark.h tColour/pddiVector2 (P3D_TCOLOUR_TODO), PhBasicObj.h pddiColour.
+- SimpsonGeometry fn_8005BC60 returns Matrix; CPrimGroupShadow's extern uses an out-pointer.
+- CGuiSpinningDigits_2.cpp / DataLoadManager.cpp local pow (fn_80102C0C) extern -> msl/math.h.
+- CAIMessageRouter_2.cpp / CSoundWrapper.cpp / CPresentationManager.cpp keep local CGuiSystem-like stand-ins.

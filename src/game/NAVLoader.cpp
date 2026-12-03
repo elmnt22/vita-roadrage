@@ -11,11 +11,6 @@
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tEntityStore.h"
 
-// TODO(header): pure3d inventory section push / pop (unnamed tInventory members)
-extern "C" void fn_80150674(tInventory* inventory, const char* section); // PushSection
-extern "C" void fn_80150754(tInventory* inventory);                      // PopSection
-// end TODO(header)
-
 inline tInventory* p3dInventory() {
     tInventory* inventory = p3dContext()->m_inventory;
     return inventory;
@@ -72,9 +67,9 @@ int NAVLoader::Load(tChunkFile* file, tEntityStore* store) {
     graph->m_count = count;
     delete[] edges;
 
-    fn_80150674(inventory, "NAV");
+    inventory->PushSection("NAV");
     inventory->Store(graph);
-    fn_80150754(inventory);
+    inventory->PopSection();
     return 0;
 }
 

@@ -3,6 +3,7 @@
 // PhFind<PhObj>), belongs to the Wheel TU (src/game/VehicleWheel.cpp); this TU starts at
 // 0x800B5E40.
 #include "game/AiPlayer.h"
+#include "game/PhizObjectManager.h"
 #include "game/DBLoader.h"
 #include "game/EventListener.h"
 

@@ -139,22 +139,9 @@ CGuiSequencer::CGuiSequencer(CGuiWindow* owner)
     : CGuiEntity(owner), m_current(0), m_unk1C(0), m_loopsLeft(0), m_loops(0), m_done(false),
       m_enabled(true) {}
 
-// TODO(header): sr::CArray - probably an inline member (e.g. DeleteAll) of the real template
-template <class T>
-inline void DeleteAll(sr::CArray<T*>& array) {
-    for (int i = 0; i < array.m_capacity; i++) {
-        if (i < array.m_count) {
-            delete array.m_data[i];
-        }
-        array.m_data[i] = 0;
-    }
-    array.m_count = 0;
-}
-// end TODO(header)
-
 // 0x8004828C
 CGuiSequencer::~CGuiSequencer() {
-    DeleteAll(m_actions);
+    m_actions.DeleteAll();
 }
 
 // 0x80048368

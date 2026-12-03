@@ -30,7 +30,7 @@ struct pddiRect;
 struct pddiColour {
     pddiColour() {}
     pddiColour(unsigned int colour) : c(colour) {}
-    pddiColour(int r, int g, int b, int a) { c = (a << 24) | (r << 16) | (g << 8) | b; }
+    pddiColour(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
     int Red() const {
         int v = (c >> 16) & 0xFF;
         return v;

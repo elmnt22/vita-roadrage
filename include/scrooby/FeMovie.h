@@ -40,7 +40,7 @@ public:
     virtual int vf14();  // 0x80109C74
     virtual void vf18(); // 0x80109C7C
 
-    void fn_80109AEC();
+    void fn_80109AEC(int movieClip);
     void SetAlphaValue(float alpha);                // 0x80109B30 (stores alpha, updates colour alpha)
     void SetColourValue(int r, int g, int b);       // 0x80109C34 (keeps the alpha byte)
 

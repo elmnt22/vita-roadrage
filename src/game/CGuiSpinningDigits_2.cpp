@@ -2,6 +2,7 @@
 // UNIT-NOTE: game/unk_80049690.cpp (0x80049690-0x800496CC) is this TU's __sinit (the header-level
 // statics below); it #includes this file. CGuiSpinningDigits::SetDuration is an inline virtual;
 // its weak copy was kept from the CGuiScreenProgress TU (0x80044C38).
+#include "game/CGuiWindow.h"
 #include "game/CGuiSequencerAction.h"
 #include "game/CGuiSpinningDigits.h"
 
@@ -9,10 +10,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int fn_800FF94C();                           // rand
 extern "C" double fn_80102C0C(double x, double y);      // pow
-
-// TODO(header): CGuiWindow (0x8004BFA8-0x8004C4BC)
-extern "C" bool fn_8004C3BC(CGuiWindow* window); // true when none of its sequencers is running
-// end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector, unknown 8-byte handle
@@ -153,7 +150,7 @@ void CGuiSpinningDigits::SetValue(int value, bool immediate) {
 bool CGuiSpinningDigits::IsSpinning() {
     bool spinning = false;
     if (m_owner != 0) {
-        bool busy = !fn_8004C3BC(m_owner);
+        bool busy = !m_owner->UpdateSequencers();
         if (busy) {
             spinning = true;
         }

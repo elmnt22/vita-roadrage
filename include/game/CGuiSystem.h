@@ -52,20 +52,7 @@ extern "C" void fn_8011C59C();          // Scrooby::App::DeleteInstance
 // end TODO(header)
 
 // TODO(header): IRadCementLibrary (radcore; same block as in game/SimpleLoad.h)
-#ifndef RAD_CEMENT_LIBRARY_TODO
-#define RAD_CEMENT_LIBRARY_TODO
-class IRadCementLibrary {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-    virtual void vf0x10() = 0;
-    virtual void vf0x14() = 0;
-    virtual void vf0x18() = 0;
-    virtual void vf0x1c() = 0;
-    virtual void vf0x20() = 0;
-    virtual void WaitForCompletion() = 0; // 0x24
-};
-#endif
+#include "radcore/radcementlibrary.h" // IRadCementLibrary
 // end TODO(header)
 
 // TODO(header): the object LoadManager hands to CGuiSystem::SetUnk50 (slot 0x8 takes an int)
@@ -100,7 +87,7 @@ class CGuiSystem : public CGuiEntity,
 public:
     CGuiSystem();
     virtual ~CGuiSystem();
-    virtual void HandleMessage(int message, int param1, int param2);
+    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2);
 
     virtual const char* GetName() { return "GuiSystem"; }
     virtual void OnUpdate(FlowServer* server, int id, unsigned int elapsedMs, unsigned int flush, unsigned int state, int userData);

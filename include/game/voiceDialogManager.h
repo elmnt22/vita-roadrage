@@ -10,30 +10,13 @@
 
 #include "radcore/radfile.h" // IRadFile, IRadFileCompletionCallback
 
-// TODO(header): IVoiceDialog (driverDialog / passengerDialog / pedestrianDialog)
-#ifndef GAME_IVOICEDIALOG_TODO_DECLARED
-#define GAME_IVOICEDIALOG_TODO_DECLARED
-class IVoiceDialog : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14(int id) = 0;                       // 0x14 (a line was queued)
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual const char* GetName() = 0;                   // 0x24
-    virtual int GetType() = 0;                           // 0x28
-    virtual void vf2C() = 0;
-    virtual void OnFileLoaded() = 0;                     // 0x30
-    virtual void GetLookUp(DialogLookUp** out) = 0;      // 0x34
-};
-#endif
-// end TODO(header)
+#include "game/IVoiceDialog.h"
 
 class IVoiceDialogManager : public IRefCount {
 public:
-    virtual void GetDriverDialog(const char* name, IVoiceDialog** out, unsigned int unk) = 0;     // 0x10
-    virtual void GetPassengerDialog(const char* name, IVoiceDialog** out, unsigned int unk) = 0;  // 0x14
-    virtual void GetPedestrianDialog(const char* name, IVoiceDialog** out, unsigned int unk) = 0; // 0x18
+    virtual void GetDriverDialog(const char* name, IVoiceDialog** out, DialogCallback* callback) = 0;     // 0x10
+    virtual void GetPassengerDialog(const char* name, IVoiceDialog** out, DialogCallback* callback) = 0;  // 0x14
+    virtual void GetPedestrianDialog(const char* name, IVoiceDialog** out, DialogCallback* callback) = 0; // 0x18
     virtual void PauseDialog() = 0;                                  // 0x1C
     virtual void ResumeDialog() = 0;                                 // 0x20
     virtual void StopDialog(IVoiceDialog* owner, int id) = 0;        // 0x24
@@ -54,9 +37,9 @@ public:
     virtual void Release();
     virtual void StopDialog(IVoiceDialog* owner, int id);
     virtual void ClearDialog();
-    virtual void GetDriverDialog(const char* name, IVoiceDialog** out, unsigned int unk);
-    virtual void GetPassengerDialog(const char* name, IVoiceDialog** out, unsigned int unk);
-    virtual void GetPedestrianDialog(const char* name, IVoiceDialog** out, unsigned int unk);
+    virtual void GetDriverDialog(const char* name, IVoiceDialog** out, DialogCallback* callback);
+    virtual void GetPassengerDialog(const char* name, IVoiceDialog** out, DialogCallback* callback);
+    virtual void GetPedestrianDialog(const char* name, IVoiceDialog** out, DialogCallback* callback);
     virtual void fn_slot0();                               // GlobalSoundCallback
     virtual void OnFileOperationsComplete(void* userData); // IRadFileCompletionCallback
     virtual void PlayLine(int type, const char* name, int id, unsigned int index);
@@ -66,10 +49,10 @@ public:
     virtual void SetLineVolume(int type, const char* name, int id, unsigned int index, unsigned int volume);
 
     unsigned int NextSerial();
-    void GetDialog(const char* name, IVoiceDialog** out, unsigned int unk, int type);
+    void GetDialog(const char* name, IVoiceDialog** out, DialogCallback* callback, int type);
     IVoiceDialog* Find(const char* name, int type);
     void ReleaseDialog(void** buffer, IRefCount** a, IRefCount** b, IRefCount** c, IVoiceDialog** slot);
-    void LoadDialogFile(unsigned int* state, unsigned int* size, IRadFile** file, void* userData, int type,
+    void LoadDialogFile(int* state, unsigned int* size, IRadFile** file, void* userData, int type,
                         const char* name);
     void LoadLibrary();
     void OnFileStep(int* state, unsigned int* size, IRadFile** file, void* userData, void** buffer, bool* loaded,

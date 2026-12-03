@@ -12,26 +12,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8006F3C8(int sound); // play a front-end sound
 // end TODO(header)
 
-// TODO(header): text bible (lbl_8027ADAC); same block as game/CGuiOverlay.h
-#ifndef GAME_GLOBALS_OVERLAY_TODO_GUI2
-#define GAME_GLOBALS_OVERLAY_TODO_GUI2
-struct CGameTimerView {
-    unsigned char m_pad0[0x8];
-    int m_timeMs; // 0x8
-    unsigned char m_padC[0xC];
-};
-extern "C" CGameTimerView lbl_8026A41C;
-
-struct TextBible;
-extern "C" const char* fn_800C91C0(TextBible* bible, int id);
-struct TextBible {
-    const char* GetString(int id) { return fn_800C91C0(this, id); }
-    unsigned char m_pad[0x100]; // real size 4; padded to keep it out of .sbss addressing
-};
-extern "C" TextBible lbl_8027ADAC;
-#endif
-// end TODO(header)
-
 // TODO(header): front-end animation/sound object (0x80065EF0, 0x80066C20); meaning unknown
 class CUnkFrontEndObj {
 public:

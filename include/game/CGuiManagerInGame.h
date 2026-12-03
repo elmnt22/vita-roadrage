@@ -9,7 +9,7 @@ class CGuiManagerInGame : public CGuiManager {
 public:
     CGuiManagerInGame(Scrooby::Project* project, CGuiManagerUnk24* unk, CGuiEntity* parent);
     virtual ~CGuiManagerInGame();
-    virtual void HandleMessage(int message, int param1, int param2);
+    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2);
     virtual void Populate();
     virtual void OnGotoScreenComplete();
 

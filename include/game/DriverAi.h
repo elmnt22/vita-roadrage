@@ -7,7 +7,7 @@
 // tSafeEntityCaster<DriverScript>::Cast 0x800BBAD0), .data 0x80216C80-0x80216E78.
 
 #include "game/AiVehicle.h"
-#include "msl/list"
+#include "game/PtrListIterator.h"
 #include "msl/stack"
 
 // TODO(header): the shared pointer-container instantiations. The original's std::list<T*> and
@@ -19,30 +19,15 @@ namespace Scrooby {
 class Drawable;
 }
 struct SoundLoadRequest;
-typedef std::list<Scrooby::Drawable*> AiPtrList;
+typedef PtrList AiPtrList;
 typedef std::stack<SoundLoadRequest*> AiPtrStack;
-// The out-of-line list iterator(node*) constructor (0x800396EC) the original uses for end() in
-// its loops; msl/list inlines it.
-struct AiPtrIterator {
-    AiPtrIterator() {}
-    AiPtrIterator(std::__list_node_base* node); // 0x800396EC
-    bool operator!=(const AiPtrIterator& x) const { return node_ != x.node_; }
-    bool operator==(const AiPtrIterator& x) const { return node_ == x.node_; }
-    AiPtrIterator& operator++() {
-        node_ = node_->next_;
-        return *this;
-    }
-    std::__list_node_base* node_;
-};
-inline AiPtrIterator AiPtrBegin(AiPtrList& list) {
-    AiPtrIterator it;
+// The pointer-list iterator with the out-of-line iterator(node*) ctor (game/PtrListIterator.h).
+inline PtrListIterator AiPtrBegin(AiPtrList& list) {
+    PtrListIterator it;
     it.node_ = list.end_.next_;
     return it;
 }
-inline AiPtrIterator AiPtrEnd(AiPtrList& list) { return AiPtrIterator(&list.end_); }
-inline Scrooby::Drawable*& AiPtrValue(std::__list_node_base* node) {
-    return ((AiPtrList::node*)node)->value_;
-}
+inline PtrListIterator AiPtrEnd(AiPtrList& list) { return PtrListIterator(&list.end_); }
 // end TODO(header)
 
 class DriverAi;
@@ -82,46 +67,7 @@ extern "C" void fn_800B64CC(DriverScript* self); // ctor
 #endif
 // end TODO(header)
 
-// TODO(header): Player / AiPlayer (game/Player.h, AiPlayer TU 0x800B5E20-0x800B64CC)
-#ifndef GAME_AIPLAYER_DRIVER_TODO
-#define GAME_AIPLAYER_DRIVER_TODO
-#ifndef GAME_DIALOGCALLBACK_TODO_DECLARED
-#define GAME_DIALOGCALLBACK_TODO_DECLARED
-class DialogCallback {
-public:
-    virtual void vf08() = 0;
-    virtual void vf0C(int event) = 0;
-    virtual void vf10(int event) = 0;
-};
-#endif
-class Player : public DialogCallback {
-public:
-    virtual ~Player();
-    virtual void vf18();
-    virtual void Init(int player, void* world);
-    virtual void Shutdown();
-    virtual void Update(int unused, unsigned int flags, float dt);
-    virtual void vf24();
-    virtual void vf28();
-    virtual void EnableCarCollisions();
-    virtual void DisableCarCollisions();
-    virtual void vf08() {}
-    virtual void vf0C(int event) {}
-    virtual void vf10(int event) {}
-
-    unsigned char m_pad4[0x2C];
-};
-class AiPlayer : public Player {
-public:
-    virtual void vf08();
-
-    unsigned char m_pad30[0x4];
-    int m_unk34; // 0x34
-};
-extern "C" void fn_800B5EEC(AiPlayer* self);
-extern "C" AiPlayer lbl_8026AE20[2];
-#endif
-// end TODO(header)
+#include "game/AiPlayer.h"
 
 // What the steering behaviours chase. size 0x28
 struct DriverTarget {

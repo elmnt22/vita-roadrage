@@ -1,72 +1,16 @@
 #include "scrooby/FeSprite.h"
 
-// TODO(header): pddi colour (packed ARGB)
-struct pddiColour {
-    pddiColour(int r, int g, int b, int a = 255) { c = (a << 24) | (r << 16) | (g << 8) | b; }
-    unsigned int c;
-};
-// end TODO(header)
+#define PURE3D_P3DCONTEXT_GAME_FORM
+#include "pure3d/tShader.h"
+#include "pddi/pddiShader.h"
+#include "pure3d/tSprite.h"
+#include "pure3d/tMatrixStack.h"
+#include "scrooby/FeResourceManager.h"
 
-// TODO(header): pure3d tSprite / tShader / pddiShader (pure3d/tSprite.cpp 0x8015D30C..)
-class pddiShader {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void SetInt(unsigned int param, int value); // +0x20
-    virtual void vf24();
-    virtual void SetColour(unsigned int param, pddiColour colour); // +0x28
-};
-class tShader {
-public:
-    unsigned char m_pad0[0x10];
-    pddiShader* m_pddiShader; // 0x10
-};
-class tSprite {
-public:
-    virtual void vf08();
-    virtual void Display(); // +0xC
-};
-extern "C" tShader* fn_8015D30C(tSprite* sprite);               // tSprite::GetShader
-extern "C" void fn_8015D314(tSprite* sprite, tColour colour);   // tSprite::SetColour
-// end TODO(header)
-
-// TODO(header): pure3d context / matrix stack
-class tMatrixStack {
-public:
-    virtual void vf08();
-    virtual void Load(const rmt::Matrix& matrix); // +0xC
-    virtual void vf10();
-    virtual void Push();                          // +0x14
-    virtual void Pop();                           // +0x18
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual rmt::Matrix* Top();                   // +0x48
-};
-struct tContext;
-extern "C" tContext** fn_801402F0();                             // p3d::context
-extern "C" tMatrixStack* fn_80143198(tContext* context, int i);  // tContext::GetMatrixStack
-inline tContext* p3dContext() {
-    tContext* context = *fn_801402F0();
-    return context;
-}
 inline tMatrixStack* p3dStack() {
-    tMatrixStack* stack = fn_80143198(p3dContext(), 0);
+    tMatrixStack* stack = p3dContext()->GetMatrixStack(0);
     return stack;
 }
-// end TODO(header)
 
 // TODO(header): Scrooby app / resource manager / Pure2D (unnamed units)
 class Pure2DCore {
@@ -80,8 +24,7 @@ public:
 extern "C" Pure2DCore* fn_80104900();
 extern "C" void fn_80115D7C(Pure2DCore* core, FeSprite* sprite, void* resource, tSprite* image);
 extern "C" void* fn_80104A3C();                          // the Scrooby app
-extern "C" void* fn_80105090(void* app);                 // app -> resource manager
-extern "C" tSprite* fn_8011A1B4(void* manager, int id);  // resource manager: image
+extern "C" FeResourceManager* fn_80105090(void* app);    // app -> resource manager
 extern "C" void fn_8011DD94(const char* message);        // debug print (empty)
 // end TODO(header)
 
@@ -103,7 +46,7 @@ void FeSprite::fn_80107E04() {
 // 0x80112484
 void FeSprite::Refresh() {
     int id = dynamic_cast<FeResourceEntry*>(GetChild(m_index))->m_resource;
-    tSprite* image = fn_8011A1B4(fn_80105090(fn_80104A3C()), id);
+    tSprite* image = fn_80105090(fn_80104A3C())->GetSprite(id);
     if (image != 0) {
         if (m_resource != 0) {
             fn_80115D7C(fn_80104900(), this, m_resource, image);
@@ -114,31 +57,29 @@ void FeSprite::Refresh() {
 }
 
 // 0x80112530
-// NONMATCHING: stack layout only (code identical apart from stack offsets). The original puts the
-// two SetColour pddiColour arg copies lowest (0x40/0x3C, below the Vector temp), as if passed
-// through an inline tShader::SetColour; routing them through such an inline reproduces the
-// relative layout exactly but grows the frame 0x100 -> 0x108 (one 4-byte slot too many).
+// The pddiColour arg copies go through the inline tShader::SetColour; the first matrix-stack call
+// skips the p3dStack() helper (one 4-byte inline slot fewer).
 void FeSprite::DrawDirect(tColour colour) {
     int id = dynamic_cast<FeResourceEntry*>(GetChild(m_index))->m_resource;
-    tSprite* image = fn_8011A1B4(fn_80105090(fn_80104A3C()), id);
+    tSprite* image = fn_80105090(fn_80104A3C())->GetSprite(id);
     if (image != 0) {
         tColour c = colour;
         fn_80108610(c);
-        tShader* shader = fn_8015D30C(image);
-        if (shader->m_pddiShader != 0) {
-            shader->m_pddiShader->SetInt(0x444D4C42, 1);
-            shader->m_pddiShader->SetInt(0x444D4946, 0);
-            shader->m_pddiShader->SetInt(0x444D5655, 1);
-            shader->m_pddiShader->SetInt(0x54494C, 0);
-            shader->m_pddiShader->SetColour(0x49424D41, pddiColour(255, 255, 255));
-            shader->m_pddiShader->SetColour(0x46464944, pddiColour(255, 255, 255));
+        tShader* shader = image->GetShader();
+        if (shader->m_shader != 0) {
+            shader->m_shader->SetInt(0x444D4C42, 1);
+            shader->m_shader->SetInt(0x444D4946, 0);
+            shader->m_shader->SetInt(0x444D5655, 1);
+            shader->m_shader->SetInt(0x54494C, 0);
+            shader->SetColour(0x49424D41, pddiColour(255, 255, 255));
+            shader->SetColour(0x46464944, pddiColour(255, 255, 255));
         } else {
             fn_8011DD94("FeSprite::DrawDirect - ERROR: no material found for this sprite");
             fn_8011DD94(m_name);
             fn_8011DD94("\n");
         }
-        fn_8015D314(image, c);
-        p3dStack()->Push();
+        image->SetColour(c);
+        p3dContext()->GetMatrixStack(0)->Push();
         rmt::Matrix* top = p3dStack()->Top();
         rmt::Matrix translate;
         translate.Identity();

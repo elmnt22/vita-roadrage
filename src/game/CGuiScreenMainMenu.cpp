@@ -11,7 +11,6 @@ extern "C" void fn_8006F3C8(int sound);
 // end TODO(header)
 
 // TODO(header): CGuiWindow member at 0x8004C3BC (after AddSequencer); false swallows the message
-extern "C" bool fn_8004C3BC(CGuiWindow* window);
 // end TODO(header)
 
 // TODO(header): globals used here
@@ -52,10 +51,6 @@ static inline int GetSelection(CGuiMenu* menu) {
 
 static inline Scrooby::Text* GetText(Scrooby::Screen* screen, const char* name) {
     return screen->GetPage("MainMenu")->GetText(name);
-}
-
-static inline int GetId(CGuiWindow* window) {
-    return window->m_id;
 }
 
 static inline int GetControllerCount() {
@@ -107,7 +102,7 @@ CGuiScreenMainMenu::~CGuiScreenMainMenu() {
 // NONMATCHING: reloc names only.
 void CGuiScreenMainMenu::HandleMessage(int message, unsigned int param1, unsigned int param2) {
     if (m_state == 1 || m_state == 2) {
-        if (message > 1 && message < 16 && !fn_8004C3BC(this)) {
+        if (message > 1 && message < 16 && !UpdateSequencers()) {
             return;
         }
         switch (message) {
@@ -136,7 +131,7 @@ void CGuiScreenMainMenu::HandleMessage(int message, unsigned int param1, unsigne
                 m_parent->HandleMessage(0x1E, 8, 0);
                 break;
             case kOptions:
-                lbl_802A1298 = GetId(this);
+                lbl_802A1298 = GetId();
                 m_parent->HandleMessage(0x1E, 0xF, 0);
                 break;
             }
@@ -144,7 +139,7 @@ void CGuiScreenMainMenu::HandleMessage(int message, unsigned int param1, unsigne
         }
         case 9:
             fn_8006F3C8(0);
-            lbl_802A1298 = GetId(this);
+            lbl_802A1298 = GetId();
             m_parent->HandleMessage(0x1E, 0xF, 0);
             break;
         case 14: {

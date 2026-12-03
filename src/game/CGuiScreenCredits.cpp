@@ -17,7 +17,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // end TODO(header)
 
 // TODO(header): CGuiWindow helpers shared by the screens
-extern "C" bool fn_8004C3BC(CGuiWindow* window); // true once the window's sequencers are done
 // end TODO(header)
 
 // TODO(header): CGuiSequencerStep::Fade (0x80048930): fades the drawable's alpha (from, to)
@@ -166,13 +165,13 @@ void CGuiScreenCredits::HandleMessage(int message, unsigned int param1, unsigned
         case 0:
             switch (m_creditsState) {
             case 1:
-                if (fn_8004C3BC(this)) {
+                if (UpdateSequencers()) {
                     m_creditsState = 3;
                     m_timer = 0;
                 }
                 break;
             case 0:
-                if (fn_8004C3BC(this)) {
+                if (UpdateSequencers()) {
                     Clear();
                     if (!NextCommand()) {
                         m_creditsState = 4;

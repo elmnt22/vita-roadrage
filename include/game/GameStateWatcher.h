@@ -4,20 +4,7 @@
 #include "game/EventListener.h"
 
 // TODO(header): IRadCementLibrary (radcore; same block as in game/SimpleLoad.h)
-#ifndef RAD_CEMENT_LIBRARY_TODO
-#define RAD_CEMENT_LIBRARY_TODO
-class IRadCementLibrary {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-    virtual void vf0x10() = 0;
-    virtual void vf0x14() = 0;
-    virtual void vf0x18() = 0;
-    virtual void vf0x1c() = 0;
-    virtual void vf0x20() = 0;
-    virtual void WaitForCompletion() = 0; // 0x24
-};
-#endif
+#include "radcore/radcementlibrary.h" // IRadCementLibrary
 // end TODO(header)
 
 // Event data of the state change events (0, 1, 2).

@@ -1,24 +1,13 @@
 #ifndef GAME_CGUISCREEN_H
 #define GAME_CGUISCREEN_H
 
+// The real CGuiEntity / CGuiWindow (their guards make the stand-ins below and in CGuiOverlay.h
+// step aside).
+#include "game/CGuiWindow.h"
+
 // The stand-ins below share their include guards with the other GUI headers (CGuiOverlay.h,
 // CGuiMenu.h, CGuiScreenMenu.h): whichever header is included first provides them. These are
 // the fullest versions known so far; include this header first to get them.
-
-// TODO(header): CGuiEntity (TU 0x8001BF0C-0x8001BF74, see CGuiHudCtf.cpp)
-// vtable: { dtor, HandleMessage (pure) }
-#ifndef GAME_CGUIENTITY_TODO_GUI2
-#define GAME_CGUIENTITY_TODO_GUI2
-class CGuiEntity {
-public:
-    CGuiEntity(CGuiEntity* parent);
-    virtual ~CGuiEntity();
-    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2) = 0; // +0xC
-
-    CGuiEntity* m_parent; // 0x4
-};
-#endif
-// end TODO(header)
 
 // TODO(header): pure3d tColour (packed ARGB)
 #ifndef PURE3D_TCOLOUR_TODO_GUI2

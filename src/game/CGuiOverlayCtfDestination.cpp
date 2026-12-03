@@ -17,17 +17,6 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
-// TODO(header): pure3d tPlatform::Get()->GetContext() and the p3d::inventory-style inline
-// accessors; going through the inline chain is what gives the original its extra stack slots.
-struct CtfP3dPlatform {
-    tContext* GetContext() { return m_context; }
-    tContext* m_context; // 0x0
-};
-inline CtfP3dPlatform* GetP3dPlatform() { return (CtfP3dPlatform*)fn_801402F0(); }
-inline tContext* GetP3dContext() { return GetP3dPlatform()->GetContext(); }
-inline tInventory* GetP3dInventory() { return GetP3dContext()->m_inventory; }
-// end TODO(header)
-
 static const int kCtfDestinationId = 0x20;
 
 // 0x80024204
@@ -43,7 +32,7 @@ CGuiOverlayCtfDestination::CGuiOverlayCtfDestination(Scrooby::Screen* screen, CG
     m_name2 = page->GetText("txtDestination2");
     m_nameShadow2 = page->GetText("txtDestinationShadow2");
     m_nameShadow2->SetShadow(0, 0, 0);
-    fn_80150090(GetP3dInventory(), "Dest");
+    GetP3dInventory()->AddSection("Dest");
     m_renderHandle = fn_8005EA30(lbl_8026A700.m_layer, &m_picture, 4, 0x13F0);
     lbl_80269D84.AddListener(this, 0x28, 0);
     LoadPicture();
@@ -54,10 +43,10 @@ CGuiOverlayCtfDestination::CGuiOverlayCtfDestination(Scrooby::Screen* screen, CG
 // accessor gives 0x58 but swaps r30/r31 (this / delete flag); code otherwise identical
 CGuiOverlayCtfDestination::~CGuiOverlayCtfDestination() {
     fn_8005EAAC(lbl_8026A700.m_layer, m_renderHandle);
-    GetP3dContext()->m_unkEC->fn_0x17C();
+    GetP3dContext()->m_renderContext->vf17C();
     m_picture.ReleaseSprite();
-    fn_801503B8(GetP3dInventory(), "Dest");
-    fn_80150154(GetP3dInventory(), "Dest");
+    GetP3dInventory()->RemoveSectionElements("Dest");
+    GetP3dInventory()->DeleteSection("Dest");
     lbl_80269D84.RemoveListener(this, 0x28);
 }
 
@@ -164,12 +153,12 @@ void CGuiOverlayCtfDestination::HandleEvent(int id, void* data, unsigned int use
 // 0x80024C90
 // NONMATCHING: stack frame 0x80 vs 0x68 (inline-accessor slots of the original's find, source
 // unknown); code otherwise identical
-void CGuiOverlayCtfDestination::Done(int status) {
+void CGuiOverlayCtfDestination::Done(int status, unsigned int id, void* user) {
     if (!lbl_80269DA4.fn_80017A8C(0x80) && status == 0) {
         m_loadState = 2;
-        fn_80150674(GetP3dInventory(), "Dest");
+        GetP3dInventory()->PushSection("Dest");
         tSprite* sprite = GetP3dInventory()->FindUID<tSprite>(m_pictureUID);
-        fn_80150754(GetP3dInventory());
+        GetP3dInventory()->PopSection();
         m_picture.m_visible = false;
         m_picture.SetSprite(sprite);
     }
@@ -199,14 +188,14 @@ void CGuiOverlayCtfDestination::LoadPicture() {
         m_loadState = 1;
         char buf[64];
         sprintf(buf, "%d.1.png", lbl_8026A4B8.m_flag->m_unk10);
-        m_pictureUID = fn_80146F38(buf);
-        tFile* file = new tFile(buf, false);
-        tFileHandler* handler = fn_80152A20(GetP3dContext()->m_loadManager, "png");
-        handler->SetFormat(2);
-        handler->SetFlag(true);
-        GetP3dContext()->m_unkEC->fn_0x17C();
-        fn_801503B8(GetP3dInventory(), "Dest");
-        fn_80152708(GetP3dContext()->m_loadManager, file, "Dest", this, 0, 0);
+        m_pictureUID = tName::MakeUID(buf);
+        tFile* file = new tFileFTT(buf, false);
+        tImageHandler* handler = (tImageHandler*)GetP3dContext()->m_loadManager->GetHandler("png");
+        handler->SetLoadType(2);
+        handler->SetFullPath(true);
+        GetP3dContext()->m_renderContext->vf17C();
+        GetP3dInventory()->RemoveSectionElements("Dest");
+        GetP3dContext()->m_loadManager->AsyncLoad(file, "Dest", this, 0, 0);
     }
 }
 
@@ -215,6 +204,6 @@ void CGuiOverlayCtfDestination::LoadPicture() {
 // (merged from game/CGuiOverlayCtfDestination_3.cpp)
 // @rename 0x80024FA0 @40@HandleEvent__25CGuiOverlayCtfDestinationFiPvUi
 // @rename 0x80024FA8 @40@__dt__25CGuiOverlayCtfDestinationFv
-// @rename 0x80024FB0 @48@Done__25CGuiOverlayCtfDestinationFi
+// @rename 0x80024FB0 @48@Done__25CGuiOverlayCtfDestinationFiUiPv
 // @rename 0x80024FB8 @52@OnComplete__25CGuiOverlayCtfDestinationFv
 // @rename 0x80024FC0 @52@OnUpdate__25CGuiOverlayCtfDestinationFf

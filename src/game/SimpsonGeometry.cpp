@@ -13,14 +13,8 @@ extern "C" unsigned long strlen(const char* str);
 extern "C" int strcmp(const char* a, const char* b);
 // end TODO(header)
 
-// TODO(header): rmt::Vector / rmt::Matrix (radmath)
 #include "radmath/radmath.hpp"
-namespace rmt {
-struct Vector4 {
-    float x, y, z, w;
-};
-}
-// end TODO(header)
+#include "radmath/geometry.hpp" // rmt::Vector4
 
 // TODO(header): pure3d context / pddi (only the slots used here)
 class pddiRenderContext {

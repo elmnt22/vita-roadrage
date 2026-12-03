@@ -156,27 +156,7 @@ public:
 #include "game/CGuiScreen.h"
 #include "game/CGuiMenu.h"
 
-// TODO(header): CGuiScreenBackground (TU 0x80032230-0x80032DF8, vtable 0x80208698)
-#ifndef GAME_CGUISCREENBACKGROUND_TODO
-#define GAME_CGUISCREENBACKGROUND_TODO
-// A screen with the animated front-end background. size 0x40
-class CGuiScreenBackground : public CGuiScreen {
-public:
-    CGuiScreenBackground(Scrooby::Screen* screen, CGuiEntity* parent, int id); // 0x80032230
-    virtual ~CGuiScreenBackground();                                            // 0x800324BC
-    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2); // 0x80032558
-    virtual void Reset(); // 0x80032834
-    virtual void Show();  // 0x80032B34
-    virtual void Hide();  // 0x80032B38
-    virtual Scrooby::Drawable* GetTitle() = 0; // +0x1C (meaning guessed)
-
-    void fn_80032CAC(int unk); // 0x80032CAC
-
-    int m_unk38; // 0x38
-    int m_unk3C; // 0x3C
-};
-#endif
-// end TODO(header)
+#include "game/CGuiScreenBackground.h"
 
 // A front-end screen built around one CGuiMenu: the items fly in when the screen is reset and the
 // selected item pulses. vtable 0x80209A2C. size 0x48

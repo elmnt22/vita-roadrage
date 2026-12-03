@@ -15,16 +15,7 @@
 #include "pure3d/scenegraph.h"
 #include "pddi/pddiRenderContext.h"
 
-// TODO(header): rmt::Sphere (radmath)
-namespace rmt {
-class Sphere {
-public:
-    Sphere(const Vector& c, float r) : radius(r) { centre.x = c.x; centre.y = c.y; centre.z = c.z; }
-    Vector centre; // 0x0
-    float radius;  // 0xC
-};
-}
-// end TODO(header)
+#include "radmath/geometry.hpp" // rmt::Sphere
 
 template <class T>
 inline T* p3dFind(const char* name) {

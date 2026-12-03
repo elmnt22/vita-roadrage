@@ -13,10 +13,6 @@ extern "C" int fn_80100C98(const char* a, const char* b, unsigned int n); // str
 
 extern "C" void fn_8006F3C8(int sound); // play a front-end sound
 
-// TODO(header): CNameEntry::SetName (0x8004B770): copies the name and sets m_length
-extern "C" void fn_8004B770(CNameEntry* entry, const char* name);
-// end TODO(header)
-
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector, unknown 8-byte handle
 #include "radmath/radmath.hpp"
@@ -53,11 +49,6 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
     } else {                                                  \
         strcpy(buf, fmt);                                     \
     }
-
-static inline Scrooby::BoundedDrawable* Arrow(Scrooby::Sprite* sprite) {
-    // the target passes the sprite pointers to SetArrows unconverted
-    return (Scrooby::BoundedDrawable*)(void*)sprite;
-}
 
 // 0x8002CCF4
 CGuiSaveLoad::CGuiSaveLoad(CGuiEntity* parent, Scrooby::Page* page, CGuiSaveLoadCallback* callback)
@@ -153,7 +144,7 @@ void CGuiSaveLoad::ShowCards(const std::list<CMemoryCardInfo>& cards) {
         for (std::list<CMemoryCardInfo>::iterator it = list.begin(); it != list.end(); ++it) {
             m_menu->AddString(it->GetName(), !it->m_corrupt);
         }
-        m_menu->SetArrows(reinterpret_cast<Scrooby::BoundedDrawable*>(m_up), reinterpret_cast<Scrooby::BoundedDrawable*>(m_down));
+        m_menu->SetArrows(m_up, m_down);
         m_menu->m_centred = 1;
         if (count != m_menu->m_strings.m_count) {
             m_menu->SetSelection(0);
@@ -251,10 +242,10 @@ void CGuiSaveLoad::ShowLoadList(const std::list<CMemoryCardEntry>& files, bool f
     int count = m_menu->m_strings.m_count;
     m_menu->Clear();
     if (m_showDevices) {
-        m_menu->SetArrows(reinterpret_cast<Scrooby::BoundedDrawable*>(m_upAux), reinterpret_cast<Scrooby::BoundedDrawable*>(m_downAux));
+        m_menu->SetArrows(m_upAux, m_downAux);
         m_menu->m_centred = 0;
     } else {
-        m_menu->SetArrows(reinterpret_cast<Scrooby::BoundedDrawable*>(m_up), reinterpret_cast<Scrooby::BoundedDrawable*>(m_down));
+        m_menu->SetArrows(m_up, m_down);
         m_menu->m_centred = 1;
     }
     for (int i = first; i < 5; i++) {
@@ -320,7 +311,7 @@ void CGuiSaveLoad::ShowSaveList(const std::list<CMemoryCardEntry>& files) {
     m_state = 3;
     HideAll();
     m_menu->Clear();
-    m_menu->SetArrows(reinterpret_cast<Scrooby::BoundedDrawable*>(m_up), reinterpret_cast<Scrooby::BoundedDrawable*>(m_down));
+    m_menu->SetArrows(m_up, m_down);
     m_menu->m_centred = 1;
     for (int i = 0; i < 5; i++) {
         m_menu->AddText(m_gameTexts[i]);
@@ -385,7 +376,7 @@ void CGuiSaveLoad::ShowNameEntry(const char* name) {
     m_warnings[1]->SetVisible(false);
     m_title->SetVisible(true);
     m_title->SetIndex(0);
-    fn_8004B770(m_nameEntry, name);
+    m_nameEntry->SetName(name);
     m_cursorDirty = true;
     m_clearName = true;
 }
@@ -422,7 +413,7 @@ void CGuiSaveLoad::ShowChoice(const char* line1, const char* line2, const char* 
     } else {
         m_menu->AddString(lbl_8027ADAC.GetString(0x79), true);
     }
-    m_menu->SetArrows(reinterpret_cast<Scrooby::BoundedDrawable*>(m_up), reinterpret_cast<Scrooby::BoundedDrawable*>(m_down));
+    m_menu->SetArrows(m_up, m_down);
     m_menu->m_centred = 1;
     m_menu->SetSelection(selectFirst ? 0 : 1);
     m_backSign->SetVisible(true);
@@ -467,7 +458,7 @@ void CGuiSaveLoad::ShowOverwrite3(const char* line1, const char* line2, const ch
     sprintf(buf, lbl_8027ADAC.GetString(0x7C), m_highlightText);
     m_menu->AddString(buf, true);
     m_menu->AddString(lbl_8027ADAC.GetString(0x7E), true);
-    m_menu->SetArrows(reinterpret_cast<Scrooby::BoundedDrawable*>(m_up), reinterpret_cast<Scrooby::BoundedDrawable*>(m_down));
+    m_menu->SetArrows(m_up, m_down);
     m_menu->m_centred = 1;
     m_menu->SetSelection(0);
     m_backSign->SetVisible(true);
@@ -513,7 +504,7 @@ void CGuiSaveLoad::ShowOverwrite2(const char* line1, const char* line2, const ch
     m_menu->AddString(lbl_8027ADAC.GetString(0x7B), true);
     sprintf(buf, lbl_8027ADAC.GetString(0x7C), m_highlightText);
     m_menu->AddString(buf, true);
-    m_menu->SetArrows(reinterpret_cast<Scrooby::BoundedDrawable*>(m_up), reinterpret_cast<Scrooby::BoundedDrawable*>(m_down));
+    m_menu->SetArrows(m_up, m_down);
     m_menu->m_centred = 1;
     m_menu->SetSelection(0);
     m_backSign->SetVisible(true);
@@ -855,7 +846,7 @@ void CGuiSaveLoad::HandleMessage(int message, unsigned int param1, unsigned int 
             } else if (m_nameEntry->m_row == 3 && m_nameEntry->m_col == 0) {
                 fn_8006F3C8(10);
                 if (m_clearName) {
-                    fn_8004B770(m_nameEntry, "");
+                    m_nameEntry->SetName("");
                     m_clearName = false;
                 }
                 if (m_nameEntry->Select()) {
@@ -866,7 +857,7 @@ void CGuiSaveLoad::HandleMessage(int message, unsigned int param1, unsigned int 
             } else {
                 fn_8006F3C8(9);
                 if (m_clearName) {
-                    fn_8004B770(m_nameEntry, "");
+                    m_nameEntry->SetName("");
                     m_clearName = false;
                 }
                 if (m_nameEntry->Select()) {

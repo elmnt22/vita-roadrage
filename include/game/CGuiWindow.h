@@ -62,6 +62,7 @@ public:
     void AddSequencer(CGuiSequencer* sequencer); // 0x8004C288
     void ClearSequencers();                      // 0x8004C2D0
     bool UpdateSequencers();                     // 0x8004C3BC (true once all have finished)
+    int GetId() { return m_id; }
 
     int m_state;                              // 0x8
     int m_savedState;                         // 0xC (state before kGuiMsgPause)

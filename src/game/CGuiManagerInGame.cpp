@@ -11,18 +11,15 @@ template <int Size, int Tag>
 class InGameWindow : public CGuiWindow {
 public:
     InGameWindow(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
+    virtual void HandleMessage(int message, unsigned int param1, unsigned int param2);
+    virtual void Reset();
+    virtual void Show();
+    virtual void Hide();
     unsigned char m_pad[Size - sizeof(CGuiWindow)];
 };
 
 // A `new` expression stored in a local before AddWindow gives the original argument order.
 #define ADD_WINDOW(size, ctor) window = new InGameWindow<size, __LINE__>(screen, this); AddWindow(window)
-
-// TODO(header): sr::CArray element accessor (not in the shared CGuiManager.h stand-in; the
-// inlined call is what gives the original's frame size and add+lwz element loads)
-template <class T> inline T& ArrayAt(sr::CArray<T>& a, int i) { return a.m_data[i]; }
-template <class T> inline int ArrayCount(sr::CArray<T>& a) { return a.m_count; }
-// end TODO(header)
 
 // 0x80020650
 CGuiManagerInGame::CGuiManagerInGame(Scrooby::Project* project, CGuiManagerUnk24* unk, CGuiEntity* parent)
@@ -66,7 +63,7 @@ void CGuiManagerInGame::Populate() {
 }
 
 // 0x80020AF0
-void CGuiManagerInGame::HandleMessage(int message, int param1, int param2) {
+void CGuiManagerInGame::HandleMessage(int message, unsigned int param1, unsigned int param2) {
     switch (message) {
     case 0x16:
         if (lbl_80269DA4.fn_8001825C() == 1) {
@@ -90,14 +87,14 @@ void CGuiManagerInGame::HandleMessage(int message, int param1, int param2) {
         break;
     }
     case 0x17:
-        for (int i = 0; i < ArrayCount(m_windows); i++) {
-            ArrayAt(m_windows, i)->HandleMessage(0x24, 0, 0);
+        for (int i = 0; i < m_windows.Count(); i++) {
+            m_windows[i]->HandleMessage(0x24, 0, 0);
         }
         FindWindow(0x26)->HandleMessage(0x21, 0, 0);
         break;
     case 0x18:
-        for (int i = 0; i < ArrayCount(m_windows); i++) {
-            ArrayAt(m_windows, i)->HandleMessage(0x25, 0, 0);
+        for (int i = 0; i < m_windows.Count(); i++) {
+            m_windows[i]->HandleMessage(0x25, 0, 0);
         }
         FindWindow(0x26)->HandleMessage(0x22, 0, 0);
         break;
@@ -109,8 +106,8 @@ void CGuiManagerInGame::HandleMessage(int message, int param1, int param2) {
         break;
     default:
         if (m_active == 1) {
-            for (int i = 0; i < ArrayCount(m_windows); i++) {
-                ArrayAt(m_windows, i)->HandleMessage(message, param1, param2);
+            for (int i = 0; i < m_windows.Count(); i++) {
+                m_windows[i]->HandleMessage(message, param1, param2);
             }
         }
         break;

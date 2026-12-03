@@ -10,62 +10,14 @@
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-// TODO(header): IVoiceDialog / IPassengerDialog / IPedestrianDialog (game/IVoiceDialog.h,
-// game/passengerDialog.h, game/pedestrianDialog.h). Those headers declare vf10 as void (its bool
-// result is used here) and IPassengerDialog::vf5C/vf64 and IPedestrianDialog::vf3C/vf44 without
-// the position arguments passed here.
-#define GAME_IVOICEDIALOG_TODO_DECLARED
-#include "game/duckInfo.h"
-class IVoiceDialog : public IRefCount {
-public:
-    virtual bool vf10(int event) = 0; // 0x10: can the line play
-    virtual void vf14(int event) = 0; // 0x14: queue the line
-};
-class IPassengerDialog : public IVoiceDialog {
-public:
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38(int base, IVoiceDialog* driver) = 0;   // 0x38
-    virtual bool vf3C(IVoiceDialog* driver, int event) = 0;  // 0x3C
-    virtual void vf40() = 0;                                 // 0x40
-    virtual void vf44() = 0;                                 // 0x44
-    virtual void vf48() = 0;                                 // 0x48
-    virtual void vf4C() = 0;                                 // 0x4C
-    virtual bool vf50(int event) = 0;                        // 0x50
-    virtual void vf54() = 0;                                 // 0x54
-    virtual void vf58() = 0;                                 // 0x58
-    virtual void vf5C(float x, float y, float z) = 0;        // 0x5C
-    virtual void vf60() = 0;                                 // 0x60
-    virtual void vf64(float x, float y, float z) = 0;        // 0x64
-};
-class IPedestrianDialog : public IVoiceDialog {
-public:
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;                          // 0x38
-    virtual void vf3C(float x, float y, float z) = 0; // 0x3C
-    virtual void vf40() = 0;                          // 0x40
-    virtual void vf44(float x, float y, float z) = 0; // 0x44
-};
+#include "game/passengerDialog.h"  // IPassengerDialog, IVoiceDialog
+#include "game/pedestrianDialog.h" // IPedestrianDialog
 inline void SetPosition(IPassengerDialog* dialog, const rmt::Vector& pos) {
     dialog->vf5C(pos.x, pos.y, pos.z);
 }
 inline void SetPosition(IPedestrianDialog* dialog, const rmt::Vector& pos) {
     dialog->vf3C(pos.x, pos.y, pos.z);
 }
-// end TODO(header)
 
 #include "game/voiceDialogManager.h"
 
@@ -370,11 +322,11 @@ void DialogManager::HandleEvent(int id, void* data, unsigned int userData) {
                     StartPassengerDialog(p, event);
                     IVoiceDialog* driver = m_drivers[fn_8009A264(&lbl_8026A434)];
                     if (lbl_80269DA4.m_unk4 == 5) {
-                        GetDialog(p)->vf38(lbl_80269DA4.fn_800183D0(), driver);
+                        GetDialog(p)->vf38(lbl_80269DA4.fn_800183D0(), (IDriverDialog*)driver);
                         GetDialog(p)->vf40();
                     } else {
                         m_manager->StopDialog(GetDialog(p), 0xf);
-                        GetDialog(p)->vf3C(driver, event);
+                        GetDialog(p)->vf3C((IDriverDialog*)driver, event);
                         GetDialog(p)->vf44();
                     }
                 }

@@ -45,7 +45,7 @@ void CGuiOverlayCtfGameOver::Reset() {
     CtfManagerView* ctf = &lbl_8026A4B8;
     int winner = ctf->m_flagCarrier;
     int& carrier = FlagCarrierRef(ctf);
-    sprintf(buf, fn_800C91C0(&lbl_8027ADAC, 0x1B), winner + 1);
+    sprintf(buf, lbl_8027ADAC.GetString(0x1B), winner + 1);
     m_winnerName->SetString(0, buf);
     m_winnerNameShadow->SetString(0, buf);
 
@@ -57,7 +57,7 @@ void CGuiOverlayCtfGameOver::Reset() {
         high = score1;
         low = score0;
     }
-    sprintf(buf, fn_800C91C0(&lbl_8027ADAC, 0x1C), high, low);
+    sprintf(buf, lbl_8027ADAC.GetString(0x1C), high, low);
     m_winnerScores->SetString(0, buf);
     m_winnerScoresShadow->SetString(0, buf);
 

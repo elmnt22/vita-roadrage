@@ -10,10 +10,12 @@
 extern "C" {
 #endif
 
+double fn_80102C0C(double x, double y); // pow
 float fn_80102C34(float x);          // atanf
 float fn_80102E28(float x);          // asinf
 float fn_80102EF4(float x);          // acosf
 float fn_80102F38(float y, float x); // atan2f
+float fn_80103010(float x);          // log10f
 float fn_8010328C(float x);          // tanf
 float fn_80103310(float x);          // cosf
 float fn_801034A4(float x);          // sinf

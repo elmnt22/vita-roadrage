@@ -23,7 +23,7 @@ public:
     virtual void Show();
     virtual void Hide();
     virtual void HandleEvent(int id, void* data, unsigned int userData);
-    virtual void Done(int status);
+    virtual void Done(int status, unsigned int id, void* user);
     virtual void OnComplete();
     virtual void OnUpdate(float t);
     void LoadPicture();

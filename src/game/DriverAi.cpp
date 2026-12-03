@@ -80,18 +80,14 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): the human players (Player, lbl_8026AA48[2], size 0x30)
-struct DriverAiSuperCam {
+// TODO(header): SuperCam (game/SuperCam.h: its tPointCamera at 0x8). SuperCam.h cannot be
+// included yet (CameraSpline.h's tEntity stand-in clashes with pure3d/tEntity.h); its header
+// static s_superCamOffset is below.
+class SuperCam {
+public:
     unsigned char m_pad0[0x8];
     tAiCamera* m_camera; // 0x8
 };
-struct DriverAiPlayer {
-    unsigned char m_pad0[0xC];
-    Vehicle* m_vehicle;         // 0xC
-    DriverAiSuperCam* m_camera; // 0x10
-    unsigned char m_pad14[0x1C];
-};
-extern "C" DriverAiPlayer lbl_8026AA48[2];
 // end TODO(header)
 
 extern "C" float fn_80087A30(const rmt::Vector* v); // MagnitudeSqr
@@ -147,8 +143,8 @@ DriverAi::DriverAi(AiVehicle* vehicle, AiPlayer* player)
 // NONMATCHING: registers r27/r28/r29 rotate in the behaviour-list loop (msl/list); the deque<T*>
 // teardown matches
 DriverAi::~DriverAi() {
-    for (AiPtrIterator it = AiPtrBegin(m_behaviours); it != AiPtrEnd(m_behaviours); ++it) {
-        Behaviour*& behaviour = (Behaviour*&)AiPtrValue(it.node_);
+    for (PtrListIterator it = AiPtrBegin(m_behaviours); it != AiPtrEnd(m_behaviours); ++it) {
+        Behaviour*& behaviour = (Behaviour*&)PtrListValue(it.node_);
         m_behaviourMask &= ~behaviour->GetType();
         delete behaviour;
     }
@@ -242,7 +238,7 @@ void DriverAi::Update(float dt) {
         }
         int count = 0;
         for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
-            DriverAiPlayer* player = &lbl_8026AA48[i];
+            Player* player = GetPlayer(i);
             rmt::Vector position;
             fn_800B29B4(m_vehicle, &position);
             rmt::Vector playerPosition;
@@ -284,7 +280,7 @@ void DriverAi::ScaleVelocity(float scale) {
 
 // 0x800BB830
 void DriverAi::Finish() {
-    fn_800B5EEC(&lbl_8026AE20[m_vehicle->m_player - 2]);
+    lbl_8026AE20[m_vehicle->m_player - 2].Reset();
 }
 
 // 0x800BB86C

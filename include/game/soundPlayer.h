@@ -11,6 +11,7 @@
 #include "game/PlayerManager.h" // PlayerManager
 
 class IRadSoundClip;
+class DialogQueue; // game/DialogQueue.h
 class IRadSoundClipPlayer;
 class IRadSoundStreamPlayer;
 
@@ -146,7 +147,7 @@ public:
     bool m_unk98;                         // 0x98
     soundPlayer** m_children;             // 0x9C
     IRadSoundClipPlayer* m_clipPlayer;    // 0xA0
-    IRefCount* m_unkA4;                   // 0xA4
+    DialogQueue* m_dialogQueue;           // 0xA4 (paused while the dialog stream plays)
     GlobalSound* m_globalSound;           // 0xA8
     PlayerManager* m_playerManager;       // 0xAC
     unsigned int m_unkB0;                 // 0xB0

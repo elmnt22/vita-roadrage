@@ -21,18 +21,12 @@
 extern "C" unsigned long strlen(const char* str);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" double fn_80102C0C(double x, double y); // pow
 // end TODO(header)
 
 // The section names of the dynamic data (game/DynamicDataObj.h)
 extern std::map<unsigned long long, std::string> lbl_8027CDD0;
 
 #include "radmath/radmath.hpp"
-// TODO(header): radmath helpers still called by address
-extern "C" void fn_801A3E64(rmt::Vector* out, const rmt::Vector* a, const rmt::Vector* b); // CrossProduct
-extern "C" void fn_801A3EA0(rmt::Vector* v);                                               // Normalize
-extern "C" void fn_801A1FE4(rmt::Matrix* m);
-// end TODO(header)
 
 // TODO(header): pure3d entity store, inventory, context, chunk file
 extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
@@ -97,7 +91,6 @@ inline tInventory* p3dSectionInventory() {
     tInventory* inventory = p3dCurrentContext()->m_inventory;
     return inventory;
 }
-
 // end TODO(header)
 
 // TODO(header): the camera of the current view (only the slots used here)
@@ -310,9 +303,9 @@ public:
     unsigned char m_pad78[0x18];
 };
 extern "C" void fn_800828D0(tWorldObject* obj, const rmt::Matrix* matrix);
-// end TODO(header)
 
 extern "C" GameLoop lbl_80269D14;
+// end TODO(header)
 
 // TODO(header): cRenderEngine (only the frame counter used here)
 struct cRenderEngineFrame {
@@ -432,7 +425,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 }
                 rmt::Matrix rot = matrix;
                 rmt::Vector pos(matrix.m[3][0], matrix.m[3][1], matrix.m[3][2]);
-                fn_801A1FE4(&rot);
+                rot.IdentityTranslation();
                 physCopy->SetTransform(&pos, &rot);
                 object->SetPhysics(physCopy);
                 object->SetName(instName);
@@ -608,7 +601,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
             PhObj* real = body->GetObject();
             rmt::Matrix rot = matrix;
             rmt::Vector pos(matrix.m[3][0], matrix.m[3][1], matrix.m[3][2]);
-            fn_801A1FE4(&rot);
+            rot.IdentityTranslation();
             real->SetTransform(&pos, &rot);
             rmt::Matrix transform;
             real->GetTransform(&transform);
@@ -632,7 +625,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 PhObj* bodyCopy = body;
                 rmt::Matrix rot = matrix;
                 rmt::Vector pos(matrix.m[3][0], matrix.m[3][1], matrix.m[3][2]);
-                fn_801A1FE4(&rot);
+                rot.IdentityTranslation();
                 bodyCopy->SetTransform(&pos, &rot);
                 object->SetPhysics(bodyCopy);
                 body->m_owner = object;
@@ -742,15 +735,15 @@ void cGrid::ComputeFrustum() {
     rmt::Vector down(0.0f, -cosV, sinV);
     rmt::Vector up(0.0f, cosV, sinV);
     rmt::Vector n[4];
-    fn_801A3E64(&n[0], &down, &right);
-    fn_801A3E64(&n[1], &up, &left);
-    fn_801A3E64(&n[2], &down, &left);
-    fn_801A3E64(&n[3], &up, &right);
+    n[0].CrossProduct(down, right);
+    n[1].CrossProduct(up, left);
+    n[2].CrossProduct(down, left);
+    n[3].CrossProduct(up, right);
     float nearPlane = camera->GetNearPlane();
-    fn_801A3EA0(&n[0]);
-    fn_801A3EA0(&n[1]);
-    fn_801A3EA0(&n[2]);
-    fn_801A3EA0(&n[3]);
+    n[0].Normalize();
+    n[1].Normalize();
+    n[2].Normalize();
+    n[3].Normalize();
     float s;
     s = nearPlane / n[0].z;
     m_frustum[0].x = n[0].x * s;

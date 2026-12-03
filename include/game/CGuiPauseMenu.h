@@ -1,6 +1,7 @@
 #ifndef GAME_CGUIPAUSEMENU_H
 #define GAME_CGUIPAUSEMENU_H
 
+#include "game/CGuiWindow.h"
 #include "game/CGuiOverlay.h"
 #include "game/EventListener.h"
 

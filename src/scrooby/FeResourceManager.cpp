@@ -79,9 +79,9 @@ extern "C" void fn_80150754(tInventory* inventory);                      // PopS
 
 class tFile : public tRefCounted {
 public:
+    void SetFilename(const char* name); // 0x80147BD0
     unsigned char m_pad8[0x24];
 };
-extern "C" void fn_80147BD0(tFile* file, const char* name); // tFile::SetFilename
 class tFileMem : public tFile {
 public:
     tFileMem(char* data, int size, bool own); // 0x80147D18
@@ -100,22 +100,25 @@ public:
 };
 class tImageHandler : public tFileHandler {
 public:
-    virtual void vf2C(int);
-    virtual void vf30();
-    virtual void vf34(int);
+    virtual void SetLoadType(int type);       // 0x2C
+    virtual int GetLoadType();                // 0x30
+    virtual void SetFullPath(bool fullPath);  // 0x34
 };
 
+// pure3d/tLoadManager.h cannot be included yet: it pulls in pure3d/tEntity.h / tContext.h, which
+// clash with the tEntity / tDrawable / tContext stand-ins of pure3d/Pure2DPoly.h (this TU).
+class tEntityStore;
 class tLoadManager {
 public:
     class AsyncDone {
     public:
         virtual void Done(int status) = 0;
     };
+    int Load(tFile* file, tEntityStore* store); // 0x80152598
+    unsigned int AsyncLoad(tFile* file, const char* section, AsyncDone* callback, void* user,
+                           int unk);           // 0x80152708
+    tFileHandler* GetHandler(const char* filename); // 0x80152A20
 };
-extern "C" tFileHandler* fn_80152A20(tLoadManager* manager, const char* extension); // GetHandler
-extern "C" void fn_80152598(tLoadManager* manager, tFile* file, const char* section);
-extern "C" void fn_80152708(tLoadManager* manager, tFile* file, const char* section,
-                            tLoadManager::AsyncDone* done, int, int heap); // load async
 // end TODO(header)
 
 // TODO(header): FeApp (Scrooby application object, 0x80104A3C..)
@@ -790,18 +793,18 @@ void FeResourceManager::OnSpriteLoaded(int size, char* buffer) {
         strcpy(extension, "bmp");
     }
     tImageHandler* handler =
-        dynamic_cast<tImageHandler*>(fn_80152A20(P3dLoadManager(), extension));
+        dynamic_cast<tImageHandler*>(P3dLoadManager()->GetHandler(extension));
     handler->AddRef();
     if (handler) {
-        handler->vf34(1);
-        handler->vf30();
-        handler->vf2C(2);
+        handler->SetFullPath(true);
+        handler->GetLoadType();
+        handler->SetLoadType(2);
     }
     tFileMem* file = new tFileMem(buffer, size, true);
     file->AddRef();
-    fn_80147BD0(file, entry.m_name.c_str());
+    file->SetFilename(entry.m_name.c_str());
     fn_80150674(P3dInventory(), sSectionName);
-    fn_80152708(P3dLoadManager(), file, sSectionName, &sP3dLoadCallback, 0, lbl_802A4D4C);
+    P3dLoadManager()->AsyncLoad(file, sSectionName, &sP3dLoadCallback, 0, lbl_802A4D4C);
     fn_80150754(P3dInventory());
     entry.m_state = STATE_PENDING;
     fn_8015A4C0(file);
@@ -816,9 +819,9 @@ void FeResourceManager::OnThreeDModelLoaded(int size, char* buffer) {
     tFileMem* fileMem = new tFileMem(buffer, size, true);
     fileMem->AddRef();
     tFile* file = fileMem;
-    fn_80147BD0(file, "dummy.p3d");
-    fn_80152598(P3dLoadManager(), file, 0);
-    fn_80152708(P3dLoadManager(), file, 0, 0, 0, 0);
+    file->SetFilename("dummy.p3d");
+    P3dLoadManager()->Load(file, 0);
+    P3dLoadManager()->AsyncLoad(file, 0, 0, 0, 0);
     fn_8015A4C0(file);
     entry.m_state = STATE_PENDING;
 }

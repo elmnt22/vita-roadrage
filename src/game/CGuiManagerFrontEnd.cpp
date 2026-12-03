@@ -44,117 +44,23 @@ void CGuiManager::AddWindow(CGuiWindow* window) {
 // CGuiManagerFrontEnd.cpp
 // ---------------------------------------------------------------------------------------------
 
-// TODO(header): the screen classes' real headers (game/CGuiScreen*.h) clash with this unit's
-// CGuiEntity/CGuiWindow stand-ins (game/CGuiManager.h); sized stand-ins with just the ctors.
-class CGuiScreenSplash : public CGuiWindow {
-public:
-    CGuiScreenSplash(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x3C - 0x24];
-};
-class CGuiScreenMainMenu : public CGuiWindow {
-public:
-    CGuiScreenMainMenu(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x5C - 0x24];
-};
-class CGuiScreenGameLength : public CGuiWindow {
-public:
-    CGuiScreenGameLength(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x5C - 0x24];
-};
-class CGuiScreenChooseCharacterSinglePlayer : public CGuiWindow {
-public:
-    CGuiScreenChooseCharacterSinglePlayer(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x1A38 - 0x24];
-};
-class CGuiScreenChooseCharacterTwoPlayers : public CGuiWindow {
-public:
-    CGuiScreenChooseCharacterTwoPlayers(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x1A3C - 0x24];
-};
-class CGuiScreenChooseLocation : public CGuiWindow {
-public:
-    CGuiScreenChooseLocation(Scrooby::Screen* screen, CGuiEntity* parent, int arg);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0xB4 - 0x24];
-};
-class CGuiScreenMissions : public CGuiWindow {
-public:
-    CGuiScreenMissions(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x7C - 0x24];
-};
-class CGuiScreenRatings : public CGuiWindow {
-public:
-    CGuiScreenRatings(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x58 - 0x24];
-};
-class CGuiScreenHighScores : public CGuiWindow {
-public:
-    CGuiScreenHighScores(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x120 - 0x24];
-};
-class CGuiScreenProgress : public CGuiWindow {
-public:
-    CGuiScreenProgress(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0xBC - 0x24];
-};
-class CGuiScreenBurnsNIS : public CGuiWindow {
-public:
-    CGuiScreenBurnsNIS(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x54 - 0x24];
-};
-class CGuiScreenUnlock : public CGuiWindow {
-public:
-    CGuiScreenUnlock(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x1A44 - 0x24];
-};
-class CGuiScreenChooseCharacterDemo : public CGuiWindow {
-public:
-    CGuiScreenChooseCharacterDemo(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x1A48 - 0x24];
-};
-class CGuiScreenUnlockNeighborhood : public CGuiWindow {
-public:
-    CGuiScreenUnlockNeighborhood(Scrooby::Screen* screen, CGuiEntity* parent, int arg);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0xB8 - 0x24];
-};
-class CGuiScreenSave : public CGuiWindow {
-public:
-    CGuiScreenSave(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x1B8 - 0x24];
-};
-class CGuiScreenLoad : public CGuiWindow {
-public:
-    CGuiScreenLoad(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x1AC - 0x24];
-};
-class CGuiScreenOptions : public CGuiWindow {
-public:
-    CGuiScreenOptions(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0xC8 - 0x24];
-};
-class CGuiScreenCredits : public CGuiWindow {
-public:
-    CGuiScreenCredits(Scrooby::Screen* screen, CGuiEntity* parent);
-    virtual void HandleMessage(int message, int param1, int param2);
-    unsigned char m_pad24[0x630 - 0x24];
-};
-// end TODO(header)
+#include "game/CGuiScreenSplash.h"
+#include "game/CGuiScreenMainMenu.h"
+#include "game/CGuiScreenGameLength.h"
+#include "game/CGuiScreenChooseCharacterSinglePlayer.h"
+#include "game/CGuiScreenChooseCharacterTwoPlayers.h"
+#include "game/CGuiScreenChooseLocation.h"
+#include "game/CGuiScreenMissions.h"
+#include "game/CGuiScreenRatings.h"
+#include "game/CGuiScreenHighScores.h"
+#include "game/CGuiScreenProgress.h"
+#include "game/CGuiScreenBurnsNIS.h"
+#include "game/CGuiScreenUnlock.h"
+#include "game/CGuiScreenUnlockNeighborhood.h"
+#include "game/CGuiScreenSave.h"
+#include "game/CGuiScreenLoad.h"
+#include "game/CGuiScreenOptions.h"
+#include "game/CGuiScreenCredits.h"
 
 // TODO(header): globals used here
 extern "C" EventManager lbl_80269D84;
@@ -325,7 +231,7 @@ void CGuiManagerFrontEnd::Populate() {
 }
 
 // 0x8001FFF8
-void CGuiManagerFrontEnd::HandleMessage(int message, int param1, int param2) {
+void CGuiManagerFrontEnd::HandleMessage(int message, unsigned int param1, unsigned int param2) {
     int msg = message;
     switch (msg) {
     case 0x14: {
@@ -347,7 +253,7 @@ void CGuiManagerFrontEnd::HandleMessage(int message, int param1, int param2) {
         break;
     }
     case 0x1E:
-        if (param1 != m_currentScreen) {
+        if ((int)param1 != m_currentScreen) {
             m_nextScreen = param1;
             m_state = 2;
             FindWindow(m_currentScreen)->HandleMessage(0x22, 0, 0);

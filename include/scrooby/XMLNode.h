@@ -10,6 +10,8 @@
 
 #include "scrooby/FeAllocatesMemory.h"
 #include "scrooby/FeStringBuffer.h"
+// The XML TU's rVector shape (see scrooby/rVector.h).
+#define SCROOBY_RVECTOR_XML_FORM
 #include "scrooby/rVector.h"
 
 // 0x20 bytes, allocated on the Scrooby heap lbl_802A4D48.

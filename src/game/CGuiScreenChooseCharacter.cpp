@@ -11,7 +11,6 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // TODO(header): CGuiWindow helpers and front-end globals shared by the screens
-extern "C" bool fn_8004C3BC(CGuiWindow* window); // gates controller input (window active?)
 extern "C" void fn_8006F3C8(int sound);           // play a front-end sound
 extern "C" int lbl_802A1298;                      // id of the screen that asked for "back"
 struct GuiFlowView {
@@ -147,7 +146,7 @@ void CGuiScreenChooseCharacter::HandleMessage(int message, unsigned int param1, 
             } else if (param1 != lbl_80269DA4.fn_80017948(m_player)) {
                 return;
             }
-            if (!fn_8004C3BC(this)) {
+            if (!UpdateSequencers()) {
                 return;
             }
         }
