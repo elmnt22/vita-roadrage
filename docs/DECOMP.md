@@ -35,8 +35,13 @@ Areas: `game/` (Road Rage game code), `radcore/` (Radical core: radObject, radFi
 The Nintendo SDK / MSL / TRK / runtime range (`0x800C9730`–`0x80104900`) is out of scope:
 it stays linked from asm and is not decompiled (the Vita port replaces that layer). Don't pick units there.
 GameCube-only backend units (`game/gc*.cpp`, radcore `*Gcn*`, radSound's GameCube hardware layer) are
-decompiled to readable, logically equivalent code but not polished: once a function compiles with
-equivalent logic, mark it `// NONMATCHING: GC backend, equivalent logic` and move on.
+decompiled to correct, readable code but not byte-match polished (the port replaces them):
+- A function is done when its `match.py -v` diff shows only register numbers or instruction order
+  differing: no different constants, field offsets, calls, branches or comparisons (usually 95%+).
+  Stop there and mark it `// NONMATCHING: GC backend, regalloc/scheduling only`.
+- If logic still differs, keep going as normal; the bar is "provably the same logic", not "compiles".
+- Class/struct layouts must be exact (size, field offsets, vtable order): the portable `pddi*` code
+  shares them. Portable `pddi*.cpp` units are normal full-match work.
 
 ## Matching a unit
 
