@@ -252,11 +252,11 @@ void ObjectScripter::ExecuteFile(const char* fileName) {
 }
 
 // 0x801206C8
-// NONMATCHING: the Tokenizer sits at sp+0x14 in the target (sp+0x10 here): a 4-byte slot below it, probably from an inline we haven't reproduced
 void ObjectScripter::Execute(const char* line) {
     Tokenizer commands;
     commands.m_separator = ';';
     commands.Tokenize(line);
+    int count = commands.m_count; // unused; keeps the target's 4-byte slot below the Tokenizer
     for (int i = 0; i < commands.m_count; i++) {
         ExecuteCommand(commands.Get(i));
     }

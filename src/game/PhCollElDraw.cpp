@@ -111,7 +111,8 @@ void DrawCollEl(PhCollEl* el) {
 }
 
 // 0x8013DCD0
-// NONMATCHING: stack frame (target 0x40) and clamp branch shape
+// NONMATCHING: target frame 0x40 (colour at sp+0x38, 0x2C of unexplained locals below it), the g clamp
+// as a ternary-like ble/b pair, and the colour packed with the 0xFF000000 oris last
 void DrawBox(PhCollEl* el) {
     if (s_maxDepth != 0 && el->m_depth > s_maxDepth) {
         return;
@@ -132,16 +133,15 @@ void DrawBox(PhCollEl* el) {
 }
 
 // 0x8013DD6C
-// NONMATCHING: stack slot of the colour
 void DrawCyl(PhCyl* cyl) {
+    rmt::Vector a;
+    rmt::Vector b;
     pddiColour colour(0xFF00FF00);
     float h = cyl->m_halfLength;
-    rmt::Vector a;
     a.x = cyl->m_pos.x + cyl->m_axis.x * h;
     a.y = cyl->m_pos.y + cyl->m_axis.y * h;
     a.z = cyl->m_pos.z + cyl->m_axis.z * h;
     float nh = -cyl->m_halfLength;
-    rmt::Vector b;
     b.x = cyl->m_pos.x + cyl->m_axis.x * nh;
     b.y = cyl->m_pos.y + cyl->m_axis.y * nh;
     b.z = cyl->m_pos.z + cyl->m_axis.z * nh;
@@ -168,17 +168,16 @@ void DrawSphere(PhSphere* sphere) {
 }
 
 // 0x8013DF24
-// NONMATCHING: stack slot of the colour
 void DrawOBBox(PhOBBox* box) {
+    rmt::Vector c;
+    rmt::Vector a;
+    rmt::Vector b;
     pddiColour colour(0xFF00FF00);
     for (int i = 0; i < 4; i++) {
-        rmt::Vector c;
         box->GetCorner(&c, i);
-        rmt::Vector a;
         a.x = box->m_pos.x + c.x;
         a.y = box->m_pos.y + c.y;
         a.z = box->m_pos.z + c.z;
-        rmt::Vector b;
         b.x = box->m_pos.x - c.x;
         b.y = box->m_pos.y - c.y;
         b.z = box->m_pos.z - c.z;
@@ -187,7 +186,8 @@ void DrawOBBox(PhOBBox* box) {
 }
 
 // 0x8013DFE8
-// NONMATCHING: stack layout and colour computation order
+// NONMATCHING: target declares u, v, a, b before the colour (stack order u/v/a/b/colour), has 0x10 more
+// of inline temps below, keeps the "* 1.0f" multiply and packs the colour with the 0xFF000000 oris last
 void DrawWall(PhWall* wall) {
     int r = (wall->m_depth - 1) * 25;
     pddiColour colour(r, 0, 255 - r, 255);

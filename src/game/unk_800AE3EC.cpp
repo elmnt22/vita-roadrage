@@ -193,7 +193,6 @@ inline void Normalize(rmt::Vector& v) {
 // 0x800AE3EC
 void Vehicle::fn_800AE3EC(float a, float b) {}
 
-// NONMATCHING: p (m_physics) is held in r4 and copied to r3 in the target (lwz r4; mr r3,r4); ours loads it into r3, which shifts the scheduling.
 // 0x800AE3F0
 void Vehicle::fn_800AE3F0(float a) {
     if (m_speed > 50.0f) {
@@ -205,7 +204,7 @@ void Vehicle::fn_800AE3F0(float a) {
         w.x += v.x;
         w.y += v.y;
         w.z += v.z;
-        fn_80135BB4(p, w.x, w.y, w.z);
+        m_physics->SetAngularVelocity(w);
         m_unk351 = true;
     }
 }

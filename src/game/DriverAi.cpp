@@ -269,14 +269,17 @@ void DriverAi::Update(float dt) {
 }
 
 // 0x800BB800
-// NONMATCHING: the original keeps the vehicle in r3 and the physics in r4; every spelling tried
-// reuses r3 (or reloads m_physics per store)
+inline void DAISetVelocity(VehiclePhysics* p, const rmt::Vector& v) {
+    p->m_velocity.x = v.x;
+    p->m_velocity.y = v.y;
+    p->m_velocity.z = v.z;
+}
 void DriverAi::ScaleVelocity(float scale) {
-    VehiclePhysics* physics = m_vehicle->m_physics;
-    rmt::Vector v(physics->m_velocity.x * scale, physics->m_velocity.y * scale, physics->m_velocity.z * scale);
-    physics->m_velocity.x = v.x;
-    physics->m_velocity.y = v.y;
-    physics->m_velocity.z = v.z;
+    rmt::Vector v = m_vehicle->m_physics->m_velocity;
+    v.x *= scale;
+    v.y *= scale;
+    v.z *= scale;
+    DAISetVelocity(m_vehicle->m_physics, v);
 }
 
 // 0x800BB830
@@ -295,13 +298,18 @@ void DriverAi::UpdateTimer(float dt) {
 }
 
 // 0x800BB89C
+// the vehicle's VehicleAIRenderData accessor (named result: one frame slot per call)
+inline void* DAIRenderData(AiVehicle* v) {
+    void* r = v->m_unk120;
+    return r;
+}
 void DriverAi::SetEnabled(bool enabled) {
     if (!m_enabled && enabled) {
         lbl_8026AE20[m_vehicle->m_player - 2].EnableCarCollisions();
-        fn_800AA968(m_vehicle->m_unk120);
+        fn_800AA968(DAIRenderData(m_vehicle));
         lbl_80269D84.TriggerEvent(6, m_vehicle);
     } else if (m_enabled && !enabled) {
-        fn_800AA968(m_vehicle->m_unk120);
+        fn_800AA968(DAIRenderData(m_vehicle));
         lbl_80269D84.TriggerEvent(5, m_vehicle);
     }
     m_enabled = enabled;

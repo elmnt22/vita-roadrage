@@ -5,6 +5,8 @@
 // tVertexOffsetExpression 0x80255BB8), .sdata2 0x802ABA80-0x802ABA90.
 #pragma fp_contract off
 #define PURE3D_TCHUNKFILE_IMPL
+// the Offset copy and o.offset assignment are float-wise (lfs/stfs) in the original
+#define RMT_VECTOR_ASSIGN
 #include "pure3d/tVertexOffsetExpression.h"
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tPolySkin.h"
@@ -329,8 +331,9 @@ void tVertexOffsetExpressionMixer::Apply() {
 }
 
 // 0x8017AD84
-// NONMATCHING: 74%, logic matches; frame 0x50 too small and the six nested loop counters get
-// different registers (the Offset temporary is built on the stack in the original)
+// NONMATCHING: 94%, logic and copy shapes match; frame 0x50 too small (Offset temporary at 0x54
+// vs 0x14) and the nested loop counters/offsets get different registers (the original keeps
+// separate induction registers for m_indices[j] and m_weights[j], one more saved GPR, r16)
 void tVertexOffsetExpressionMixer::BuildOffsets() {
     tPolySkin* skin = (tPolySkin*)m_target;
     int numStages = m_group->m_numStages;
@@ -363,11 +366,12 @@ void tVertexOffsetExpressionMixer::BuildOffsets() {
                     if (id == (unsigned int)group->m_groups[g]->m_unk4) {
                         tPrimGroupSkinned::MatrixGroup* matrixGroup = group->GetMatrixGroup(g);
                         for (unsigned int w = 0; w < (unsigned int)matrixGroup->m_count; w++) {
+                            int matrix = matrixGroup->m_weights[w].m_matrix;
                             Offset o;
                             o.stage = i;
                             o.key = key;
                             o.offset = *(rmt::Vector*)matrixGroup->m_weights[w].m_weight;
-                            o.vertex = m_positions[p] + matrixGroup->m_weights[w].m_matrix;
+                            o.vertex = m_positions[p] + matrix;
                             m_offsets[n++] = o;
                         }
                     }

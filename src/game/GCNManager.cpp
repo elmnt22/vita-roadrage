@@ -267,7 +267,7 @@ void GCNManager::Sleep(int ms) {
 }
 
 // 0x800C766C
-// NONMATCHING: register allocation (target keeps this in r28, flags/tries in r29-r31) and an
+// NONMATCHING: GC backend, regalloc/scheduling only (target keeps this in r28, flags/tries in r29-r31) and an
 // 8-byte larger frame (pad array at 0x10); the instruction sequence is otherwise identical
 void GCNManager::WaitForController() {
     bool found = false;

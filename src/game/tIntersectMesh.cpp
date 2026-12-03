@@ -4,7 +4,11 @@
 // tIntersectCache and tIntersectMesh RTTI/vtables, the tree error strings).
 // tSafeEntityCaster<tIntersectMesh>::Cast and the rmt::Vector ctor are the weak copies kept from
 // the cGridLoader TU (vtable lbl_8020C9EC).
+#define PURE3D_SAFECASTER_CTOR_OUTOFLINE
+#define PURE3D_P3DCONTEXT_GAME_FORM
 #include "game/tIntersectMesh.h"
+#include "pure3d/tChunkFile.h"
+#include "pure3d/tEntityStore.h"
 #include "game/cGridManager.h"
 
 // TODO(header): rmt vector helpers (radmath)
@@ -13,88 +17,6 @@ extern "C" void fn_801A3E64(rmt::Vector* out, const rmt::Vector* a, const rmt::V
 extern "C" void fn_801A3EA0(rmt::Vector* v);                                               // Normalize
 // end TODO(header)
 
-// TODO(header): pure3d entity store, inventory, context, chunk file
-extern "C" void fn_80146EEC(tEntity* entity, const char* name);   // tEntity::SetName
-extern "C" unsigned long long fn_80146F38(const char* name);      // tName::MakeUID
-
-class tSafeEntityCasterBase {
-public:
-    tSafeEntityCasterBase();
-    virtual void* Cast(tEntity* entity) = 0;
-};
-
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual void* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
-
-class tEntityStore {
-public:
-    virtual void vf08();
-    virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
-    virtual void Store(tEntity* entity);                                       // 0x10
-
-    template <class T>
-    T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
-    }
-    template <class T>
-    T* FindUID(unsigned long long uid) {
-        tSafeEntityCaster<T> caster;
-        return (T*)Find(&caster, uid);
-    }
-};
-
-class tInventory : public tEntityStore {};
-
-struct tContext {
-    tInventory* m_inventory; // 0x0
-};
-extern "C" tContext** fn_801402F0(); // p3d::context
-inline tContext* p3dContext() {
-    tContext* context = *fn_801402F0();
-    return context;
-}
-
-class tFileStream {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char GetUChar();                              // 0x20
-    virtual void vf24();
-    virtual long GetLong();                                        // 0x28
-    virtual void vf2C();
-    virtual void GetData(void* buf, unsigned int count, int size); // 0x30
-};
-
-extern "C" bool fn_80142984(tChunkFile* file); // ChunksRemaining
-extern "C" int fn_80142A00(tChunkFile* file);  // BeginChunk
-extern "C" void fn_80142C04(tChunkFile* file); // EndChunk
-
-class tChunkFile {
-public:
-    bool ChunksRemaining() { return fn_80142984(this); }
-    int BeginChunk() { return fn_80142A00(this); }
-    void EndChunk() { fn_80142C04(this); }
-    unsigned char GetUChar() { return m_stream->GetUChar(); }
-    long GetLong() { return m_stream->GetLong(); }
-    void GetData(void* buf, unsigned int count, int size) { m_stream->GetData(buf, count, size); }
-    char* GetPString(char* buf) {
-        unsigned char len = GetUChar();
-        GetData(buf, len, 1);
-        buf[len] = 0;
-        return buf;
-    }
-
-    unsigned char m_pad0[0x204];
-    tFileStream* m_stream; // 0x204
-};
-// end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): unknown 8-byte type whose constructor sets its first word to -1
@@ -364,7 +286,8 @@ static inline bool MeshHit(tIntersectMesh* mesh, float* height, rmt::Vector* nor
                            int* triOut, int* primOut, float x, float z) {
     int count = mesh->m_count;
     for (int k = 0; k < count; k++) {
-        if (fn_80058DDC(&mesh->m_prims[k], height, normal, surface, triOut, x, z)) {
+        tIntersectPrimGroup* prim = &mesh->m_prims[k];
+        if (fn_80058DDC(prim, height, normal, surface, triOut, x, z)) {
             *primOut = k;
             return true;
         }
@@ -380,14 +303,14 @@ tIntersectCache::~tIntersectCache() {
     Clear();
 }
 
-// NONMATCHING: frame 0x20 short, the MeshHit loop offset starts as mulli instead of mr, r30/r31 swapped
+// NONMATCHING: frame 0x20 short (code otherwise identical; missing inline temp slots around the find() temporaries)
 // 0x8005935C
 bool tIntersectCache::GetHeight(void* owner, float* height, rmt::Vector* normal, int* surface, float x,
                                 float z) {
     std::map<void*, Entry>::iterator it = m_entries.find(owner);
     if (it != m_entries.end()) {
-        Entry* entry = &(*it).second;
         tIntersectMesh* mesh;
+        Entry* entry = &(*it).second;
         if (entry->m_flags & 0x08000000) {
             DynamicDataObj* data = (DynamicDataObj*)entry->m_object;
             if (data->GetState() != DynamicDataObj::LOADED) {
@@ -412,7 +335,6 @@ bool tIntersectCache::GetHeight(void* owner, float* height, rmt::Vector* normal,
     return false;
 }
 
-// NONMATCHING: the find() result temp sits at 0x74 vs 0x78 in the target
 // 0x8005952C
 void tIntersectCache::Add(void* owner, int tri, int prim, unsigned int flags, void* object) {
     Entry entry;
@@ -420,7 +342,8 @@ void tIntersectCache::Add(void* owner, int tri, int prim, unsigned int flags, vo
     entry.m_prim = prim;
     entry.m_flags = flags;
     entry.m_object = object;
-    if (m_entries.find(owner) == m_entries.end()) {
+    std::map<void*, Entry>::iterator it = m_entries.find(owner);
+    if (it == m_entries.end()) {
         if (m_count > m_maxSize) {
             return;
         }
@@ -450,17 +373,24 @@ int tIntersectMeshLoader::Load(tChunkFile* file, tEntityStore* store) {
     return 0;
 }
 
-// NONMATCHING: frame 8 short (target has one more 0xC stack temp below the caster)
+inline tInventory* p3dInventory() {
+    tInventory* inventory = p3dContext()->m_inventory;
+    return inventory;
+}
+template <class T>
+inline T* p3dFind(const char* name) {
+    return p3dInventory()->tEntityStore::Find<T>(name);
+}
 // 0x800596B4
 tEntity* tIntersectMeshLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
-    file->GetPString(name);
-    tIntersectMesh* found = p3dContext()->m_inventory->Find<tIntersectMesh>(name);
+    file->GetString(name);
+    tIntersectMesh* found = p3dFind<tIntersectMesh>(name);
     if (found) {
         return found;
     }
     tIntersectMesh* mesh = new tIntersectMesh;
-    fn_80146EEC(mesh, name);
+    mesh->SetName(name);
     int numPrims = file->GetLong();
     mesh->m_count = numPrims;
     tIntersectPrimGroup* prims = new tIntersectPrimGroup[numPrims];

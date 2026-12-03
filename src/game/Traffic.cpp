@@ -30,7 +30,7 @@ extern "C" void fn_8008B8B0(tWorldObject* object, const rmt::Vector* pos, float 
 extern "C" void fn_8008B924(tWorldObject* object, tCollision* collision, const rmt::Vector* pos,
                             float impulse); // PlayCollisionSound
 extern "C" void fn_8008B97C(tWorldObject* object, int id, void* data); // TriggerHitEvent
-extern "C" void fn_8008BBAC(tWorldObject* object, const rmt::Vector* pos); // PlayHitEffect
+extern "C" void fn_8008BBAC(tWorldObject* object, const rmt::Vector* pos, float impulse); // PlayHitEffect(pos); the target passes the impulse in f1 too
 extern "C" void fn_8008BBDC(tWorldObject* object, tWorldObjectEvent* event, void* unk,
                             const rmt::Vector* pos, float impulse); // FillEvent
 extern "C" void fn_80080FD8(tAIMoveableObject* object, rmt::Vector* pos); // SetPosition
@@ -613,17 +613,18 @@ void Traffic::OnHit(void* unused, const rmt::Vector* pos, float impulse) {
 }
 
 inline float AbsImpulse(float impulse) {
-    return rmt::Abs(impulse);
+    float r = rmt::Abs(impulse);
+    return r;
 }
 
 // 0x800931BC
-// NONMATCHING: frame 0x68 vs 0x60, and the target has an extra fmr f1,f31 before PlayCollisionSound
+// NONMATCHING: frame and code match; the fabs temporaries sit 4 bytes lower (0x28/0x2c vs 0x2c/0x30)
 void Traffic::OnCollision(tCollision* collision, void* unk, float impulse) {
     const rmt::Vector* pos = (const rmt::Vector*)unk;
     if (AbsImpulse(impulse) < 0.00001f) {
         return;
     }
-    fn_8008BBAC(this, pos);
+    fn_8008BBAC(this, pos, impulse);
     fn_8008B924(this, collision, pos, impulse);
     tWorldObjectEvent event;
     fn_8008BBDC(this, &event, collision->m_owner, pos, impulse);

@@ -20,28 +20,35 @@ class Locator;
 // the element type must be the same pointer type.
 typedef std::list<Scrooby::Drawable*> NavPtrList;
 
-// TODO(header): the out-of-line std::list<T*> iterator constructor (0x800396EC) that the
-// original calls for end() in its loops over the pointer lists (msl/list inlines it). begin()
-// is inline.
-struct NavPtrIterator {
+// TODO(header): a local model of the list<T*> iterator. In the target, end() in a loop condition
+// calls the iterator(node*) constructor out of line (0x800396EC, weak, kept in the
+// CGuiScreenCredits TU); CW does the same here because the ctor is reached at the inline depth
+// limit through NavListOps::end() -> __list_imp::end(). begin() keeps a named local, which gives
+// ResetNodes' exact frame. NavListOps is a never-constructed view of NavPtrList.
+typedef std::__list_imp<const void*, std::allocator<const void*> > NavBaseList;
+struct NavPtrIterator : public NavBaseList::iterator {
     NavPtrIterator() {}
-    NavPtrIterator(std::__list_node_base* node); // 0x800396EC
-    bool operator!=(const NavPtrIterator& x) const { return node_ != x.node_; }
+    NavPtrIterator(std::__list_node_base* n) : NavBaseList::iterator(n) {}
+    NavPtrIterator(const NavBaseList::iterator& i) : NavBaseList::iterator(i) {}
+    const void*& operator*() const { return ((NavBaseList::node*)node_)->value_; }
     NavPtrIterator& operator++() {
         node_ = node_->next_;
         return *this;
     }
-    std::__list_node_base* node_;
+    bool operator!=(const NavPtrIterator& x) const { return node_ != x.node_; }
 };
-inline NavPtrIterator NavBegin(NavPtrList& list) {
-    NavPtrIterator it;
-    it.node_ = list.end_.next_;
-    return it;
-}
-inline NavPtrIterator NavEnd(NavPtrList& list) { return NavPtrIterator(&list.end_); }
+struct NavListOps : public NavBaseList {
+    NavListOps(); // never constructed: a view of NavPtrList
+    NavPtrIterator begin() {
+        NavPtrIterator it(this->end_.next_);
+        return it;
+    }
+    NavPtrIterator end() { return NavBaseList::end(); }
+};
+inline NavListOps& NavOps(NavPtrList& list) { return (NavListOps&)list; }
 template <class T>
 inline T* NavDeref(const NavPtrIterator& it) {
-    return (T*)((NavPtrList::node*)it.node_)->value_;
+    return (T*)*it;
 }
 // end TODO(header)
 
@@ -62,6 +69,8 @@ struct NavNode {
     NavNode(Locator* locator) : m_locator(locator), m_prev(0), m_dist(0.0f), m_visited(false) {}
     ~NavNode() { m_edges.clear(); }
 
+    float GetDist() { return m_dist; }
+    bool IsVisited() { return m_visited; }
     Locator* m_locator; // 0x0
     NavNode* m_prev;    // 0x4 previous node on the shortest path
     float m_dist;       // 0x8 path length from the start node

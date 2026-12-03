@@ -27,14 +27,16 @@ TransformAnimationController::~TransformAnimationController() {
     tRefCounted::Release(m_scenegraph);
 }
 
+// stands in for the controller's GetScenegraph() accessor (a pointer-returning inline: one 4-byte slot)
+inline Scenegraph* SourceScenegraph(const TransformAnimationController& c) { return c.m_scenegraph; }
+
 inline TransformAnimationController::TransformAnimationController(
     const TransformAnimationController& c) {
     SetNameObject(*(const tName*)&c);
-    SetScenegraph(c.m_scenegraph);
+    SetScenegraph(SourceScenegraph(c));
     m_speed = c.m_speed;
 }
 
-// NONMATCHING: stack frame only (target frame 8 bytes larger; the new'd pointer and copy-ctor temp sit 4 bytes higher)
 // 0x8018FD58
 tFrameController* TransformAnimationController::Clone() {
     return new TransformAnimationController(*this);
@@ -66,7 +68,8 @@ void TransformAnimationController::UpdateSingle() {
     }
 }
 
-// NONMATCHING: regalloc + frame size; blend math/order is right (Scale + operator+=), quaternion part close
+// NONMATCHING: regalloc (this/anim/t/channel rotated) and slot offsets (+4 for every local); the
+// translation add loads v.z late in the target; ScaleAdd gives fmadds and a 0x20 smaller frame
 // 0x8018FF78
 void TransformAnimationController::UpdateBlended() {
     rmt::Vector translation(0.0f, 0.0f, 0.0f);
@@ -103,8 +106,9 @@ void TransformAnimationController::UpdateBlended() {
         if (channel) {
             rmt::Quaternion qi;
             r->GetQuaternion(m_layers[i].anim->RelativeFrame(m_layers[i].frame, -1.0f, -1.0f), &qi);
+            float w = m_layers[i].weight;
             rmt::Quaternion a = q;
-            q.Slerp(a, qi, m_layers[i].weight);
+            q.Slerp(a, qi, w);
         }
     }
     q.ConvertToMatrix(t->GetMatrixForWrite());
@@ -113,12 +117,11 @@ void TransformAnimationController::UpdateBlended() {
 // 0x801901F8
 TransformAnimationLoader::TransformAnimationLoader() : tSimpleChunkHandler(0x9150) {}
 
-// NONMATCHING: stack frame only (target frame 8 bytes larger)
 // 0x80190258
 tEntity* TransformAnimationLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
     file->GetString(name);
-    file->GetLong(); // version
+    int version = file->GetLong();
     TransformAnimation* anim = new TransformAnimation;
     anim->SetName(name);
     file->GetString(name);
@@ -129,8 +132,8 @@ tEntity* TransformAnimationLoader::LoadObject(tChunkFile* file, tEntityStore* st
     file->GetFloat();
     anim->m_cyclic = file->GetLong() == 1;
 
-    tRotationChannelLoader rotationLoader;
     tVectorChannelLoader translationLoader;
+    tRotationChannelLoader rotationLoader;
     translationLoader.m_version = 0;
     rotationLoader.m_version = 0;
     while (file->ChunksRemaining()) {
@@ -150,7 +153,13 @@ bool TransformFrameControllerLoader::CheckType(int type) {
     return type == 9;
 }
 
-// NONMATCHING: stack frame (+8) and a register permutation
+// Named-result lookup (one 4-byte frame slot). The original's first lookup costs this slot and the
+// second doesn't, so only the Scenegraph lookup goes through it.
+template <class T> inline T* FindByName(tEntityStore* s, const char* name) {
+    T* r = s->FindUID<T>(tName::MakeUID(name));
+    return r;
+}
+
 // 0x801904A4
 tFrameController* TransformFrameControllerLoader::Load(const char* name, int version, int type,
                                                        tChunkFile* file, tEntityStore* store) {
@@ -159,7 +168,7 @@ tFrameController* TransformFrameControllerLoader::Load(const char* name, int ver
     file->GetString(animName);
     file->GetString(sceneName);
     if (type == 9) {
-        Scenegraph* sg = store->Find<Scenegraph>(animName);
+        Scenegraph* sg = FindByName<Scenegraph>(store, animName);
         TransformAnimation* anim = store->Find<TransformAnimation>(sceneName);
         if (!sg || !anim) {
             return 0;
@@ -170,7 +179,7 @@ tFrameController* TransformFrameControllerLoader::Load(const char* name, int ver
             sg->AddRef();
         }
         if (c->m_scenegraph) {
-            c->m_scenegraph->Release();
+            fn_8015A4C0(c->m_scenegraph);
         }
         c->m_scenegraph = sg;
         c->SetAnimation(anim);

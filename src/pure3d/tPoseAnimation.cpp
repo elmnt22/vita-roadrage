@@ -112,8 +112,9 @@ bool tPoseAnimationMirrored::HasTranslation(int joint) {
 }
 
 // 0x80171DBC
-// NONMATCHING: same operations, but the target's frame is 0x58 bytes larger (promoted temporaries)
-// and its offset loads / scale registers are scheduled differently
+// NONMATCHING: same operations, but the target's frame is 0x58 bytes larger (promoted temporaries),
+// it addresses the two mirrorOffset vectors through computed pointers (add + lfs 0/4/8, lfsu 0xE0)
+// and the scale lives in f30/f29/f31; by-value Vector helpers and Vector& locals made it worse
 void tPoseAnimationMirrored::GetEuler(int joint, float frame, rmt::Vector* out) {
     int mirror = m_skeleton->m_joints[joint].mirrorJoint;
     if (mirror == -1) {
@@ -124,12 +125,12 @@ void tPoseAnimationMirrored::GetEuler(int joint, float frame, rmt::Vector* out) 
         float sy = m_skeleton->m_joints[joint].mirrorScale.y;
         float sz = m_skeleton->m_joints[joint].mirrorScale.z;
         m_source->m_rotations[mirror]->GetEuler(frame, &v);
-        float mx = m_skeleton->m_joints[mirror].mirrorOffset.x;
-        float my = m_skeleton->m_joints[mirror].mirrorOffset.y;
-        float mz = m_skeleton->m_joints[mirror].mirrorOffset.z;
-        float ox = m_skeleton->m_joints[joint].mirrorOffset.x;
-        float oy = m_skeleton->m_joints[joint].mirrorOffset.y;
-        float oz = m_skeleton->m_joints[joint].mirrorOffset.z;
+        float mx = m_skeleton->GetJoint(mirror)->mirrorOffset.x;
+        float my = m_skeleton->GetJoint(mirror)->mirrorOffset.y;
+        float mz = m_skeleton->GetJoint(mirror)->mirrorOffset.z;
+        float ox = m_skeleton->GetJoint(joint)->mirrorOffset.x;
+        float oy = m_skeleton->GetJoint(joint)->mirrorOffset.y;
+        float oz = m_skeleton->GetJoint(joint)->mirrorOffset.z;
         v.x -= mx;
         v.y -= my;
         v.z -= mz;
@@ -193,7 +194,6 @@ tPoseAnimationController::~tPoseAnimationController() {
 }
 
 // 0x801721EC
-// NONMATCHING: scheduling only (the reload of the new object's this after the base copy ctor)
 tFrameController* tPoseAnimationController::Clone() {
     return new tPoseAnimationController(*this);
 }
@@ -219,15 +219,17 @@ bool tPoseAnimationController::ValidAnimation(tAnimation* anim) {
 }
 
 // 0x80172354
-// NONMATCHING: frame 8 bytes smaller and the RelativeFrame arguments load in the opposite order
 void tPoseAnimationController::UpdateSingle() {
     tPoseAnimation* anim = (tPoseAnimation*)m_layers[0].anim;
-    float frame = anim->RelativeFrame(m_layers[0].frame, m_layers[0].rangeStart, m_layers[0].rangeEnd);
+    float end = m_layers[0].rangeEnd;
+    float start = m_layers[0].rangeStart;
+    float frame = anim->RelativeFrame(m_layers[0].frame, start, end);
     int numJoints = m_pose->GetNumJoints();
     for (int i = 0; i < numJoints; i++) {
         tPose::Joint* joint = m_pose->GetJoint(i);
         tSkeleton::Joint* rest = m_pose->GetSkeleton()->GetJoint(i);
-        if (rest->fixedTranslation) {
+        bool fixed = rest->fixedTranslation;
+        if (fixed) {
             joint->objectMatrix.FillTranslate(rest->restPose.Row(3));
         } else if (anim->HasTranslation(i)) {
             anim->GetTranslation(i, frame, &joint->objectMatrix.Row(3));
@@ -244,13 +246,21 @@ void tPoseAnimationController::UpdateSingle() {
 }
 
 // 0x80172520
-// NONMATCHING: frame 0x28 bytes smaller and the RelativeFrame arguments load in the opposite order
+// NONMATCHING: stack layout only: target frame 0x20 larger, with 0x24 bytes between the Slerp
+// source copy (0x64) and r (0x98) and every other local 0x24 higher; code identical
+inline float LayerFrame(tAnimation* a, tBlendFrameController::Layer& l) {
+    float end = l.rangeEnd;
+    float start = l.rangeStart;
+    return a->RelativeFrame(l.frame, start, end);
+}
+
 void tPoseAnimationController::UpdateBlended() {
     int numJoints = m_pose->GetNumJoints();
     int i;
     for (i = 0; i < numJoints; i++) {
         tSkeleton::Joint* rest = m_pose->GetSkeleton()->GetJoint(i);
-        if (rest->fixedTranslation) {
+        bool fixed = rest->fixedTranslation;
+        if (fixed) {
             m_pose->GetJoint(i)->objectMatrix.FillTranslate(rest->restPose.Row(3));
         } else {
             rmt::Vector t;
@@ -260,8 +270,7 @@ void tPoseAnimationController::UpdateBlended() {
             tPoseAnimation* anim = (tPoseAnimation*)m_layers[0].anim;
             if (anim->HasTranslation(i)) {
                 anim->GetTranslation(i,
-                                     anim->RelativeFrame(m_layers[0].frame, m_layers[0].rangeStart,
-                                                         m_layers[0].rangeEnd),
+                                     LayerFrame(anim, m_layers[0]),
                                      &t);
             } else {
                 t.x = rest->restPose.m[3][0];
@@ -271,8 +280,7 @@ void tPoseAnimationController::UpdateBlended() {
             for (int l = 1; l < m_numLayers; l++) {
                 anim = (tPoseAnimation*)m_layers[l].anim;
                 if (anim->HasTranslation(i)) {
-                    float frame = anim->RelativeFrame(m_layers[l].frame, m_layers[l].rangeStart,
-                                                      m_layers[l].rangeEnd);
+                    float frame = LayerFrame(anim, m_layers[l]);
                     rmt::Vector v;
                     t.Scale(1.0f - m_layers[l].weight);
                     anim->GetTranslation(i, frame, &v);
@@ -294,8 +302,7 @@ void tPoseAnimationController::UpdateBlended() {
         tPoseAnimation* anim = (tPoseAnimation*)m_layers[0].anim;
         if (anim->HasRotation(i)) {
             anim->GetQuaternion(i,
-                                anim->RelativeFrame(m_layers[0].frame, m_layers[0].rangeStart,
-                                                    m_layers[0].rangeEnd),
+                                LayerFrame(anim, m_layers[0]),
                                 &q);
         } else {
             q.BuildFromMatrix(m_pose->GetSkeleton()->GetJoint(i)->restPose);
@@ -305,11 +312,11 @@ void tPoseAnimationController::UpdateBlended() {
             if (anim->HasRotation(i)) {
                 rmt::Quaternion r;
                 anim->GetQuaternion(i,
-                                    anim->RelativeFrame(m_layers[l].frame, m_layers[l].rangeStart,
-                                                        m_layers[l].rangeEnd),
+                                    LayerFrame(anim, m_layers[l]),
                                     &r);
+                float w = m_layers[l].weight;
                 rmt::Quaternion from = q;
-                q.Slerp(from, r, m_layers[l].weight);
+                q.Slerp(from, r, w);
             }
         }
         q.ConvertToMatrix(&m_pose->GetJoint(i)->objectMatrix);

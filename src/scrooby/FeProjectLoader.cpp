@@ -19,33 +19,7 @@ extern const char FeProjectLoader_sTextBibleString[] = "textbiblestring";
 extern const char FeProjectLoader_sHardCodedString[] = "hardcodedstring";
 // end TODO(header)
 
-// TODO(header): the XML reader (provisional unit 0x8011E55C-0x8011F99C). A node list returned by
-// GetChildren is selected by index; Find moves to a child element of the current one.
-#ifndef TODO_HEADER_XMLNODE
-#define TODO_HEADER_XMLNODE
-class XmlNode {
-public:
-    virtual ~XmlNode();
-
-    bool Find(const char* name);                                    // 0x8011EEF4
-    bool Select(int index);                                         // 0x8011EFC0
-    void GetName(FeStringBuffer& name);                             // 0x8011F040
-    int GetAttribute(const char* name, FeStringBuffer& value);      // 0x8011F094 (0: missing)
-    bool GetAttribute(const char* name, int& value);                // 0x8011F1A0
-    bool GetAttribute(const char* name, bool& value);               // 0x8011F22C
-    XmlNode* GetChildren(const char* name);                         // 0x8011F2D4 (new list)
-    XmlNode* GetChild(int index);                                   // 0x8011F3AC (new node)
-};
-class XmlDocument : public XmlNode {
-public:
-    XmlDocument();  // 0x8011EC3C
-    ~XmlDocument(); // 0x8011ECEC
-    bool Parse(char* buffer, int size, const char* root); // 0x8011ED80
-
-    unsigned char m_unk4[0x1C];
-};
-#endif
-// end TODO(header)
+#include "scrooby/XMLTree.h"
 
 // TODO(header): string helpers next to the string class (game/AsyncFileLoader.cpp)
 extern "C" unsigned int strlen(const char* s);
@@ -56,30 +30,19 @@ extern "C" int fn_8011DD98(const char* justification); // "left"/"centre"/... to
 #include "scrooby/FePage.h"
 #include "scrooby/FeProject.h"
 
-// TODO(header): FeApp and FeResourceManager
-class FeApp;
+// TODO(header): FeApp and FeResourceManager (scrooby/FeResourceManager.h can't be included: its rVector clashes with scrooby/rVector.h)
 class FeResourceManager;
+class FeApp;
 extern "C" FeApp* fn_80104A3C();                                         // FeApp::GetInstance
 extern "C" FeResourceManager* fn_80105090(FeApp* app);                   // GetResourceManager
 extern "C" void fn_801051F4(FeApp* app, Scrooby::Project* project);      // project loaded
-extern "C" void fn_8011B630(FeResourceManager* rm, const char* filename); // load the resources
+extern "C" void fn_8011B630(FeResourceManager* rm, const char* filename); // SetPath__17FeResourceManagerFPCc
 // end TODO(header)
 
-// TODO(header): pure3d memory file and the load manager
-class tFileMem : public tRefCounted {
-public:
-    tFileMem(char* buffer, int size, int flags); // 0x80147D18
-    void SetFilename(const char* filename);      // 0x80147BD0
-
-    unsigned char m_unk8[0x24];
-};
-struct tContextStub {
-    void* m_unk0;
-    void* m_loadManager; // 0x4
-};
-extern "C" tContextStub** fn_801402F0();                                 // p3d::context
-extern "C" void fn_80152598(void* loadManager, tFileMem* file, int arg); // load the file
-// end TODO(header)
+#include "pure3d/tFile.h"
+#include "pure3d/tPlatform.h"
+#include "pure3d/tContext.h"
+#include "pure3d/tLoadManager.h"
 
 // TODO(header): pure3d's tColour(r, g, b, a) (no masking)
 inline tColour MakeColour(int red, int green, int blue, int alpha) {
@@ -89,19 +52,15 @@ inline tColour MakeColour(int red, int green, int blue, int alpha) {
 }
 // end TODO(header)
 
-// TODO(header): FeOwner::AddPure3dObject takes the position too; FeMovie::fn_80109AEC takes the
+// TODO(header): FeMovie::fn_80109AEC takes the
 // movie clip; FeParent::fn_8010B620 takes no argument (removes all children)
-extern "C" FePure3dObject* fn_8010A85C(FeOwner* owner, const char* name, int x, int y);
 extern "C" void fn_80109AEC(FeMovie* movie, int movieClip);
 extern "C" void fn_8010B620(FeParent* parent);
 // end TODO(header)
 
 // 0x8010DD24
-// NONMATCHING: scrooby/Project.h needs an inline GotoScreenCallback() : m_screen(0) {} (exact
-// with that ctor)
 FeProjectLoader::FeProjectLoader()
     : m_isPure3dFile(-1), m_project(0), m_screens(0), m_pages(0), m_callback(0) {
-    m_screen = 0; // really done by an inline Scrooby::GotoScreenCallback ctor (see the NONMATCHING note)
     m_loader = new AsyncFileLoader;
     m_loader->AddRef();
 }
@@ -113,13 +72,12 @@ FeProjectLoader::~FeProjectLoader() {
 }
 
 // 0x8010DE84
-// NONMATCHING: the strlen expression is scheduled through r0 instead of r4; the inline
-// FeAllocatesMemory::operator new(size_t, int) moves the heap load
 void FeProjectLoader::LoadProjectFile(const char* filename) {
     fn_8011DD8C("FeProjectLoader::LoadProjectFile\n");
     m_project = new (lbl_802A4D4C) FeProject(filename);
     m_state = LOADING_PROJECT;
-    FeStringBuffer extension(filename + strlen(filename) - 3);
+    int length = strlen(filename);
+    FeStringBuffer extension(filename + length - 3);
     extension.ToUpper();
     if (extension == "P3D") {
         m_isPure3dFile = 1;
@@ -158,9 +116,8 @@ void FeProjectLoader::OnResourceLoadComplete() {
 }
 
 // 0x8010E068
-// NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals)
 void FeProjectLoader::OnPageLoaded(int size, char* buffer) {
-    XmlDocument document;
+    XMLTree document;
     document.Parse(buffer, size, "Page");
     FePage* page = dynamic_cast<FePage*>(m_pages->Current());
     LoadResources(&document, page);
@@ -169,8 +126,8 @@ void FeProjectLoader::OnPageLoaded(int size, char* buffer) {
     if (next == 0) {
         delete m_pages;
         m_pages = 0;
+        int unused; // frame filler
         FeStringBuffer filename(m_project->m_dir.c_str());
-        int unused; // stack padding in the original frame
         filename.Append(m_project->m_resourceFile.c_str());
         fn_8011B630(fn_80105090(fn_80104A3C()), filename.c_str());
         FeProjectLoader::OnResourceLoadComplete();
@@ -181,10 +138,10 @@ void FeProjectLoader::OnPageLoaded(int size, char* buffer) {
 
 // 0x8010E1C0
 // NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals)
-void FeProjectLoader::LoadResources(XmlNode* node, FePage* page) {
-    XmlNode* resources = node->GetChildren("Resources");
+void FeProjectLoader::LoadResources(XMLTree* node, FePage* page) {
+    XMLTree* resources = node->GetChildren("Resources");
     if (resources) {
-        XmlNode* images = resources->GetChildren("Images");
+        XMLTree* images = resources->GetChildren("Images");
         if (images) {
             int i = 0;
             FeStringBuffer name;
@@ -198,7 +155,7 @@ void FeProjectLoader::LoadResources(XmlNode* node, FePage* page) {
             }
             delete images;
         }
-        XmlNode* textBibles = resources->GetChildren("TextBibles");
+        XMLTree* textBibles = resources->GetChildren("TextBibles");
         if (textBibles) {
             int i = 0;
             int unused; // stack padding in the original frame
@@ -212,7 +169,7 @@ void FeProjectLoader::LoadResources(XmlNode* node, FePage* page) {
             }
             delete textBibles;
         }
-        XmlNode* textStyles = resources->GetChildren("TextStyles");
+        XMLTree* textStyles = resources->GetChildren("TextStyles");
         if (textStyles) {
             int i = 0;
             FeStringBuffer name;
@@ -226,7 +183,7 @@ void FeProjectLoader::LoadResources(XmlNode* node, FePage* page) {
             }
             delete textStyles;
         }
-        XmlNode* movieClips = resources->GetChildren("MovieClips");
+        XMLTree* movieClips = resources->GetChildren("MovieClips");
         if (movieClips) {
             int i = 0;
             FeStringBuffer name;
@@ -240,7 +197,7 @@ void FeProjectLoader::LoadResources(XmlNode* node, FePage* page) {
             }
             delete movieClips;
         }
-        XmlNode* pure3dFiles = resources->GetChildren("Pure3dFiles");
+        XMLTree* pure3dFiles = resources->GetChildren("Pure3dFiles");
         if (pure3dFiles) {
             int i = 0;
             FeStringBuffer name;
@@ -266,12 +223,12 @@ void FeProjectLoader::LoadResources(XmlNode* node, FePage* page) {
 }
 
 // 0x8010E680
-void FeProjectLoader::LoadLayers(XmlNode* node, FePage* page) {
+void FeProjectLoader::LoadLayers(XMLTree* node, FePage* page) {
     FeStringBuffer name;
     int unused; // stack padding in the original frame
-    XmlNode* layers = node->GetChildren("Layers");
+    XMLTree* layers = node->GetChildren("Layers");
     int i = 0;
-    XmlNode* layer = layers->GetChild(0);
+    XMLTree* layer = layers->GetChild(0);
     while (layer) {
         layer->GetAttribute("name", name);
         FeStringBuffer visible;
@@ -299,11 +256,11 @@ void FeProjectLoader::LoadLayers(XmlNode* node, FePage* page) {
 }
 
 // 0x8010E82C
-void FeProjectLoader::LoadDrawingElements(XmlNode* node, FeOwner* owner) {
-    XmlNode* elements = node->GetChildren("DrawingElements");
+void FeProjectLoader::LoadDrawingElements(XMLTree* node, FeOwner* owner) {
+    XMLTree* elements = node->GetChildren("DrawingElements");
     int i = 0;
     if (elements) {
-        XmlNode* element = elements->GetChild(0);
+        XMLTree* element = elements->GetChild(0);
         while (element) {
             FeStringBuffer type;
             int unused; // stack padding in the original frame
@@ -332,7 +289,7 @@ void FeProjectLoader::LoadDrawingElements(XmlNode* node, FeOwner* owner) {
 }
 
 // 0x8010EA3C
-void FeProjectLoader::LoadGroup(XmlNode* node, FeOwner* owner) {
+void FeProjectLoader::LoadGroup(XMLTree* node, FeOwner* owner) {
     FeStringBuffer name;
     node->GetAttribute("name", name);
     int unused2; // stack padding in the original frame
@@ -350,11 +307,11 @@ void FeProjectLoader::LoadGroup(XmlNode* node, FeOwner* owner) {
 }
 
 // 0x8010EB4C
-// NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals)
-void FeProjectLoader::LoadPolygon(XmlNode* node, FeOwner* owner) {
+void FeProjectLoader::LoadPolygon(XMLTree* node, FeOwner* owner) {
     FeStringBuffer name;
+    int unused[2]; // frame filler
     node->GetAttribute("name", name);
-    XmlNode* vertexes = node->GetChildren("Vertexes");
+    XMLTree* vertexes = node->GetChildren("Vertexes");
     bool existing = false;
     FePolygon* polygon = dynamic_cast<FePolygon*>(owner->GetPolygon(name.c_str()));
     if (polygon == 0) {
@@ -364,7 +321,7 @@ void FeProjectLoader::LoadPolygon(XmlNode* node, FeOwner* owner) {
         existing = true;
     }
     int i = 0;
-    XmlNode* vertex = vertexes->GetChild(0);
+    XMLTree* vertex = vertexes->GetChild(0);
     while (vertex) {
         vertex->Find("Position");
         int x;
@@ -396,7 +353,7 @@ void FeProjectLoader::LoadPolygon(XmlNode* node, FeOwner* owner) {
 
 // 0x8010EDA4
 // NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals); scheduling around GetChildren("Images")
-void FeProjectLoader::LoadSprite(XmlNode* node, FeOwner* owner) {
+void FeProjectLoader::LoadSprite(XMLTree* node, FeOwner* owner) {
     FeStringBuffer type;
     node->GetName(type);
     FeStringBuffer name;
@@ -444,7 +401,7 @@ void FeProjectLoader::LoadSprite(XmlNode* node, FeOwner* owner) {
             FePage* page = dynamic_cast<FePage*>(m_pages->Current());
             sprite->AddImage(page->GetImage(image.c_str()));
         } else {
-            XmlNode* images = node->GetChildren("Images");
+            XMLTree* images = node->GetChildren("Images");
             int i = 0;
             FePage* page = dynamic_cast<FePage*>(m_pages->Current());
             while (images->Select(i)) {
@@ -463,7 +420,7 @@ void FeProjectLoader::LoadSprite(XmlNode* node, FeOwner* owner) {
 
 // 0x8010F18C
 // NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals)
-void FeProjectLoader::LoadText(XmlNode* node, FeOwner* owner) {
+void FeProjectLoader::LoadText(XMLTree* node, FeOwner* owner) {
     FeStringBuffer type;
     node->GetName(type);
     FeStringBuffer name;
@@ -517,7 +474,7 @@ void FeProjectLoader::LoadText(XmlNode* node, FeOwner* owner) {
             text->AddTextBibleString(bible, stringId.c_str());
         }
     } else {
-        XmlNode* strings = node->GetChildren("Strings");
+        XMLTree* strings = node->GetChildren("Strings");
         int i = 0;
         while (strings->Select(i)) {
             FeStringBuffer textBible;
@@ -542,7 +499,7 @@ void FeProjectLoader::LoadText(XmlNode* node, FeOwner* owner) {
 
 // 0x8010F600
 // NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals); register allocation differs
-void FeProjectLoader::LoadMovie(XmlNode* node, FeOwner* owner) {
+void FeProjectLoader::LoadMovie(XMLTree* node, FeOwner* owner) {
     FeStringBuffer name;
     node->GetAttribute("name", name);
     node->Find("Position");
@@ -586,7 +543,7 @@ void FeProjectLoader::LoadMovie(XmlNode* node, FeOwner* owner) {
 
 // 0x8010F85C
 // NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals); register allocation differs
-void FeProjectLoader::LoadPure3dObject(XmlNode* node, FeOwner* owner) {
+void FeProjectLoader::LoadPure3dObject(XMLTree* node, FeOwner* owner) {
     FeStringBuffer name;
     node->GetAttribute("name", name);
     node->Find("Position");
@@ -598,7 +555,7 @@ void FeProjectLoader::LoadPure3dObject(XmlNode* node, FeOwner* owner) {
     FePure3dObject* object = dynamic_cast<FePure3dObject*>(owner->GetPure3dObject(name.c_str()));
     bool existing = false;
     if (object == 0) {
-        object = fn_8010A85C(owner, name.GetBuffer(), x, y);
+        object = owner->AddPure3dObject(name.GetBuffer(), x, y);
     } else {
         object->fn_80107E04();
         existing = true;
@@ -640,10 +597,10 @@ void FeProjectLoader::LoadPage(FePage* page) {
 // 0x8010FB5C
 // NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals)
 void FeProjectLoader::OnScreenLoaded(int size, char* buffer) {
-    XmlDocument document;
+    XMLTree document;
     document.Parse(buffer, size, "Screen");
     FeStringBuffer file;
-    XmlNode* pages = document.GetChildren("Pages");
+    XMLTree* pages = document.GetChildren("Pages");
     int i = 0;
     while (pages->Select(i)) {
         pages->GetAttribute("File", file);
@@ -683,7 +640,7 @@ void FeProjectLoader::LoadScreen(FeScreen* screen) {
 // 0x8010FE30
 // NONMATCHING: 4-byte gaps in the stack frame next to the string locals (unidentified locals)
 void FeProjectLoader::LoadProject(char* buffer, int size) {
-    XmlDocument document;
+    XMLTree document;
     document.Parse(buffer, size, "Project");
     FeStringBuffer value;
     if (document.Find("ResourcePath") && document.GetAttribute("value", value)) {
@@ -701,7 +658,7 @@ void FeProjectLoader::LoadProject(char* buffer, int size) {
         document.GetAttribute("height", height)) {
         Singleton<FeScreenResolution>::s_instance->SetResolution(width, height);
     }
-    XmlNode* screens = document.GetChildren("Screens");
+    XMLTree* screens = document.GetChildren("Screens");
     int i = 0;
     FeStringBuffer file;
     while (screens->Select(i)) {
@@ -720,10 +677,10 @@ void FeProjectLoader::OnProjectLoaded(int size, char* buffer) {
         m_screens = new (lbl_802A4D4C) tLinearTableIterator(m_project->m_children);
         LoadScreen(dynamic_cast<FeScreen*>(m_screens->First()));
     } else {
-        tFileMem* file = new tFileMem(buffer, size, 0);
+        tFileMem* file = new tFileMem(buffer, size, false);
         file->AddRef();
         file->SetFilename(m_project->m_fullPath.c_str());
-        fn_80152598((*fn_801402F0())->m_loadManager, file, 0);
+        tPlatform::Get()->GetContext()->GetLoadManager()->Load(file, 0);
         fn_8015A4C0(file);
         delete m_project;
         m_project = 0;

@@ -18,6 +18,7 @@ public:
     virtual bool GetPoint(float t, rmt::Vector* out); // 0xC
     unsigned char m_pad4[0x14];
     unsigned int m_count; // 0x18
+    unsigned int GetCount() { return m_count; }
 };
 class Lane {
 public:
@@ -50,10 +51,9 @@ public:
     virtual void vf70();
     virtual void vf74();
     virtual void vf78();
-    // NONMATCHING (weak 0x800932E8): frame 0x20 vs 0x18, the extra-8-bytes frame seen elsewhere
     virtual float GetLength() { // 0x7C
         if (m_path) {
-            return m_path->m_count - 1;
+            return m_path->GetCount() - 1;
         }
         return 0.0f;
     }

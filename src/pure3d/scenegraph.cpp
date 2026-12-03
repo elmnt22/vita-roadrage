@@ -392,14 +392,15 @@ void Attachment::Display(const rmt::Matrix* world, tDrawList* list) {
     Invalidate();
 }
 
-// NONMATCHING: regalloc only (loop counter/index registers swapped) and frame +8
+// NONMATCHING: regalloc only (loop counter/offset registers swapped in both loops)
 // 0x80191E50
 void Attachment::Update(const rmt::Matrix* world) {
+    Transform* t;
     if (m_drawable) {
         m_drawable->GetPose()->Evaluate(0);
         for (int i = 0; i < m_maxChildren; i++) {
             if (m_children[i]) {
-                Transform* t = dynamic_cast<Transform*>(m_children[i]);
+                t = dynamic_cast<Transform*>(m_children[i]);
                 t->Invalidate();
                 t->m_matrix = m_drawable->GetPose()->GetJoint(m_joints[i])->worldMatrix;
             }
@@ -450,8 +451,9 @@ tEntity* Loader::LoadObject(tChunkFile* file, tEntityStore* store) {
     return m_impl.LoadScenegraph(file, store);
 }
 
-// NONMATCHING: frame 0x148 vs 0x150 (the target has one more 4-byte local between the
-// drawable counter and the name buffer); code otherwise identical
+// NONMATCHING: frame 0x148 vs 0x150. Target slots: name 0x30, 4-byte gap 0x2C, counter 0x24,
+// new-temp 0x20, 8 more bytes at 0x18; two unused int fillers (after name, before the Resize)
+// reach 99.99% but the new-temp stays below them. Code otherwise identical
 // 0x801923A8
 Scenegraph* LoaderImpl::LoadScenegraph(tChunkFile* file, tEntityStore* store) {
     char name[256];
@@ -477,7 +479,8 @@ Scenegraph* LoaderImpl::LoadScenegraph(tChunkFile* file, tEntityStore* store) {
 
     TranslucentDrawableCounter counter;
     Scenegraph::Traverse(sg->GetRoot(), &counter);
-    sg->m_drawList.Resize(counter.m_count);
+    int count = counter.m_count;
+    sg->m_drawList.Resize(count);
     return sg;
 }
 

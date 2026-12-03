@@ -232,10 +232,10 @@ void radSoundClipPlayer::OnTimerDone(unsigned int elapsedTime, void* userData) {
 }
 
 // 0x801F2718
-// NONMATCHING: inlined OnClipReady keeps &m_xClip / &m_xVoice in registers (2 extra regs)
 void radSoundClipPlayer::ClipCallback(void* userData, int state) {
+    radSoundClipPlayer* self = (radSoundClipPlayer*)userData;
     if (state == radSoundClipState_Ready) {
-        ((radSoundClipPlayer*)userData)->OnClipReady();
+        self->OnClipReady();
     }
 }
 

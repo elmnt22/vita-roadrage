@@ -14,7 +14,7 @@ class TireSFX;
 class SkidMark;
 class Horizon;
 class ParticleEffects;
-class ShadowRenderer;
+class ShadowRenderable;
 struct tWorldObject;
 namespace rmt {
 class Vector;
@@ -52,7 +52,7 @@ public:
     int m_tireSFXHandles[2];          // 0x28
     int m_horizonHandles[2];          // 0x30
     int m_particleHandles[2];         // 0x38
-    ShadowRenderer* m_shadows;        // 0x40
+    ShadowRenderable* m_shadows;       // 0x40
     int m_shadowHandles[2];           // 0x44
 };
 

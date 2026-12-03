@@ -14,38 +14,21 @@
 inline const rmt::Vector& Row3(const rmt::Matrix& m) { return *(const rmt::Vector*)m.m[3]; }
 // end TODO(header)
 
-// TODO(header): render engine (global lbl_8026A700; see include/game/cRenderEngine.h)
-struct cViewDisplay;
-extern "C" int fn_8005EA30(cViewDisplay* view, IRenderable* renderable, int pass, int priority);
-extern "C" void fn_8005EAAC(cViewDisplay* view, int handle);
-class cRenderEngine {
-public:
-    void CreatePlayerView(int player);
-
-    unsigned char m_pad0[0x1C];
-    cViewDisplay* m_playerViews[2]; // 0x1C
-    unsigned char m_pad24[0x108 - 0x24];
-    unsigned int m_frame;           // 0x108
-};
+#include "game/cViewDisplay.h"
 extern "C" cRenderEngine lbl_8026A700;
 inline cViewDisplay* GetPlayerView(int i) { return lbl_8026A700.m_playerViews[i]; }
-// end TODO(header)
 
-// TODO(header): shadow renderer (CPrimGroupShadow TU: ctor 0x800BE07C, size 0x3C) and the grid
-// objects it draws (CellObject flag 0x800000)
-class ShadowRenderer : public IRenderable {
+// TODO(header): shadow renderer (CPrimGroupShadow TU: ctor 0x800BE07C, size 0x3C; game/CPrimGroupShadow.h
+// clashes with this TU's pddi stand-ins)
+class ShadowRenderable : public IRenderable {
 public:
-    ShadowRenderer();
-    virtual ~ShadowRenderer();
+    ShadowRenderable();
+    virtual ~ShadowRenderable();
     virtual void Display();
     unsigned char m_pad4[0x38];
 };
-struct ShadowCaster {
-    void Update(unsigned int elapsed); // 0x800BED80
-    unsigned char m_pad0[0x24];
-    unsigned int m_frame; // 0x24 render frame of the last update
-};
 // end TODO(header)
+#include "game/AnimatingObject.h"
 
 // TODO(header): world grid query (lbl_8026A92C), the players, the event payload
 struct cGridManager;
@@ -152,28 +135,28 @@ void SFXManager::OnUpdate(FlowServer* server, int id, unsigned int elapsed, unsi
 }
 
 // 0x80062FF0
-// NONMATCHING: frame is 0x20 bytes smaller than the original's (0x38 vs 0x58); code otherwise identical
 void SFXManager::OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
                          int userData) {
+    char unused[0x20]; // frame filler (0x20 bytes the original reserves; source unknown)
     if (!(oldState & 0x13F0) && (newState & 0x13F0)) {
         m_skidMarks = new SkidMark;
         m_horizon = new Horizon;
         m_particles = new ParticleEffects;
         m_tireSFX = new TireSFX;
-        m_shadows = new ShadowRenderer;
+        m_shadows = new ShadowRenderable;
         lbl_8026A700.CreatePlayerView(0);
-        m_skidMarkHandles[0] = fn_8005EA30(GetPlayerView(0), m_skidMarks, 10, 0x13F0);
-        m_tireSFXHandles[0] = fn_8005EA30(GetPlayerView(0), m_tireSFX, 9, 0x13F0);
-        m_horizonHandles[0] = fn_8005EA30(GetPlayerView(0), m_horizon, 14, 0x13F0);
-        m_particleHandles[0] = fn_8005EA30(GetPlayerView(0), m_particles, 9, 0x13F0);
-        m_shadowHandles[0] = fn_8005EA30(GetPlayerView(0), m_shadows, 6, 0x13F0);
+        m_skidMarkHandles[0] = GetPlayerView(0)->Add(m_skidMarks, 10, 0x13F0);
+        m_tireSFXHandles[0] = GetPlayerView(0)->Add(m_tireSFX, 9, 0x13F0);
+        m_horizonHandles[0] = GetPlayerView(0)->Add(m_horizon, 14, 0x13F0);
+        m_particleHandles[0] = GetPlayerView(0)->Add(m_particles, 9, 0x13F0);
+        m_shadowHandles[0] = GetPlayerView(0)->Add(m_shadows, 6, 0x13F0);
         if (GetNumPlayers() == 2) {
             lbl_8026A700.CreatePlayerView(1);
-            m_skidMarkHandles[1] = fn_8005EA30(GetPlayerView(1), m_skidMarks, 10, 0x13F0);
-            m_tireSFXHandles[1] = fn_8005EA30(GetPlayerView(1), m_tireSFX, 9, 0x13F0);
-            m_horizonHandles[1] = fn_8005EA30(GetPlayerView(1), m_horizon, 14, 0x13F0);
-            m_particleHandles[1] = fn_8005EA30(GetPlayerView(1), m_particles, 9, 0x13F0);
-            m_shadowHandles[1] = fn_8005EA30(GetPlayerView(1), m_shadows, 6, 0x13F0);
+            m_skidMarkHandles[1] = GetPlayerView(1)->Add(m_skidMarks, 10, 0x13F0);
+            m_tireSFXHandles[1] = GetPlayerView(1)->Add(m_tireSFX, 9, 0x13F0);
+            m_horizonHandles[1] = GetPlayerView(1)->Add(m_horizon, 14, 0x13F0);
+            m_particleHandles[1] = GetPlayerView(1)->Add(m_particles, 9, 0x13F0);
+            m_shadowHandles[1] = GetPlayerView(1)->Add(m_shadows, 6, 0x13F0);
         }
         lbl_80269D84.AddListener(this, 0x42, 0);
     }
@@ -193,21 +176,21 @@ bool SFXManager::OnInput(FlowServer* server, int id, unsigned int oldState, unsi
 }
 
 // 0x8006327C
-// NONMATCHING: frame is 0x20 bytes smaller than the original's (0x38 vs 0x58); code otherwise identical
 void SFXManager::OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
                          int userData) {
+    char unused[0x20]; // frame filler (0x20 bytes the original reserves; source unknown)
     if ((oldState & 0x13F0) && !(newState & 0x13F0)) {
-        fn_8005EAAC(GetPlayerView(0), m_skidMarkHandles[0]);
-        fn_8005EAAC(GetPlayerView(0), m_tireSFXHandles[0]);
-        fn_8005EAAC(GetPlayerView(0), m_horizonHandles[0]);
-        fn_8005EAAC(GetPlayerView(0), m_particleHandles[0]);
-        fn_8005EAAC(GetPlayerView(0), m_shadowHandles[0]);
+        GetPlayerView(0)->Remove(m_skidMarkHandles[0]);
+        GetPlayerView(0)->Remove(m_tireSFXHandles[0]);
+        GetPlayerView(0)->Remove(m_horizonHandles[0]);
+        GetPlayerView(0)->Remove(m_particleHandles[0]);
+        GetPlayerView(0)->Remove(m_shadowHandles[0]);
         if (GetNumPlayers() == 2) {
-            fn_8005EAAC(GetPlayerView(1), m_skidMarkHandles[1]);
-            fn_8005EAAC(GetPlayerView(1), m_tireSFXHandles[1]);
-            fn_8005EAAC(GetPlayerView(1), m_horizonHandles[1]);
-            fn_8005EAAC(GetPlayerView(1), m_particleHandles[1]);
-            fn_8005EAAC(GetPlayerView(1), m_shadowHandles[1]);
+            GetPlayerView(1)->Remove(m_skidMarkHandles[1]);
+            GetPlayerView(1)->Remove(m_tireSFXHandles[1]);
+            GetPlayerView(1)->Remove(m_horizonHandles[1]);
+            GetPlayerView(1)->Remove(m_particleHandles[1]);
+            GetPlayerView(1)->Remove(m_shadowHandles[1]);
         }
         m_horizon->Unload();
         m_skidMarks->Unload();
@@ -234,10 +217,12 @@ void SFXManager::OnHit(tWorldObject* object, const rmt::Vector& pos) {
 }
 
 // 0x80063498
-// NONMATCHING: regalloc (the original keeps elapsed in r3 and uses r4/r5) and an 8-byte smaller frame
+// NONMATCHING: regalloc (the original keeps elapsed in r3 until the call and uses r4/r5 for the
+// engine/object; ours copies elapsed to r5 at entry) and an 8-byte smaller frame (an unused int
+// fixes the frame but not the regalloc; inline-helper / local-pointer variants tried)
 static void UpdateShadow(unsigned int elapsed, CellObject* object) {
     if (object->m_flags & 0x800000) {
-        ShadowCaster* caster = (ShadowCaster*)object->m_object;
+        AnimatingObject* caster = (AnimatingObject*)object->m_object;
         int frame = lbl_8026A700.m_frame;
         if (frame != caster->m_frame) {
             caster->Update(elapsed);

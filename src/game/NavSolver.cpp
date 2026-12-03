@@ -21,6 +21,7 @@ public:
 class tEntity : public tRefCounted {
 public:
     unsigned long long m_uid; // 0x8
+    unsigned long long GetUID() const { return m_uid; }
 };
 
 struct tEntityTable;
@@ -100,7 +101,7 @@ NavSolver::~NavSolver() {
 }
 
 // 0x8007BCBC
-// NONMATCHING: frame larger in the original (the out-of-line list iterator temporaries, see DECOMP.md / header_todo msl/list); code otherwise identical; register allocation of the two loops differs
+// NONMATCHING: frame 0x178 vs 0xc0 (the stack slots of the inlined list/inventory helpers are not reproduced); register allocation of the two loops differs
 void NavSolver::Build() {
     Clear();
 
@@ -143,17 +144,14 @@ void NavSolver::Build() {
 }
 
 // 0x8007BF8C
-// NONMATCHING: frame larger in the original (the out-of-line list iterator temporaries, see DECOMP.md / header_todo msl/list); code otherwise identical; NavNode's inline dtor double-checks its list member as in cGridManager
+// NONMATCHING: first loop's end() temporary at 0x54 vs 0x4c (frame size right) and r29/r30 swapped for the node; second loop hoists &m_edgeArrays.end_ in the target
 void NavSolver::Clear() {
-    for (NavPtrIterator it = NavBegin(m_nodes); it != NavEnd(m_nodes); ++it) {
-        NavNode* node = NavDeref<NavNode>(it);
-        if (node) {
-            delete node;
-        }
+    for (NavPtrIterator it = NavOps(m_nodes).begin(); it != NavOps(m_nodes).end(); ++it) {
+        delete NavDeref<NavNode>(it);
     }
     m_nodes.clear();
-    for (NavPtrIterator it2 = NavBegin(m_edgeArrays); it2 != NavEnd(m_edgeArrays); ++it2) {
-        delete[] NavDeref<NavEdge>(it2);
+    for (NavPtrIterator it2 = NavOps(m_edgeArrays).begin(); it2 != NavOps(m_edgeArrays).end(); ++it2) {
+        delete[] (NavEdge*&)*it2;
     }
     m_edgeArrays.clear();
     m_start = 0;
@@ -161,14 +159,14 @@ void NavSolver::Clear() {
 }
 
 // 0x8007C080
-// NONMATCHING: frame larger in the original (the out-of-line list iterator temporaries, see DECOMP.md / header_todo msl/list); code otherwise identical
+// NONMATCHING: frame 0x140 vs 0x128, end() temporaries at 0x5c/0x78 vs 0x74/0x94; code otherwise identical
 void NavSolver::SetStart(unsigned long long uid) {
-    if (m_start == 0 || uid != m_start->m_locator->m_uid) {
+    if (m_start == 0 || uid != m_start->m_locator->GetUID()) {
         int startTime = fn_80018A7C();
         ResetNodes();
-        for (NavPtrIterator it = NavBegin(m_nodes); it != NavEnd(m_nodes); ++it) {
+        for (NavPtrIterator it = NavOps(m_nodes).begin(); it != NavOps(m_nodes).end(); ++it) {
             NavNode* node = NavDeref<NavNode>(it);
-            if (uid == node->m_locator->m_uid) {
+            if (uid == node->m_locator->GetUID()) {
                 node->m_dist = 0.0f;
                 m_start = node;
             } else {
@@ -187,9 +185,9 @@ void NavSolver::SetStart(unsigned long long uid) {
 }
 
 // 0x8007C1A8
-// NONMATCHING: frame 0x48 vs 0x20 and xor operand order; unknown inline temporaries
+// NONMATCHING: frame 0x48 vs 0x38 (GetUID() adds 0x18; 0x10 of inline temporaries still missing); code identical
 void NavSolver::SetEnd(unsigned long long uid) {
-    if (m_end == 0 || uid != m_end->m_locator->m_uid) {
+    if (m_end == 0 || uid != m_end->m_locator->GetUID()) {
         m_end = FindNode(uid);
     }
 }
@@ -230,7 +228,7 @@ Locator* NavSolver::GetRouteLocator(int index) {
 
 // 0x8007C2C0
 float NavSolver::GetEndDistance() {
-    return GetDistance(m_end->m_locator->m_uid, false);
+    return GetDistance(m_end->m_locator->GetUID(), false);
 }
 
 // 0x8007C2F4
@@ -262,9 +260,8 @@ bool NavSolver::GetStartPosition(rmt::Vector* out) {
 }
 
 // 0x8007C3CC
-// NONMATCHING: frame larger in the original (the out-of-line list iterator temporaries, see DECOMP.md / header_todo msl/list); code otherwise identical
 void NavSolver::ResetNodes() {
-    for (NavPtrIterator it = NavBegin(m_nodes); it != NavEnd(m_nodes); ++it) {
+    for (NavPtrIterator it = NavOps(m_nodes).begin(); it != NavOps(m_nodes).end(); ++it) {
         NavNode* node = NavDeref<NavNode>(it);
         node->m_visited = false;
         node->m_prev = 0;
@@ -272,11 +269,11 @@ void NavSolver::ResetNodes() {
 }
 
 // 0x8007C438
-// NONMATCHING: frame larger in the original (the out-of-line list iterator temporaries, see DECOMP.md / header_todo msl/list); code otherwise identical
+// NONMATCHING: frame 0x90 vs 0x80, end() temporary 0x4c vs 0x5c (some inline temporaries in the uid compare not reproduced); code identical
 NavNode* NavSolver::FindNode(unsigned long long uid) {
-    for (NavPtrIterator it = NavBegin(m_nodes); it != NavEnd(m_nodes); ++it) {
+    for (NavPtrIterator it = NavOps(m_nodes).begin(); it != NavOps(m_nodes).end(); ++it) {
         NavNode* node = NavDeref<NavNode>(it);
-        if (uid == node->m_locator->m_uid) {
+        if (uid == node->m_locator->GetUID()) {
             return node;
         }
     }
@@ -284,17 +281,16 @@ NavNode* NavSolver::FindNode(unsigned long long uid) {
 }
 
 // 0x8007C4CC
-// NONMATCHING: frame larger in the original (the out-of-line list iterator temporaries, see DECOMP.md / header_todo msl/list); code otherwise identical
 NavNode* NavSolver::GetClosestUnvisited() {
     NavNode* best = 0;
-    for (NavPtrIterator it = NavBegin(m_nodes); it != NavEnd(m_nodes); ++it) {
+    for (NavPtrIterator it = NavOps(m_nodes).begin(); it != NavOps(m_nodes).end(); ++it) {
         NavNode* node = NavDeref<NavNode>(it);
-        if (!node->m_visited) {
+        if (node->IsVisited() == false) {
             if (best == 0) {
-                if (node->m_dist <= 3.4028235e38f) {
+                if (node->GetDist() <= 3.4028235e38f) {
                     best = node;
                 }
-            } else if (node->m_dist < best->m_dist) {
+            } else if (node->GetDist() < best->GetDist()) {
                 best = node;
             }
         }
@@ -303,9 +299,9 @@ NavNode* NavSolver::GetClosestUnvisited() {
 }
 
 // 0x8007C580
-// NONMATCHING: frame larger in the original (the out-of-line list iterator temporaries, see DECOMP.md / header_todo msl/list); code otherwise identical
+// NONMATCHING: frame 0xf8 vs 0xa0, end() temporary 0x48 vs 0x90; the target also hoists &node->m_edges.end_ (r27) out of the loop
 void NavSolver::Relax(NavNode* node) {
-    for (NavPtrIterator it = NavBegin(node->m_edges); it != NavEnd(node->m_edges); ++it) {
+    for (NavPtrIterator it = NavOps(node->m_edges).begin(); it != NavOps(node->m_edges).end(); ++it) {
         NavEdge* edge = NavDeref<NavEdge>(it);
         NavNode* to = edge->m_to;
         if (to == node) {
@@ -314,7 +310,7 @@ void NavSolver::Relax(NavNode* node) {
                 rmt::Vector d(to->m_locator->m_position);
                 rmt::Vector* pd = &d;
                 pd->Sub(from->m_locator->m_position);
-                float dist = node->m_dist + sqrtf(pd->MagnitudeSqr());
+                float dist = node->m_dist + pd->Magnitude();
                 if (from->m_dist > dist) {
                     from->m_dist = dist;
                     from->m_prev = node;
@@ -324,7 +320,7 @@ void NavSolver::Relax(NavNode* node) {
             rmt::Vector d(to->m_locator->m_position);
             rmt::Vector* pd = &d;
             pd->Sub(edge->m_from->m_locator->m_position);
-            float dist = node->m_dist + sqrtf(pd->MagnitudeSqr());
+            float dist = node->m_dist + pd->Magnitude();
             if (to->m_dist > dist) {
                 to->m_dist = dist;
                 to->m_prev = node;

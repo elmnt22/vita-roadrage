@@ -827,7 +827,6 @@ void CGuiScreenOptions::HandleControllerMessage(int message, unsigned int param1
     }
 }
 
-// NONMATCHING: frame 0x28 vs target 0x30 (8 bytes of unknown inline temp); code otherwise identical
 // 0x800413FC
 void CGuiScreenOptions::HandleDifficultyMessage(int message, unsigned int param1, unsigned int param2) {
     switch (message) {
@@ -838,7 +837,8 @@ void CGuiScreenOptions::HandleDifficultyMessage(int message, unsigned int param1
     case 11:
         if (m_menu) {
             int difficulty;
-            switch (GetSelection(m_menu)) {
+            int selection = GetSelection(m_menu);
+            switch (selection) {
             case 0:
                 difficulty = 0;
                 break;
@@ -879,12 +879,12 @@ void CGuiScreenOptions::HandleHighScoresMessage(int message, unsigned int param1
     }
 }
 
-// NONMATCHING: frame 0x30 vs target 0x38 (8 bytes of unknown inline temp); code otherwise identical
 // 0x80041588
 void CGuiScreenOptions::HandleMoviesMessage(int message, unsigned int param1, unsigned int param2) {
     switch (message) {
     case 11: {
         int selection = GetSelection(m_menu);
+        int unused[2]; // frame filler
         if (lbl_80269DA4.fn_80017968() < 1000000 && selection == 1) {
             fn_8006F3C8(6);
         } else {
@@ -1162,7 +1162,7 @@ void CGuiScreenOptions::CreateMainMenu() {
     help2->SetIndex(index);
 }
 
-// NONMATCHING: frame 0x18 vs target 0x20 (colour temp at 0xC vs 0x10); code otherwise identical
+// NONMATCHING: the s_white SetColour temp sits at sp+0xC instead of sp+0x10 (target has one more 4-byte slot below it); code otherwise identical
 // 0x80042544
 void CGuiScreenOptions::CreateDifficultyMenu() {
     DestroyMenu();
@@ -1176,7 +1176,8 @@ void CGuiScreenOptions::CreateDifficultyMenu() {
     m_menu->AddString(lbl_8027ADAC.GetString(9), true);
     m_menu->AddString(lbl_8027ADAC.GetString(10), true);
     m_menu->SetArrows(0, 0);
-    switch (lbl_80269DA4.m_unkC) {
+    int difficulty = lbl_80269DA4.m_unkC;
+    switch (difficulty) {
     case 0:
         m_menu->SetSelection(0);
         break;

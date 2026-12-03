@@ -99,7 +99,9 @@ bool radSoundEffectStdReverbGcn::GetEnabled() {
     return m_enabled;
 }
 
-// NONMATCHING: GC backend, regalloc/scheduling only
+// NONMATCHING: the original calls radSoundEffectGcn::SetParameter out of line here (weak copy at
+// 0x801F9BD4, frame 0x20) while the setters inline it; CW inlines it here regardless of
+// dont_inline / inline_depth pragmas around the ctor (they have no effect on this ctor)
 radSoundEffectStdReverbGcn::radSoundEffectStdReverbGcn() {
     m_reverb.tempDisableFX = 0;
     SetPreDelay(0.1f);

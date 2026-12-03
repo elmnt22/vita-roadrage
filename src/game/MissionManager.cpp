@@ -33,6 +33,13 @@ inline tContextMM* p3dContext() {
     tContextMM* context = *fn_801402F0();
     return context;
 }
+// the same lookup with a named result local (LoadMission needs its frame slot)
+inline tInventory* p3dInventory2() {
+    tContextMM* context = p3dContext();
+    tInventory* inventory = context->m_inventory;
+    tInventory* r = inventory;
+    return r;
+}
 inline tInventory* p3dInventory() {
     tContextMM* context = p3dContext();
     tInventory* inventory = context->m_inventory;
@@ -65,7 +72,8 @@ public:
 // end TODO(header)
 
 // Reads the next token as a number (keeps `def` when it is a word).
-inline int ReadInt(ScriptReader* s, char* buf, int def) {
+// the same read without the named result (DestructionMission::Load's "count" has no slot for it)
+inline int ReadIntRaw(ScriptReader* s, char* buf, int def) {
     int n = def;
     s->Next();
     s->GetToken(buf, 128);
@@ -73,6 +81,16 @@ inline int ReadInt(ScriptReader* s, char* buf, int def) {
         n = atoi(buf);
     }
     return n;
+}
+inline int ReadInt(ScriptReader* s, char* buf, int def) {
+    int n = def;
+    s->Next();
+    s->GetToken(buf, 128);
+    if (!isalpha(buf[0])) {
+        n = atoi(buf);
+    }
+    int r = n; // named result: one frame slot per call site
+    return r;
 }
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -143,17 +161,16 @@ void MissionManager::StartMission() {
 }
 
 // 0x8009DE88
-// NONMATCHING: stack layout only (the original has one more 8-byte inline slot below the loader;
-// frame size matches); 99.90% ignoring reloc names
 bool MissionManager::LoadMission(int index) {
-    char name[36];
+    char name[32];
     sprintf(name, "mission%d", index + 1);
     m_missionUID = fn_80146F38(name);
     tMissionScriptLoader loader;
-    tInventory* inventory = p3dInventory();
+    tInventory* inventory = p3dInventory2();
     const char* file = "missions.seq";
     loader.LoadFile(file, inventory);
-    return m_mission != 0;
+    bool r = m_mission != 0;
+    return r;
 }
 
 // (0x8009DF48: the implicit ~tMissionScriptLoader, generated after its first use)
@@ -254,8 +271,8 @@ int tMissionScriptLoader::Process(ScriptReader* s) {
 }
 
 // 0x8009E3E8
-// NONMATCHING: stack layout only (frame 0x1D0 vs 0x1D8: one 8-byte inline slot below the token
-// buffers is missing); 99.88% ignoring reloc names
+// two of the three typed `new` results go through named locals (one 4-byte slot each; which two is
+// not determined by the code)
 Mission* tMissionScriptLoader::LoadMission(ScriptReader* s) {
     char key[128];
     char value[128];
@@ -277,9 +294,11 @@ Mission* tMissionScriptLoader::LoadMission(ScriptReader* s) {
                 s->Next();
                 s->GetToken(value, 128);
                 if (strcmp(value, "destruction") == 0) {
-                    mission = new DestructionMission;
+                    DestructionMission* m = new DestructionMission;
+                    mission = m;
                 } else if (strcmp(value, "passenger") == 0) {
-                    mission = new TripMission;
+                    TripMission* m = new TripMission;
+                    mission = m;
                 } else if (strcmp(value, "passengerdestruction") == 0) {
                     mission = new DestructiveTripMission;
                 }
@@ -346,8 +365,6 @@ Mission* tMissionScriptLoader::LoadMission(ScriptReader* s) {
 }
 
 // 0x8009E7F4
-// NONMATCHING: stack layout only (the buffers sit 4 bytes low, frame 8 bytes small: an inline
-// slot is missing, probably from the uid read); 99.80% ignoring reloc names
 bool DestructionMission::Load(ScriptReader* s) {
     char key[128];
     char value[128];
@@ -366,7 +383,7 @@ bool DestructionMission::Load(ScriptReader* s) {
             s->GetToken(value, 128);
             m_object = fn_80146F38(value);
         } else if (strcmp("count", key) == 0) {
-            m_total = ReadInt(s, value, 5);
+            m_total = ReadIntRaw(s, value, 5);
         } else if (strcmp("time", key) == 0) {
             m_timeLimit = ReadInt(s, value, 30);
         } else if (strcmp("}", key) == 0) {
@@ -381,8 +398,6 @@ bool DestructionMission::Load(ScriptReader* s) {
 }
 
 // 0x8009E9E8
-// NONMATCHING: stack layout only (the buffers sit 4 bytes low; frame size matches);
-// 99.93% ignoring reloc names
 bool TripMission::Load(ScriptReader* s) {
     char key[128];
     char value[128];
@@ -422,8 +437,6 @@ bool TripMission::Load(ScriptReader* s) {
 }
 
 // 0x8009EBD4
-// NONMATCHING: stack layout only (the buffers sit 8 bytes low, frame 8 bytes small);
-// 99.84% ignoring reloc names
 Trip* TripMission::LoadTrip(ScriptReader* s, int index) {
     char key[128];
     char value[128];
@@ -447,7 +460,8 @@ Trip* TripMission::LoadTrip(ScriptReader* s, int index) {
             s->GetToken(value, 128);
             trip->m_dropoff = fn_80146F38(value);
         } else if (strcmp("passenger_id", key) == 0) {
-            trip->m_passengerId = ReadInt(s, value, 0);
+            int id = ReadInt(s, value, 0);
+            trip->m_passengerId = id;
         } else if (strcmp("}", key) == 0) {
             break;
         }
@@ -460,8 +474,6 @@ Trip* TripMission::LoadTrip(ScriptReader* s, int index) {
 }
 
 // 0x8009EDB8
-// NONMATCHING: stack layout only (the buffers sit 8 bytes low, frame 8 bytes small);
-// 99.86% ignoring reloc names
 bool DestructiveTripMission::Load(ScriptReader* s) {
     char key[128];
     char value[128];

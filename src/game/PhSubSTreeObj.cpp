@@ -36,6 +36,18 @@ void fn_801222D0(const rmt::Matrix* a, float s, rmt::Matrix* out); // game/unk_8
 static inline PhSubSTreeObj* GetChild(PhSubSTreeObjList* l, int i) { return (PhSubSTreeObj*)l->m_data[i]; }
 // end TODO(header)
 
+// TODO(header): PhCollEl child-count accessor (named-result inline, costs the frame slot)
+static inline int NumChildren(PhCollEl* e) {
+    int n = e->GetChildren()->GetNum();
+    return n;
+}
+// Named-result inline (costs a 4-byte frame slot, as in the target's AddCollEl)
+static inline PhSubSTreeObj* ParentOf(PhSubSTreeObj* o) {
+    PhSubSTreeObj* parent = o->GetParentSub();
+    return parent;
+}
+// end TODO(header)
+
 extern "C" float lbl_802A9880; // PhBasicObj: minimum speed
 
 // MSL math.h's inline sqrtf
@@ -61,6 +73,8 @@ static inline float PhMax2(float a, float b) {
     }
     return a;
 }
+
+static inline void PhMaxRef(float& a, float b) { a = PhMax2(a, b); }
 
 static inline float NormalizeLength(rmt::Vector& v) {
     float len = v.MagnitudeSqr();
@@ -158,7 +172,6 @@ float PhSubSTreeObj::GetMass() {
 }
 
 // 0x801366EC
-// NONMATCHING: register/scheduling: target folds the m_unkB0 load into lfsu f5,0xb0(r3); no source form found
 void PhSubSTreeObj::SetParent(PhSubSTreeObj* parent) {
     if (m_parent) {
         if (m_collEl) {
@@ -186,8 +199,7 @@ void PhSubSTreeObj::SetParent(PhSubSTreeObj* parent) {
     m_unkB0 = 2.0f * m_centerDist;
     PhSubSTreeObj* obj = this;
     while (obj->m_parent) {
-        PhSubSTreeObj* p = obj->m_parent;
-        p->m_unkB0 = PhMax2(p->m_unkB0, obj->m_unkB0 + 2.0f * p->m_centerDist);
+        PhMaxRef(obj->m_parent->m_unkB0, obj->m_unkB0 + 2.0f * obj->m_parent->m_centerDist);
         obj = obj->m_parent;
         if (obj->m_unkAC > 0.0f) {
             m_unkB4 += 1.0f;
@@ -331,7 +343,6 @@ void PhSubSTreeObj::fn_80136CA4(rmt::Vector a, rmt::Vector b, bool flag) {
 }
 
 // 0x8013703C
-// NONMATCHING: one PhAbs stack temp is 4 bytes off
 bool PhSubSTreeObj::fn_8013703C(rmt::Vector* v, rmt::Vector* out) {
     rmt::Vector c;
     rmt::Vector rel;
@@ -341,11 +352,11 @@ bool PhSubSTreeObj::fn_8013703C(rmt::Vector* v, rmt::Vector* out) {
         c.CrossProduct(rel, m_center);
         float dot = v->DotProduct(c);
         if (dot < 0.0f) {
-            float r = dot / v->MagnitudeSqr();
-            if (r <= -s_unkF0) {
+            dot /= v->MagnitudeSqr();
+            if (dot <= -s_unkF0) {
                 return false;
             }
-            v->Scale(s_unkF0 + r);
+            v->Scale(s_unkF0 + dot);
         }
     }
     result = false;
@@ -353,7 +364,7 @@ bool PhSubSTreeObj::fn_8013703C(rmt::Vector* v, rmt::Vector* out) {
     c.CrossProduct(*out, m_center);
     rel = *v;
     float len = NormalizeLength(rel);
-    float k = -(c.x * rel.x + c.y * rel.y + c.z * rel.z) / m_centerDist;
+    float k = -c.DotProduct(rel) / m_centerDist;
     k *= len;
     if (PhAbs(k) > lbl_802A9880) {
         out->Scale(k / m_centerDist);
@@ -404,9 +415,8 @@ void PhSubSTreeObj::fn_8012C8EC(rmt::Vector* point, rmt::Vector* out) {
 }
 
 // 0x80137520
-// NONMATCHING: frame 0x50 vs 0x58 and f28-f31 allocation of total/weight/1e-6 differ
+// NONMATCHING: frame matches; f29-f31 allocation differs (target gives total f31, the hoisted 1.0f/1e-6f f30/f29)
 void PhSubSTreeObj::fn_8012C004(rmt::Vector* point, PhSymMat* mat, PhBasicObj* other) {
-    float total;
     m_tree->Grab(this, other);
     static bool s_useTree = true;
     if (s_useTree) {
@@ -417,14 +427,15 @@ void PhSubSTreeObj::fn_8012C004(rmt::Vector* point, PhSymMat* mat, PhBasicObj* o
         }
     } else {
         PhSubSTreeObj* obj = this;
-        total = 0.0f;
+        float total = 0.0f;
         float weight = 1.0f;
         if (!m_tree->GetCommon()) {
             while (obj->m_parent && weight > 1e-6f) {
                 float mass = obj->GetJointMass();
                 float k = obj->m_unk120;
                 obj = obj->m_parent;
-                total += weight * (k * mass);
+                float m = weight * (k * mass);
+                total += m;
                 weight *= 1.0f - k;
             }
             if (weight > 1e-6f) {
@@ -444,7 +455,8 @@ void PhSubSTreeObj::fn_8012C004(rmt::Vector* point, PhSymMat* mat, PhBasicObj* o
                 float mass = obj->GetJointMass();
                 float k = obj->m_unk120;
                 obj = obj->m_parent;
-                total += weight * (k * mass);
+                float m = weight * (k * mass);
+                total += m;
                 weight *= 1.0f - k;
             }
             mat->m_zz = mat->m_yy = mat->m_xx = 1.0f / total;
@@ -488,7 +500,6 @@ void PhSubSTreeObj::fn_8012C0C4(rmt::Vector* point, rmt::Vector* normal, PhBasic
 static inline float PhSqr(float x) { return x * x; }
 
 // 0x801379A4
-// NONMATCHING: frame matches but d sits at 0x5C instead of 0x58 (inline temp slot order)
 void PhSubSTreeObj::fn_801379A4(rmt::Vector* point, rmt::Vector* normal) {
     rmt::Vector d;
     m_unk120 = 0.0f;
@@ -499,7 +510,7 @@ void PhSubSTreeObj::fn_801379A4(rmt::Vector* point, rmt::Vector* normal) {
             (d.DotProduct(m_center) > s_unkD0 * PhSqr(m_centerDist) &&
              d.MagnitudeSqr() > PhSqr(s_unkCC * m_centerDist))) {
             d.Normalize();
-            if (GetParentSub() && GetParentSub() == m_tree->GetCommon()) {
+            if (m_parent && m_parent == m_tree->GetCommon()) {
                 m_unk120 = 1.0f;
             } else if (PhAbs(d.DotProduct(*normal)) >= s_unkD4) {
                 m_unk120 = 0.0f;
@@ -529,7 +540,6 @@ bool PhSubSTreeObj::fn_8012C028(rmt::Vector* point, rmt::Vector* impulse, PhSymM
 }
 
 // 0x80137C68
-// NONMATCHING: frame 0xF0 vs 0x100 (missing inline temp slots)
 bool PhSubSTreeObj::fn_80137C68(rmt::Vector* point, rmt::Vector* impulse, PhSymMat* mat,
                                 PhBasicObj* other) {
     if (this == m_tree->GetCommon()) {
@@ -541,7 +551,6 @@ bool PhSubSTreeObj::fn_80137C68(rmt::Vector* point, rmt::Vector* impulse, PhSymM
         rmt::Vector dir;
         rmt::Vector w;
         rmt::Vector e;
-        rmt::Vector c;
         d.x = point->x - m_position.x;
         d.y = point->y - m_position.y;
         d.z = point->z - m_position.z;
@@ -552,11 +561,13 @@ bool PhSubSTreeObj::fn_80137C68(rmt::Vector* point, rmt::Vector* impulse, PhSymM
         dir = d;
         float dlen = NormalizeLength(dir);
         float wlen = NormalizeLength(w);
-        if (!fn_80138238(dir.x * w.x + dir.y * w.y + dir.z * w.z)) {
+        rmt::Vector c;
+        if (!fn_80138238(dir.DotProduct(w))) {
             return false;
         }
         dlen = PhMax(m_unkB0, dlen);
-        float lim = s_unkC4 * dlen / m_tree->GetDt();
+        float dt = m_tree->GetDt();
+        float lim = s_unkC4 * dlen / dt;
         if (wlen > lim) {
             m_unk120 = 0.99f * m_unk120 * lim / wlen;
             m_unk130 = true;
@@ -567,7 +578,7 @@ bool PhSubSTreeObj::fn_80137C68(rmt::Vector* point, rmt::Vector* impulse, PhSymM
             c.CrossProduct(d, v);
             c.Scale(m_invInertia);
             e.CrossProduct(c, d);
-            float s = wlen / (e.x * w.x + e.y * w.y + e.z * w.z);
+            float s = wlen / e.DotProduct(w);
             if (s <= 1e-6f || s > s_unkC8) {
                 m_unk120 = 0.0f;
                 return false;
@@ -577,8 +588,8 @@ bool PhSubSTreeObj::fn_80137C68(rmt::Vector* point, rmt::Vector* impulse, PhSymM
                 m_unk130 = true;
                 return false;
             }
-            float elen = s * s * (e.x * e.x + e.y * e.y + e.z * e.z);
-            if (elen > lim * lim) {
+            float elen = s * s * e.MagnitudeSqr();
+            if (elen > PhSqr(lim)) {
                 float q = PhSqrt(lim * lim / elen);
                 m_unk120 = 0.99f * m_unk120 * q;
                 m_unk130 = true;
@@ -608,7 +619,7 @@ bool PhSubSTreeObj::fn_80137C68(rmt::Vector* point, rmt::Vector* impulse, PhSymM
         impulse->y *= k;
         impulse->z *= k;
     }
-    if (impulse->x * impulse->x + impulse->y * impulse->y + impulse->z * impulse->z > 1e-5f) {
+    if (impulse->MagnitudeSqr() > 1e-5f) {
         if (m_parent) {
             return m_parent->fn_80137C68(point, impulse, mat, other);
         }
@@ -873,7 +884,7 @@ void PhSubSTreeObj::fn_80138FA8(rmt::Vector* unused) {
 }
 
 // 0x80139024
-// NONMATCHING: frame 0xD8 vs 0xE8 (missing inline temp slots)
+// NONMATCHING: frame size matches, but both VoidPListLock slots sit 8 bytes higher (0xCC/0xC8 vs 0xC4/0xC0)
 void PhSubSTreeObj::RemoveCollEl(PhCollEl* el) {
     if (m_collEl && el) {
         if (m_collEl == el) {
@@ -903,7 +914,7 @@ void PhSubSTreeObj::RemoveCollEl(PhCollEl* el) {
         } else if (m_collEl->GetChildren()) {
             {
                 VoidPListLock lock((PhCollisionList*)m_collEl->GetChildren());
-                for (int i = 0; i < m_collEl->GetChildren()->GetNum(); i++) {
+                for (int i = 0; i < NumChildren(m_collEl); i++) {
                     if ((*m_collEl->GetChildren())[i] == el) {
                         m_collEl->GetChildren()->Set(i, 0);
                         break;
@@ -914,7 +925,7 @@ void PhSubSTreeObj::RemoveCollEl(PhCollEl* el) {
             if (el->GetChildren()) {
                 {
                     VoidPListLock lock((PhCollisionList*)el->GetChildren());
-                    for (int i = 0; i < el->GetChildren()->GetNum(); i++) {
+                    for (int i = 0; i < NumChildren(el); i++) {
                         PhCollEl* child = (*el->GetChildren())[i];
                         if (child->GetOwner() != el->GetOwner()) {
                             el->GetChildren()->Set(i, 0);
@@ -929,14 +940,13 @@ void PhSubSTreeObj::RemoveCollEl(PhCollEl* el) {
 }
 
 // 0x80139244
-// NONMATCHING: VoidPListLock stack slot 0x3C vs 0x38
 void PhSubSTreeObj::AddCollEl(PhCollEl* el, bool setOwner) {
     if (!m_collEl) {
         m_collEl = el;
         m_collEl->SetOwner(this, false);
         if (m_parent) {
             PhSubSTreeObj* p = m_parent;
-            while (p->GetParentSub() && !p->m_collEl) {
+            while (ParentOf(p) && !p->m_collEl) {
                 p = p->GetParentSub();
             }
             if (p->m_collEl) {
@@ -945,7 +955,7 @@ void PhSubSTreeObj::AddCollEl(PhCollEl* el, bool setOwner) {
                     {
                         VoidPListLock lock((PhCollisionList*)list);
                         for (int i = 0; i < list->GetNum(); i++) {
-                            PhCollEl* child = (*list)[i];
+                            PhCollEl* child = (PhCollEl*)list->m_data[i];
                             if (child->GetOwner()->GetGroup() > m_index &&
                                 IsAncestorOf((PhSubSTreeObj*)child->GetOwner())) {
                                 list->Set(i, 0);
@@ -980,7 +990,6 @@ void PhSubSTreeObj::AddCollEl(PhCollEl* el, bool setOwner) {
 }
 
 // 0x8013945C
-// NONMATCHING: frame 0x58 vs 0x60
 PhCollEl* PhSubSTreeObj::CloneCollEl() {
     if (!m_collEl) {
         return 0;
@@ -989,7 +998,7 @@ PhCollEl* PhSubSTreeObj::CloneCollEl() {
         return m_collEl->Clone();
     }
     PhBBox* box = new PhBBox;
-    for (int i = 0; i < m_collEl->GetChildren()->GetNum(); i++) {
+    for (int i = 0; i < NumChildren(m_collEl); i++) {
         PhCollEl* child = (*m_collEl->GetChildren())[i];
         if (child->GetOwner() == this) {
             box->AddChild(child->Clone());

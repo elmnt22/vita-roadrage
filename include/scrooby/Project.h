@@ -15,6 +15,7 @@ class Screen;
 
 class GotoScreenCallback {
 public:
+    GotoScreenCallback() : m_screen(0) {}
     virtual void OnGotoScreenComplete() = 0; // +0x08
 
     Screen* m_screen; // 0x4 (the screen being switched to; set by FeProject)

@@ -15,7 +15,7 @@
 #include "scrooby/AsyncFileLoader.h"
 #include "scrooby/Project.h"
 
-class XmlNode;
+class XMLTree;
 class FeProject;
 class FePage;
 class FeScreen;
@@ -37,15 +37,15 @@ public:
     virtual void OnResourceLoadComplete();               // 0x8010E01C
 
     void OnPageLoaded(int size, char* buffer);                    // 0x8010E068
-    void LoadResources(XmlNode* node, FePage* page);              // 0x8010E1C0
-    void LoadLayers(XmlNode* node, FePage* page);                 // 0x8010E680
-    void LoadDrawingElements(XmlNode* node, FeOwner* owner);      // 0x8010E82C
-    void LoadGroup(XmlNode* node, FeOwner* owner);                // 0x8010EA3C
-    void LoadPolygon(XmlNode* node, FeOwner* owner);              // 0x8010EB4C
-    void LoadSprite(XmlNode* node, FeOwner* owner);               // 0x8010EDA4
-    void LoadText(XmlNode* node, FeOwner* owner);                 // 0x8010F18C
-    void LoadMovie(XmlNode* node, FeOwner* owner);                // 0x8010F600
-    void LoadPure3dObject(XmlNode* node, FeOwner* owner);         // 0x8010F85C
+    void LoadResources(XMLTree* node, FePage* page);              // 0x8010E1C0
+    void LoadLayers(XMLTree* node, FePage* page);                 // 0x8010E680
+    void LoadDrawingElements(XMLTree* node, FeOwner* owner);      // 0x8010E82C
+    void LoadGroup(XMLTree* node, FeOwner* owner);                // 0x8010EA3C
+    void LoadPolygon(XMLTree* node, FeOwner* owner);              // 0x8010EB4C
+    void LoadSprite(XMLTree* node, FeOwner* owner);               // 0x8010EDA4
+    void LoadText(XMLTree* node, FeOwner* owner);                 // 0x8010F18C
+    void LoadMovie(XMLTree* node, FeOwner* owner);                // 0x8010F600
+    void LoadPure3dObject(XMLTree* node, FeOwner* owner);         // 0x8010F85C
     void LoadPage(FePage* page);                                  // 0x8010FAB8
     void OnScreenLoaded(int size, char* buffer);                  // 0x8010FB5C
     void LoadScreen(FeScreen* screen);                            // 0x8010FD8C

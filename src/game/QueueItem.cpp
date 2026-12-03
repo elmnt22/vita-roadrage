@@ -358,8 +358,9 @@ inline void QueueItem::Finish() {
 }
 
 // 0x80075398
-// NONMATCHING: switch-tree pivots for the m_state switch differ (original tests 4 first) and the
-// original frame is 0x48 (separate stack slots per inlined Finish copy); code otherwise identical.
+// NONMATCHING: switch trees differ (outer: the original has an extra dead `bge` after the case-5
+// test; inner: the original tests >=0 then ==1 for the low range; case lists 0/2/3 tried in many
+// orders) and the original frame is 0x48 (each inlined Finish copy has 0x10 bytes of slots, ours 4).
 void QueueItem::StreamCallback(void* userData, int event) {
     QueueItem* item = (QueueItem*)userData;
     switch (event) {
@@ -371,17 +372,11 @@ void QueueItem::StreamCallback(void* userData, int event) {
         break;
     case 5:
         switch (item->m_state) {
-        case 0:
-            break;
         case 1:
             item->m_state = 2;
             if (item->m_unk2C) {
                 fn_8007329C(item->m_queue, item->m_dialog, item->m_event);
             }
-            break;
-        case 2:
-            break;
-        case 3:
             break;
         case 4:
         case 5:

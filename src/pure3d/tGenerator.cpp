@@ -109,7 +109,8 @@ void tGeneratorCurve::SetValues(float* values) {
 }
 
 // 0x8017F3D4
-// NONMATCHING: frame 0x30 vs 0x38 (one int->float conversion slot short) and the loop index lands in r8 instead of r9; logic and instruction count match
+// NONMATCHING: the two int->float conversion slots are swapped (frames[prev] at 0x30 vs 0x28,
+// the range at 0x28 vs 0x30) and the final lerp's float registers rotate; frame size matches
 float tGeneratorCurve::GetValue(float frame) {
     if (m_numKeys <= 1 || frame <= m_frames[0]) {
         return m_values[0];
@@ -122,11 +123,13 @@ float tGeneratorCurve::GetValue(float frame) {
     for (i = 0; i < m_numKeys && m_frames[i] < frame; i++) {
     }
     int prev = i - 1;
-    float f0 = m_frames[prev];
-    float range = m_frames[i] - m_frames[prev];
+    int f0 = m_frames[prev];
+    int irange = m_frames[i] - f0;
+    float range = irange;
     float v0 = m_values[prev];
     float v1 = m_values[i];
-    return (v1 - v0) * ((frame - f0) / range) + v0;
+    float ff0 = f0;
+    return (v1 - v0) * ((frame - ff0) / range) + v0;
 }
 
 // 0x8017F504

@@ -15,6 +15,7 @@ public:
         ~RawIterator();
         tEntity* First(tUID uid);
         tEntity* Next();
+        int GetIndex() { return m_index; }
 
         tEntityTable* m_table; // 0x0
         tUID m_uid;            // 0x8
@@ -44,6 +45,9 @@ public:
     void Rehash(tEntity** entries, int count);
     void Store(tEntity* entity);
     void Remove(tEntity* entity);
+
+    int GetSize() { return m_size; }
+    tEntity* GetEntry(int i) { return m_table[i]; }
 
     bool IsLive(int i) {
         return m_table[i] != 0 && m_table[i] != m_deleted;
@@ -82,18 +86,16 @@ tEntityTable::RawIterator::~RawIterator() {
 
 #pragma auto_inline off
 // 0x80147024
-// NONMATCHING: frame is 0x28 instead of 0x60 (the original reserves 0x38 more bytes of
-// unused locals); code is otherwise identical.
 tEntity* tEntityTable::RawIterator::First(tUID uid) {
     m_uid = uid;
-    m_index = m_uid & (m_table->m_size - 1);
+    m_index = m_uid & (m_table->GetSize() - 1);
     m_step = ((m_uid >> 9) & 0xFF) | 1;
     m_probes = 0;
     while (m_probes < m_table->m_size) {
-        if (m_table->m_table[m_index] == 0) {
+        if (m_table->GetEntry(m_index) == 0) {
             return 0;
         }
-        if (m_table->m_table[m_index]->GetUID() == m_uid) {
+        if (m_table->GetEntry(m_index)->GetUID() == m_uid) {
             return m_table->m_table[m_index];
         }
         m_index += m_step;
@@ -245,24 +247,22 @@ void tEntityTable::Shrink() {
 }
 
 // 0x80147778
-// NONMATCHING: frame is 0x58 instead of 0x68 (0x10 more bytes of unused locals below the
-// iterator in the original); code is otherwise identical.
 void tEntityTable::Rehash(tEntity** entries, int count) {
     m_count = 0;
     RawIterator it(this);
     for (int i = 0; i < count; i++) {
         if (entries[i] && entries[i] != m_deleted) {
-            for (tEntity* e = it.First(entries[i]->GetUID()); e; e = it.Next()) {
+            tUID uid = entries[i]->GetUID();
+            for (tEntity* e = it.First(uid); e; e = it.Next()) {
             }
-            m_table[it.m_index] = entries[i];
+            int index = it.m_index;
+            m_table[index] = entries[i];
             m_count++;
         }
     }
 }
 
 // 0x80147868
-// NONMATCHING: frame 0x48 instead of 0x50, and the original computes the slot offset once
-// (reusing it for the store after reloading m_table).
 void tEntityTable::Store(tEntity* entity) {
     if (entity) {
         if (m_count >= m_growAt) {
@@ -272,7 +272,7 @@ void tEntityTable::Store(tEntity* entity) {
         RawIterator it(this);
         for (tEntity* e = it.First(uid); e; e = it.Next()) {
         }
-        int index = it.m_index;
+        int index = it.GetIndex();
         if (m_table[index] == m_deleted) {
             m_numDeleted--;
         }
@@ -283,21 +283,20 @@ void tEntityTable::Store(tEntity* entity) {
 }
 
 // 0x80147954
-// NONMATCHING: frame is 0x48 instead of 0x60 (unused locals); one register choice differs.
 void tEntityTable::Remove(tEntity* entity) {
     RawIterator it(this);
-    int index = it.First(entity->GetUID()) ? it.m_index : -1;
+    tUID uid = entity->GetUID();
+    int index = it.First(uid) ? it.GetIndex() : -1;
     while (index >= 0) {
-        if (m_table[index] == entity) {
+        if (GetEntry(index) == entity) {
             m_table[index]->Release();
             m_table[index] = m_deleted;
             m_count--;
-            m_numDeleted++;
-            if (m_numDeleted > m_shrinkAt) {
+            if (++m_numDeleted > m_shrinkAt) {
                 Shrink();
             }
             break;
         }
-        index = it.Next() ? it.m_index : -1;
+        index = it.Next() ? it.GetIndex() : -1;
     }
 }

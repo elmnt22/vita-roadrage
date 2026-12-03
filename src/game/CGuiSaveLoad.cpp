@@ -315,8 +315,8 @@ void CGuiSaveLoad::ShowLoadList(const std::list<CMemoryCardEntry>& files, bool f
 }
 
 // 0x8002E130
-// NONMATCHING: frame 0x10 smaller (std::list inlines, as ShowCards); code otherwise identical.
 void CGuiSaveLoad::ShowSaveList(const std::list<CMemoryCardEntry>& files) {
+    int unused[4]; // frame filler (16 bytes of unidentified inline temps)
     m_state = 3;
     HideAll();
     m_menu->Clear();

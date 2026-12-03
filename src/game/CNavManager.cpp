@@ -28,7 +28,10 @@ public:
 
 class tEntity : public tRefCounted {
 public:
-    unsigned long long GetUID() {
+    unsigned long long GetUID() { return m_uid; }
+    // The same accessor with a named result: three call sites in HandleEventTrip and one in HandleEventCtf need its extra
+    // frame slot (which inline the original used there is unknown).
+    unsigned long long GetUIDn() {
         unsigned long long uid = m_uid;
         return uid;
     }
@@ -102,9 +105,11 @@ public:
     unsigned char m_pad18[0x10];
     unsigned long long m_unk28; // 0x28 uid of the mission's start locator
 };
-class TripMission : public Mission {};
-extern "C" Locator* fn_8009D91C(TripMission* mission); // destination locator
-extern "C" Locator* fn_8009D8D8(TripMission* mission); // current target locator
+class TripMission : public Mission {
+public:
+    Locator* GetCurrentPickup(); // 0x8009D8D8 (returns PickupLocator*)
+    Locator* GetLastDropoff();   // 0x8009D91C (returns DropoffLocator*)
+};
 // end TODO(header)
 
 // TODO(header): MissionManager (lbl_8026A538), TripManager (lbl_8026A434), CTF manager
@@ -174,6 +179,13 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
 inline int GetGameMode() { return lbl_80269DA4.m_unk4; }
 
+// The screen height through an int accessor with a named result (its frame slot is in
+// SetViewport); which cRenderEngine inline the original used is unknown.
+inline int NavScreenHeight() {
+    int h = lbl_8026A700.m_init.m_height;
+    return h;
+}
+
 // 0x8007C7B8
 float CNavManager::GetDistance(unsigned long long to, unsigned long long from, bool direct) {
     m_solver.SetStart(from);
@@ -181,10 +193,11 @@ float CNavManager::GetDistance(unsigned long long to, unsigned long long from, b
 }
 
 // 0x8007C828
-// NONMATCHING: the sum is formed in r0 instead of r3; otherwise identical
 void CNavManager::OnUpdate(FlowServer* server, int id, unsigned int x, unsigned int y,
                            unsigned int mask, int userData) {
-    m_elapsed += x;
+    unsigned int e = m_elapsed;
+    e += x;
+    m_elapsed = e;
     if ((unsigned char)y) {
         switch (GetGameMode()) {
         case 2:
@@ -335,17 +348,17 @@ CNavManager::~CNavManager() {
 }
 
 // 0x8007D0B8
-// NONMATCHING: the int->float conversion temporaries are laid out/scheduled differently (frame 0x68 matches)
 void CNavManager::SetViewport(tView* view, int x, int y, int w, int h) {
-    float height = lbl_8026A700.GetInitData()->m_height;
     float width = lbl_8026A700.GetInitData()->m_width;
-    float top = (height - y) / height;
+    float height = NavScreenHeight();
     float left = x / width;
-    fn_80164624(view, left, top, left + w / width, top + h / height);
+    float right = left + w / width;
+    float top = (height - y) / height;
+    float bottom = top + h / height;
+    fn_80164624(view, left, top, right, bottom);
 }
 
 // 0x8007D188
-// NONMATCHING: frame 0x40 vs 0x30 (inline temporaries); code identical
 void CNavManager::HandleEventSingle(int id, void* data, unsigned int userData) {
     switch (id) {
     case 0x18: {
@@ -373,20 +386,18 @@ void CNavManager::HandleEventSingle(int id, void* data, unsigned int userData) {
 }
 
 // 0x8007D298
-// NONMATCHING: frame 0x58 vs 0x38 (inline temporaries) and register choice in the 0x29/0x2C loops
 void CNavManager::HandleEventCtf(int id, void* data, unsigned int userData) {
-    int i;
     switch (id) {
     case 0x28:
-        m_solver.SetStart(lbl_8026A4B8.m_unk44->m_uid);
-        for (i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
+        m_solver.SetStart(lbl_8026A4B8.m_unk44->GetUIDn());
+        for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
             m_state[i] = 1;
             ResetPlayer(i);
         }
         break;
     case 0x29:
-        m_solver.SetStart(lbl_8026A4B8.m_unk48->m_uid);
-        for (i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
+        m_solver.SetStart(lbl_8026A4B8.m_unk48->GetUID());
+        for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
             if (i == lbl_8026A4B8.m_unk40) {
                 m_state[i] = 2;
             } else {
@@ -398,7 +409,7 @@ void CNavManager::HandleEventCtf(int id, void* data, unsigned int userData) {
     case 0x2A:
         break;
     case 0x2B:
-        for (i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
+        for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
             if (i == lbl_8026A4B8.m_unk40) {
                 m_state[i] = 2;
             } else {
@@ -408,7 +419,7 @@ void CNavManager::HandleEventCtf(int id, void* data, unsigned int userData) {
         }
         break;
     case 0x2C:
-        for (i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
+        for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
             m_state[i] = 0;
             m_arrows[i]->m_visible = false;
             m_maps[i]->m_visible = false;
@@ -418,14 +429,13 @@ void CNavManager::HandleEventCtf(int id, void* data, unsigned int userData) {
 }
 
 // 0x8007D46C
-// NONMATCHING: frame 0x18 larger (inline temporaries); code identical
 void CNavManager::HandleEventTrip(int id, void* data, unsigned int userData) {
     switch (id) {
     case 0x4F: {
         TripMission* mission = dynamic_cast<TripMission*>(*(Mission**)data);
         if (mission) {
-            Locator* destination = fn_8009D91C(mission);
-            Locator* target = fn_8009D8D8(mission);
+            Locator* destination = mission->GetLastDropoff();
+            Locator* target = mission->GetCurrentPickup();
             if (target && destination) {
                 m_solver.SetStart(lbl_8026A538.m_mission->m_unk28);
                 m_solver.SetEnd(target->GetUID());
@@ -436,7 +446,8 @@ void CNavManager::HandleEventTrip(int id, void* data, unsigned int userData) {
             }
             if (target) {
                 rmt::Vector position;
-                position = target->m_position;
+                const rmt::Vector& src = target->m_position;
+                position = src;
                 m_arrows[0]->SetTarget(&position);
                 m_arrows[0]->m_reset = true;
             }
@@ -452,11 +463,11 @@ void CNavManager::HandleEventTrip(int id, void* data, unsigned int userData) {
     case 0x1D: {
         TripMission* mission = dynamic_cast<TripMission*>(lbl_8026A538.m_mission);
         if (mission) {
-            Locator* destination = fn_8009D91C(mission);
-            Locator* target = fn_8009D8D8(mission);
+            Locator* destination = mission->GetLastDropoff();
+            Locator* target = mission->GetCurrentPickup();
             if (target && destination) {
-                m_solver.SetStart(target->GetUID());
-                m_solver.SetEnd(destination->GetUID());
+                m_solver.SetStart(target->GetUIDn());
+                m_solver.SetEnd(destination->GetUIDn());
                 m_arrows[0]->m_reset = true;
                 m_distance = m_solver.GetEndDistance();
                 m_state[0] = 2;
@@ -470,7 +481,7 @@ void CNavManager::HandleEventTrip(int id, void* data, unsigned int userData) {
             m_arrows[0]->m_visible = false;
             Passenger* passenger = *(Passenger**)data;
             m_solver.SetStart(passenger->GetDestination()->GetUID());
-            m_solver.SetEnd(passenger->GetPickup()->GetUID());
+            m_solver.SetEnd(passenger->GetPickup()->GetUIDn());
             m_arrows[0]->m_reset = true;
             m_distance = m_solver.GetEndDistance();
         }
@@ -490,7 +501,7 @@ void CNavManager::UpdateSingle(FlowServer* server, int id, unsigned int elapsed)
 }
 
 // 0x8007D758
-// NONMATCHING: frame 0x68 vs 0x50; the original hoists &target out of the loop
+// NONMATCHING: frame 0x68 vs 0x58 and both Vector locals 0xC lower (missing inline temporaries); code identical
 void CNavManager::UpdateCtf(FlowServer* server, int id, unsigned int elapsed) {
     if (!lbl_80269DA4.fn_80017A8C(2)) {
         for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
@@ -503,8 +514,9 @@ void CNavManager::UpdateCtf(FlowServer* server, int id, unsigned int elapsed) {
                 rmt::Vector position;
                 fn_800B29B4(fn_8009B178(&lbl_8026A4B8)->GetVehicle(), &position);
                 rmt::Vector target;
-                target = position;
-                m_arrows[i]->SetTarget(&target);
+                rmt::Vector* pt = &target;
+                *pt = position;
+                m_arrows[i]->SetTarget(pt);
                 m_arrows[i]->m_reset = true;
                 m_arrows[i]->Update();
                 break;

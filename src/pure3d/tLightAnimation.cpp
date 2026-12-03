@@ -5,19 +5,13 @@
 #define PURE3D_TCHUNKFILE_IMPL
 #include "pure3d/tLightAnimation.h"
 #include "pure3d/tContext.h"
+#include "pure3d/tView.h"
 
 // 0x8016F630
-// NONMATCHING: ~tAnimation is inlined in the target but declared out of line in pure3d/tAnimation.h
 tLightAnimation::~tLightAnimation() {
-    if (m_colour) {
-        delete m_colour;
-    }
-    if (m_position) {
-        delete m_position;
-    }
-    if (m_enable) {
-        delete m_enable;
-    }
+    delete m_colour;
+    delete m_position;
+    delete m_enable;
 }
 
 // 0x8016F708
@@ -65,7 +59,8 @@ bool tLightAnimationController::ValidAnimation(tAnimation* anim) {
 }
 
 // 0x8016F9EC
-// NONMATCHING: stack frame 0x10 too small and the anim/position/enable registers swap
+// NONMATCHING: stack slot offsets (colour/vector temporaries placed 0x4-0xC lower) and the
+// anim/position/enable registers rotate (r30/r31)
 void tLightAnimationController::UpdateSingle() {
     tLightAnimation* anim = (tLightAnimation*)m_layers[0].anim;
     float frame = anim->RelativeFrame(m_layers[0].frame, -1.0f, -1.0f);
@@ -101,7 +96,7 @@ void tLightAnimationController::UpdateSingle() {
         colour->GetValue(frame, &c);
         tView* view = p3dContext()->GetView();
         if (view) {
-            fn_80164638(view, c);
+            view->SetBackgroundColour(c);
         }
     }
 }

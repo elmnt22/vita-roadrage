@@ -7,8 +7,12 @@
 
 // TODO(header): MSL C library
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" void qsort(void* base, unsigned long count, unsigned long size,
-                      int (*compare)(const void*, const void*));
+extern "C" void fn_800FF7DC(void* base, unsigned long count, unsigned long size,
+                            int (*compare)(const void*, const void*)); // qsort
+inline void qsort(void* base, unsigned long count, unsigned long size,
+                  int (*compare)(const void*, const void*)) {
+    fn_800FF7DC(base, count, size, compare);
+}
 extern "C" double fn_80102C0C(double x, double y); // pow
 extern "C" float sqrtf(float x);
 extern "C" float __float_nan[];
@@ -269,7 +273,6 @@ void DataLoadManager::OnUpdate(FlowServer* server, int id, unsigned int x, unsig
 void DataLoadManager::OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y,
                                 unsigned int a, unsigned int b, int userData) {}
 
-// NONMATCHING: frame 0x28 vs 0x30 (one more inline-temporary slot in the target; adding a pointer inline gives 0x38)
 // 0x800C09B8
 void DataLoadManager::OnEnter(FlowServer* server, int id, unsigned int oldState,
                               unsigned int newState, int userData) {
@@ -287,7 +290,8 @@ void DataLoadManager::OnEnter(FlowServer* server, int id, unsigned int oldState,
             m_lastPos.y = 0.0f;
             m_lastPos.z = 0.0f;
             m_world = 0;
-            switch (lbl_80269DA4.m_unk18) {
+            int track = lbl_80269DA4.m_unk18;
+            switch (track) {
             case 0:
                 m_start.x = -1116.0f;
                 m_start.y = 0.0f;
@@ -356,7 +360,7 @@ void DataLoadManager::OnLeave(FlowServer* server, int id, unsigned int oldState,
     }
 }
 
-// NONMATCHING: frame 0x60 smaller; target evaluates the ForEach arguments as x+dir.x, radius, z+dir.z, m_world and loads the position components in another order
+// NONMATCHING: frame 0x48 smaller (target keeps ~0x4C of extra temporaries below dir, likely Vector arithmetic); target evaluates the ForEach arguments as x+dir.x, radius, z+dir.z, m_world and loads the position components in another order
 // 0x800C0C64
 void DataLoadManager::UpdateCandidates() {
     for (int i = 0; i < m_candidateCount; i++) {
@@ -413,12 +417,12 @@ void DataLoadManager::UpdateCandidates() {
     SortCandidates(m_candidates, m_candidateCount, true);
 }
 
-// NONMATCHING: frame 8 bytes smaller (inline-depth temporary)
 // 0x800C1134
 void DataLoadManager::SortCandidates(DynamicDataObj** objects, int count, bool ascending) {
     for (int i = 0; i < count; i++) {
         objects[i]->m_distance = GetDistance(objects[i]);
     }
+    int (*compare)(const void*, const void*); // frame filler
     if (ascending) {
         qsort(objects, count, 4, CompareAscending);
     } else {
@@ -426,7 +430,7 @@ void DataLoadManager::SortCandidates(DynamicDataObj** objects, int count, bool a
     }
 }
 
-// NONMATCHING: stack slot offsets / frame size (inline-depth temporaries)
+// NONMATCHING: frame now matches; each inlined map[] temporary group sits 4 bytes lower than in the target (allocator temps 12 apart vs 8) and the name buffer 4 higher
 // 0x800C11D8
 void DataLoadManager::LoadNext() {
     if (m_candidateCount > 0) {
@@ -444,15 +448,15 @@ void DataLoadManager::LoadNext() {
             DynamicDataObj* object = m_candidates[index];
             object->SetState(DynamicDataObj::LOADING);
             m_loading = 1;
-            int section = FindSection(fn_80146F38(lbl_8027CDD0[object->m_dataUID].c_str()));
+            int section = FindSection(fn_80146F38(object->GetDataName()));
             if (section >= 0) {
                 m_sections[section].m_state = 2;
             }
             char name[256];
-            sprintf(name, "%s.p3d", lbl_8027CDD0[object->m_dataUID].c_str());
+            sprintf(name, "%s.p3d", object->GetDataName());
             tFileStream* file = new tFileStream(name, false);
-            fn_80150090(p3dInventory(), lbl_8027CDD0[object->m_dataUID].c_str());
-            fn_80152708(p3dLoadManager(), file, lbl_8027CDD0[object->m_dataUID].c_str(),
+            fn_80150090(p3dInventory(), object->GetDataName());
+            fn_80152708(p3dLoadManager(), file, object->GetDataName(),
                         this, object, 0);
         }
     }
@@ -550,13 +554,13 @@ void DataLoadManager::ReleaseUnused(int max) {
     }
 }
 
-// NONMATCHING: register allocation only (target i=r30, used=r29, remaining=r31)
+// NONMATCHING: regalloc only (target i=r30 via addi r30,r29,0, used=r29, remaining=r31, section ptr=r28; ours ptr=r31, remaining=r28, i=li 0)
 // 0x800C1C58
 void DataLoadManager::UnloadSections(int budget) {
     ReleaseUnused(budget);
     int i;
     int used = 0;
-    for (i = 0; i < m_sectionCount && used < budget; i++) {
+    for (i = used; i < m_sectionCount && used < budget; i++) {
         if (m_sections[i].m_state == 1) {
             p3dContext()->m_unkEC->Flush();
             int remaining = budget - used;
@@ -600,7 +604,7 @@ void DataLoadManager::RemoveLoaded(int index) {
     m_loadedCount--;
 }
 
-// NONMATCHING: target calls the string rep c_str out of line for the second GetDataName; frame 0x10 smaller
+// NONMATCHING: in the target the second (AddSection) GetDataName sits one inline level deeper: allocator ctor, ~pair and __rep::c_str are called out of line; frame 0x10 smaller. Extra inline wrappers push map[] itself out of line
 // 0x800C1E90
 void DataLoadManager::Done(int status, int unused, void* userData) {
     DynamicDataObj* object = (DynamicDataObj*)userData;
@@ -654,7 +658,7 @@ int DataLoadManager::CompareDescending(const void* a, const void* b) {
     return 0;
 }
 
-// NONMATCHING: pos lives at sp+0x50 in the target vs sp+0x40 (stack slot order)
+// NONMATCHING: pos lives at sp+0x40 in the target vs sp+0x50 here (stack slot order; the pow/sqrt inline slots sit above it in the target)
 // 0x800C2174
 float DataLoadManager::GetDistance(DynamicDataObj* object) {
     rmt::Vector pos;

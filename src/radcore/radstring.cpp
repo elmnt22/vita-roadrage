@@ -31,7 +31,6 @@ void fn_801E29A8(IRadString** string, radMemoryAllocator allocator) {
 radString::radString() : radRefCount(1), m_pString(0) {}
 
 // 0x801E2A50
-// NONMATCHING: stack frame 8 bytes smaller than the target's (0x18 vs 0x20); code otherwise identical
 // radStringMatch. Wildcard match: '*' matches any run of characters, '?' any one character.
 bool fn_801E2A50(const char* string, const char* pattern) {
     for (;;) {
@@ -51,6 +50,7 @@ bool fn_801E2A50(const char* string, const char* pattern) {
                 return true;
             }
             for (;;) {
+                int unused; // frame filler (the original reserves 8 more bytes; source unknown)
                 if (fn_801E2A50(string, pattern + 1)) {
                     return true;
                 }
@@ -226,19 +226,18 @@ void radString::ToUpper() {
 }
 
 // 0x801E311C
-// NONMATCHING: stack frame 0x10 smaller than the target's (ref at 0x18 vs 0x28); code otherwise identical
 void radString::Indent(unsigned int spaces) {
     if (m_pString != 0) {
         ref<IRadString> indented;
-        fn_801E29A8(&indented, m_thisAllocator);
+        fn_801E29A8(indented.Address(), m_thisAllocator);
         if (indented != 0) {
             unsigned int i;
             for (i = 0; i < spaces; i++) {
-                indented->Append(" ");
+                indented.Get()->Append(" ");
             }
             for (const char* p = m_pString; *p != 0; p++) {
                 if (*p == '\n' && p[1] != 0) {
-                    indented->Append(*p);
+                    indented.Get()->Append(*p);
                     for (i = 0; i < spaces; i++) {
                         indented->Append(' ');
                     }

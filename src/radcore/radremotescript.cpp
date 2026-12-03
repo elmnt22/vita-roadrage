@@ -16,8 +16,6 @@ void fn_801E5A00(radMemoryAllocator allocator) {
     new (allocator) radRemoteScript(allocator);
 }
 
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot, as in
-// other radcore TUs); code otherwise identical
 // @rename 0x801E5A44 __ct__15radRemoteScriptFi
 radRemoteScript::radRemoteScript(radMemoryAllocator allocator)
     : radRefCount(1), m_allocator(allocator) {
@@ -25,7 +23,7 @@ radRemoteScript::radRemoteScript(radMemoryAllocator allocator)
     m_xScript = fn_801E40E8(m_allocator);
     fn_801D45B8(allocator);
     m_xRemoteCommand = fn_801D46C8();
-    m_xRemoteCommand->RegisterRemoteCommand("rs", RemoteCommand, this);
+    m_xRemoteCommand.Get()->RegisterRemoteCommand("rs", RemoteCommand, this);
 }
 
 // Runs the script text sent by the host (argv[3]: the name of an instance that picks the name space).
@@ -42,8 +40,8 @@ inline int radRemoteScriptRun(radRemoteScript* self, const char* instanceName, c
     return 1;
 }
 
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot, as in
-// other radcore TUs); code otherwise identical
+// NONMATCHING: locals 4 bytes lower than the target (the inlined Run's ref temp at 0x20 vs 0x24, the
+// buffer at 0x2c vs 0x30); Get() combos over the m_xScript calls and fillers tried; code identical
 // @rename 0x801E5BAC RemoteCommand__15radRemoteScriptFiPPcPv
 int radRemoteScript::RemoteCommand(int argc, char** argv, void* userData) {
     radRemoteScript* self = (radRemoteScript*)userData;

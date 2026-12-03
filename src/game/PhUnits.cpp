@@ -22,7 +22,8 @@ static inline float Sqr(float x) { return x * x; }
 // 0x8013EDD0
 PhUnits::PhUnits() {
     if (s_instances == 0) {
-        s_instances = new TList<PhUnits*>(2);
+        TList<PhUnits*>* list = new TList<PhUnits*>(2);
+        s_instances = list;
     }
     s_instances->Add(this);
 }
@@ -140,8 +141,6 @@ void iPhDynObjParam::SetMass(float mass) {
     UpdateUnits();
 }
 
-// NONMATCHING: the weak iPhSpeed/iPhLength/iPhTime ctors (0x8013F5D4, 0x8013F6A4, 0x8013F764) have
-// a stack frame 8 bytes larger in the target (one extra unused local slot); code is otherwise identical.
 // Stand-in for the stripped code that instantiated the weak iPhSpeed/iPhLength/iPhTime
 // constructors (CW emits weak copies in reverse order of instantiation).
 inline iPhSpeed::iPhSpeed(float value) { Set(value); }

@@ -67,11 +67,11 @@ void PhCollDetect::fn_80122F90() {
 }
 
 static inline bool Involves(PhContact* c, PhCollEl* el) {
-    return c->m_el0 == el || c->m_el1 == el;
+    bool r = c->m_el0 == el || c->m_el1 == el;
+    return r;
 }
 
 // 0x80123068
-// NONMATCHING: frame 0x38 vs 0x40 (one inline slot short)
 void PhCollDetect::fn_80123068() {
     PhCollEl* a = 0;
     PhCollEl* b = 0;
@@ -141,8 +141,22 @@ void PhCollDetect::fn_80123174(PhCollEl* a, PhCollEl* b) {
     }
 }
 
+// Normalizes v and returns its old length (inline in the target; costs frame slots)
+static inline float NormLen(rmt::Vector& v) {
+    float len = v.MagnitudeSqr();
+    if (len > 1e-7f) {
+        len = rmt::Sqrt(len);
+        float inv = 1.0f / len;
+        v.x *= inv;
+        v.y *= inv;
+        v.z *= inv;
+    } else {
+        len = 0.0f;
+        v.x = v.y = v.z = len;
+    }
+    return len;
+}
 // 0x801232F8
-// NONMATCHING: frame size only (the target's frame is larger: inline accessor slots)
 void PhCollDetect::fn_801232F8(PhCollEl* a, PhCollEl* b) {
     if (IsLeaf(a) && IsLeaf(b)) {
         if (m_unk40) {
@@ -151,18 +165,7 @@ void PhCollDetect::fn_801232F8(PhCollEl* a, PhCollEl* b) {
             } else if (b->GetType() == 5) {
                 fn_8012348C((PhWall*)b, a);
             } else {
-                float len = m_delta.MagnitudeSqr();
-                if (len > 1e-7f) {
-                    len = rmt::Sqrt(len);
-                    float inv = 1.0f / len;
-                    m_delta.x *= inv;
-                    m_delta.y *= inv;
-                    m_delta.z *= inv;
-                } else {
-                    len = 0.0f;
-                    m_delta.x = m_delta.y = m_delta.z = len;
-                }
-                m_dist = len;
+                m_dist = NormLen(m_delta);
                 fn_80127E10(m_data->fn_8012830C(a, &a->m_pos, b, &b->m_pos, &m_delta, m_dist));
             }
         }
@@ -417,8 +420,11 @@ void PhCollDetect::fn_80124724(PhCollEl* a, PhCollEl* b) {
     }
 }
 
+// TODO(header): PhCollElList count accessor (named-result inline, costs frame slots)
+static inline int NumOf(PhCollElList* l) { int n = l->GetNum(); return n; }
+// end TODO(header)
+
 // 0x801248C8
-// NONMATCHING: frame size and la/lb register allocation (r28/r31 vs r29/r28)
 void PhCollDetect::fn_801248C8(PhCollEl* a, PhCollEl* b) {
     PhCollElList* la = a->GetChildren();
     PhCollElList* lb = b->GetChildren();
@@ -433,13 +439,13 @@ void PhCollDetect::fn_801248C8(PhCollEl* a, PhCollEl* b) {
             }
         }
     } else if (la) {
-        for (int i = 0; i < la->GetNum(); i++) {
+        for (int i = 0; i < NumOf(la); i++) {
             if (b->Overlaps((*la)[i], m_tolerance)) {
                 fn_8012312C(b, (*la)[i]);
             }
         }
     } else {
-        for (int j = 0; j < lb->GetNum(); j++) {
+        for (int j = 0; j < NumOf(lb); j++) {
             if (a->Overlaps((*lb)[j], m_tolerance)) {
                 fn_8012312C(a, (*lb)[j]);
             }
@@ -468,10 +474,9 @@ bool PhCollDetect::fn_80124B00(PhCollEl* a, PhCollEl* b) {
 }
 
 // 0x80124BCC
-// NONMATCHING: frame size only (the target's frame is larger: inline accessor slots)
 bool PhCollDetect::fn_80124BCC(PhPairEl* pair) {
     bool result;
-    m_tolerance = pair->m_a->GetOwner()->m_param->m_margin + pair->m_b->GetOwner()->m_param->m_margin;
+    m_tolerance = pair->m_a->GetOwner()->GetParam()->GetMargin() + pair->m_b->GetOwner()->GetParam()->GetMargin();
     if (m_unk44 > 0 && m_tolerance > 0.0f) {
         if (pair->m_a->GetType() == 5) {
             result = fn_80124CF8(pair, (PhWall*)pair->m_a, pair->m_b);
@@ -509,18 +514,21 @@ bool PhCollDetect::fn_80124CF8(PhPairEl* pair, PhWall* wall, PhCollEl* el) {
     return result;
 }
 
-// 0x80124DC8
-// NONMATCHING: frame size only (the target's frame is larger: inline accessor slots)
-void PhCollDetect::fn_80124DC8(PhPairEl* pair) {
-    rmt::Vector d;
-    d.Sub(pair->m_b->m_pos, pair->m_a->m_pos);
-    float len = d.MagnitudeSqr();
+// Length of v (inline in the target; costs frame slots)
+static inline float Len(const rmt::Vector& v) {
+    float len = v.MagnitudeSqr();
     if (len > 1e-7f) {
         len = rmt::Sqrt(len);
     } else {
         len = 0.0f;
     }
-    float gap = len - (pair->m_b->m_radius + pair->m_a->m_radius);
+    return len;
+}
+// 0x80124DC8
+void PhCollDetect::fn_80124DC8(PhPairEl* pair) {
+    rmt::Vector d;
+    d.Sub(pair->m_b->m_pos, pair->m_a->m_pos);
+    float gap = Len(d) - (pair->m_b->m_radius + pair->m_a->m_radius);
     float limit = m_tolerance * m_unk48;
     if (gap > limit) {
         pair->m_countdown = (int)(gap / limit);

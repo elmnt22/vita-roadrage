@@ -53,7 +53,7 @@ public:
     int* fn_80107A10();
     float fn_80107A2C();
     void* fn_80107B0C();
-    static void fn_80107B40(float x, float y, int& outX, int& outY);
+    void fn_80107B40(float x, float y, int& outX, int& outY);
     bool fn_80107BD8();
     static void fn_80107BF0(tColour& colour, const tColour& modulate);
     void fn_80107D5C(int x, int y, float& outX, float& outY);

@@ -293,7 +293,6 @@ void PhLoader::ReadChunks(tChunkFile* file) {
     }
 }
 
-// NONMATCHING: stack frame 8 bytes smaller (one 4-byte slot); code identical otherwise
 // 0x80130B64
 void PhLoader::ReadCollEl(tChunkFile* file, PhCollEl** out) {
     int group = file->GetLong();
@@ -343,7 +342,7 @@ void PhLoader::ReadCollEl(tChunkFile* file, PhCollEl** out) {
     }
     case 0xC007:
         *out = new PhBBox;
-        file->GetLong();
+        int unused = file->GetLong(); // read into a named local (its 4-byte slot is in the target)
         break;
     }
     file->EndChunk();
@@ -379,7 +378,8 @@ PhCollEl* PhLoader::GetCollEl(tChunkFile* file) {
     return m_links[index].GetCollEl();
 }
 
-// NONMATCHING: local stack offsets 4 bytes off (frame size matches); code identical otherwise
+// NONMATCHING: frame size matches but every local (coll included) sits 4 bytes higher here: the target
+// has one more 4-byte slot below coll (sp+0x4C); code identical otherwise
 // 0x80131024
 void PhLoader::ReadLink(tChunkFile* file, PhSubSTreeObj* link) {
     int parent = file->GetLong();

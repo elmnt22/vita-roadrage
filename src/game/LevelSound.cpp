@@ -18,8 +18,6 @@ extern "C" int sprintf(char* dst, const char* format, ...);
 static LevelSound* lbl_802A9030;
 
 // 0x80065518
-// NONMATCHING: 95%. The original re-biases the .data base register (addi r29,r29,0x30/0x74) and
-// schedules the base load differently; was 89% before the GlobalSound/LevelSound split.
 LevelSound::LevelSound(const char* name, LevelSoundCallback* callback, radMemoryAllocator allocator)
     : m_allocator(allocator),
       m_numCallbacks(0),
@@ -51,13 +49,17 @@ LevelSound::LevelSound(const char* name, LevelSoundCallback* callback, radMemory
         LoadScript();
     }
     if (strcmp(name, "frontend") == 0) {
-        fn_801DA9AC(&m_library, "sound\\soundfx\\frontend\\frontend.rcf", 0, 0, 0);
-        fn_801DA9AC(&m_streamLibrary, "sound\\soundfx\\FEStream\\festream.rcf", 0, 0, 0);
+        const char* library = "sound\\soundfx\\frontend\\frontend.rcf";
+        const char* streamLibrary = "sound\\soundfx\\FEStream\\festream.rcf";
+        fn_801DA9AC(&m_library, library, 0, 0, 0);
+        fn_801DA9AC(&m_streamLibrary, streamLibrary, 0, 0, 0);
         m_library->WaitForCompletion();
         m_streamLibrary->WaitForCompletion();
     } else if (strcmp(name, "ingame") == 0) {
-        fn_801DA9AC(&m_library, "sound\\soundfx\\ingame\\ingame.rcf", 0, 0, 0);
-        fn_801DA9AC(&m_streamLibrary, "sound\\soundfx\\ingame\\car.rcf", 0, 0, 0);
+        const char* library = "sound\\soundfx\\ingame\\ingame.rcf";
+        const char* streamLibrary = "sound\\soundfx\\ingame\\car.rcf";
+        fn_801DA9AC(&m_library, library, 0, 0, 0);
+        fn_801DA9AC(&m_streamLibrary, streamLibrary, 0, 0, 0);
         m_library->WaitForCompletion();
         m_streamLibrary->WaitForCompletion();
     }

@@ -28,6 +28,7 @@ inline float PhVectorDot(const PhVector& a, const PhVector& b) {
 
 #include "game/PhCollData.h"
 #include "game/PhSymMat.h"
+#include "game/PhCollEl.h"
 
 // @rename 0x8013BE24 __ct__8PhSymMatFv
 // @rename 0x8013BE34 __dt__8PhSymMatFv
@@ -209,8 +210,6 @@ extern "C" void fn_8012AC50(void* obj);                    // PhCollObj::PhCollO
 extern "C" void fn_801295DC(void* obj, int node);          // PhCollObj: set node
 extern "C" void fn_8012913C(void* group, void* obj);       // PhCollObj: add child
 extern "C" void* fn_801286D0(void* obj);                   // PhCollObj: clone
-extern "C" void fn_8012B24C(void* obj, float density, PhSymMat* inertia, PhVector* center,
-                            float* mass);                  // mass properties
 class PhSubSTreeObj { // size 0x138
 public:
     virtual void vf08();
@@ -348,13 +347,13 @@ PhComposite::PhComposite(PhSubSTreeObj* nodes)
 // @rename 0x8012C9CC __dt__43TList<PQ211PhComposite18PhCompositeElement>Fv
 
 // 0x8012CA30
-// NONMATCHING: list-delete loop register allocation (95.7%)
 PhComposite::~PhComposite() {
     fn_8015A4C0(m_drawable);
     fn_8015A4C0(m_tree);
     delete[] m_jointRefs;
     for (int i = 0; i < m_elements.m_count; i++) {
-        delete (PhCompositeElement*)m_elements.m_data[i];
+        PhCompositeElement*& el = m_elements.Get(i);
+        delete el;
     }
 }
 
@@ -409,16 +408,21 @@ void PhComposite::fn_8012CBC8(tCompositeDrawable* drawable, tInventory* inventor
     }
 }
 
+// TODO(header): tCompositeDrawable element / pose joint-count accessors (named-result inlines, cost frame slots)
+static inline tCompositeDrawable::DrawableElement* GetE(tCompositeDrawable* d, int i) { tCompositeDrawable::DrawableElement* e = d->m_elements[i]; return e; }
+static inline tPoseLite* GP(tCompositeDrawable* d) { tPoseLite* p = d->GetPose(); return p; }
+static inline int NJ(tCompositeDrawable* d) { int n = GP(d)->m_numJoints; return n; }
+// end TODO(header)
+
 // 0x8012CDB0
-// NONMATCHING: loop induction register (99.2%)
 void PhComposite::fn_8012CDB0(tInventory* inventory) {
     m_jointRefs = new int[m_drawable->GetPose()->m_numJoints];
     memset(m_jointRefs, 0, m_drawable->GetPose()->m_numJoints * sizeof(int));
     int i;
     for (i = 0; i < m_drawable->m_numElements; i++) {
-        fn_8012D1E4(inventory, m_drawable->m_elements[i]);
+        fn_8012D1E4(inventory, GetE(m_drawable, i));
     }
-    for (i = 0; i < m_drawable->GetPose()->m_numJoints; i++) {
+    for (i = 0; i < NJ(m_drawable); i++) {
         if (m_jointRefs[i] > 1) {
             void* group = operator new(0x40);
             if (group) {
@@ -563,16 +567,18 @@ bool PhComposite::fn_8012D1E4(tInventory* inventory, tCompositeDrawable::Drawabl
 // @rename 0x8012D400 GetUID__Q218tCompositeDrawable15DrawableElementFv
 
 // 0x8012D410
-// NONMATCHING: frame 0x30 vs 0x20 and index-scaled loop (88.8%)
 void PhComposite::fn_8012D410() {
     m_visible = false;
     for (int i = 0; i < m_drawable->m_numElements; i++) {
-        fn_8012D480(m_drawable->m_elements[i]);
+        tCompositeDrawable::DrawableElement* e = GetE(m_drawable, i);
+        fn_8012D480(e);
     }
 }
 
+// Named-result inline (costs a frame slot, as in the target)
+static inline float NodeMass(PhSubSTreeObj* n) { float m = n->m_mass; return m; }
+
 // 0x8012D480
-// NONMATCHING: one register swap (99.9%)
 void PhComposite::fn_8012D480(tCompositeDrawable::DrawableElement* element) {
     if (element->m_visible) {
         m_visible = true;
@@ -587,7 +593,7 @@ void PhComposite::fn_8012D480(tCompositeDrawable::DrawableElement* element) {
             } else {
                 fn_80139024(&m_nodes[el->m_joint], el->m_obj);
             }
-            float oldMass = m_nodes[el->m_joint].m_mass;
+            float oldMass = NodeMass(&m_nodes[el->m_joint]);
             fn_8012D600(&m_nodes[el->m_joint]);
             if (oldMass != m_nodes[el->m_joint].m_mass) {
                 changed = true;
@@ -610,17 +616,22 @@ bool PhComposite::fn_8012D5C0(int ancestor, int node) {
     return parent == ancestor;
 }
 
+// Named-result inlines (cost frame slots, as in the target)
+static inline float Dot2(const PhVector& a, const PhVector& b) { float d = a.x * b.x + a.y * b.y + a.z * b.z; return d; }
+static inline float Mag(const PhVector& v) { float d = Dot2(v, v); float m = sqrtf(d); return m; }
 // 0x8012D600
-// NONMATCHING: stack layout of the PhSymMat/PhVector locals (94.7%)
+// NONMATCHING: frame size matches, but the inertia/center/mass locals sit 4 bytes low (one unused
+// 4-byte slot above them instead of one more inline temp below)
 void PhComposite::fn_8012D600(PhSubSTreeObj* node) {
     if (node->m_coll) {
         PhSymMat inertia;
         PhVector center;
         float mass;
-        fn_8012B24C(node->m_coll, 1.0f, &inertia, &center, &mass);
+        float density = 1.0f;
+        ((PhCollEl*)node->m_coll)->fn_8012B24C(&inertia, (rmt::Vector*)&center, &mass, density);
         node->m_mass = mass;
         node->m_center = center;
-        node->m_centerDist = sqrtf(PhVectorDot(node->m_center, node->m_center));
+        node->m_centerDist = Mag(node->m_center);
         node->m_inertia = inertia;
         if (node->GetUnk64()) {
             fn_801368AC(node);

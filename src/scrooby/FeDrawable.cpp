@@ -70,6 +70,9 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
+inline int ResW() { int w = lbl_802A9808->m_width; return w; }
+inline int ResH() { int h = lbl_802A9808->m_height; return h; }
+
 // 0x8010788C
 FeDrawable::FeDrawable(const char* name) {
     m_resource = 0;
@@ -129,12 +132,13 @@ rmt::Matrix* FeDrawable::fn_80107A3C() {
 }
 
 // 0x80107A44
-// NONMATCHING: target stack frame 0x10 larger
 void FeDrawable::GetPosition(int& x, int& y) {
+    float fh = ResH(); // unused (dead conversion slot, see fn_80107B40)
     fn_80107B40(m_posX, m_posY, x, y);
     pddiDisplay* display = (*fn_801402F0())->m_display;
     float height = fn_80104AC0(fn_80104A3C());
-    y = y * (display->GetHeight() / height);
+    float scale = display->GetHeight() / height;
+    y = y * scale;
 }
 
 // 0x80107B0C
@@ -143,10 +147,15 @@ void* FeDrawable::fn_80107B0C() {
 }
 
 // 0x80107B40
-// NONMATCHING: operand order / float conversion sequence differs
 void FeDrawable::fn_80107B40(float x, float y, int& outX, int& outY) {
-    outY = y * lbl_802A9808->m_height * lbl_802A9808->m_width / lbl_802A9808->m_height;
-    outX = x * lbl_802A9808->m_width;
+    float fw = ResW(); // unused (kept: reproduces the target's dead conversion slots)
+    float fh = ResH(); // unused
+    int height = lbl_802A9808->m_height;
+    int width = lbl_802A9808->m_width;
+    float fy = y * height;
+    fy = fy * width / height;
+    outY = fy;
+    outX = x * width;
 }
 
 // 0x80107BD8
@@ -165,7 +174,7 @@ bool FeDrawable::IsVisible() {
 }
 
 // 0x80107BF0
-// NONMATCHING: instruction scheduling of the int->float conversions
+// NONMATCHING: int->float conversion temps get other stack slots/scheduling (target groups mod/col/fctiwz per channel, red highest); frame 8 smaller. Inline per-channel helpers and dead locals don't reproduce it
 void FeDrawable::fn_80107BF0(tColour& colour, const tColour& modulate) {
     float a = modulate.Alpha() / 255.0f;
     float r = modulate.Red() / 255.0f;
@@ -182,10 +191,11 @@ void FeDrawable::fn_80107BF0(tColour& colour, const tColour& modulate) {
 }
 
 // 0x80107D5C
-// NONMATCHING: target frame 0xA8 (inline-helper temporaries); conversion order
 void FeDrawable::fn_80107D5C(int x, int y, float& outX, float& outY) {
-    float fy = (float)y / lbl_802A9808->m_height * lbl_802A9808->m_height / lbl_802A9808->m_width;
-    float fx = (float)x / lbl_802A9808->m_width;
+    float fw = ResW(); // unused (kept: reproduces the target's dead conversion slots)
+    float fh = ResH(); // unused
+    float fx = (float)x / ResW();
+    float fy = (float)y / ResH() * ResH() / ResW();
     outX = fx;
     outY = fy;
 }
@@ -253,15 +263,14 @@ void FeDrawable::fn_801080C8(float alpha) {
 }
 
 // 0x80108108
-// NONMATCHING: minor scheduling difference
 void FeDrawable::fn_80108108(float x1, float y1, float x2, float y2) {
     int width = fn_80116420(fn_80104900());
     int height = fn_80116458(fn_80104900());
     m_unk70 = true;
-    m_unk74[0] = x1 * width;
     m_unk74[1] = y2 * height;
-    m_unk74[2] = x2 * width;
     m_unk74[3] = y1 * height;
+    m_unk74[0] = x1 * width;
+    m_unk74[2] = x2 * width;
 }
 
 // 0x8010820C
@@ -286,7 +295,6 @@ void FeDrawable::SetTransform(const rmt::Matrix& matrix) {
 }
 
 // 0x801082B0
-// NONMATCHING: minor scheduling difference
 void FeDrawable::SetTranslation(int x, int y) {
     float fx;
     float fy;
@@ -301,8 +309,12 @@ void FeDrawable::fn_80108364(float x, float y) {
     row.y = y;
 }
 
+// Inline helper (its parameters let CW reuse this/resource's saved registers).
+inline void AttachResource(FeDrawable* parent, void* own) {
+    fn_80104900()->vf2C(parent->m_resource, own);
+}
+
 // 0x80108370
-// NONMATCHING: register allocation
 void FeDrawable::fn_80108370(void* resource) {
     if (m_resource != 0) {
         if (m_parent != 0) {
@@ -313,8 +325,7 @@ void FeDrawable::fn_80108370(void* resource) {
     m_resource = resource;
     FeDrawable* parent = m_parent;
     if (parent != 0) {
-        void* own = m_resource;
-        fn_80104900()->vf2C(parent->m_resource, own);
+        AttachResource(parent, m_resource);
     }
 }
 
@@ -335,7 +346,7 @@ void FeDrawable::fn_8010842C() {
 }
 
 // 0x80108460
-// NONMATCHING: target loads height/width before Identity; frame layout
+// NONMATCHING: frame 0xC8 smaller (target 0x1E0) and conversion scheduling differs; inlined fn_80107D5C calls give worse code
 void FeDrawable::Translate(int x, int y) {
     rmt::Matrix translation;
     int width;
@@ -357,7 +368,7 @@ void FeDrawable::fn_801085D4(void* arg) {
 }
 
 // 0x80108610
-// NONMATCHING: fn_80107BF0 inlined differently
+// NONMATCHING: same conversion-slot/scheduling issue as fn_80107BF0 (inlined)
 void FeDrawable::fn_80108610(tColour& colour) {
     fn_80107BF0(colour, m_colour);
 }
@@ -374,13 +385,11 @@ void FeDrawable::fn_80108784(float& x, float& y) {
 }
 
 // 0x80108798
-// NONMATCHING: fn_80107D5C inline expansion differs
 void FeDrawable::SetPosition(int x, int y) {
     fn_80107D5C(x, y, m_posX, m_posY);
 }
 
 // 0x80108840
-// NONMATCHING: fn_80107D5C inline expansion differs
 void FeDrawable::fn_80108840(int dx, int dy) {
     float fx;
     float fy;

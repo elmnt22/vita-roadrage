@@ -79,10 +79,10 @@ public:
     tPoseAnimationController();                       // 0x80172134
     tPoseAnimationController(const tPoseAnimationController& c)
         : tBlendFrameController(c), m_pose(0) {
-        SetPose(c.m_pose);
-        tPoseAnimationController& src = const_cast<tPoseAnimationController&>(c);
-        if (src.GetAnimation()) {
-            SetAnimation(src.GetAnimation());
+        tPose* pose = c.m_pose;
+        SetPose(pose);
+        if (const_cast<tPoseAnimationController&>(c).GetAnimation()) {
+            SetAnimation(const_cast<tPoseAnimationController&>(c).GetAnimation());
         }
     }
     virtual ~tPoseAnimationController();              // 0x80172178

@@ -324,8 +324,6 @@ static inline bool QueueIndexedLine(IVoiceDialog* owner, int id, DialogLookUp* l
 }
 
 // 0x80070EB8
-// NONMATCHING: register allocation (the original shares one register for index/serial and
-// `this`/queue) and one extra 4-byte stack slot above the line locals, likely from an inline helper.
 void voiceDialogManager::PlayLine(int type, const char* name, int id, unsigned int index) {
     if (type != 0) {
         IVoiceDialog* found;
@@ -341,8 +339,11 @@ void voiceDialogManager::PlayLine(int type, const char* name, int id, unsigned i
             if (lookUp != 0) {
                 DialogQueue* queue = 0;
                 DialogQueue::GetInstance(&queue, m_allocator);
-                unsigned int serial = NextSerial();
-                bool ok = QueueIndexedLine(dialog, id, lookUp, queue, index, serial);
+                DialogQueue* q;
+                unsigned int serial;
+                serial = NextSerial();
+                q = queue;
+                bool ok = QueueIndexedLine(dialog, id, lookUp, q, index, serial);
                 if (ok) {
                     dialog->vf14(id);
                 }
