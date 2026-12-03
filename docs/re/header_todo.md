@@ -504,3 +504,30 @@ Left:
   `(T*)new char[n*sizeof(T)]` / `delete[] (char*)p`. CW evaluates inline-call arguments right to left. CW stops
   inlining at 4 nested levels. `!(a<b)` instead of `a>=b` avoids cror. Weak tSafeEntityCaster<T>::Cast
   instantiations are emitted in reverse order of first use.
+
+## Round 16 (pure3d 0x80172EBC-0x80180530: pose expression mixer, sequencer, skeleton, texture / vertex-offset / visibility animation, optic effects (corona, lens flare), effect controller, particle arrays, generators)
+- tFrameController.cpp TODO blocks: switch to the new headers (tEffect.h, tTextureAnimation.h, tVisibilityAnimation.h);
+  the real class names are tVisibilityAnimationController / tCompDrawVisibilityAnimationController; texture m_material 0x24.
+  tCompositeDrawable.cpp tEffect TODO -> tEffect.h. tExpression.cpp tVertexOffsetExpressionMixer TODO -> tVertexOffsetExpression.h.
+  tDrawablePose.cpp / tAIMoveableObject.cpp extern fn_80178C84 -> tSkeleton::NewPose (tSkeleton.h).
+- tEvent.h: tEventAnimation is 0x30 bytes (ParseEventAnim news 0x30); tGenericEvent::GetType returns unsigned int.
+- tSequencer.h: SkipToCloseBrace / CopyToken could become tSEQTokenizer inlines (declared before GetToken);
+  tEventOriginSequencer::vf08 and ~tSEQFileHandler are weak inlines. Sequencer .seq parser functions are 82-95%:
+  every inlined GetToken keeps an unfolded `buf != 0` test (addic. r0,r1,X) and frames are 8-0x18 bigger.
+- tPolySkin.h: add GetPrimGroup(int) / GetNumPrimGroups() (local stand-in in tVertexOffsetExpression.cpp).
+- tShader.h: pddiShader TODO block and inline tShader::SetTexture (in tTextureAnimation.cpp).
+- Scenegraph headers: Scenegraph::Node, Visibility (m_visible 0x28), Scenegraph (m_root 0x10), fn_80190A10 find
+  node by UID (TODO in tVisibilityAnimation.cpp; round 17+ Scenegraph units).
+- Shared pddi render-context / prim-stream header: BeginPrims 0x74, EndPrims 0x78, SetZWrite 0x148 / GetZWrite 0x14C,
+  slots E0/E4/F0/F4. Copies in tSprite, tBillboardQuad, tOpticEffect, tCorona, tLensFlare.
+- fn_801634D8 / fn_80163500 temp-heap alloc/free: tImage.h and tChannel.h declare fn_801634D8 with size_t vs int.
+- radmath: fn_801A3A50 spherical->cartesian; fn_801A35A8/35D8/3688 8-byte random generator ctor/dtor/GetFloat;
+  fn_80188520(centre, spread) random value (tParticle utility, round 17); Matrix in-place Mult out of line at
+  0x8017FA14 (file-local MultMatrix in tGenerator.cpp). qsort = fn_800FF7DC.
+- tEmitterInstance : tParticle with rmt::Matrix fields at 0x64/0xA4/0xE4 (world = E4*A4*64), for round 17.
+- Codegen notes: auto-inlined small members defined earlier in the TU need `#pragma auto_inline off` when the
+  original kept them out of line (CountTokens); an inline defined before a callee's out-of-line definition keeps
+  that call out of line; member inline accessors add a stack slot, free inlines don't; `switch(x)` gives cmpw
+  where `if (x == K)` gives cmplw; bool from comparison via if/else assignment avoids mfcr; `GetLong() ? true : false`
+  for bool stores; locals get registers in declaration order.
+- Tool: match.py ignores annotations inside #included .cpp files; cmp.py lists unrescored units as "REGRESS None".

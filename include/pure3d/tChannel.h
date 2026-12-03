@@ -268,6 +268,7 @@ class tVisibilityChannel {
 public:
     tVisibilityChannel();                        // 0x8016A00C
     void SetUID(unsigned long long uid);         // 0x8016A038
+    unsigned long long GetUID() { return m_uid; }
     void SetVisible(short visible);              // 0x8016A044
     void SetNumFrames(int count);                // 0x8016A060
     void SetFrame(int index, int frame);         // 0x8016A098

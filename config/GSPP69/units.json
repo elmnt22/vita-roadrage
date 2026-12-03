@@ -2291,239 +2291,99 @@
  {
   "path": "pure3d/tPoseExpressionMixer.cpp",
   "start": "80172EBC",
-  "end": "80178D30",
-  "funcs": 66,
+  "end": "801738F8",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tSkeletonLoader.cpp",
-  "start": "80178D30",
+  "path": "pure3d/tSequencer.cpp",
+  "start": "801738F8",
+  "end": "80178BB8",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tSkeleton.cpp",
+  "start": "80178BB8",
   "end": "801793B0",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tTextureAnimation.cpp",
   "start": "801793B0",
-  "end": "8017944C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tTextureAnimationController.cpp",
-  "start": "8017944C",
-  "end": "8017970C",
-  "funcs": 6,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_26.cpp",
-  "start": "8017970C",
-  "end": "80179768",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tTextureAnimationLoader.cpp",
-  "start": "80179768",
   "end": "80179A44",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tVertexOffsetAnimation.cpp",
   "start": "80179A44",
-  "end": "80179AD0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_27.cpp",
-  "start": "80179AD0",
-  "end": "80179B2C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVertexOffsetAnimationLoader.cpp",
-  "start": "80179B2C",
   "end": "80179DAC",
-  "funcs": 3,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tVertexOffsetExpression.cpp",
   "start": "80179DAC",
-  "end": "80179E44",
-  "funcs": 1,
+  "end": "8017B180",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler_28.cpp",
-  "start": "80179E44",
-  "end": "80179EA0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVertexOffsetExpressionLoader.cpp",
-  "start": "80179EA0",
-  "end": "8017A03C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVertexOffsetExpressionMixer.cpp",
-  "start": "8017A03C",
-  "end": "8017B0FC",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVertexOffsetExpressionLoader_2.cpp",
-  "start": "8017B0FC",
-  "end": "8017B218",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVisibilityAnimationController.cpp",
-  "start": "8017B218",
-  "end": "8017BA00",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVisibilityAnimationLoader.cpp",
-  "start": "8017BA00",
-  "end": "8017BCD0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_29.cpp",
-  "start": "8017BCD0",
-  "end": "8017BD2C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tVisibilityAnimationLoader_2.cpp",
-  "start": "8017BD2C",
+  "path": "pure3d/tVisibilityAnimation.cpp",
+  "start": "8017B180",
   "end": "8017BDB0",
-  "funcs": 1,
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "pure3d/tOpticEffect.cpp",
+  "start": "8017BDB0",
+  "end": "8017C3F0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tCorona.cpp",
-  "start": "8017BDB0",
+  "start": "8017C3F0",
   "end": "8017CB04",
-  "funcs": 15,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tLensFlare.cpp",
   "start": "8017CB04",
   "end": "8017D33C",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_30.cpp",
-  "start": "8017D33C",
-  "end": "8017D39C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_31.cpp",
-  "start": "8017D39C",
-  "end": "8017E31C",
-  "funcs": 8,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tCoronaLoaderV13.cpp",
-  "start": "8017E31C",
-  "end": "8017E3A0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tLensFlareLoader.cpp",
-  "start": "8017E3A0",
-  "end": "8017E424",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tCoronaLoader.cpp",
-  "start": "8017E424",
+  "start": "8017D33C",
   "end": "8017E4A8",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tEffectController.cpp",
   "start": "8017E4A8",
   "end": "8017E85C",
-  "funcs": 17,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tPointParticleArray.cpp",
+  "path": "pure3d/tParticleArray.cpp",
   "start": "8017E85C",
-  "end": "8017EAC4",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPointParticle.cpp",
-  "start": "8017EAC4",
-  "end": "8017EB20",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPointParticleArray_2.cpp",
-  "start": "8017EB20",
-  "end": "8017ED3C",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSpriteParticleArray.cpp",
-  "start": "8017ED3C",
-  "end": "8017EE58",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSpriteParticle.cpp",
-  "start": "8017EE58",
-  "end": "8017EEC4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSpriteParticleArray_2.cpp",
-  "start": "8017EEC4",
-  "end": "8017F13C",
-  "funcs": 7,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_8017F13C.cpp",
-  "start": "8017F13C",
   "end": "8017F178",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tPointGenerator.cpp",
+  "path": "pure3d/tGenerator.cpp",
   "start": "8017F178",
   "end": "80180530",
-  "funcs": 33,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {

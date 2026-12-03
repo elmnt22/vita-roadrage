@@ -1144,106 +1144,46 @@ pure3d/tPoseAnimation.cpp:
 	.text       start:0x8017198C end:0x80172EBC
 
 pure3d/tPoseExpressionMixer.cpp:
-	.text       start:0x80172EBC end:0x80178D30
+	.text       start:0x80172EBC end:0x801738F8
 
-pure3d/tSkeletonLoader.cpp:
-	.text       start:0x80178D30 end:0x801793B0
+pure3d/tSequencer.cpp:
+	.text       start:0x801738F8 end:0x80178BB8
+
+pure3d/tSkeleton.cpp:
+	.text       start:0x80178BB8 end:0x801793B0
 
 pure3d/tTextureAnimation.cpp:
-	.text       start:0x801793B0 end:0x8017944C
-
-pure3d/tTextureAnimationController.cpp:
-	.text       start:0x8017944C end:0x8017970C
-
-pure3d/tChunkHandler_26.cpp:
-	.text       start:0x8017970C end:0x80179768
-
-pure3d/tTextureAnimationLoader.cpp:
-	.text       start:0x80179768 end:0x80179A44
+	.text       start:0x801793B0 end:0x80179A44
 
 pure3d/tVertexOffsetAnimation.cpp:
-	.text       start:0x80179A44 end:0x80179AD0
-
-pure3d/tChunkHandler_27.cpp:
-	.text       start:0x80179AD0 end:0x80179B2C
-
-pure3d/tVertexOffsetAnimationLoader.cpp:
-	.text       start:0x80179B2C end:0x80179DAC
+	.text       start:0x80179A44 end:0x80179DAC
 
 pure3d/tVertexOffsetExpression.cpp:
-	.text       start:0x80179DAC end:0x80179E44
+	.text       start:0x80179DAC end:0x8017B180
 
-pure3d/tChunkHandler_28.cpp:
-	.text       start:0x80179E44 end:0x80179EA0
+pure3d/tVisibilityAnimation.cpp:
+	.text       start:0x8017B180 end:0x8017BDB0
 
-pure3d/tVertexOffsetExpressionLoader.cpp:
-	.text       start:0x80179EA0 end:0x8017A03C
-
-pure3d/tVertexOffsetExpressionMixer.cpp:
-	.text       start:0x8017A03C end:0x8017B0FC
-
-pure3d/tVertexOffsetExpressionLoader_2.cpp:
-	.text       start:0x8017B0FC end:0x8017B218
-
-pure3d/tVisibilityAnimationController.cpp:
-	.text       start:0x8017B218 end:0x8017BA00
-
-pure3d/tVisibilityAnimationLoader.cpp:
-	.text       start:0x8017BA00 end:0x8017BCD0
-
-pure3d/tChunkHandler_29.cpp:
-	.text       start:0x8017BCD0 end:0x8017BD2C
-
-pure3d/tVisibilityAnimationLoader_2.cpp:
-	.text       start:0x8017BD2C end:0x8017BDB0
+pure3d/tOpticEffect.cpp:
+	.text       start:0x8017BDB0 end:0x8017C3F0
 
 pure3d/tCorona.cpp:
-	.text       start:0x8017BDB0 end:0x8017CB04
+	.text       start:0x8017C3F0 end:0x8017CB04
 
 pure3d/tLensFlare.cpp:
 	.text       start:0x8017CB04 end:0x8017D33C
 
-pure3d/tChunkHandler_30.cpp:
-	.text       start:0x8017D33C end:0x8017D39C
-
-pure3d/tChunkHandler_31.cpp:
-	.text       start:0x8017D39C end:0x8017E31C
-
-pure3d/tCoronaLoaderV13.cpp:
-	.text       start:0x8017E31C end:0x8017E3A0
-
-pure3d/tLensFlareLoader.cpp:
-	.text       start:0x8017E3A0 end:0x8017E424
-
 pure3d/tCoronaLoader.cpp:
-	.text       start:0x8017E424 end:0x8017E4A8
+	.text       start:0x8017D33C end:0x8017E4A8
 
 pure3d/tEffectController.cpp:
 	.text       start:0x8017E4A8 end:0x8017E85C
 
-pure3d/tPointParticleArray.cpp:
-	.text       start:0x8017E85C end:0x8017EAC4
-
-pure3d/tPointParticle.cpp:
-	.text       start:0x8017EAC4 end:0x8017EB20
-
-pure3d/tPointParticleArray_2.cpp:
-	.text       start:0x8017EB20 end:0x8017ED3C
-
-pure3d/tSpriteParticleArray.cpp:
-	.text       start:0x8017ED3C end:0x8017EE58
-
-pure3d/tSpriteParticle.cpp:
-	.text       start:0x8017EE58 end:0x8017EEC4
-
-pure3d/tSpriteParticleArray_2.cpp:
-	.text       start:0x8017EEC4 end:0x8017F13C
-
-game/unk_8017F13C.cpp:
-	.text       start:0x8017F13C end:0x8017F178
+pure3d/tParticleArray.cpp:
+	.text       start:0x8017E85C end:0x8017F178
 	.ctors      start:0x801FC560 end:0x801FC564
 
-pure3d/tPointGenerator.cpp:
+pure3d/tGenerator.cpp:
 	.text       start:0x8017F178 end:0x80180530
 	.ctors      start:0x801FC564 end:0x801FC568
 

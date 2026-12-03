@@ -7,23 +7,16 @@
 #include "pure3d/tLoadManager.h"
 #include "pure3d/tDrawable.h"
 
-// TODO(header): tPoseExpressionMixer / tVertexOffsetExpressionMixer (other units)
-class tPoseExpressionMixer : public tExpressionMixer {
-public:
-    tPoseExpressionMixer(); // 0x80172EBC
-    virtual void Apply();
-    virtual void SetTarget(tDrawable* target);
-    virtual void vf14();
-    virtual void vf18();
-    unsigned char m_pad20[0x28]; // size 0x48
-};
+#include "pure3d/tPoseExpressionMixer.h"
+
+// TODO(header): tVertexOffsetExpressionMixer (other unit)
 class tVertexOffsetExpressionMixer : public tExpressionMixer {
 public:
     tVertexOffsetExpressionMixer(); // 0x8017A03C
     virtual void Apply();
     virtual void SetTarget(tDrawable* target);
-    virtual void vf14();
-    virtual void vf18();
+    virtual tDrawable* GetTarget();
+    virtual bool ValidGroup(tExpressionGroup* group);
     unsigned char m_pad20[0x18]; // size 0x38
 };
 // end TODO(header)

@@ -3,9 +3,7 @@
 #include "pure3d/tDrawablePose.h"
 #include "pure3d/tPose.h"
 
-// TODO(header): tSkeleton::NewPose? (0x80178C84, the tSkeleton TU; creates a tPose for it)
-extern "C" tPose* fn_80178C84(tSkeleton* skeleton);
-// end TODO(header)
+#include "pure3d/tSkeleton.h"
 
 // 0x8016C7AC
 tDrawablePose::~tDrawablePose() {
@@ -39,7 +37,7 @@ void tDrawablePose::SetPose(tPose* pose) {
 // 0x8016C8FC
 tPose* tDrawablePose::GetPose() {
     if (m_pose == 0) {
-        m_pose = fn_80178C84(m_skeleton);
+        m_pose = m_skeleton->NewPose();
         m_pose->AddRef();
     }
     return m_pose;

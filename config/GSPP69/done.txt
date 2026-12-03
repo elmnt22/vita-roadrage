@@ -327,3 +327,17 @@ pure3d/tMultiController.cpp
 pure3d/tPolySkin.cpp
 pure3d/tPose.cpp
 pure3d/tPoseAnimation.cpp
+pure3d/tPoseExpressionMixer.cpp
+pure3d/tSequencer.cpp
+pure3d/tSkeleton.cpp
+pure3d/tTextureAnimation.cpp
+pure3d/tVertexOffsetAnimation.cpp
+pure3d/tVertexOffsetExpression.cpp
+pure3d/tVisibilityAnimation.cpp
+pure3d/tOpticEffect.cpp
+pure3d/tCorona.cpp
+pure3d/tLensFlare.cpp
+pure3d/tCoronaLoader.cpp
+pure3d/tEffectController.cpp
+pure3d/tParticleArray.cpp
+pure3d/tGenerator.cpp

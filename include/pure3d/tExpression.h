@@ -55,6 +55,7 @@ public:
     }
 
     int GetNumStages() { return m_numStages; }
+    tUID GetTargetUID() { return m_targetUID; }
 
     int m_numStages;              // 0x10
     tAnimation** m_stages;        // 0x14
@@ -72,8 +73,8 @@ public:
     virtual ~tExpressionMixer(); // 0x8016D750
     virtual void Apply() = 0;                     // 0x0C
     virtual void SetTarget(tDrawable* target) = 0; // 0x10
-    virtual void vf14() = 0;                      // 0x14
-    virtual void vf18() = 0;                      // 0x18
+    virtual tDrawable* GetTarget() = 0;               // 0x14
+    virtual bool ValidGroup(tExpressionGroup* group) = 0; // 0x18
     virtual void ResetWeights();                  // 0x1C 0x8016DADC
 
     void SetGroup(tExpressionGroup* group);        // 0x8016D7FC

@@ -182,7 +182,10 @@ inline T* p3dFind(const char* name) {
 // end TODO(header)
 
 // TODO(header): pure3d animation (skeleton, pose, drawable pose, sequencer and its player)
-class tSkeleton : public tEntity {};
+class tSkeleton : public tEntity {
+public:
+    void* NewPose(); // 0x80178C84 (pure3d/tSkeleton.cpp; returns tPose*)
+};
 class tSequencer : public tEntity {};
 class tPose : public tEntity {
 public:
@@ -192,7 +195,6 @@ public:
     unsigned char m_padC4[0x4];
 };
 extern "C" void fn_801722B4(tPose* pose, void* skeleton);     // tPose::SetSkeleton
-extern "C" void* fn_80178C84(tSkeleton* skeleton);            // skeleton data
 class tDrawablePose : public tWorldDrawable {
 public:
     virtual void vf10();
@@ -589,7 +591,7 @@ void tAIMoveableObject::LoadModel(const char* name, const char* skeleton, const 
 tPose* tAIMoveableObject::CreatePose(const char* skeleton) {
     tPose* pose = new tPose;
     pose->AddRef();
-    fn_801722B4(pose, fn_80178C84(p3dFind<tSkeleton>(skeleton)));
+    fn_801722B4(pose, p3dFind<tSkeleton>(skeleton)->NewPose());
 
 
     return pose;
