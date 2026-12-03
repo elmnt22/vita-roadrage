@@ -6,7 +6,7 @@
 // TUs: ExternalMemoryHeap .text 0x801D0844-0x801D1340, ExternalMemoryObject 0x801D1340-0x801D148C,
 // memory manager 0x801D148C-0x801D16B0, MemoryPool 0x801D16B0-0x801D1D78.
 
-#include "game/duckInfo.h" // radMemoryAllocator, radObject, IRefCount (TODO: own radobject header)
+#include "radcore/radobject.hpp" // radMemoryAllocator, radObject, IRefCount
 
 // Memory manager (radMemoryAlloc & co.). Kept on their fn_ names: many done units call them that
 // way. Real radcore names in the comments.

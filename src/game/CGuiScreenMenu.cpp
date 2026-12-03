@@ -1,8 +1,8 @@
 // The CGuiScreenMenu TU: .text 0x8003E114-0x8003E7C4, vtable 0x80209A2C.
 #include "game/CGuiScreenMenu.h"
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 
 // TODO(header): MSL sinf? (0x801034A4)
-extern "C" float fn_801034A4(float x);
 // end TODO(header)
 
 // TODO(header): sound wrapper (CSoundWrapper_2 unit); plays a front-end sound

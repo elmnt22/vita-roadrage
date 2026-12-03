@@ -17,8 +17,7 @@
 // @rename 0x801967E0 __ct__9gcDisplayFv
 
 #include "pddi/gc/gcTexture.h"
-// TODO(header): the shader factory (game/pddiObject.cpp TU): creates a shader of a registered type
-extern "C" pddiShader* fn_801A1834(pddiRenderContext* context, const char* type, const char* param);
+#include "pddi/pddiBaseShader.h"
 // TODO(header): the shader types' registration functions (SimpleShader, ShadowShader, ... TUs)
 extern "C" void fn_8019BA90();
 extern "C" void fn_8019CA40();

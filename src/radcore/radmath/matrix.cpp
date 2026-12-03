@@ -3,11 +3,7 @@
 #define RMT_VECTOR_COPY_CTOR
 #define RMT_VECTOR_ASSIGN
 #include "radmath/matrix.hpp"
-
-// TODO(header): MSL math.h (sinf / cosf are not named yet)
-extern "C" float fn_801034A4(float x); // sinf
-extern "C" float fn_80103310(float x); // cosf
-// end TODO(header)
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 
 namespace rmt {
 
@@ -22,8 +18,8 @@ static float s_identity[4][4] = {
 };
 
 // 0x801A1EEC
-void Matrix::Set(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,
-                 float m20, float m21, float m22, float m23, float m30, float m31, float m32, float m33) {
+Matrix::Matrix(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,
+               float m20, float m21, float m22, float m23, float m30, float m31, float m32, float m33) {
     m[0][0] = m00;
     m[0][1] = m01;
     m[0][2] = m02;

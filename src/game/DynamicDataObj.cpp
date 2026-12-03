@@ -235,7 +235,7 @@ LoadableIntersectMesh::~LoadableIntersectMesh() {}
 // 0x800C262C
 void LoadableIntersectMesh::Load() {
     fn_80150674(p3dInventory(), GetDataName());
-    tIntersectMesh* mesh = p3dFind<tIntersectMesh>(m_uid);
+    tIntersectMesh* mesh = p3dFind<tIntersectMesh>(GetUID());
     if (m_object) {
         fn_8015A4C0(m_object);
         m_object = 0;
@@ -269,7 +269,7 @@ void LoadableStaticMesh::Load() {
     fn_80150674(p3dInventory(), GetDataName());
     m_unk34 = 0;
     m_unk30 = 0;
-    tGeometry* geometry = p3dFind<tGeometry>(m_uid);
+    tGeometry* geometry = p3dFind<tGeometry>(GetUID());
     rmt::Vector centre;
     geometry->GetBoundingCentre(&centre);
     m_pos.x = centre.x;
@@ -323,7 +323,7 @@ LoadableStaticPhObj::~LoadableStaticPhObj() {
 // 0x800C2D08
 void LoadableStaticPhObj::Load() {
     fn_80150674(p3dInventory(), GetDataName());
-    unsigned long long uid = m_uid;
+    unsigned long long uid = GetUID();
     PhObj* phys = PhFind<PhObj>(7, p3dInventory(), uid);
     tWorldObject* object = new tWorldObject;
     phys->m_owner = object;

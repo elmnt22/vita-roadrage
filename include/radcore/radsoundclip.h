@@ -14,142 +14,10 @@
 #include "radcore/radstring.h"             // IRadString, fn_801E29A8 (radStringCreate)
 #include "radcore/radweakcallbackwrapper.h" // IRadWeakCallbackWrapper, radWeakCallbackWrapperCreate
 #include "radcore/radmemory.h"             // fn_801D1638 (round up)
-#include "radcore/radsoundmemoryregion.h" // IRadSoundHalMemoryRegion
 #include "radcore/radsoundheader.h"       // radSoundHeader, fn_801EFBB0 / fn_801EFA8C / fn_801EF780
-#include "radcore/radsoundhallistener.h"  // radSoundVector
-
-// TODO(header): radcore radLinkedClass<T> (radlinkedclass.hpp): every instance of T is linked
-// into a static list.
-#ifndef RADCORE_RADLINKEDCLASS_TODO_DECLARED
-#define RADCORE_RADLINKEDCLASS_TODO_DECLARED
-template <class T>
-class radLinkedClass {
-public:
-    radLinkedClass() {
-        m_pLinkedClassNext = s_pLinkedClassHead;
-        if (m_pLinkedClassNext != 0) {
-            m_pLinkedClassNext->m_pLinkedClassPrev = static_cast<T*>(this);
-        }
-        m_pLinkedClassPrev = 0;
-        s_pLinkedClassHead = static_cast<T*>(this);
-    }
-    ~radLinkedClass() {
-        if (m_pLinkedClassPrev != 0) {
-            m_pLinkedClassPrev->m_pLinkedClassNext = m_pLinkedClassNext;
-        } else {
-            s_pLinkedClassHead = m_pLinkedClassNext;
-        }
-        if (m_pLinkedClassNext != 0) {
-            m_pLinkedClassNext->m_pLinkedClassPrev = m_pLinkedClassPrev;
-        }
-    }
-
-    T* m_pLinkedClassNext; // 0x0
-    T* m_pLinkedClassPrev; // 0x4
-
-    static T* s_pLinkedClassHead;
-};
-
-template <class T>
-T* radLinkedClass<T>::s_pLinkedClassHead;
-#endif
-// end TODO(header)
-
-// TODO(header): radsound HAL interfaces (radsoundhal.hpp; only the slots used here). The HAL
-// system getter is C's fn_801F799C (radsoundutil.h, IRadSoundHalSystemTimers without the slots
-// below); game/GlobalSound.h has its own unguarded IRadSoundHalLoadQueueCallback copy.
-#ifndef RADSOUND_HAL_CLIP_TODO_DECLARED
-#define RADSOUND_HAL_CLIP_TODO_DECLARED
-class IRadSoundHalLoadQueueCallback : public IRefCount {
-public:
-    virtual void OnLoadQueueComplete() = 0; // 0x10
-};
-
-class IRadSoundHalBufferLoadCallback : public IRefCount {
-public:
-    virtual void OnBufferLoadComplete() = 0; // 0x10
-};
-
-extern unsigned int lbl_802A8978; // .sdata (HAL buffer size alignment per channel)
-
-class IRadSoundHalBuffer : public IRefCount {
-public:
-    virtual void Initialize(radSoundHeader* format, unsigned int frames, IRadMemoryObject* memory,
-                            bool looping) = 0; // 0x10
-    virtual void vf14() = 0;
-    virtual unsigned int GetNumberOfFrames() = 0; // 0x18
-    virtual void vf1C() = 0;
-    virtual void LoadAsync(IRadFile* source, unsigned int startFrame, unsigned int frames,
-                           unsigned int unk1, unsigned int unk2,
-                           IRadSoundHalBufferLoadCallback* callback) = 0; // 0x20
-};
-extern "C" IRadSoundHalBuffer* fn_801F5890(radMemoryAllocator allocator); // radSoundHalBufferCreate
-
-class IRadSoundHalVoice : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void SetBuffer(IRadSoundHalBuffer* buffer) = 0; // 0x18
-    virtual void vf1C() = 0;
-    virtual void Play() = 0;                                  // 0x20
-    virtual void Stop() = 0;                                  // 0x24
-    virtual bool IsHardwarePlaying() = 0;                     // 0x28
-    virtual void SetPlaybackPosition(unsigned int frame) = 0; // 0x2C
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void SetTrim(float trim) = 0; // 0x3C
-    virtual void vf40() = 0;
-    virtual void vf44() = 0;
-    virtual void vf48() = 0;
-    virtual void vf4C() = 0;
-    virtual void vf50() = 0;
-    virtual void vf54() = 0;
-    virtual void vf58() = 0;
-    virtual void vf5C() = 0;
-    virtual void vf60() = 0;
-    virtual void vf64() = 0;
-    virtual void vf68() = 0;
-    virtual void vf6C() = 0;
-    virtual void vf70() = 0;
-    virtual void vf74() = 0;
-    virtual void vf78() = 0;
-    virtual void vf7C() = 0;
-    virtual void vf80() = 0;
-    virtual void vf84() = 0;
-    virtual void vf88() = 0;
-    virtual void vf8C() = 0;
-    virtual void vf90() = 0;
-    virtual void vf94() = 0;
-    virtual void vf98() = 0;
-    virtual void vf9C() = 0;
-    virtual void vfA0() = 0;
-};
-extern "C" IRadSoundHalVoice* fn_801F9694(radMemoryAllocator allocator); // radSoundHalVoiceCreate
-
-// The HAL system slots the clip uses (same object as fn_801F799C's IRadSoundHalSystemTimers).
-class IRadSoundHalSystemClip : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual IRadSoundHalMemoryRegion* GetRootMemoryRegion() = 0; // 0x14
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void vf3C() = 0;
-    virtual void AddToLoadQueue(IRadSoundHalLoadQueueCallback* callback) = 0;      // 0x40
-    virtual void RemoveFromLoadQueue(IRadSoundHalLoadQueueCallback* callback) = 0; // 0x44
-};
-inline IRadSoundHalSystemClip* radSoundHalSystemGetClip() {
-    return (IRadSoundHalSystemClip*)fn_801F799C();
-}
-#endif
-// end TODO(header)
+#include "radcore/radsoundhal.h"          // HAL buffer / voice / system, radSoundVector
+#include "radcore/radlinkedclass.h"       // radLinkedClass<T>
+#include "radcore/raddebug.h"           // fn_801D038C (debug print)
 
 typedef void (*radSoundClipCallback)(void* userData, int state);
 
@@ -158,10 +26,6 @@ enum radSoundClipState {
     radSoundClipState_Loading = 1, // Load until the buffer load completes
     radSoundClipState_Ready = 2    // loaded
 };
-
-// game TUs (ClipInfo, fCarPlayer, soundPlayer, PlayerManager, tWorldObjectCollisionSound) and
-// radsoundutileventsequencer.h carry partial copies of the interfaces below.
-#define RADSOUND_CLIPPLAYER_TODO_DECLARED
 
 class IRadSoundClip : public IRefCount {
 public:
@@ -235,43 +99,45 @@ enum radSoundClipPlayerState {
 
 typedef void (*radSoundClipPlayerCallback)(void* userData, int state);
 
+// A player (clip player or stream player): most settings are forwarded to its HAL voice.
 class IRadSoundPlayer : public IRefCount {
 public:
     // hold: keep a reference on the player while it plays (released by Stop or Play(false)).
-    virtual void Play(bool hold) = 0;    // 0x10
-    virtual void Stop() = 0;             // 0x14
-    virtual bool IsPlaying() = 0;        // 0x18
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void SetMuted(bool muted) = 0; // 0x24
-    virtual void vf28() = 0;
-    virtual void SetVolume(float volume) = 0; // 0x2C
-    virtual void vf30() = 0;
-    virtual void SetTrim(float trim) = 0; // 0x34
-    virtual float GetTrim() = 0;          // 0x38
-    virtual void SetPitch(float pitch) = 0; // 0x3C
-    virtual void vf40() = 0;
-    virtual void vf44() = 0;
-    virtual void vf48() = 0;
-    virtual void vf4C() = 0;
-    virtual void vf50() = 0;
-    virtual void vf54() = 0;
-    virtual void vf58() = 0;
-    virtual void SetPositional(bool positional) = 0; // 0x5C
-    virtual void vf60() = 0;
-    virtual void SetPosition(const radSoundVector& position) = 0; // 0x64
-    virtual void vf68() = 0;
-    virtual void SetVelocity(const radSoundVector& velocity) = 0; // 0x6C
-    virtual void vf70() = 0;
-    virtual void SetOrientation(const radSoundVector& front, const radSoundVector& up) = 0; // 0x74
-    virtual void vf78() = 0;
-    virtual void SetMinMaxDistance(float min, float max) = 0; // 0x7C
-    virtual void vf80() = 0;
-    virtual void vf84(float value) = 0; // 0x84
-    virtual void vf88() = 0;
-    virtual void vf8C(float a, float b) = 0; // 0x8C
-    virtual void vf90() = 0;
-    virtual IRefCount* vf94() = 0; // 0x94 (the clip player returns 0)
+    virtual void Play(bool hold) = 0;                                     // 0x10
+    virtual void Stop() = 0;                                              // 0x14
+    virtual bool IsPlaying() = 0;                                         // 0x18
+    virtual void SetPriority(unsigned int priority) = 0;                  // 0x1C
+    virtual unsigned int GetPriority() = 0;                               // 0x20
+    virtual void SetMuted(bool muted) = 0;                                // 0x24
+    virtual bool GetMuted() = 0;                                          // 0x28
+    virtual void SetVolume(float volume) = 0;                             // 0x2C
+    virtual float GetVolume() = 0;                                        // 0x30
+    virtual void SetTrim(float trim) = 0;                                 // 0x34
+    virtual float GetTrim() = 0;                                          // 0x38
+    virtual void SetPitch(float pitch) = 0;                               // 0x3C
+    virtual float GetPitch() = 0;                                         // 0x40
+    virtual void SetPan(float pan) = 0;                                   // 0x44
+    virtual float GetPan() = 0;                                           // 0x48
+    virtual void SetAuxMode(unsigned int aux, int mode) = 0;              // 0x4C
+    virtual int GetAuxMode(unsigned int aux) = 0;                         // 0x50
+    virtual void SetAuxGain(unsigned int aux, float gain) = 0;            // 0x54
+    virtual float GetAuxGain(unsigned int aux) = 0;                       // 0x58
+    virtual void SetPositional(bool positional) = 0;                      // 0x5C
+    virtual bool GetPositional() = 0;                                     // 0x60
+    virtual void SetPosition(const radSoundVector& position) = 0;         // 0x64
+    virtual void GetPosition(radSoundVector* position) = 0;               // 0x68
+    virtual void SetVelocity(const radSoundVector& velocity) = 0;         // 0x6C
+    virtual void GetVelocity(radSoundVector* velocity) = 0;               // 0x70
+    virtual void SetOrientation(const radSoundVector& front,
+                                const radSoundVector& top) = 0;           // 0x74
+    virtual void GetOrientation(radSoundVector* front, radSoundVector* top) = 0; // 0x78
+    virtual void SetMinMaxDistance(float min, float max) = 0;             // 0x7C
+    virtual void GetMinMaxDistance(float* min, float* max) = 0;           // 0x80
+    virtual void SetConeOutsideVolume(float volume) = 0;                  // 0x84
+    virtual float GetConeOutsideVolume() = 0;                             // 0x88
+    virtual void SetConeAngles(float inside, float outside) = 0;          // 0x8C
+    virtual void GetConeAngles(float* inside, float* outside) = 0;        // 0x90
+    virtual unsigned int GetPlaybackTime() = 0; // 0x94 (ms; the clip player returns 0)
 };
 
 class IRadSoundClipPlayer : public IRadSoundPlayer {
@@ -296,37 +162,37 @@ public:
     virtual void Play(bool hold);
     virtual void Stop();
     virtual bool IsPlaying();
-    virtual void vf1C();
-    virtual void vf20();
+    virtual void SetPriority(unsigned int priority);
+    virtual unsigned int GetPriority();
     virtual void SetMuted(bool muted);
-    virtual void vf28();
+    virtual bool GetMuted();
     virtual void SetVolume(float volume);
-    virtual void vf30();
+    virtual float GetVolume();
     virtual void SetTrim(float trim);
     virtual float GetTrim();
     virtual void SetPitch(float pitch);
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
+    virtual float GetPitch();
+    virtual void SetPan(float pan);
+    virtual float GetPan();
+    virtual void SetAuxMode(unsigned int aux, int mode);
+    virtual int GetAuxMode(unsigned int aux);
+    virtual void SetAuxGain(unsigned int aux, float gain);
+    virtual float GetAuxGain(unsigned int aux);
     virtual void SetPositional(bool positional);
-    virtual void vf60();
+    virtual bool GetPositional();
     virtual void SetPosition(const radSoundVector& position);
-    virtual void vf68();
+    virtual void GetPosition(radSoundVector* position);
     virtual void SetVelocity(const radSoundVector& velocity);
-    virtual void vf70();
-    virtual void SetOrientation(const radSoundVector& front, const radSoundVector& up);
-    virtual void vf78();
+    virtual void GetVelocity(radSoundVector* velocity);
+    virtual void SetOrientation(const radSoundVector& front, const radSoundVector& top);
+    virtual void GetOrientation(radSoundVector* front, radSoundVector* top);
     virtual void SetMinMaxDistance(float min, float max);
-    virtual void vf80();
-    virtual void vf84(float value);
-    virtual void vf88();
-    virtual void vf8C(float a, float b);
-    virtual void vf90();
-    virtual IRefCount* vf94();
+    virtual void GetMinMaxDistance(float* min, float* max);
+    virtual void SetConeOutsideVolume(float volume);
+    virtual float GetConeOutsideVolume();
+    virtual void SetConeAngles(float inside, float outside);
+    virtual void GetConeAngles(float* inside, float* outside);
+    virtual unsigned int GetPlaybackTime();
     virtual void SetClip(IRadSoundClip* clip);
     virtual IRadSoundClip* GetClip();
     virtual radSoundClipPlayerState GetState();

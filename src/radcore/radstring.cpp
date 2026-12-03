@@ -1,7 +1,7 @@
 // UNIT-NOTE: radcore radString TU: .text 0x801E29A8-0x801E33B0, .data 0x80265548-0x802656B8,
 // .sdata 0x802A82B0-0x802A82D0 (+ RTTI 0x802A8288-0x802A82B0).
 #include "radcore/radstring.h"
-#include "radcore/radobjectbtree.h" // TODO(header): ref<T> (radobject.hpp)
+#include "radcore/ref.hpp"
 
 extern "C" {
 unsigned long strlen(const char* s);

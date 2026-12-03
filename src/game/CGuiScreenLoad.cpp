@@ -4,6 +4,7 @@
 // (0x8003CCE0-0x8003D6E0: the this-adjusting thunks of the callback interfaces, then the weak
 // std::list<> template instances and the inline OnSaveLoadUnk1) are this one TU; the other two files
 // #include this one.
+#include "sdk/os.h" // OSResetSystem
 #include "game/CGuiScreenLoad.h"
 
 // TODO(header): sound wrapper (CSoundWrapper_2 unit); plays a front-end sound
@@ -17,7 +18,6 @@ struct CGuiSystemView {
     bool m_unk28; // 0x28
 };
 extern "C" CGuiSystemView lbl_8026A1E4;
-extern "C" void OSResetSystem(int reset, unsigned int resetCode, int forceMenu);
 // end TODO(header)
 
 // TODO(header): the save block's out-of-line accessor of its data, 0x800184B8

@@ -123,7 +123,7 @@ public:
     GlobalSound* m_globalSound;              // 0x44
     PlayerManager* m_playerManager;          // 0x48
     IRadNameSpace* m_nameSpace;              // 0x4C
-    IRadScriptLoader* m_scriptLoader;        // 0x50
+    IRadScript* m_scriptLoader;        // 0x50
     IRadSoundHalSystem* m_system;            // 0x54
     unsigned int m_refCount;                 // 0x58
     bool m_loaded;                           // 0x5C (script loaded)

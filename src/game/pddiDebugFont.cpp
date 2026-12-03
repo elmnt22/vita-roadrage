@@ -12,18 +12,7 @@ extern "C" int fn_800FCC18(int x); // abs
 // ---------------------------------------------------------------------------------------------
 // pddi debug stroke font (Hershey-style strokes; -50 = pen up)
 
-// TODO(header): pddi debug font (pddiBaseContext +0xFC). size 0x8
-class pddiDebugFont {
-public:
-    pddiDebugFont(pddiDevice* device, pddiRenderContext* context);
-    ~pddiDebugFont();
-    void Release();
-    void Draw(const char* text, int x, int y, float z, tColour colour);
-
-    pddiRenderContext* m_context; // 0x0
-    pddiShader* m_shader;         // 0x4
-};
-// end TODO(header)
+#include "pddi/pddiDebugFont.h"
 
 struct pddiFontGlyph {
     short offset; // 0x0 into the stroke data, in points

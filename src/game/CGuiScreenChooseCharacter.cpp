@@ -3,6 +3,7 @@
 // CGuiScreenChooseCharacterSinglePlayer.cpp starts with the tail of this TU (0x80035B80-0x8003623C:
 // the Demo EventListener thunks and the weak MSL set/list instances and inline accessors).
 #include "game/CGuiScreenChooseCharacter.h"
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 #include "game/CGuiMenuStatic.h"
 #include "game/CGameSettings.h"
 
@@ -33,7 +34,6 @@ extern "C" EventManager lbl_80269D84;
 // end TODO(header)
 
 // TODO(header): MSL sinf? (0x801034A4)
-extern "C" float fn_801034A4(float x);
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).

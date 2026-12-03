@@ -1,9 +1,8 @@
 // UNIT-NOTE: radcore/radsoundstreamplayer.cpp: .text 0x801F2C18-0x801F5248, .sbss 0x802A9B48.
 #include "radcore/radsoundstreamplayer.h"
+#include "radcore/raddebug.h" // fn_801D038C (debug print)
 
-extern "C" void fn_801D038C(const char* message); // debug print
 extern "C" int sprintf(char* buffer, const char* format, ...);
-extern "C" int fn_800FD8EC(const void* a, const void* b, unsigned long size); // memcmp
 
 // TODO: the format comparison is an inline returning bool (the original is unknown).
 inline bool IsSameFormat(radSoundHeader* a, radSoundHeader* b) {
@@ -21,7 +20,7 @@ radSoundStreamPlayer::radSoundStreamPlayer(radMemoryAllocator allocator)
     fn_801F799C()->GetRootTimerList()->CreateTimer(&m_xTimer, 1, this, 0, false, 0);
     radObjectListCreate(&m_xCallbacks, m_thisAllocator);
     m_xHeader = fn_801EFBB0(m_thisAllocator);
-    m_xVoice = (IRadSoundHalVoiceStream*)fn_801F9694(m_thisAllocator);
+    m_xVoice = fn_801F9694(m_thisAllocator);
 }
 
 // 0x801F2EC0
@@ -40,13 +39,13 @@ IRadSoundHalMemoryRegion* radSoundStreamPlayer::GetMemoryRegion() {
 }
 
 // 0x801F3138
-void radSoundStreamPlayer::vf1C() {
-    m_xVoice->vf10();
+void radSoundStreamPlayer::SetPriority(unsigned int priority) {
+    m_xVoice->SetPriority(priority);
 }
 
 // 0x801F3168
-void radSoundStreamPlayer::vf20() {
-    m_xVoice->vf14();
+unsigned int radSoundStreamPlayer::GetPriority() {
+    return m_xVoice->GetPriority();
 }
 
 // 0x801F3198
@@ -110,8 +109,8 @@ void radSoundStreamPlayer::SetPositional(bool positional) {
 }
 
 // 0x801F33AC
-void radSoundStreamPlayer::vf60() {
-    m_xVoice->vf70();
+bool radSoundStreamPlayer::GetPositional() {
+    return m_xVoice->GetPositional();
 }
 
 // 0x801F33DC
@@ -249,11 +248,11 @@ void radSoundStreamPlayer::OnFileOperationsComplete(void* userData) {
                     }
                 }
             } else {
-                xRegion = radSoundHalSystemGetClip()->GetRootMemoryRegion();
+                xRegion = fn_801F799C()->GetRootMemoryRegion();
             }
             xRegion->CreateMemoryObject(&xMemory, size);
             if (xMemory != 0) {
-                ref<IRadSoundHalBufferStream> xBuffer((IRadSoundHalBufferStream*)fn_801F5890(m_thisAllocator));
+                ref<IRadSoundHalBuffer> xBuffer(fn_801F5890(m_thisAllocator));
                 xBuffer.Get()->Initialize(m_xHeader, m_bufferSize, xMemory, true);
                 m_xVoice.Get()->SetBuffer(xBuffer);
             } else {
@@ -388,8 +387,8 @@ void radSoundStreamPlayer::SetMuted(bool muted) {
 }
 
 // 0x801F4A14
-void radSoundStreamPlayer::vf28() {
-    m_xVoice->vf48();
+bool radSoundStreamPlayer::GetMuted() {
+    return m_xVoice->GetMuted();
 }
 
 // 0x801F4A44
@@ -408,8 +407,8 @@ void radSoundStreamPlayer::SetVolume(float volume) {
 }
 
 // 0x801F4A84
-void radSoundStreamPlayer::vf30() {
-    m_xVoice->vf38();
+float radSoundStreamPlayer::GetVolume() {
+    return m_xVoice->GetVolume();
 }
 
 // 0x801F4AB4
@@ -418,38 +417,38 @@ void radSoundStreamPlayer::SetPitch(float pitch) {
 }
 
 // 0x801F4AE4
-void radSoundStreamPlayer::vf40() {
-    m_xVoice->vf58();
+float radSoundStreamPlayer::GetPitch() {
+    return m_xVoice->GetPitch();
 }
 
 // 0x801F4B14
-void radSoundStreamPlayer::vf44() {
-    m_xVoice->vf4C();
+void radSoundStreamPlayer::SetPan(float pan) {
+    m_xVoice->SetPan(pan);
 }
 
 // 0x801F4B44
-void radSoundStreamPlayer::vf48() {
-    m_xVoice->vf50();
+float radSoundStreamPlayer::GetPan() {
+    return m_xVoice->GetPan();
 }
 
 // 0x801F4B74
-void radSoundStreamPlayer::vf4C() {
-    m_xVoice->vf5C();
+void radSoundStreamPlayer::SetAuxMode(unsigned int aux, int mode) {
+    m_xVoice->SetAuxMode(aux, mode);
 }
 
 // 0x801F4BA4
-void radSoundStreamPlayer::vf50() {
-    m_xVoice->vf60();
+int radSoundStreamPlayer::GetAuxMode(unsigned int aux) {
+    return m_xVoice->GetAuxMode(aux);
 }
 
 // 0x801F4BD4
-void radSoundStreamPlayer::vf54() {
-    m_xVoice->vf64();
+void radSoundStreamPlayer::SetAuxGain(unsigned int aux, float gain) {
+    m_xVoice->SetAuxGain(aux, gain);
 }
 
 // 0x801F4C04
-void radSoundStreamPlayer::vf58() {
-    m_xVoice->vf68();
+float radSoundStreamPlayer::GetAuxGain(unsigned int aux) {
+    return m_xVoice->GetAuxGain(aux);
 }
 
 // 0x801F4C34
@@ -464,7 +463,7 @@ float radSoundStreamPlayer::GetTrim() {
 
 // 0x801F4C94
 // NONMATCHING: this / half register swap (r30/r31)
-IRefCount* radSoundStreamPlayer::vf94() {
+unsigned int radSoundStreamPlayer::GetPlaybackTime() {
     if (m_xVoice.Get()->GetBuffer() != 0) {
         int half = m_xVoice.Get()->GetBuffer()->GetNumberOfFrames() / 2;
         int frames = m_playbackPosition % half;
@@ -477,8 +476,8 @@ IRefCount* radSoundStreamPlayer::vf94() {
                 frames += half;
             }
         }
-        unsigned int rate = m_xVoice.Get()->GetBuffer()->GetFormat()->m_pData->m_10;
-        return (IRefCount*)(unsigned int)(1000.0f * ((float)frames / (float)rate));
+        unsigned int rate = m_xVoice.Get()->GetBuffer()->GetFormat()->m_pData->m_sampleRate;
+        return (unsigned int)(1000.0f * ((float)frames / (float)rate));
     }
     return 0;
 }
@@ -523,8 +522,8 @@ void radSoundStreamPlayer::SetPosition(const radSoundVector& position) {
 }
 
 // 0x801F4F94
-void radSoundStreamPlayer::vf68() {
-    m_xVoice->vf78();
+void radSoundStreamPlayer::GetPosition(radSoundVector* position) {
+    m_xVoice->GetPosition(position);
 }
 
 // 0x801F4FC4
@@ -533,18 +532,18 @@ void radSoundStreamPlayer::SetVelocity(const radSoundVector& velocity) {
 }
 
 // 0x801F4FF4
-void radSoundStreamPlayer::vf70() {
-    m_xVoice->vf80();
+void radSoundStreamPlayer::GetVelocity(radSoundVector* velocity) {
+    m_xVoice->GetVelocity(velocity);
 }
 
 // 0x801F5024
-void radSoundStreamPlayer::SetOrientation(const radSoundVector& front, const radSoundVector& up) {
-    m_xVoice->SetOrientation(front, up);
+void radSoundStreamPlayer::SetOrientation(const radSoundVector& front, const radSoundVector& top) {
+    m_xVoice->SetOrientation(front, top);
 }
 
 // 0x801F5054
-void radSoundStreamPlayer::vf78() {
-    m_xVoice->vf88();
+void radSoundStreamPlayer::GetOrientation(radSoundVector* front, radSoundVector* top) {
+    m_xVoice->GetOrientation(front, top);
 }
 
 // 0x801F5084
@@ -553,28 +552,28 @@ void radSoundStreamPlayer::SetMinMaxDistance(float min, float max) {
 }
 
 // 0x801F50B4
-void radSoundStreamPlayer::vf80() {
-    m_xVoice->vf90();
+void radSoundStreamPlayer::GetMinMaxDistance(float* min, float* max) {
+    m_xVoice->GetMinMaxDistance(min, max);
 }
 
 // 0x801F50E4
-void radSoundStreamPlayer::vf84(float value) {
-    m_xVoice->vf94(value);
+void radSoundStreamPlayer::SetConeOutsideVolume(float volume) {
+    m_xVoice->SetConeOutsideVolume(volume);
 }
 
 // 0x801F5114
-void radSoundStreamPlayer::vf88() {
-    m_xVoice->vf98();
+float radSoundStreamPlayer::GetConeOutsideVolume() {
+    return m_xVoice->GetConeOutsideVolume();
 }
 
 // 0x801F5144
-void radSoundStreamPlayer::vf8C(float a, float b) {
-    m_xVoice->vf9C(a, b);
+void radSoundStreamPlayer::SetConeAngles(float inside, float outside) {
+    m_xVoice->SetConeAngles(inside, outside);
 }
 
 // 0x801F5174
-void radSoundStreamPlayer::vf90() {
-    m_xVoice->vfA0();
+void radSoundStreamPlayer::GetConeAngles(float* inside, float* outside) {
+    m_xVoice->GetConeAngles(inside, outside);
 }
 
 // 0x801F51A4

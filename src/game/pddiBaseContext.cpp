@@ -12,16 +12,9 @@
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int sprintf(char* s, const char* format, ...);
 
-// TODO(header): the font DrawString renders with (pddiBaseContext +0xFC, size 8, game/pddiDebugFont.cpp)
-struct pddiBaseContextText;
-extern "C" void fn_801A18F4(pddiBaseContextText* text, pddiDevice* device, pddiBaseContext* context);
-extern "C" void fn_801A1948(pddiBaseContextText* text, int flags);
-extern "C" void fn_801A19E8(pddiBaseContextText* text, const char* string, int x, int y, float z,
-                            tColour colour);
-// end TODO(header)
+#include "pddi/pddiDebugFont.h"
 
-// out = a * b (game/pddiBaseShader.cpp)
-extern "C" void fn_801A0E9C(const rmt::Matrix* a, const rmt::Matrix* b, rmt::Matrix* out);
+#include "pddi/pddiBaseShader.h"
 
 // The memory-registration extension GetExtension(0x100) hands out (.bss, another TU).
 extern "C" char lbl_8029FE74[];
@@ -146,7 +139,7 @@ pddiBaseContext::~pddiBaseContext() {
     delete m_fogStack;
     delete m_stencilStack;
 
-    fn_801A1948(m_text, 1);
+    delete m_text;
 }
 
 // 0x8019EC78
@@ -507,10 +500,7 @@ void pddiBaseContext::DrawPrimBuffer(pddiShader* shader, pddiPrimBuffer* buffer)
 void pddiBaseContext::DrawString(const char* text, int x, int y, tColour colour) {
     m_unk101 = true;
     if (m_text == 0) {
-        pddiBaseContextText* font = (pddiBaseContextText*)operator new(8);
-        if (font) {
-            fn_801A18F4(font, m_device, this);
-        }
+        pddiDebugFont* font = new pddiDebugFont(m_device, this);
         m_text = font;
     }
     int mode = GetProjectionMode();
@@ -528,7 +518,7 @@ void pddiBaseContext::DrawString(const char* text, int x, int y, tColour colour)
     SetProjectionMode(2);
     PushMatrix(0);
     IdentityMatrix(0);
-    fn_801A19E8(m_text, text, x, y, 0.0001f + m_viewState->m_camera.nearPlane, colour);
+    m_text->Draw(text, x, y, 0.0001f + m_viewState->m_camera.nearPlane, colour);
     PopMatrix(0);
     SetScissor(&scissor);
     SetProjectionMode(mode);

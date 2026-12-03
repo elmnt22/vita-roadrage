@@ -4,65 +4,15 @@
 // radcore remote commands: functions registered by name that the host can call over the debug
 // communication channel. FunctionList (the name -> function table), RemoteCommandServer (the
 // IRadRemoteCommand singleton) and RemoteCommandTarget (the host-link side).
-// TUs: src/radcore/radRefCount_4.cpp (FunctionList), src/game/FunctionList.cpp tail +
-// src/game/RemoteCommandServer.cpp (server), src/radcore/radRefCount_5.cpp (target, continues past
-// 0x801D4DEC).
+// TUs: src/radcore/functionlist.cpp (FunctionList), src/radcore/remotecommandserver.cpp (server),
+// src/radcore/remotecommandtarget.cpp (target).
 
-#include "game/duckInfo.h" // TODO: radObject / radRefCount / radMemoryAllocator (radcore object header)
-#include "radcore/IRefCount.h"
+#include "radcore/radobject.hpp" // radObject, radRefCount, radMemoryAllocator
+#include "radcore/ref.hpp"
 #include "radcore/IRadDbgComChannel.h"
-
-// TODO(header): radcore ref<T> smart pointer (also declared in game/CUserController.h's TODO block,
-// whose IRefCount copy shares the guard).
-#ifndef TODO_HEADER_RADCORE_REF
-#define TODO_HEADER_RADCORE_REF
-template <class T>
-class ref {
-public:
-    ref() : m_p(0) {}
-    ref(T* p) : m_p(p) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
-    ref(const ref& r) : m_p(r.m_p) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
-    ~ref() {
-        if (m_p) {
-            T* p = m_p;
-            m_p = 0;
-            p->Release();
-        }
-    }
-    T* operator=(T* p) {
-        if (m_p != p) {
-            T* old = m_p;
-            m_p = p;
-            if (m_p) {
-                m_p->AddRef();
-            }
-            if (old) {
-                old->Release();
-            }
-        }
-        return m_p;
-    }
-    T** operator&() { return &m_p; }
-    operator T*() const { return m_p; }
-    T* operator->() const { return m_p; }
-
-    T* m_p; // 0x0
-};
-#endif
 
 // Returns non-zero on success.
 typedef int (*radRemoteCommandFunction)(int argc, char** argv, void* userData);
-
-// radMemoryFree(void*) (memory unit, game/ExternalMemoryHeap.cpp range)
-extern "C" void fn_801D148C(void* p);
 
 class FunctionList : public radRefCount {
 public:

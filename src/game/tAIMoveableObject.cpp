@@ -69,7 +69,7 @@ public:
 class PhRgdBody : public PhObj {
 public:
     virtual const rmt::Vector* GetCentre() { return &m_centre; } // 0x14
-    unsigned char m_pad40[0x98];
+    unsigned char m_pad3C[0x9C];
     rmt::Vector m_centre;     // 0xD8
 };
 class tPoseController;
@@ -182,19 +182,12 @@ inline T* p3dFind(const char* name) {
 // end TODO(header)
 
 // TODO(header): pure3d animation (skeleton, pose, drawable pose, sequencer and its player)
+class tPose;
 class tSkeleton : public tEntity {
 public:
-    void* NewPose(); // 0x80178C84 (pure3d/tSkeleton.cpp; returns tPose*)
+    tPose* NewPose(); // 0x80178C84 (pure3d/tSkeleton.cpp)
 };
 class tSequencer : public tEntity {};
-class tPose : public tEntity {
-public:
-    tPose(); // 0x80172134
-    unsigned char m_pad10[0xB0];
-    void* m_unkC0; // 0xC0
-    unsigned char m_padC4[0x4];
-};
-extern "C" void fn_801722B4(tPose* pose, void* skeleton);     // tPose::SetSkeleton
 class tDrawablePose : public tWorldDrawable {
 public:
     virtual void vf10();
@@ -205,23 +198,17 @@ public:
     virtual void vf24();
     virtual void vf28();
     virtual void vf2C();
-    virtual void SetPose(void* pose); // 0x30
-    virtual void* GetSkeleton();      // 0x34
+    virtual void SetPose(tPose* pose); // 0x30
+    virtual tPose* GetPose();          // 0x34
 };
 class tAnimPlayer : public tEntity {};
 extern "C" tAnimPlayer* fn_801745D8(tSequencer* sequencer);                  // create player
 extern "C" void fn_801747A4(tAnimPlayer* player, unsigned long long uid, int unk); // play
 extern "C" void fn_8017497C(tAnimPlayer* player, float time);                // advance
-extern "C" void fn_80174A20(tAnimPlayer* player, tPose* pose, int unk);      // set pose
+extern "C" void fn_80174A20(tAnimPlayer* player, tPoseAnimationController* pose, int unk);      // set pose
 extern "C" void fn_80174B3C(tAnimPlayer* player, tEventRecipient* recipient); // set recipient
-class tFrameController : public tEntity {
-public:
-    virtual void Advance(float dt, bool b); // 0xC
-    virtual void vf10();
-    virtual void vf14();
-    virtual void SetFrame(float frame);     // 0x18
-};
 // end TODO(header)
+#include "pure3d/tPoseAnimation.h"
 
 // TODO(header): tPlayerCar (only the rigid body)
 class tPlayerCar {
@@ -567,7 +554,7 @@ void tAIMoveableObject::AdvanceAnim() {
 
 // 0x800811CC
 void tAIMoveableObject::SetDrawable(const char* name, tDrawablePose* drawable) {
-    fn_801722B4(m_pose, drawable->GetSkeleton());
+    m_pose->SetPose(drawable->GetPose());
     tWorldObject::SetDrawable(drawable);
 }
 
@@ -588,10 +575,10 @@ void tAIMoveableObject::LoadModel(const char* name, const char* skeleton, const 
 
 // 0x80081380
 // NONMATCHING: 99.9% ignoring reloc names; tSafeEntityCaster temp at 0x34 vs 0x38 (frame 0x48 vs 0x50)
-tPose* tAIMoveableObject::CreatePose(const char* skeleton) {
-    tPose* pose = new tPose;
+tPoseAnimationController* tAIMoveableObject::CreatePose(const char* skeleton) {
+    tPoseAnimationController* pose = new tPoseAnimationController;
     pose->AddRef();
-    fn_801722B4(pose, p3dFind<tSkeleton>(skeleton)->NewPose());
+    pose->SetPose(p3dFind<tSkeleton>(skeleton)->NewPose());
 
 
     return pose;
@@ -600,7 +587,7 @@ tPose* tAIMoveableObject::CreatePose(const char* skeleton) {
 // 0x80081448
 void tAIMoveableObject::UpdatePose() {
     if (m_pose) {
-        ((tDrawablePose*)m_drawable)->SetPose(m_pose->m_unkC0);
+        ((tDrawablePose*)m_drawable)->SetPose(m_pose->m_pose);
     }
 }
 

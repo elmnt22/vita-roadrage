@@ -1,5 +1,6 @@
 // UNIT-NOTE: the pure3d utility TU: .text 0x801633CC-0x80163530 (UCS-2 helpers, file open, the
 // pure3d allocator hooks), .sdata 0x802A5E80-0x802A5E88.
+#include "pure3d/utility.h"
 #include "pure3d/tFileFTT.h"
 
 // 0x801633CC

@@ -9,58 +9,9 @@
 // TU radsoundutileventsequencer.cpp: .text 0x801ED864-0x801EE7C0 (the two MI thunks at
 // 0x801EE7B0 sit at the head of provisional radSoundHalListener), .data 0x80267358-0x802675D0.
 
-#include "radcore/radsoundutil.h" // ref<T>, IRadSoundStreamPlayer, fn_801F799C, IRadTimer*
-#include "radcore/radstring.h"    // IRadString, fn_801E29A8 (radStringCreate)
-
-// TODO(header): radsound clip / clip player (radSoundClipPlayer TU, 0x801F2BC4 creates the player;
-// only the slots used here).
-#ifndef RADSOUND_CLIPPLAYER_TODO_DECLARED
-#define RADSOUND_CLIPPLAYER_TODO_DECLARED
-class IRadSoundClip : public IRefCount {};
-
-class IRadSoundClipPlayer : public IRefCount {
-public:
-    virtual void Play(unsigned int unk) = 0; // 0x10
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void SetTrim(float trim) = 0; // 0x34
-    virtual void vf38() = 0;
-    virtual void vf3C() = 0;
-    virtual void vf40() = 0;
-    virtual void vf44() = 0;
-    virtual void vf48() = 0;
-    virtual void vf4C() = 0;
-    virtual void vf50() = 0;
-    virtual void vf54() = 0;
-    virtual void vf58() = 0;
-    virtual void vf5C() = 0;
-    virtual void vf60() = 0;
-    virtual void vf64() = 0;
-    virtual void vf68() = 0;
-    virtual void vf6C() = 0;
-    virtual void vf70() = 0;
-    virtual void vf74() = 0;
-    virtual void vf78() = 0;
-    virtual void vf7C() = 0;
-    virtual void vf80() = 0;
-    virtual void vf84() = 0;
-    virtual void vf88() = 0;
-    virtual void vf8C() = 0;
-    virtual void vf90() = 0;
-    virtual void vf94() = 0;
-    virtual void SetClip(IRadSoundClip* clip) = 0; // 0x98
-    virtual void vf9C() = 0;
-    virtual int GetState() = 0; // 0xA0 (4: done)
-};
-extern "C" IRadSoundClipPlayer* fn_801F2BC4(radMemoryAllocator allocator); // radSoundClipPlayerCreate
-#endif
-// end TODO(header)
+#include "radcore/radsoundutil.h"         // ref<T>, fn_801F799C, IRadTimer*
+#include "radcore/radsoundstreamplayer.h" // IRadSoundStreamPlayer, IRadSoundClip(Player), fn_801F2BC4
+#include "radcore/radstring.h"            // IRadString, fn_801E29A8 (radStringCreate)
 
 // Sequencer states passed to the callback.
 enum radSoundUtilEventSequencerState {

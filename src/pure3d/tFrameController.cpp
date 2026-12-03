@@ -25,12 +25,7 @@ extern "C" long long fn_800FB8A4(double x); // double -> long long
 extern "C" float fn_800FB7F0(long long x);  // long long -> float
 // end TODO(header)
 
-// TODO(header): Scenegraph (round 17+ Scenegraph units; pure3d/tVisibilityAnimation.h only
-// forward-declares it)
-namespace Scenegraph {
-class Scenegraph : public tDrawable {};
-}
-// end TODO(header)
+#include "pure3d/scenegraph.h"
 
 // Header statics every pure3d/game TU constructs (see game/VehicleDB.cpp).
 struct UnkHandle {

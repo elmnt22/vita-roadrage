@@ -142,7 +142,7 @@ void LaneManager::Load() {
         lane->SetSpeed(spline->m_speed);
         char name[0x100];
         sprintf(name, "Lane%d", index);
-        lane->m_uid = fn_80146F38(name);
+        lane->SetUID(fn_80146F38(name));
         fn_80150674(p3dInventory(), "Lanes");
         p3dInventory()->Store(lane);
         unsigned int j;
@@ -159,7 +159,7 @@ void LaneManager::Load() {
             child->m_offset = spline->m_children[j].m_offset;
             sprintf(name, "Lane%dChild%d", index, j);
             // the original names the parent lane here, not the child
-            lane->m_uid = fn_80146F38(name);
+            lane->SetUID(fn_80146F38(name));
             p3dInventory()->Store(child);
             lane->AddChild(child);
         }

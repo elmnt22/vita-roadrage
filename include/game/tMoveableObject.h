@@ -1,18 +1,7 @@
 #ifndef GAME_TMOVEABLEOBJECT_H
 #define GAME_TMOVEABLEOBJECT_H
 
-// TODO(header): pure3d tRefCounted / tEntity (tEntity ctor 0x80146E40, dtor 0x80146E88)
-#include "pure3d/tRefCounted.h"
-#if !defined(PURE3D_TENTITY_PE_TODO) && !defined(PURE3D_TCHUNKHANDLER_SGEO_TODO)
-#define PURE3D_TENTITY_PE_TODO
-class tEntity : public tRefCounted {
-public:
-    tEntity();
-    virtual ~tEntity();
-    unsigned long long m_uid; // 0x8
-};
-#endif
-// end TODO(header)
+#include "pure3d/tEntity.h"
 
 // TODO(header): MSL math
 extern "C" float sqrtf(float x);
@@ -159,8 +148,9 @@ public:
     rmt::Matrix* m_initialTransform; // 0x7C
     CellObject* m_cellObject;      // 0x80
     unsigned char m_pad84[0x4];
-    int m_unk88;                   // 0x88
-    int m_unk8C;                   // 0x8C
+    // A u64 (the ctor stores 0x8C then 0x88, the u64 pattern); it makes the class 8-byte aligned,
+    // which pads Passenger to 0x178, BurnsAi to 0x138 and tAIMoveableObject to 0x118.
+    unsigned long long m_typeUID;   // 0x88 (GetTypeUID / SetTypeUID, slots 0x54 / 0x58)
 };
 
 #endif

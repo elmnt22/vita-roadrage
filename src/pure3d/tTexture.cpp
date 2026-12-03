@@ -6,57 +6,9 @@
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tEntityStore.h"
 
-// TODO(header): pddi device / texture slots used here (no pddi headers yet; pure3d/tTextureFont.cpp
-// has the same block)
-#ifndef PURE3D_PDDITEXTURE_T_TODO
-#define PURE3D_PDDITEXTURE_T_TODO
-class pddiTextureT {
-public:
-    virtual void AddRef();  // 0x08
-    virtual void Release(); // 0x0C
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual int GetWidth();  // 0x24
-    virtual int GetHeight(); // 0x28
-    virtual void vf2C();
-    virtual void vf30();
-    virtual int GetNumMipMaps(); // 0x34
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void SetPriority(int priority); // 0x58
-};
-class pddiDeviceT {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual pddiTexture* NewTexture(pddiRenderContext* context); // 0x24
-};
-inline pddiTextureT* PDDI(pddiTexture* t) { return (pddiTextureT*)t; }
-#endif
-// end TODO(header)
+#include "pddi/pddiTexture.h"
+#include "pddi/pddiDevice.h"
 
-// TODO(header): tChunkFile 0x80142CA4 takes the tFile* returned by GetFile (empty; pure3d/tChunkFile.h
-// declares it without the argument)
-class tChunkFileT {
-public:
-    void fn_80142CA4(tFile* file);
-};
-inline void ReturnFile(tChunkFile* chunk, tFile* file) { ((tChunkFileT*)chunk)->fn_80142CA4(file); }
-// end TODO(header)
 
 template <class T>
 inline T* p3dFind(const char* name) {
@@ -66,19 +18,19 @@ inline T* p3dFind(const char* name) {
 
 // TODO(header): pure3d's p3d::device / p3d::pddi accessors
 inline pddiRenderContext* p3dRenderContext() { return p3dContext()->m_renderContext; }
-inline pddiDeviceT* p3dDeviceT() { return (pddiDeviceT*)p3dContext()->m_device; }
+inline pddiDevice* p3dDevice() { return p3dContext()->m_device; }
 // end TODO(header)
 
 // NONMATCHING: frame size only (target 0x40, ours 0x18: the original inlines more accessors)
 // 0x8015EDAC
 tTexture::tTexture() {
-    m_pddi = p3dDeviceT()->NewTexture(p3dRenderContext());
-    ((pddiTextureT*)m_pddi)->AddRef();
+    m_pddi = p3dDevice()->NewTexture(p3dRenderContext());
+    m_pddi->AddRef();
 }
 
 // 0x8015EE3C
 tTexture::~tTexture() {
-    ((pddiTextureT*)m_pddi)->Release();
+    m_pddi->Release();
 }
 
 // 0x8015EEB4
@@ -148,11 +100,11 @@ tEntity* tTextureLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         file->EndChunk();
     }
     tex->SetName(name);
-    PDDI(tex->m_pddi)->SetPriority(priority);
+    tex->m_pddi->SetPriority(priority);
     return tex;
 }
 
-// NONMATCHING: frame size only (0x1F0 vs 0x1C8); fn_80142CA4 is called with the file (see TODO)
+// NONMATCHING: frame size only (0x1F0 vs 0x1C8); EndInset is called with the file
 // 0x8015F2D0
 tTexture* tTextureLoader::LoadImage(tChunkFile* file, tImageFactory* factory, tTexture* tex, int mip) {
     char name[128];
@@ -176,11 +128,11 @@ tTexture* tTextureLoader::LoadImage(tChunkFile* file, tImageFactory* factory, tT
             if (!result) {
                 tFile* f = file->GetFile();
                 result = factory->fn_8014F450(f, name, size, format);
-                ReturnFile(file, f);
+                file->EndInset(f);
             } else {
                 tFile* f = file->GetFile();
                 factory->fn_8014F5FC(f, result, format, mip);
-                ReturnFile(file, f);
+                file->EndInset(f);
             }
             break;
         }
@@ -261,8 +213,8 @@ tEntity* tTextureLoaderV13::LoadObject(tChunkFile* file, tEntityStore* store) {
     file->EndChunk();
     if (tex) {
         tex->SetName(name);
-        PDDI(tex->m_pddi)->SetPriority(priority);
-        if (PDDI(tex->m_pddi)->GetNumMipMaps() > 0) {
+        tex->m_pddi->SetPriority(priority);
+        if (tex->m_pddi->GetNumMipMaps() > 0) {
             for (int i = 1; i <= maxMip; i++) {
                 file->BeginChunk();
                 LoadImage(file, m_factory, tex, i);
@@ -273,7 +225,7 @@ tEntity* tTextureLoaderV13::LoadObject(tChunkFile* file, tEntityStore* store) {
     return tex;
 }
 
-// NONMATCHING: frame size only; fn_80142CA4 is called with the file (see TODO)
+// NONMATCHING: frame size only; EndInset is called with the file
 // 0x8015FA08
 tTexture* tTextureLoaderV13::LoadImage(tChunkFile* file, tImageFactory* factory, tTexture* tex,
                                        int mip) {
@@ -299,11 +251,11 @@ tTexture* tTextureLoaderV13::LoadImage(tChunkFile* file, tImageFactory* factory,
             if (!result) {
                 tFile* f = file->GetFile();
                 result = factory->fn_8014F450(f, name, size, format);
-                ReturnFile(file, f);
+                file->EndInset(f);
             } else {
                 tFile* f = file->GetFile();
                 factory->fn_8014F5FC(f, result, format, mip);
-                ReturnFile(file, f);
+                file->EndInset(f);
             }
             break;
         }

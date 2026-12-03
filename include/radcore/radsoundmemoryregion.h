@@ -9,23 +9,10 @@
 // which starts with the tail of the radsoundheader.cpp TU), .data 0x80267858-0x802679B8,
 // .sdata 0x802A8840 (alignment), .sbss 0x802A9B38 (root region).
 
-#include "radcore/radsoundutil.h"     // ref<T>, radRefCount
+#include "radcore/radsoundhal.h"      // IRadSoundHalMemoryRegion
+#include "radcore/ref.hpp"            // ref<T>
 #include "radcore/radmemory.h"        // IRadMemoryHeap, IRadMemoryObject, fn_801D0844
 #include "radcore/radcementlibrary.h" // fn_801D038C (debug print)
-
-class IRadSoundHalMemoryRegion : public IRefCount {
-public:
-    // A child region of the given size (0 and a warning when the heap is full).
-    virtual IRadSoundHalMemoryRegion* CreateChildRegion(unsigned int size) = 0;         // 0x10
-    virtual void CreateMemoryObject(IRadMemoryObject** object, unsigned int size) = 0; // 0x14
-    virtual IRadSoundHalMemoryRegion* GetParent() = 0;                                 // 0x18
-    virtual IRadSoundHalMemoryRegion* GetFirstChild() = 0;                             // 0x1C
-    virtual IRadSoundHalMemoryRegion* GetNextChild(IRadSoundHalMemoryRegion* child) = 0; // 0x20
-    virtual unsigned int GetSize() = 0;                                                // 0x24
-    // Sums the heap status of this region (and of every descendant when recursive is true).
-    virtual void GetStats(unsigned int* freeBytes, unsigned int* numObjects,
-                          unsigned int* largestFree, bool recursive) = 0; // 0x28
-};
 
 class radSoundMemoryRegion : public IRadSoundHalMemoryRegion, public radRefCount {
 public:

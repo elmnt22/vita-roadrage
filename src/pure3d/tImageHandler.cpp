@@ -19,7 +19,7 @@ void fn_8013FCD0(int disabled, const char* s0, const char* s1, const char* s2, c
 // end TODO(header)
 
 // TODO(header): file loading (pure3d tFileFTT / load manager): open a file by name
-extern "C" tFile* fn_80163438(const char* filename, int async);
+#include "pure3d/utility.h"
 // end TODO(header)
 
 // TODO(header): the sprite-like drawable built by tImageHandler::LoadObject for load type 2

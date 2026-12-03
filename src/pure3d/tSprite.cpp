@@ -78,8 +78,7 @@ extern "C" void fn_80142CA4_tChunkFile(tChunkFile* file, tFile* stream);
 // end TODO(header)
 
 // TODO(header): pure3d temp allocator
-extern "C" void* fn_801634D8(size_t size); // allocate
-extern "C" void fn_80163500(void* p);      // free
+#include "pure3d/utility.h"
 // end TODO(header)
 
 #define PDDI_TEX(t) ((pddiTextureS*)(t)->m_pddi)

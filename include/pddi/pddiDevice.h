@@ -29,6 +29,7 @@ public:
 
 // pddiCreate (0x801963DC, the gcDevice TU): checks the requested version (14.5) and returns the
 // static gcDevice. Returns 1 on success (the pddi "ok" error code, see pddiObject::GetLastError),
-// 100 on a version mismatch. Still declared by callers as fn_801963DC until it is named.
+// 100 on a version mismatch.
+int pddiCreate(int versionMajor, int versionMinor, pddiDevice** device);
 
 #endif

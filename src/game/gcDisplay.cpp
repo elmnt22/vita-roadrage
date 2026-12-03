@@ -16,10 +16,6 @@
 // (reference name only: called from here, defined in another TU)
 // @rename 0x80196D9C __ct__9gcSurfaceFiiP9gcDisplay
 
-// TODO(header): pddi aligned heap (game/pddiObject.cpp TU)
-extern "C" void* fn_801A1E68(unsigned int size, int alignment);
-extern "C" void fn_801A1EC8(void* memory);
-// end TODO(header)
 
 #define OS_BUS_CLOCK (*(u32*)0x800000F8)
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)

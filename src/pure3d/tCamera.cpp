@@ -7,11 +7,8 @@
 #include "pure3d/tPlatform.h"
 #include "pure3d/tVectorCamera.h"
 
-// TODO(header): msl math (float versions; no names in symbols.txt yet)
-extern "C" float fn_8010328C(float x); // tanf
-extern "C" float fn_80102C34(float x); // atanf
-extern "C" float fn_801034A4(float x); // sinf
-extern "C" float fn_80103310(float x); // cosf
+#include "msl/math.h"
+// TODO(header): radmath trig wrappers (rmt::Tan / ATan / Sin / Cos / SinCos, not in radmath yet)
 inline float Tan(float x) { return fn_8010328C(x); }
 inline float ATan(float x) { return fn_80102C34(x); }
 inline float Sin(float x) { return fn_801034A4(x); }

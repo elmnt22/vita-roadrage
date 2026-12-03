@@ -1,8 +1,9 @@
 #ifndef RADMATH_VECTOR_HPP
 #define RADMATH_VECTOR_HPP
 
-// radmath (Radical math library) rmt::Vector. The out-of-line code lives in the library block
-// game/pddiObject.cpp (0x801A3830-0x801A3F00); names are from behaviour.
+// radmath (Radical math library) rmt::Vector and the free helpers. The out-of-line code lives in
+// src/radcore/radmath/util.cpp (0x801A3770-0x801A3AF8) and vector.cpp (0x801A3AF8-0x801A3F00);
+// names are from behaviour.
 // Evidence for the inline members: weak out-of-line copies of Vector() (0x800579A8, cGridLoader)
 // and Vector(const Vector&) (0x800BF484, CameraChain) are emitted by game TUs, so both are
 // user-declared inlines; CameraChain's operator+= takes its argument by value.

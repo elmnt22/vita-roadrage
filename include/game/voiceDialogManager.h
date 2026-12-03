@@ -8,27 +8,7 @@
 
 #include "game/DialogQueue.h" // DialogQueue, DialogLookUp, GlobalSound
 
-// TODO(header): radcore file interfaces (only the slots used here)
-#ifndef RADCORE_FILECALLBACK_VDM_TODO_DECLARED
-#define RADCORE_FILECALLBACK_VDM_TODO_DECLARED
-class IRadFileCompletionCallback : public IRefCount {
-public:
-    virtual void OnFileOperationsComplete(void* userData) = 0;
-};
-
-class IRadFile : public IRefCount {
-public:
-    virtual void ReadAsync(void* buffer, unsigned int size) = 0; // 0x10
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void GetSizeAsync(unsigned int* size) = 0;           // 0x20
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void AddCompletionCallback(IRadFileCompletionCallback* cb, void* userData) = 0; // 0x2C
-};
-#endif
-// end TODO(header)
+#include "radcore/radfile.h" // IRadFile, IRadFileCompletionCallback
 
 // TODO(header): IVoiceDialog (driverDialog / passengerDialog / pedestrianDialog)
 #ifndef GAME_IVOICEDIALOG_TODO_DECLARED

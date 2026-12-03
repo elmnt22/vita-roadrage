@@ -15,8 +15,6 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int memcmp(const void* a, const void* b, unsigned long n);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" void fn_801DA98C(IRadDrive** drive, const char* name, int, int);
-extern "C" void fn_801DA96C(IRadFile** file, const char* name, int, int, int, int, int, int);
 
 
 // TODO(header): EventManager singleton
@@ -306,7 +304,7 @@ void CMemoryCard::Update() {
             sprintf(path, "%s%s", m_fileName, s_saveFileExt);
         }
         m_drive->FileOpen(&m_file, path, true, 3, 1, 0, 0, 0);
-        m_file->vf34();
+        m_file->WaitForCompletion();
         m_file->AddCompletionCallback(m_fileCallback, 0);
         break;
     case STATE_ICON_OPEN:
@@ -806,9 +804,9 @@ CMemoryCardDriveErrorCallback::CMemoryCardDriveErrorCallback(CMemoryCard* owner)
 CMemoryCardDriveErrorCallback::~CMemoryCardDriveErrorCallback() {}
 
 // 0x8001B900
-int CMemoryCardDriveErrorCallback::OnDriveError(int error, const char*, void*) {
+bool CMemoryCardDriveErrorCallback::OnDriveError(int error, const char*, const char*, void*) {
     m_owner->OnDriveError(error);
-    return 0;
+    return false;
 }
 
 static CMemoryCardBuffer* s_bufferInstance;
@@ -862,7 +860,7 @@ bool CMemoryCardBuffer::Write(const void* src, unsigned int size) {
 // (merged from game/CMemoryCardDriveErrorCallback.cpp)
 // @rename 0x8001B894 __ct__29CMemoryCardDriveErrorCallbackFP11CMemoryCard
 // @rename 0x8001B8B4 __dt__29CMemoryCardDriveErrorCallbackFv
-// @rename 0x8001B900 OnDriveError__29CMemoryCardDriveErrorCallbackFiPCcPv
+// @rename 0x8001B900 OnDriveError__29CMemoryCardDriveErrorCallbackFiPCcPCcPv
 // @rename 0x8001B928 GetInstance__17CMemoryCardBufferFv
 // @rename 0x8001B978 __ct__17CMemoryCardBufferFv
 // @rename 0x8001B9A0 Read__17CMemoryCardBufferFPvUi

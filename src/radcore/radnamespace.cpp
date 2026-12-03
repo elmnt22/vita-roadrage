@@ -2,6 +2,8 @@
 // weak; ends with the dtor thunk 0x801E6BB0), .sbss s_list 0x802A9AA8.
 #include "radcore/radnamespace.h"
 // @rename 0x801E9E78 radTypeInfoSystemGet__Fv
+// @data 0x80205F64 __vt__9IRefCount
+// @data 0x80265DA4 __vt__13IRadNameSpace
 
 radNameSpace* radNameSpace::s_list;
 
@@ -65,8 +67,6 @@ void radNameSpace::SetKey(radKey key) {
     m_key = key;
 }
 
-// NONMATCHING: stack frame 8 bytes larger than the target (the inline radMakeKey local gets a
-// slot here); code otherwise identical
 // 0x801E61F8
 void radNameSpace::SetName(const char* name) {
     m_key = radMakeKey(name);

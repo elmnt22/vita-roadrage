@@ -7,7 +7,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // 0x801FB800
 MovieAudioBuffer::MovieAudioBuffer() : m_refCount(1), m_ring(0) {
-    m_player = (IRadSoundStreamPlayerMovie*)fn_801F51AC(m_thisAllocator);
+    m_player = fn_801F51AC(m_thisAllocator);
     m_player->AddRef();
 }
 
@@ -78,7 +78,7 @@ void MovieAudioBuffer::Pause() {
 // 0x801FBBC4
 unsigned int MovieAudioBuffer::GetPlaybackTime() {
     if (m_player != 0 && m_player->GetState() == radSoundStreamPlayerState_Playing) {
-        return m_player->GetPlaybackTimeInMs();
+        return m_player->GetPlaybackTime();
     }
     return 0;
 }
@@ -251,7 +251,7 @@ void MovieAudioBuffer::WriteAsync(const void* buffer, unsigned int size) {}
 void MovieAudioBuffer::GetPositionAsync(unsigned int* position) {}
 
 // 0x801FC1C4
-void MovieAudioBuffer::vf34() {}
+void MovieAudioBuffer::WaitForCompletion() {}
 
 // 0x801FC1C8
 void MovieAudioBuffer::vf44(void* handle) {}

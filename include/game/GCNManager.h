@@ -4,21 +4,7 @@
 #include "game/Task.h"
 #include "game/CMemoryCard.h"
 
-// TODO(header): Dolphin OS stopwatch (os/OSStopwatch.h)
-#ifndef DOLPHIN_OSSTOPWATCH_DECLARED
-#define DOLPHIN_OSSTOPWATCH_DECLARED
-typedef long long OSTime;
-struct OSStopwatch {
-    char* name;    // 0x0
-    OSTime total;  // 0x8
-    unsigned long hits; // 0x10
-    OSTime min;    // 0x18
-    OSTime max;    // 0x20
-    OSTime last;   // 0x28
-    int running;   // 0x30
-};
-#endif
-// end TODO(header)
+#include "sdk/os.h" // OSStopwatch
 
 // The GameCube platform task: disc-drive error handling (DVDGetDriveStatus polling plus a
 // radcore drive error handler), the reset button (OSResetSystem) and waiting for a controller.
@@ -48,7 +34,7 @@ public:
     void UpdateDiscStatus();           // fn_800C7370
     bool IsResetPressed();             // fn_800C73EC
     void CheckReset();                 // fn_800C742C
-    virtual int OnDriveError(int error, const char* driveName, void* userData);
+    virtual bool OnDriveError(int error, const char* driveName, const char* fileName, void* userData);
     void InitStopwatch();              // fn_800C7558
     void Sleep(int ms);                // fn_800C7584
     void WaitForController();          // fn_800C766C

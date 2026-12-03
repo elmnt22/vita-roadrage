@@ -12,91 +12,29 @@
 // TU radSoundBufferAsyncRequestGcn.cpp: .text 0x801F6410-0x801F6930, .sbss 0x802A9B58-0x802A9B70.
 // TU radSoundBufferAsyncClearerGcn.cpp: .text 0x801F6930-0x801F6E24.
 #include "radcore/radsoundobjectgcn.h" // radSoundObjectGcn, ref<T>, IRadTimer, IRadFile
+#include "radcore/radsoundhal.h"       // IRadSoundHalBuffer
+#include "radcore/radsoundheader.h"    // radSoundHeader
 #include "radcore/radlinkedclass.h"
 #include "sdk/ar.h" // ARQRequest
 #include "sdk/os.h" // DCFlushRange
 
-// TODO(header): radsound HAL interfaces (B owns the HAL headers; only what the GameCube buffer
-// uses, names are stand-ins).
-#ifndef RADSOUND_HAL_BUFFER_TODO_DECLARED
-#define RADSOUND_HAL_BUFFER_TODO_DECLARED
-extern "C" int fn_800FD8EC(const void* a, const void* b, unsigned long n); // memcmp
-
-// Audio format description (the radsoundheader TU, 0x801EF478-0x801EFC70).
-struct radSoundHalAudioFormatInfo {
-    unsigned int m_unk0;         // 0x0
-    char m_encoding[4];          // 0x4 "VAG ", "PCM " (little endian), "PCMB" (big endian), "XADP"
-    unsigned int m_channels;     // 0x8
-    unsigned int m_bitsPerSample; // 0xC
-    unsigned int m_unk10;        // 0x10
-    unsigned int m_unk14;        // 0x14
-    unsigned int m_dataOffset;   // 0x18 (byte offset of the sample data in a sound file)
-};
-
-enum radSoundHalEncoding {
-    radSoundHalEncodingPcm = 0,  // "PCM "
-    radSoundHalEncodingVag = 1,  // "VAG "
-    radSoundHalEncodingPcmB = 2, // "PCMB"
-    radSoundHalEncodingXadp = 3  // "XADP"
-};
-
-class radSoundHalAudioFormat : public IRefCount {
-public:
-    int GetEncoding() {
-        int encoding;
-        if (fn_800FD8EC(m_pInfo->m_encoding, "VAG ", 4) == 0) {
-            encoding = radSoundHalEncodingVag;
-        } else if (fn_800FD8EC(m_pInfo->m_encoding, "PCM ", 4) == 0) {
-            encoding = radSoundHalEncodingPcm;
-        } else if (fn_800FD8EC(m_pInfo->m_encoding, "PCMB", 4) == 0) {
-            encoding = radSoundHalEncodingPcmB;
-        } else if (fn_800FD8EC(m_pInfo->m_encoding, "XADP", 4) == 0) {
-            encoding = radSoundHalEncodingXadp;
-        } else {
-            encoding = -1;
-        }
-        return encoding;
+// The GameCube buffer TUs inline this form of radSoundHeader::GetEncoding (with a result local:
+// their frames have one more slot than the early-return form in radsoundheader.cpp gives).
+inline int radSoundBufferGcnGetEncoding(radSoundHeader* format) {
+    int encoding;
+    if (fn_800FD8EC(format->m_pData->m_encoding, "VAG ", 4) == 0) {
+        encoding = radSoundEncoding_VAG;
+    } else if (fn_800FD8EC(format->m_pData->m_encoding, "PCM ", 4) == 0) {
+        encoding = radSoundEncoding_PCM;
+    } else if (fn_800FD8EC(format->m_pData->m_encoding, "PCMB", 4) == 0) {
+        encoding = radSoundEncoding_PCMB;
+    } else if (fn_800FD8EC(format->m_pData->m_encoding, "XADP", 4) == 0) {
+        encoding = radSoundEncoding_XADPCM;
+    } else {
+        encoding = radSoundEncoding_Unknown;
     }
-    unsigned int GetNumberOfChannels() { return m_pInfo->m_channels; }
-    unsigned int GetBitsPerSample() { return m_pInfo->m_bitsPerSample; }
-    unsigned int GetDataOffset() { return m_pInfo->m_dataOffset; }
-
-    unsigned char m_pad4[0xC];
-    radSoundHalAudioFormatInfo* m_pInfo; // 0x10
-};
-extern "C" unsigned int fn_801EF478(radSoundHalAudioFormat* format, unsigned int frames); // FramesToBytes
-extern "C" unsigned int fn_801EF780(radSoundHalAudioFormat* format, unsigned int bytes);  // BytesToFrames
-
-class IRadSoundHalMemoryRegion : public IRefCount {
-public:
-    virtual unsigned int GetStartAddress() = 0; // 0x10
-};
-
-class IRadSoundHalBufferLoadCallback : public IRefCount {
-public:
-    virtual void OnBufferLoadComplete() = 0; // 0x10
-};
-
-class IRadSoundHalBufferClearCallback : public IRefCount {
-public:
-    virtual void OnBufferClearComplete() = 0; // 0x10
-};
-
-class IRadSoundHalBuffer : public IRefCount {
-public:
-    virtual void Initialize(radSoundHalAudioFormat* format, unsigned int sizeInFrames,
-                            IRadSoundHalMemoryRegion* region, bool looping) = 0; // 0x10
-    virtual bool IsLooping() = 0;                                               // 0x14
-    virtual unsigned int GetSizeInFrames() = 0;                                 // 0x18
-    virtual radSoundHalAudioFormat* GetFormat() = 0;                            // 0x1C
-    virtual void LoadAsync(IRadFile* file, unsigned int bufferStartFrame,
-                           unsigned int numberOfFrames, unsigned int fileStartFrame,
-                           int priority, IRadSoundHalBufferLoadCallback* callback) = 0; // 0x20
-    virtual void ClearAsync(unsigned int bufferStartFrame, unsigned int numberOfFrames,
-                            int priority, IRadSoundHalBufferClearCallback* callback) = 0; // 0x24
-};
-#endif
-// end TODO(header)
+    return encoding;
+}
 
 class radSoundBufferGcn : public IRadSoundHalBuffer,
                          public radLinkedClass<radSoundBufferGcn>,
@@ -107,11 +45,11 @@ public:
 
     virtual void AddRef();
     virtual void Release();
-    virtual void Initialize(radSoundHalAudioFormat* format, unsigned int sizeInFrames,
-                            IRadSoundHalMemoryRegion* region, bool looping);
+    virtual void Initialize(radSoundHeader* format, unsigned int numberOfFrames,
+                            IRadMemoryObject* memory, bool looping);
     virtual bool IsLooping();
-    virtual unsigned int GetSizeInFrames();
-    virtual radSoundHalAudioFormat* GetFormat();
+    virtual unsigned int GetNumberOfFrames();
+    virtual radSoundHeader* GetFormat();
     virtual void LoadAsync(IRadFile* file, unsigned int bufferStartFrame,
                            unsigned int numberOfFrames, unsigned int fileStartFrame, int priority,
                            IRadSoundHalBufferLoadCallback* callback);
@@ -126,10 +64,9 @@ public:
     bool m_looping;                            // 0x18
     unsigned int m_sizeInBytes;                // 0x1C
     unsigned int m_aramAddress;                // 0x20 (32-byte aligned start of the region)
-    ref<IRadSoundHalMemoryRegion> m_xRegion;   // 0x24
-    ref<radSoundHalAudioFormat> m_xFormat;     // 0x28
+    ref<IRadMemoryObject> m_xMemory;           // 0x24 (the sound memory block)
+    ref<radSoundHeader> m_xFormat;             // 0x28
 }; // 0x2C
-extern "C" radSoundBufferGcn* fn_801F5890(radMemoryAllocator allocator); // radSoundHalBufferCreate
 
 // One queued MRAM -> ARAM transfer job; the head of its priority list is running. Derived classes
 // start a transfer with Transfer(); OnTimerDone() polls the ARQ callback's mark every tick and calls

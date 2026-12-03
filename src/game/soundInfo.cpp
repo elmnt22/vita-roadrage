@@ -9,14 +9,6 @@
 
 extern "C" char* strcpy(char* dst, const char* src);
 
-// TODO(header): GlobalSound (game/GlobalSound.h declares a conflicting IMasterVolumeKnob)
-class GlobalSound : public IRefCount {
-public:
-    static void GetInstance(GlobalSound** out, GlobalSoundCallback* callback, radMemoryAllocator allocator);
-    void FindObject(IRefCount** out, const char* name);
-    void ApplySettings();
-};
-// end TODO(header)
 
 // @data 0x80205F64 __vt__9IRefCount
 // @data 0x80205BA0 __vt__19GlobalSoundCallback

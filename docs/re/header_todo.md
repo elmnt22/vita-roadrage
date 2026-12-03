@@ -654,3 +654,50 @@ Follow-ups:
   radmath/*.hpp, pddiTypes.h, pddiBaseContext.h); movie*/radsoundbuffergcn/radsoundstreamplayer headers name provisional paths.
 - Not at the GC bar / portable NONMATCHING worth a polish pass: radsoundvoicegcn UpdateMix/SetAuxEffect, reverb ctor (target
   calls weak SetParameter 0x801F9BD4), radgcnmemcarddrive (14), radscript (5), remotecommandtarget (8), radmath quaternion (4).
+
+## Round 21 (shared-header cleanup) follow-ups
+
+### radcore core (worker A)
+- ref<T> keeps an `Address()` stand-in for typeinfo ctor sites that must not take operator&'s stack slot; real construct unknown.
+- Inline bodies in widely included radcore headers shift `@N` labels: keep `radMakeKey` out of radobject.hpp (it lives in radtypeinfo.h).
+- fn_801D0420 / fn_801D16B0 (radDispatchCreate? radMemoryCreatePool?): real names need a symbols.txt rename plus @rename in raddrive.cpp / radtimer.cpp.
+- Remaining typeinfo / radscript / remotecommandserver+target FRAME-PADs and "extra slot" NONMATCHINGs are not explained by ref operator& / operator->.
+- scrooby/AsyncFileLoader.h still has a TODO copy of IRadFile / IRadFileCompletionCallback -> radcore/radfile.h.
+- ref.hpp still sets the old guards (RADCORE_REF_DEFINED, TODO_HEADER_RADCORE_REF, RADCORE_REF_ONLY_TODO_DECLARED); drop once no copies remain.
+
+### files / sdk / radmath (worker C)
+- radFileOpen (fn_801DA96C) decl in radfile.h keeps all-int params; ~13 local all-int copies remain (AsyncFileLoader, CarSound, voiceDialogManager, tFileFTT, Console_ObjectScripterTodo.h, scrooby App/FeDebug/FeJustification/FeString/FeStringBuffer/FeTextStyle/UnicodeChar). Switch them, then give the decl real bool/unsigned types and drop RADCORE_RADFILE_NO_C_API in raddrive.cpp.
+- OS_BUS_CLOCK: os.h declares `__OSBusClock : 0x800000F8` but the macro reads through a pointer (gcDisplay SwapBuffers 99.7 vs 99.5); GCNManager #undefs it for the hoisted form. The two TUs disagree.
+- radstring.h's inline GetThisAllocator belongs on radObject in radobject.hpp.
+- radfile.cpp declares the open-file limit lbl_802A9A48 locally.
+- raddrive.cpp keeps local externs for the DVD/memcard drive create functions (fn_801DEBF0 / fn_801DF484).
+- IRadFile slot 0x44 still named vf44 (GetFileHandle).
+
+### tEntity / game objects (worker D)
+- Real pure3d tEntity looks 8-byte aligned (u64 tUID) but pure3d/tEntity.h stores the UID as two words. Evidence: DynamicEventTriggerMaker locator at +8 after a bool; CameraChainLoader new 0x38 (two words gives 0x34); PhObj 0xA0; many derived classes carry explicit tail pads (m_unk1C/m_unk3C/m_unk54 in tLight, tSpotLight, tPointLight, tCameraAnimation, SimpsonGeometryLoader, Locator subclasses). CW never reuses base tail padding. Fix = u64 UID AND remove those pads together (UID alone regressed ~20 pure3d units). Until then Locator.h, CameraSpline.h, PhBasicObj.h keep u64 tEntity stand-ins.
+- tMoveableObject.h still has its own tWorldObject/PhObj stand-ins: game/tWorldObject.h lacks fn_8008BE5C / fn_8008ACA4 (member names), Pedestrian needs void*->rmt::Vector*, tWorldObjectEvent duplicated in Traffic.cpp.
+- VehicleAIRenderData.cpp: local tCamera/tDrawable/tInventory stand-ins block real tPoseAnimation.h / tAnimation.h.
+- tAIMoveableObject.cpp: local tSkeleton, tDrawablePose, tAnimPlayer stand-ins + fn_801745D8..fn_80174B3C player externs.
+- NAVLoader.cpp / TriggerVolumeLoader.cpp: tInventory PushSection/PopSection still externs (fn_80150674 / fn_80150754).
+
+### pddi / pure3d / scenegraph (worker E)
+- tColour default ctor disagreement: tView/tLight/tTextString/tCorona/tLensFlare/tTextureFont/tTypeFace need inline `tColour() {}`; switching tCorona/tFont/tLight/tTextString/tView.h to tColour.h (out-of-line ctor, weak 0x8010C29C) regressed 8 units (tView 99.9 -> 84.8). Needs a knob or explanation before the five copies go.
+- p3dContext two forms (pure3d returns directly, game keeps a local): many game .cpp still carry their own copy over fn_801402F0 -> switch to tEntityStore.h + PURE3D_P3DCONTEXT_GAME_FORM. New knob PURE3D_SAFECASTER_CTOR_OUTOFLINE (game TUs call tSafeEntityCasterBase ctor out of line).
+- radmath lacks rmt::Vector4 (local copy in CPrimGroupShadow.cpp, + fn_801A3E64 CrossProduct extern) and rmt::Sphere (local in DrawTrigger.cpp).
+- tCamera.cpp keeps local Tan/ATan/Sin/Cos/SinCos wrappers (probably radmath's).
+- CNis.h NIS_PURE3D_TODO, CNisManager.h and cRenderEngine L_xxxx loader stand-ins remain (become abstract vs real tChunkHandler; must derive tSimpleChunkHandler). tIPUHandler.h/tImageHandler.h/tBMPHandler.h carry unguarded tFileHandler stand-ins that clash. D's prepared SGEO switch (SimpsonGeometryLoader.h/SimpsonGeometry.h/.cpp, LoadObject 99.66->99.70) waits on cRenderEngine; copies in the ffb47248 scratchpad R21D\new.
+- tLoadManager::GetHandler (fn_80152A20) stand-ins in LanguageSelect, LoadManager, FeResourceManager, CGuiOverlayCtfDestination.h.
+- tSafeEntityCaster_tTypeFace_, AccessCounter, tBillboardQuad pddi stand-ins; tSprite/tTypeFace local blocks; SkidMark.h/DebugInfo.h tColour.
+- CGuiSystem.cpp externs for inventory section fns fn_80150090/80150674/80150754/801503B8/80150154.
+
+### radSound / movie / game sound (worker B)
+- radSoundVector user copy ctor (loads z,y,x stores x,y,z) needed by game TUs: in radsoundhal.h under `#ifdef RADSOUND_VECTOR_GAME_COPY` (GlobalSound.h defines it); unconditional costs radSoundHalListener::CalculatePositionalInfo 0.08%.
+- radsoundbuffergcn.h radSoundBufferGcnGetEncoding (result-local) vs radsoundheader.h early-return GetEncoding: two inline copies of one function, the TU groups need different frames.
+- GlobalSound::fn_800644CC keeps an IRefCount* param (symbols.txt mangling ...FP9IRefCount).
+- RAD_CEMENT_LIBRARY_TODO IRadCementLibrary copy shared by GlobalSound.h, CGuiSystem.h, CNisPlayer.h, GameStateWatcher.h -> radcementlibrary.h everywhere at once.
+- GlobalSound.h MusicCallback (vf08/0C/10) + radSoundEventFn/radSoundCallbackFn typedefs still game TODOs; ragePlayList.h IRagePlayListVolume.
+- Local externs left: radsoundmath log10f (fn_80103010) / pow (fn_80102C0C) (add to msl/math.h), fn_801EA770/fn_801EA80C (no radsoundmath header), rand fn_800FF94C in radsoundplaylist.cpp.
+- ClipInfo.cpp / fCarPlayer.cpp keep a LevelSound stand-in (LevelSound.h clashes with DialogQueue.h); LevelSound.h IRadSoundObject stand-in takes radSoundVector by value.
+- IRadMovieScreenPlayer slot 0x54 still vf54.
+- Stale "provisional unit" TU-range comments in radsound/movie headers (radsoundbuffergcn.h, radsoundhallistener.h, radsoundheader.h, radsoundmemoryregion.h, radsoundstreamplayer.h, radsoundutileventsequencer.h, radsoundeffectgcn.h, ragePlayList.h, GlobalSound.h).
+- TriggerVolume.cpp: SphereTriggerVolume ctor lost "matched" to a literal-pool label renumber (@65 vs lbl_802AAB30), code identical; noise.

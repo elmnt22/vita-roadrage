@@ -14,15 +14,15 @@ radSoundBufferGcn::radSoundBufferGcn()
     : m_looping(false), m_sizeInBytes(0), m_aramAddress(0) {}
 
 // 0x801F53E8
-void radSoundBufferGcn::Initialize(radSoundHalAudioFormat* format, unsigned int sizeInFrames,
-                                   IRadSoundHalMemoryRegion* region, bool looping) {
+void radSoundBufferGcn::Initialize(radSoundHeader* format, unsigned int numberOfFrames,
+                                   IRadMemoryObject* memory, bool looping) {
     m_looping = looping;
     m_xFormat = format;
-    m_xFormat.Get()->GetEncoding();
+    radSoundBufferGcnGetEncoding(m_xFormat.Get());
     m_xFormat = format;
-    m_xRegion = region;
-    m_sizeInBytes = fn_801EF478(format, sizeInFrames);
-    m_aramAddress = fn_801D1638(m_xRegion->GetStartAddress(), 32);
+    m_xMemory = memory;
+    m_sizeInBytes = fn_801EF478(format, numberOfFrames);
+    m_aramAddress = fn_801D1638((unsigned int)m_xMemory->GetMemoryAddress(), 32);
 }
 
 // 0x801F5594
@@ -64,12 +64,12 @@ unsigned int radSoundBufferGcn::GetChannelSizeInBytes() {
 }
 
 // 0x801F5890
-radSoundBufferGcn* fn_801F5890(radMemoryAllocator allocator) {
+IRadSoundHalBuffer* fn_801F5890(radMemoryAllocator allocator) {
     return new (allocator) radSoundBufferGcn();
 }
 
 // 0x801F58C4
-unsigned int radSoundBufferGcn::GetSizeInFrames() {
+unsigned int radSoundBufferGcn::GetNumberOfFrames() {
     return fn_801EF780(m_xFormat, m_sizeInBytes);
 }
 
@@ -81,7 +81,7 @@ bool radSoundBufferGcn::IsLooping() {
 // 0x801F58F8
 #pragma push
 #pragma dont_inline on // TEMP: the original calls an out-of-line ref<T> accessor here (see report)
-radSoundHalAudioFormat* radSoundBufferGcn::GetFormat() {
+radSoundHeader* radSoundBufferGcn::GetFormat() {
     return m_xFormat;
 }
 #pragma pop
@@ -96,5 +96,5 @@ void radSoundBufferGcn::Release() {
     radRefCount::Release();
 }
 
-// @rename 0x801F5988 __opP22radSoundHalAudioFormat__29ref<22radSoundHalAudioFormat>CFv
+// @rename 0x801F5988 __opP14radSoundHeader__21ref<14radSoundHeader>CFv
 // @rename 0x801F5990 @12@__dt__17radSoundBufferGcnFv

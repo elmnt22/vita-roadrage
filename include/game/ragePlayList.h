@@ -6,65 +6,12 @@
 
 #include "game/duckInfo.h" // IRefCount, radObject, radRefCount, radMemoryAllocator
 
-// TODO(header): ref<T> (radcore smart pointer; same shape as the copies in
-// game/CUserController.h / game/CUserInputButton.h, which also declare IRefCount).
-#ifndef RADCORE_REF_ONLY_TODO_DECLARED
-#define RADCORE_REF_ONLY_TODO_DECLARED
-template <class T>
-class ref {
-public:
-    ref() : m_p(0) {}
-    ~ref() {
-        if (m_p) {
-            T* p = m_p;
-            m_p = 0;
-            p->Release();
-        }
-    }
-    T** operator&() { T** pp = &m_p; return pp; }
-    operator T*() const { return m_p; }
-    T* operator->() const { return m_p; }
-    // Same as operator->, but the inlined local costs the caller a stack slot. The original
-    // frames have exactly one such slot per call site written with Get() here; the real
-    // source construct is unknown.
-    T* Get() const {
-        T* p = m_p;
-        return p;
-    }
+#include "radcore/ref.hpp"        // ref<T>
+#include "radcore/radstring.h"     // IRadString, fn_801E29A8 (radStringCreate)
+#include "radcore/radobjectlist.h" // IRadObjectList, radObjectListCreate
 
-    T* m_p; // 0x0
-};
-#endif
-// end TODO(header)
-
-// TODO(header): radcore string / object list (only the slots used here)
-#ifndef RADCORE_STRING_LIST_TODO_DECLARED
-#define RADCORE_STRING_LIST_TODO_DECLARED
-class IRadString : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void SetString(const char* s) = 0; // 0x18
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual const char* GetString() = 0; // 0x24
-};
-
-class IRadObjectList : public IRefCount {
-public:
-    virtual void AddObject(IRefCount* obj) = 0;          // 0x10
-    virtual void RemoveObject(IRefCount* obj) = 0;       // 0x14
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual IRefCount* GetAt(unsigned int index) = 0;   // 0x20
-    virtual unsigned int GetSize() = 0;                 // 0x24
-};
-
-extern "C" void fn_801E29A8(IRadString** out, radMemoryAllocator allocator);     // radStringCreate
-extern "C" void fn_801D2C80(IRadObjectList** out, radMemoryAllocator allocator); // radObjectListCreate
-#endif
-
-// The object the play list reports the current song's volume to (slot 0x18 takes a float).
+// TODO(header): the object the play list reports the current song's volume to (slot 0x18 takes
+// a float; PlayList.cpp casts its volume object to it).
 class IRagePlayListVolume : public IRefCount {
 public:
     virtual void vf10() = 0;

@@ -12,10 +12,11 @@
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
+#include "msl/math.h"
+
 // TODO(header): MSL C library
 extern "C" void fn_800FF944(unsigned int seed); // srand
 extern "C" int fn_800FF94C();                   // rand
-extern "C" float fn_80103310(float x);          // cosf
 // end TODO(header)
 
 // TODO(header): the console (variable/function registration and the config file parser)
@@ -350,16 +351,15 @@ inline Passenger* RemoveDraw(Passenger* passenger) {
     return passenger;
 }
 
-// TODO(header): tEntity::GetUID (as in game/CtfManager.cpp)
+// UID helpers over tEntity::GetUID: the two spellings leave different stack temporaries; PickUp's
+// frame needs one of each.
 inline unsigned long long EntityUID(tEntity* entity) {
-    unsigned long long uid = entity->m_uid;
+    return entity->GetUID();
+}
+inline unsigned long long GetUID(tEntity* entity) {
+    unsigned long long uid = entity->GetUID();
     return uid;
 }
-// The two spellings leave different stack temporaries; PickUp's frame needs one of each.
-inline unsigned long long GetUID(tEntity* entity) {
-    return entity->m_uid;
-}
-// end TODO(header)
 
 // 0x800978BC
 TripManager::TripManager()

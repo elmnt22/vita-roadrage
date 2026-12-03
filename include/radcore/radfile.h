@@ -5,14 +5,8 @@
 // layout of radFile, the IRadFile implementation (TU radcore/radFile, .text 0x801DDD40-0x801DE440,
 // vtable 0x80264EC4.., size 0x15C).
 //
-// radcore/radcementlibrary.h uses these. game/CMemoryCard.h still carries a TODO(header) copy of these interfaces behind the same
-// RADCORE_FILE_TODO_DECLARED guard; the names below keep its slot names so it can switch to this
-// header. Whichever comes first in a TU wins, so don't include both until it has switched.
 
-#include "game/duckInfo.h" // radMemoryAllocator, radObject, IRefCount
-
-#ifndef RADCORE_FILE_TODO_DECLARED
-#define RADCORE_FILE_TODO_DECLARED
+#include "radcore/radobject.hpp" // radMemoryAllocator, radObject, IRefCount
 
 class IRadDriveCompletionCallback : public IRefCount {
 public:
@@ -55,7 +49,7 @@ public:
     virtual void CancelAsync() = 0;     // 0x28
     virtual void AddCompletionCallback(IRadFileCompletionCallback* cb, void* userData) = 0; // 0x2c
     virtual bool CheckForCompletion() = 0; // 0x30
-    virtual void vf34() = 0;               // 0x34 WaitForCompletion (callers use vf34)
+    virtual void WaitForCompletion() = 0;  // 0x34
     virtual int GetLastError() = 0; // 0x38
     virtual bool IsOpen() = 0;      // 0x3C
     virtual const char* GetFilename() = 0; // 0x40
@@ -87,7 +81,6 @@ public:
                           int cacheSize, int allocator, unsigned char cacheSpace) = 0;    // 0x54
     virtual void SetBlockSize(unsigned int size) = 0;                                     // 0x58
 };
-#endif
 
 class radDrive;
 
@@ -101,6 +94,8 @@ extern "C" void fn_801DA94C(); // radFileService
 extern "C" void fn_801DA96C(IRadFile** file, const char* name, int writeAccess, int flags,
                             int priority, int cacheSize, radMemoryAllocator allocator,
                             int cacheSpace); // radFileOpen
+extern "C" void fn_801DA98C(IRadDrive** drive, const char* driveName, int priority,
+                            radMemoryAllocator allocator); // radDriveOpen
 #endif
 
 // vtable: [IRadFile 0x8-0x4C][radObject sub-vtable 0x50-0x58][~radFile 0x5C][vf60]
@@ -119,7 +114,7 @@ public:
     virtual void CancelAsync();
     virtual void AddCompletionCallback(IRadFileCompletionCallback* cb, void* userData);
     virtual bool CheckForCompletion();
-    virtual void vf34();
+    virtual void WaitForCompletion();
     virtual int GetLastError();
     virtual bool IsOpen();
     virtual const char* GetFilename();

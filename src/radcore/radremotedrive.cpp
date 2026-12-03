@@ -73,7 +73,7 @@ struct radRemoteWriteReply {
 };
 
 // 0x801D7F08
-void fn_801D7F08(radDrive** drive, int unk, const char* driveName, radMemoryAllocator allocator) {
+void radRemoteDriveCreate(radDrive** drive, int unk, const char* driveName, radMemoryAllocator allocator) {
     IRadDbgComChannel* channel;
     fn_801E40DC(0xE123, &channel, allocator);
     if (channel == 0) {

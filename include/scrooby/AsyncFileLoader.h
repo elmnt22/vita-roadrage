@@ -9,15 +9,9 @@
 
 #include "scrooby/FeAllocatesMemory.h"
 
-// TODO(header): radcore IRefCount / IRadFileCompletionCallback / IRadFile (only the slots used)
-#ifndef TODO_HEADER_IREFCOUNT_FERM
-#define TODO_HEADER_IREFCOUNT_FERM
-class IRefCount {
-public:
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-};
-#endif
+#include "radcore/IRefCount.h"
+
+// TODO(header): radcore IRadFileCompletionCallback / IRadFile (only the slots used) -> radcore/radfile.h
 #ifndef TODO_HEADER_IRADFILE_ASYNCFILELOADER
 #define TODO_HEADER_IRADFILE_ASYNCFILELOADER
 class IRadFileCompletionCallback : public IRefCount {

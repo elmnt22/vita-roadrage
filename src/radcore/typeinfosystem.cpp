@@ -104,7 +104,6 @@ __declspec(section ".data") static ref<IRadTypeInfoSystem> s_typeInfoSystem = 0;
 // 0x801E95D4
 radTypeInfoSystem::radTypeInfoSystem(radMemoryAllocator allocator)
     : radRefCount(0), m_allocator(allocator), m_keepStrings(false) {
-    char frame[16]; // FRAME-PAD: stands in for inline temporaries of the original (unused)
     radObjectListCreate(&m_typeInfos, m_allocator);
     radObjectListCreate(&m_enums, m_allocator);
     radObjectBTreeCreate(&m_strings, m_allocator);
@@ -196,7 +195,6 @@ void radTypeInfoSystem::SetKeepStrings(bool keep) {
 void radTypeInfoSystem::AddString(radKey key, const char* string) {
     if (m_keepStrings) {
         ref<IRadString> copy;
-        char frame[8]; // FRAME-PAD: stands in for inline temporaries of the original (unused)
         fn_801E29A8(&copy, m_allocator);
         copy->Copy(string);
         m_strings->AddObject(key, copy);
@@ -230,7 +228,7 @@ IRadTypeInfoSystem* radTypeInfoSystemGet() {
 void radTypeInfoSystemInitialize(radMemoryAllocator allocator) {
     if (s_typeInfoSystem == 0) {
         new (allocator) radTypeInfoSystem(allocator);
-        fn_801E29A8(&s_stringNotFound, allocator);
+        fn_801E29A8(s_stringNotFound.Address(), allocator);
         s_stringNotFound->Copy("String Not Found");
     } else {
         s_typeInfoSystem->AddRef();

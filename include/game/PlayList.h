@@ -79,7 +79,7 @@ public:
     IRadNameSpace* m_nameSpace;             // 0x48
     PlayListFadeCallback* m_unk4C;          // 0x4C
     IRagePlayList* m_playList;              // 0x50
-    IRadScriptLoader* m_scriptLoader;       // 0x54
+    IRadScript* m_scriptLoader;       // 0x54
     IRadSoundHalSystem* m_system;           // 0x58
     bool m_unk5C;                           // 0x5C
     unsigned int m_refCount;                // 0x60

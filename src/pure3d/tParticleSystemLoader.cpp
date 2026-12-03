@@ -22,7 +22,7 @@
 
 #include "pure3d/tParticlePlaneCollision.h"
 
-extern "C" void fn_80163500(void* p); // p3d temporary-heap free (tChannel.h declares the alloc)
+#include "pure3d/utility.h"
 
 // Takes the matrix by value: the dead 0x40-byte parameter copy is what gives the loaders their
 // extra stack space. Real name unknown (probably a setter on the loaded object).
@@ -116,11 +116,11 @@ tEntity* tParticleSystemLoader::LoadObject(tChunkFile* file, tEntityStore* store
     system->m_unk20 = (float)file->GetLong();
     system->m_startFrame = (float)file->GetLong();
     bool cycle = false;
-    if ((unsigned short)file->GetUWord() != 0) {
+    if (file->GetUWord() != 0) {
         cycle = true;
     }
     system->m_cycle = cycle;
-    system->m_sortEmitters = ((unsigned short)file->GetUWord() != 0) ? true : false;
+    system->m_sortEmitters = (file->GetUWord() != 0) ? true : false;
     if (numEmitters > 0) {
         int i = 0;
         tEmitter** emitters = new tEmitter*[numEmitters];
@@ -166,7 +166,7 @@ void tEmitterLoader::LoadData(tChunkFile* file, tEntityStore* store, tParticleSy
     file->GetPString(name);
     emitter->m_uid = tName::MakeUID(name);
     emitter->m_particleType = file->GetLong();
-    emitter->m_mode = (unsigned short)file->GetUWord();
+    emitter->m_mode = file->GetUWord();
     while (file->ChunksRemaining()) {
         switch (file->BeginChunk()) {
         case 0x15640: {
@@ -616,7 +616,7 @@ void tParticleForceLoader::Load(tChunkFile* file, tParticleForce* force) {
     force->SetName(name);
     force->m_frameTime = 1000.0f / file->GetFloat();
     force->m_numFrames = (float)file->GetLong();
-    if ((unsigned short)file->GetUWord() != 0) {
+    if (file->GetUWord() != 0) {
         cycle = true;
     }
     force->m_cycle = cycle;
@@ -690,7 +690,7 @@ void tParticlePlaneForceLoader::Load(tChunkFile* file, tParticleForce* f) {
     char name[128];
     file->GetPString(name);
     force->SetName(name);
-    force->m_unkD0 = (unsigned short)file->GetUWord() == 1;
+    force->m_unkD0 = file->GetUWord() == 1;
     while (file->ChunksRemaining()) {
         switch (file->BeginChunk()) {
         case 0x15651:
@@ -723,7 +723,7 @@ void tParticleCollisionLoader::Load(tChunkFile* file, tParticleCollision* collis
     char name[129];
     file->GetString(name);
     collision->SetName(name);
-    collision->m_type = (unsigned short)file->GetUWord();
+    collision->m_type = file->GetUWord();
     while (file->ChunksRemaining()) {
         switch (file->BeginChunk()) {
         case 0x15F00: {
@@ -757,7 +757,7 @@ void tParticlePlaneCollisionLoader::Load(tChunkFile* file, tParticleCollision* c
     char name[128];
     file->GetPString(name);
     collision->SetName(name);
-    collision->m_infinite = (unsigned short)file->GetUWord() == 1;
+    collision->m_infinite = file->GetUWord() == 1;
     collision->m_width = file->GetFloat();
     collision->m_height = file->GetFloat();
     float a4 = file->GetFloat();
@@ -798,8 +798,8 @@ tEntity* tParticleSystemLoaderV13::LoadObject(tChunkFile* file, tEntityStore* st
         system->m_numFrames = system->m_unk20;
     }
     system->m_startFrame = (float)file->GetLong();
-    system->m_cycle = (unsigned short)file->GetUWord() ? true : false;
-    system->m_sortEmitters = (unsigned short)file->GetUWord() ? true : false;
+    system->m_cycle = file->GetUWord() ? true : false;
+    system->m_sortEmitters = file->GetUWord() ? true : false;
     if (numEmitters > 0) {
         tEmitter** emitters = new tEmitter*[numEmitters];
         tEmitter** e = emitters;
@@ -874,7 +874,7 @@ static tEmitter* LoadEmitterV13(tChunkFile* file, tEntityStore* store, tParticle
         case 0x2101:
             file->GetLong();
             file->GetPString(name);
-            mode = (unsigned short)file->GetUWord();
+            mode = file->GetUWord();
             while (file->ChunksRemaining()) {
                 switch (file->BeginChunk()) {
                 case 0x2110:

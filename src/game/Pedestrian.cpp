@@ -5,6 +5,7 @@
 // __vt__24PedestrianEventRecipient 0x80211A3C, __vt__10Pedestrian 0x80211BDC, .sdata
 // 0x802A2A10-0x802A2A48, .sdata2 0x802AA6BC-0x802AA6F0, .sbss 0x802A91C0-0x802A91C8.
 #include "pure3d/tEvent.h" // first: the real tEntity / tFrameController win over the game stand-ins
+#include "radmath/vector.hpp" // rmt::CartesianToPolar
 #include "game/Pedestrian.h"
 #include "game/CGameSettings.h"
 
@@ -113,7 +114,6 @@ extern "C" bool fn_8009FB68(tPlayerInfo* players, rmt::Vector* pos);     // is i
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                             // clear the translation
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);                // FillRotateY
 // @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
-extern "C" void fn_801A3830(float* r, float* theta, float x, float y);   // CartesianToPolar
 extern "C" int fn_800FF94C();                                            // rand
 struct tCollisionOwner {
     unsigned char m_pad0[0x114];
@@ -522,7 +522,7 @@ void Pedestrian::fn_800874CC() {
             sz *= -1.0f;
         }
         float r = 0.0f;
-        fn_801A3830(&r, &s_heading, sz, sx);
+        rmt::CartesianToPolar(sz, sx, &r, &s_heading);
         fn_80080514(this, 4, this, 0, 0);
     } else if (distance < 300.0f) {
         rmt::Vector* p = GetPosition();
@@ -530,7 +530,7 @@ void Pedestrian::fn_800874CC() {
         float dz = p->z - carPos.z;
         float heading = 0.0f;
         float r = 0.0f;
-        fn_801A3830(&r, &heading, dz, dx);
+        rmt::CartesianToPolar(dz, dx, &r, &heading);
         m_unkDC = m_unkE0 = heading;
         m_unkEC = 1.0f;
         fn_80080514(this, 3, this, 0, 0);

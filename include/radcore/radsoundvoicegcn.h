@@ -14,233 +14,15 @@
 //                .bss 0x802A01A8 (destructor chain entry)
 //   std reverb   0x801F97B4-0x801F9D84 / 0x80269298-0x80269518 / .sdata2 0x802ABFE0-0x802AC004
 
-// radsoundutil.h's TODO(header) block declares fn_801F799C with a stand-in return type
-// (IRadSoundHalSystemTimers); skip that block here (this header declares the real one).
-#define RADSOUND_STREAMPLAYER_TODO_DECLARED
-#include "radcore/radsoundhallistener.h" // radSoundVector, IRadSoundSoftwareListener, ref<T>
-#include "radcore/radmemory.h"           // IRadMemoryObject
-#include "sdk/ax.h"                      // AXVPB, AXFX_REVERBSTD
-
-class IRadSoundHalSystem;
-class IRadSoundHalBuffer;
-class IRadSoundHalEffect;
-
-// HAL system singleton accessors (kept on their fn_ names: other units call them so).
-extern "C" {
-IRadSoundHalSystem* fn_801F799C();                // radSoundHalSystemGet
-void fn_801F79A4(radMemoryAllocator allocator);   // radSoundHalSystemInitialize
-void fn_801F79D8();                               // radSoundHalSystemTerminate
-}
-
-// TODO(header): radcore radLinkedClass<T> (radlinkedclass.hpp): every instance of T is linked
-// into a static list. Same copy (and guard) as radcore/radsoundclip.h.
-#ifndef RADCORE_RADLINKEDCLASS_TODO_DECLARED
-#define RADCORE_RADLINKEDCLASS_TODO_DECLARED
-template <class T>
-class radLinkedClass {
-public:
-    radLinkedClass() {
-        m_pLinkedClassNext = s_pLinkedClassHead;
-        if (m_pLinkedClassNext != 0) {
-            m_pLinkedClassNext->m_pLinkedClassPrev = static_cast<T*>(this);
-        }
-        m_pLinkedClassPrev = 0;
-        s_pLinkedClassHead = static_cast<T*>(this);
-    }
-    ~radLinkedClass() {
-        if (m_pLinkedClassPrev != 0) {
-            m_pLinkedClassPrev->m_pLinkedClassNext = m_pLinkedClassNext;
-        } else {
-            s_pLinkedClassHead = m_pLinkedClassNext;
-        }
-        if (m_pLinkedClassNext != 0) {
-            m_pLinkedClassNext->m_pLinkedClassPrev = m_pLinkedClassPrev;
-        }
-    }
-
-    T* m_pLinkedClassNext; // 0x0
-    T* m_pLinkedClassPrev; // 0x4
-
-    static T* s_pLinkedClassHead;
-};
-
-template <class T>
-T* radLinkedClass<T>::s_pLinkedClassHead;
-#endif
-// end TODO(header)
-
-// TODO(header): radsound GameCube buffer / memory region / object base (C's units
-// radSoundObjectGcn / radSoundBufferGcn and the memory region TU around 0x801EFD84; only what the
-// HAL system and voice use). radcore/radsoundclip.h has partial copies of IRadSoundHalBuffer,
-// radSoundHeader, IRadSoundHalMemoryRegion and IRadSoundHalLoadQueueCallback (with other slot
-// names), so the two headers can't be included together until those move to one shared header.
-#ifndef RADSOUND_GCN_OBJECT_TODO_DECLARED
-#define RADSOUND_GCN_OBJECT_TODO_DECLARED
-
-// The audio format data a buffer was loaded with (the sound file header).
-struct radSoundHeaderData {
-    unsigned int m_00;            // 0x0
-    char m_encoding[4];           // 0x4 "PCM ", "VAG ", "PCMB" or "XADP"
-    unsigned int m_numChannels;   // 0x8
-    unsigned int m_bitsPerSample; // 0xC
-    unsigned int m_sampleRate;    // 0x10
-};
-
-class radSoundHeader : public IRefCount {
-public:
-    char m_pad04[0xC];           // 0x4
-    radSoundHeaderData* m_pData; // 0x10
-};
-
-class IRadSoundHalBuffer : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual bool GetLooping() = 0;                // 0x14
-    virtual unsigned int GetNumberOfFrames() = 0; // 0x18
-    virtual radSoundHeader* GetFormat() = 0;      // 0x1C
-};
-
-class radSoundBufferGcn;
-
-extern "C" {
-// radSoundBufferGcn: ARAM sample address of one channel / memory used.
-unsigned int fn_801F5808(IRadSoundHalBuffer* buffer, unsigned int channel);
-unsigned int fn_801F57C4(radSoundBufferGcn* buffer);
-void fn_801F6894(unsigned int size, radMemoryAllocator allocator); // async loader init
-void fn_801F68F4();                                                // async loader terminate
-void fn_801F6E24(void* data, void* context);                       // default (silent) aux callback
-}
-
-// Only the linked list link is used here (radLinkedClass<radSoundBufferGcn> at 0x4).
-class radSoundBufferGcn : public IRadSoundHalBuffer, public radLinkedClass<radSoundBufferGcn> {
-};
-
-class IRadSoundHalMemoryRegion : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void CreateMemoryObject(IRadMemoryObject** object, unsigned int size) = 0; // 0x14
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void GetStats(unsigned int* freeBytes, unsigned int* unk1, unsigned int* unk2,
-                          bool unk3) = 0; // 0x28
-};
-
-extern "C" {
-void fn_801EFD84();                              // memory region system init
-void fn_801EFD88(unsigned int address, unsigned int size, unsigned int alignment,
-                 radMemoryAllocator allocator);  // root (ARAM) memory region init
-void fn_801EFE0C();                              // memory region system terminate
-IRadSoundHalMemoryRegion* fn_801EFEA0();         // root memory region
-}
-
-class IRadSoundHalLoadQueueCallback : public IRefCount {
-public:
-    virtual void OnLoadQueueComplete() = 0; // 0x10
-};
-
-// end TODO(header) (continued below)
-
-// HAL system interface (owned here).
-struct radSoundHalSystemStats {
-    unsigned int m_numBuffers;              // 0x0
-    unsigned int m_numVoices;               // 0x4
-    unsigned int m_numVoicesPlaying;        // 0x8
-    unsigned int m_numPositionalVoices;     // 0xC
-    unsigned int m_numPositionalVoicesPlaying; // 0x10
-    unsigned int m_bufferMemory;            // 0x14
-    unsigned int m_unk18;                   // 0x18
-    unsigned int m_memoryFree;              // 0x1C
-};
-
-enum radSoundOutputMode {
-    radSoundOutputMode_Mono = 0,
-    radSoundOutputMode_Stereo = 1
-};
-
-class IRadSoundHalSystem : public IRefCount {
-public:
-    virtual void Initialize(unsigned int soundMemorySize, radMemoryAllocator allocator) = 0; // 0x10
-    virtual IRadSoundHalMemoryRegion* GetRootMemoryRegion() = 0;                    // 0x14
-    virtual radMemoryAllocator GetAllocator() = 0;                                  // 0x18
-    virtual void SetAuxEffect(unsigned int aux, IRadSoundHalEffect* effect) = 0;    // 0x1C
-    virtual IRadSoundHalEffect* GetAuxEffect(unsigned int aux) = 0;                 // 0x20
-    virtual void SetAuxGain(unsigned int aux, float gain) = 0;                      // 0x24
-    virtual float GetAuxGain(unsigned int aux) = 0;                                 // 0x28
-    virtual void SetOutputMode(radSoundOutputMode mode) = 0;                        // 0x2C
-    virtual radSoundOutputMode GetOutputMode() = 0;                                 // 0x30
-    virtual void Service() = 0;                                                     // 0x34
-    virtual void ServiceOncePerFrame() = 0;                                         // 0x38
-    virtual IRadTimerList* GetRootTimerList() = 0;                                  // 0x3C
-    virtual void AddToLoadQueue(IRadSoundHalLoadQueueCallback* callback) = 0;       // 0x40
-    virtual void RemoveFromLoadQueue(IRadSoundHalLoadQueueCallback* callback) = 0;  // 0x44
-    virtual void GetStats(radSoundHalSystemStats* stats) = 0;                       // 0x48
-};
-
-// TODO(header) (continued): radSoundObjectGcn / radSoundEffectGcn (C's units).
-// Base of the GameCube HAL objects: holds a reference on the HAL system while alive.
-class radSoundObjectGcn : public radRefCount {
-public:
-    radSoundObjectGcn() : radRefCount(0) { fn_801F799C()->AddRef(); }
-    virtual ~radSoundObjectGcn() { fn_801F799C()->Release(); }
-};
-
-class IRadSoundHalEffect : public IRefCount {
-public:
-    virtual void SetGain(float gain) = 0;       // 0x10
-    virtual float GetGain() = 0;                // 0x14
-    virtual void SetEnabled(bool enabled) = 0;  // 0x18
-    virtual bool GetEnabled() = 0;              // 0x1C
-};
-
-typedef void (*radSoundAuxCallback)(void* data, void* context);
-
-// Base of the GameCube aux effects (constructor inline; destructor 0x801F6E28 in C's unit).
-class radSoundEffectGcn : public IRadSoundHalEffect, public radSoundObjectGcn {
-public:
-    radSoundEffectGcn()
-        : m_auxIndex((unsigned int)-1), m_gain(1.0f), m_auxGain(0.0f), m_enabled(true),
-          m_dirty(-1) {}
-    virtual void AddRef() = 0;  // 0x8 (resolves IRefCount vs radRefCount)
-    virtual void Release() = 0; // 0xC
-    virtual ~radSoundEffectGcn();
-
-    virtual void Attach() = 0;                                                 // 0x30
-    virtual void Update() = 0;                                                 // 0x34
-    virtual void Detach() = 0;                                                 // 0x38
-    virtual void GetCallback(radSoundAuxCallback* callback, void** context) = 0; // 0x3C
-
-    // In the HAL system TU.
-    void RegisterAuxCallback();   // 0x801F772C
-    void UnregisterAuxCallback(); // 0x801F77A8
-
-    void SetAuxGain(float gain) {
-        if (m_auxGain != gain) {
-            m_auxGain = gain;
-            m_dirty |= 1;
-        }
-    }
-    void SetParameter(float* parameter, float value, float min, float max) {
-        if (value < min) {
-            value = min;
-        } else if (value > max) {
-            value = max;
-        }
-        if (*parameter != value) {
-            *parameter = value;
-            m_dirty |= 2;
-        }
-    }
-
-    unsigned int m_auxIndex; // 0x10 (-1: not attached)
-    float m_gain;            // 0x14
-    float m_auxGain;         // 0x18 (the HAL system's gain of the aux bus)
-    bool m_enabled;          // 0x1C
-    int m_dirty;             // 0x20 (1: gain changed, 2: parameters changed)
-};
-#endif
-// end TODO(header)
+#include "radcore/radsoundhal.h"          // HAL interfaces, fn_801F799C, radSoundVector
+#include "radcore/radsoundhallistener.h"  // IRadSoundSoftwareListener
+#include "radcore/radsoundheader.h"       // radSoundHeader
+#include "radcore/radsoundmemoryregion.h" // fn_801EFD84 / fn_801EFD88 / fn_801EFE0C / fn_801EFEA0
+#include "radcore/radsoundbuffergcn.h"    // radSoundBufferGcn, radSoundBufferAsyncRequestGcn
+#include "radcore/radsoundeffectgcn.h"    // radSoundEffectGcn
+#include "radcore/radlinkedclass.h"       // radLinkedClass<T>
+#include "radcore/radmemory.h"            // IRadMemoryObject
+#include "sdk/ax.h"                       // AXVPB, AXFX_REVERBSTD
 
 // ---------------------------------------------------------------------------------------------
 // HAL system
@@ -277,7 +59,7 @@ public:
     unsigned int m_loadsInProgress;           // 0x10
     radMemoryAllocator m_allocator;           // 0x14
     float m_auxGain[2];                       // 0x18
-    unsigned int m_aramBase;                  // 0x20
+    u32 m_aramBase;                           // 0x20 (ARAlloc result)
     radSoundOutputMode m_outputMode;          // 0x24
     ref<IRadTimerList> m_xTimerList;          // 0x28
     ref<IRadObjectList> m_xLoadQueue;         // 0x2C (IRadSoundHalLoadQueueCallback)
@@ -287,57 +69,6 @@ public:
 
 // ---------------------------------------------------------------------------------------------
 // HAL voice
-
-class IRadSoundHalVoice : public IRefCount {
-public:
-    virtual void SetPriority(unsigned int priority) = 0;           // 0x10
-    virtual unsigned int GetPriority() = 0;                        // 0x14
-    virtual void SetBuffer(IRadSoundHalBuffer* buffer) = 0;        // 0x18
-    virtual IRadSoundHalBuffer* GetBuffer() = 0;                   // 0x1C
-    virtual void Play() = 0;                                       // 0x20
-    virtual void Stop() = 0;                                       // 0x24
-    virtual bool IsHardwarePlaying() = 0;                          // 0x28
-    virtual void SetPlaybackPosition(unsigned int frame) = 0;      // 0x2C
-    virtual unsigned int GetPlaybackPosition() = 0;                // 0x30
-    virtual void SetVolume(float volume) = 0;                      // 0x34
-    virtual float GetVolume() = 0;                                 // 0x38
-    virtual void SetTrim(float trim) = 0;                          // 0x3C
-    virtual float GetTrim() = 0;                                   // 0x40
-    virtual void SetMuted(bool muted) = 0;                         // 0x44
-    virtual bool GetMuted() = 0;                                   // 0x48
-    virtual void SetPan(float pan) = 0;                            // 0x4C
-    virtual float GetPan() = 0;                                    // 0x50
-    virtual void SetPitch(float pitch) = 0;                        // 0x54
-    virtual float GetPitch() = 0;                                  // 0x58
-    virtual void SetAuxMode(unsigned int aux, int mode) = 0;       // 0x5C
-    virtual int GetAuxMode(unsigned int aux) = 0;                  // 0x60
-    virtual void SetAuxGain(unsigned int aux, float gain) = 0;     // 0x64
-    virtual float GetAuxGain(unsigned int aux) = 0;                // 0x68
-    virtual void SetPositional(bool positional) = 0;               // 0x6C
-    virtual bool GetPositional() = 0;                              // 0x70
-    virtual void SetPosition(const radSoundVector& position) = 0;  // 0x74
-    virtual void GetPosition(radSoundVector* position) = 0;        // 0x78
-    virtual void SetVelocity(const radSoundVector& velocity) = 0;  // 0x7C
-    virtual void GetVelocity(radSoundVector* velocity) = 0;        // 0x80
-    virtual void SetOrientation(const radSoundVector& front,
-                                const radSoundVector& top) = 0;    // 0x84
-    virtual void GetOrientation(radSoundVector* front, radSoundVector* top) = 0; // 0x88
-    virtual void SetMinMaxDistance(float min, float max) = 0;      // 0x8C
-    virtual void GetMinMaxDistance(float* min, float* max) = 0;    // 0x90
-    virtual void SetConeOutsideVolume(float volume) = 0;           // 0x94
-    virtual float GetConeOutsideVolume() = 0;                      // 0x98
-    virtual void SetConeAngles(float inside, float outside) = 0;   // 0x9C
-    virtual void GetConeAngles(float* inside, float* outside) = 0; // 0xA0
-};
-extern "C" IRadSoundHalVoice* fn_801F9694(radMemoryAllocator allocator); // radSoundHalVoiceCreate
-
-// Aux send modes (SetAuxMode).
-enum {
-    radSoundAuxMode_Off = 0,
-    radSoundAuxMode_PreVolume = 1,  // sends the pan / trim / mute gain
-    radSoundAuxMode_PostVolume = 2, // 2 and 3 also apply the voice volume
-    radSoundAuxMode_PostVolume3 = 3
-};
 
 // The software positional data of one voice (filled in by the listener; layout of the
 // listener's radSoundPositionalInfo).

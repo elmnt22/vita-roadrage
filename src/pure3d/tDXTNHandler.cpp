@@ -3,8 +3,7 @@
 #include "pure3d/tRefCounted.h"
 #include "pure3d/tFile.h"
 
-extern "C" void* fn_801634D8(unsigned long size); // pure3d malloc
-extern "C" void fn_80163500(void* p);             // its free
+#include "pure3d/utility.h"
 
 // TODO(header): tFileHandler / tImageHandler / tImageHandler::Builder (pure3d; image handler TU,
 // vtable 0x8024ED4C). The accessors at 0x2C-0x38 are the weak inlines 0x8000E484/0x8000E48C/

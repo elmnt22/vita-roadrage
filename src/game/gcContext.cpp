@@ -10,7 +10,7 @@
 // gcPrimBufferStreams 0x54).
 // GameCube-only backend (DECOMP.md): functions stop at "regalloc/scheduling only" differences.
 #include "pddi/gc/gcContext.h"
-#include "pddi/pddiShader.h"
+#include "pddi/pddiBaseShader.h"
 #include "pddi/pddiDisplay.h"
 #include "pddi/pddiDevice.h"
 #include "pddi/pddiPrimBuffer.h"
@@ -22,16 +22,9 @@
 #include "sdk/gx.h"
 #include "sdk/os.h"
 
-// TODO(header): pddi vector helpers (game/pddiObject.cpp library block)
-extern "C" void fn_801A1300(rmt::Vector* v);                                          // normalise
-extern "C" void fn_801A126C(const rmt::Vector* v, const rmt::Matrix* m, rmt::Vector* out); // rotate
-extern "C" void fn_801A11C0(const rmt::Vector* v, const rmt::Matrix* m, rmt::Vector* out); // transform
-extern "C" float fn_8010328C(float x);                                                // tanf
-// end TODO(header)
+#include "msl/math.h"
 
 // pddi shader state shared by every GameCube shader (gc*Shader, pddiBaseShader)
-extern "C" unsigned int lbl_802A70A0;  // id of the shader set up last (-1 = none)
-extern "C" pddiShader* lbl_802A99FC;   // that shader (EndShader is called when it changes)
 extern "C" int lbl_802585F8[5];        // pddi primitive type -> GX primitive (shared)
 
 // pddi cull mode -> GXCullMode
@@ -306,11 +299,11 @@ static inline void SelectShader(pddiShader* shader) {
             lbl_802A99FC->EndShader();
         }
         lbl_802A70A0 = shader->m_id;
-        shader->SetupShader();
-        shader->SetPass(0);
-        lbl_802A99FC = shader;
+        ((pddiBaseShader*)shader)->SetupShader();
+        ((pddiBaseShader*)shader)->SetPass(0);
+        lbl_802A99FC = (pddiBaseShader*)shader;
     } else if (shader->GetPasses() != 1) {
-        shader->SetPass(0);
+        ((pddiBaseShader*)shader)->SetPass(0);
     }
 }
 
@@ -608,8 +601,6 @@ bool gcContext::VerifyExtension(unsigned int id) {
 }
 
 // TODO(header): pddi memory (pddiObject TU)
-extern "C" void* fn_801A1E68(int size, int align); // aligned alloc
-extern "C" void fn_801A1EC8(void* p);              // aligned free
 // end TODO(header)
 
 // 32-byte aligned display-list memory. The helpers' locals reproduce the target's 8-byte frame

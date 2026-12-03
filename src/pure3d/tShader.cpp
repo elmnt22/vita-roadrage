@@ -12,8 +12,7 @@
 #include "pddi/pddiDevice.h"
 
 // TODO(header): pure3d temp allocator
-extern "C" void* fn_801634D8(unsigned long size); // allocate
-extern "C" void fn_80163500(void* p);             // free
+#include "pure3d/utility.h"
 // end TODO(header)
 
 // p3d::context / p3d::pddi / p3d::device stand-ins (their inline nesting sets the frame sizes)

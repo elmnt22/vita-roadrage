@@ -16,7 +16,6 @@ int strncmp(const char* a, const char* b, unsigned long n);
 int atoi(const char* s);
 double fn_80100F8C(const char* s);                      // atof
 bool fn_801E2A50(const char* s, const char* pattern);   // wildcard match ('*')
-void fn_801DA96C(IRadFile** file, const char* name, int, int, int, int, int, int); // radFileOpen
 }
 unsigned int HashString(const char* s); // game tWorldObject.cpp (0x8008C104)
 
@@ -30,18 +29,6 @@ extern "C" radKey lbl_802A9AE8; // "}"
 extern "C" radKey lbl_802A9AEC; // "("
 extern "C" radKey lbl_802A9AF0; // ")"
 
-// TODO(header): IRadFile slot 0x20 is GetSizeAsync(unsigned int* size) and 0x34 WaitForCompletion();
-// radfile.h declares them as vf20() / vf34(). Called through this view until it is updated.
-class radScriptFileView : public IRefCount {
-public:
-    virtual void ReadAsync(void* buffer, unsigned int size) = 0; // 0x10
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void GetSizeAsync(unsigned int* size) = 0; // 0x20
-};
-#define RADSCRIPT_FILE(f) ((radScriptFileView*)(IRadFile*)(f))
-// end TODO(header)
 
 static int s_scriptInitializeCount; // 0x802A9A98
 // @data 0x802A9A98 s_scriptInitializeCount
@@ -85,7 +72,7 @@ void radScript::LoadAsync(const char* fileName, radScriptLoadCallback callback, 
     m_callback = callback;
     m_userData = userData;
     fn_801DA96C(&m_xFile, fileName, 0, 0, 1, 0, allocator, 0);
-    RADSCRIPT_FILE(m_xFile)->GetSizeAsync(&m_size);
+    m_xFile->GetSizeAsync(&m_size);
     m_loadState = 0;
     m_xFile->AddCompletionCallback(this, &m_loadState);
 }
@@ -420,14 +407,14 @@ void radScript::SetObjectAllocator(radMemoryAllocator allocator) {
 // @rename 0x801E54F4 Load__9radScriptFPCci
 void radScript::Load(const char* fileName, radMemoryAllocator allocator) {
     fn_801DA96C(&m_xFile, fileName, 0, 0, 1, 0, 1, 0);
-    RADSCRIPT_FILE(m_xFile)->GetSizeAsync(&m_size);
-    m_xFile->vf34();
+    m_xFile->GetSizeAsync(&m_size);
+    m_xFile->WaitForCompletion();
     m_buffer = (char*)fn_801D15B8(1, m_size + 1, 0x80);
     m_buffer[m_size] = 0;
     if (m_size != 0) {
         m_xFile->ReadAsync(m_buffer, m_size);
     }
-    m_xFile->vf34();
+    m_xFile->WaitForCompletion();
     IRadFile* none = 0;
     m_xFile = none;
     Tokenize();

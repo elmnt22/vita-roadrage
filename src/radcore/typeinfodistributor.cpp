@@ -71,7 +71,6 @@ radTypeInfoDistributor* radTypeInfoDistributorCreate(radMemoryAllocator allocato
 // 0x801EA304
 radTypeInfoDistributor::radTypeInfoDistributor(radMemoryAllocator allocator)
     : radRefCount(0), m_allocator(allocator) {
-    char frame[8]; // FRAME-PAD: stands in for inline temporaries of the original (unused)
     radObjectListCreate(&m_methods, m_allocator);
 }
 

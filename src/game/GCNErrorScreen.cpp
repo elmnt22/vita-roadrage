@@ -1,6 +1,6 @@
 // UNIT-NOTE: this provisional unit (0x800C78C4-0x800C8264) spans two TUs.
 //  * 0x800C78C4 (the IRadDriveErrorCallback MI thunk of GCNManager::OnDriveError) is the tail of
-//    the GCNManager TU (src/game/GCNManager.cpp, 0x800C6E3C-0x800C78CC); it is @renamed below.
+//    the GCNManager TU (src/game/GCNManager.cpp, 0x800C6E3C-0x800C78CC), which names it.
 //  * 0x800C78CC-0x800C8298 is the GameCube full-screen message TU (this file): fn_800C78CC, the
 //    weak inline at 0x800C8258 and the weak tSafeEntityCaster<tTexture>::Cast at 0x800C8264
 //    (provisional unit pure3d/tSafeEntityCaster_tTexture_.cpp, which includes this file).
@@ -417,7 +417,6 @@ extern "C" void fn_800C78CC(int mode, const char* text, int steps, float unused)
     fn_8015A4C0(string);
 }
 
-// @rename 0x800C78C4 @4@OnDriveError__10GCNManagerFiPCcPv
 // @rename 0x800C8258 SetColour__11tTextStringF7tColour
 // @data 0x8023A530 __vt__28tSafeEntityCaster<8tTexture>
 

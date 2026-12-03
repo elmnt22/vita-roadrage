@@ -8,9 +8,6 @@ extern "C" int strcmp(const char* a, const char* b);
 // Other units (not named yet)
 extern "C" void fn_80010BF0(void* mgr, EventListener* listener, int event, int unk);
 extern "C" void fn_80010F80(void* mgr, int event, void* data);
-extern "C" void fn_801D5AEC(IRadControllerConnectionChangeCallback* cb, int unk);
-extern "C" IRadControllerSystem* fn_801D68CC();
-extern "C" void fn_801D689C();
 extern "C" int fn_800142AC(void* self);
 extern "C" void fn_8001431C(void* self, int a, int b);
 extern "C" void fn_8004BD20();
@@ -78,15 +75,15 @@ CGameControllerSystem::CGameControllerSystem()
 
 // 0x800059C8
 CGameControllerSystem::~CGameControllerSystem() {
-    fn_801D689C();
+    radControllerSystemTerminate();
 }
 
 // 0x80005AA0
 void CGameControllerSystem::fn_80005AA0() {
     fn_80010BF0(lbl_80269D84, this, 2, 0);
     fn_80010BF0(lbl_80269D84, this, 0x3c, 0);
-    fn_801D5AEC(this, 0);
-    m_controllerSystem = fn_801D68CC();
+    radControllerSystemInitialize(this, 0);
+    m_controllerSystem = radControllerSystemGet();
     unsigned int n = lbl_802A8C40;
     m_controllers.reserve(n);
     unsigned int n2 = lbl_802A8C40;
@@ -251,7 +248,7 @@ void CGameControllerSystem::fn_8000610C() {
         if (controller == 0 || !controller->IsConnected()) {
             fn_80007538(user);
         } else {
-            if (controller->IsConnected() && strcmp(controller->GetType(), "Joystick") == 0) {
+            if (controller->IsConnected() && strcmp(controller->GetClassification(), "Joystick") == 0) {
                 user->vf0x20(controller);
                 fn_80005E50(i);
                 fn_80005F68(i, fn_800142AC(&lbl_80269D14));

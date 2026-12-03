@@ -191,7 +191,7 @@ void CollisionSoundSlot::Play(const rmt::Vector* position, bool primary, float i
         }
         unsigned int volume = fn_800FB278(127.0f * ((db + 98.0f) / 98.0f));
         m_player->SetVolume(volume);
-        m_player->SetPosition(*(const radSoundVector*)position);
+        m_player->SetPosition(radSoundVector(*(const radSoundVector*)position));
         m_player->Play();
     }
     levelSound->Release();
@@ -218,8 +218,8 @@ CollisionSoundPlayer::CollisionSoundPlayer() {
             levelSound->Release();
             slot->m_player->SetPositional(true);
             slot->m_player->SetMinMaxDistance(10.0f, 100.0f);
-            slot->m_player->SetConeAngles(360.0f, 360.0f);
-            slot->m_player->SetPitch(0.0f);
+            slot->m_player->fn_800691F4(360.0f, 360.0f);
+            slot->m_player->fn_80069310(0.0f);
         }
     }
     m_primary = new tWorldObjectPrimaryCollisionSound("static");

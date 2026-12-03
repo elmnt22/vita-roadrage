@@ -13,7 +13,7 @@ struct AIMessage;
 class tPlayerCar;
 class tEventRecipient;
 class tDrawablePose;
-class tPose;
+class tPoseAnimationController;
 class tAnimPlayer;
 class tFrameController;
 
@@ -61,7 +61,7 @@ public:
     void AdvanceAnim();
     void SetDrawable(const char* name, tDrawablePose* drawable); // name unused
     void LoadModel(const char* name, const char* skeleton, const char* section, const char* anim);
-    tPose* CreatePose(const char* skeleton);
+    tPoseAnimationController* CreatePose(const char* skeleton);
     void UpdatePose();
     float Distance(tPlayerCar* car);
     void SetAnim(unsigned long long uid);
@@ -80,7 +80,7 @@ public:
     bool m_stateChanged;               // 0xB4
     bool m_restSent;                   // 0xB5
     bool m_advancing;                  // 0xB6
-    tPose* m_pose;                     // 0xB8
+    tPoseAnimationController* m_pose;  // 0xB8 (drives the drawable's tPose)
     float m_unkBC;                     // 0xBC
     float m_animTime;                  // 0xC0
     tAnimPlayer* m_player;             // 0xC4

@@ -4,10 +4,6 @@
 // radcore movie player (radMovie2): the public interfaces and the C entry points. The GameCube
 // implementation (MoviePlayer, HVQM4 video + an RSD audio stream fed to a radSound stream player)
 // is in radcore/movieplayer.h.
-//
-// game/FMVPlayer.h still carries TODO(header) stand-ins of IRadMoviePlayer /
-// IRadMoviePlayerCallback (unguarded, with its own slot names); don't include both in one TU
-// until it switches to this header.
 
 #include "game/duckInfo.h" // radMemoryAllocator, IRefCount
 
@@ -20,7 +16,8 @@ enum radMovieEvent {
 
 class IRadMoviePlayerCallback {
 public:
-    virtual void OnMovieEvent(IRadMoviePlayer* player, int event) = 0; // 0x8
+    // FMVPlayer's override returns true; MoviePlayer ignores the result.
+    virtual bool OnMovieEvent(IRadMoviePlayer* player, int event) = 0; // 0x8
 };
 
 // Player states (GetState).

@@ -4,8 +4,7 @@
 // radcore radWeakInterfaceWrapper: a ref-counted holder for a non-ref-counted (weak) interface
 // pointer.
 
-#include "game/duckInfo.h" // TODO(header): radObject, radRefCount, radMemoryAllocator (radobject.hpp)
-#include "radcore/IRefCount.h"
+#include "radcore/radobject.hpp" // radObject, radRefCount, radMemoryAllocator, IRefCount
 
 class IRadWeakInterfaceWrapper : public IRefCount {
 public:

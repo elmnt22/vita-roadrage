@@ -34,7 +34,7 @@ SequencerEvent_PlayStream::SequencerEvent_PlayStream(int time, IRadSoundStreamPl
 
 // 0x801EDA98
 void SequencerEvent_PlayStream::Start() {
-    m_xPlayer->Play(0);
+    m_xPlayer->Play(false);
 }
 
 // 0x801EDACC
@@ -44,7 +44,7 @@ void SequencerEvent_PlayStream::Stop() {
 
 // 0x801EDB00
 bool SequencerEvent_PlayStream::IsDone() {
-    return m_xPlayer->GetState() == 0;
+    return m_xPlayer->GetState() == radSoundStreamPlayerState_NoSource;
 }
 
 // 0x801EDB3C
@@ -56,7 +56,7 @@ void SequencerEvent_PlayClip::Start() {
     m_xPlayer = fn_801F2BC4(m_thisAllocator);
     m_xPlayer.Get()->SetClip(m_xClip);
     m_xPlayer->SetTrim(m_trim);
-    m_xPlayer->Play(0);
+    m_xPlayer->Play(false);
 }
 
 // 0x801EDC88
@@ -69,7 +69,7 @@ void SequencerEvent_PlayClip::Stop() {
 // 0x801EDCFC
 bool SequencerEvent_PlayClip::IsDone() {
     bool done = false;
-    if (m_xPlayer != 0 && m_xPlayer.Get()->GetState() == 4) {
+    if (m_xPlayer != 0 && m_xPlayer.Get()->GetState() == radSoundClipPlayerState_Stopped) {
         done = true;
     }
     return done;

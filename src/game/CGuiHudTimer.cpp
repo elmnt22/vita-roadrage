@@ -114,58 +114,15 @@ public:
 } // namespace Scrooby
 // end TODO(header)
 
-// TODO(header): pure3d inventory lookup (p3d::find<T>)
-class tEntity {
-public:
-    virtual ~tEntity();
-};
-class tMultiController : public tFrameController {};
-namespace Scenegraph {
-class Scenegraph : public tDrawable {};
-}
-
-extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
-
-class tSafeEntityCasterBase {
-public:
-    tSafeEntityCasterBase();
-    virtual void* Cast(tEntity* entity) = 0;
-};
-
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual void* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
-
-class tInventory {
-public:
-    virtual void vf08();
-    virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // +0xC
-
-    template <class T>
-    T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
-    }
-    template <class T>
-    T* FindUID(unsigned long long uid) {
-        tSafeEntityCaster<T> caster;
-        return (T*)Find(&caster, uid);
-    }
-};
-struct tInventoryHolder {
-    tInventory* m_inventory; // 0x0
-};
-struct tContext {
-    tInventoryHolder* m_unk0; // 0x0
-};
-extern "C" tContext* fn_801402F0(); // p3d context
+#define PURE3D_SAFECASTER_CTOR_OUTOFLINE
+#include "pure3d/tEntityStore.h"
+#include "pure3d/tMultiController.h"
+#include "pure3d/scenegraph.h"
 
 template <class T>
 inline T* p3dFind(const char* name) {
-    return fn_801402F0()->m_unk0->m_inventory->Find<T>(name);
+    return tPlatform::Get()->m_context->m_inventory->tEntityStore::Find<T>(name);
 }
-// end TODO(header)
 
 // TODO(header): render engine (global lbl_8026A700) / game timer (global lbl_8026A41C)
 struct cRenderLayer;

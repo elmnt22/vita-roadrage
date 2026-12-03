@@ -39,8 +39,7 @@ tMoveableObject::tMoveableObject() {
     m_controller = 0;
     m_initialTransform = 0;
     m_cellObject = 0;
-    m_unk8C = 0;
-    m_unk88 = 0;
+    m_typeUID = 0;
     s_count++;
 }
 

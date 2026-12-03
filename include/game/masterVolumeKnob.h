@@ -2,20 +2,10 @@
 #define GAME_MASTERVOLUMEKNOB_H
 
 // masterVolumeKnob lives in the soundInfo TU (see game/soundInfo.h).
-// NOTE: game/GlobalSound.h carries its own (partial) IMasterVolumeKnob declaration; the two
-// cannot be included together until that copy is replaced by this header.
 
 #include "game/duckInfo.h" // IRefCount, radObject, radRefCount, radMemoryAllocator
 
-// TODO(header): GlobalSoundCallback (same guard as game/GlobalSound.h)
-#ifndef GAME_GLOBALSOUNDCALLBACK_TODO_DECLARED
-#define GAME_GLOBALSOUNDCALLBACK_TODO_DECLARED
-class GlobalSoundCallback {
-public:
-    virtual void fn_slot0() = 0;
-};
-#endif
-// end TODO(header)
+#include "game/GlobalSound.h" // GlobalSoundCallback, GlobalSound
 
 // Volumes are 0..127. Each getter returns its volume scaled by the master volume.
 class IMasterVolumeKnob : public IRefCount {
@@ -33,8 +23,6 @@ public:
     virtual unsigned int fn_8006CD74() = 0;             // 0x38 (0x2C)
     virtual void fn_8006CDF8(unsigned int v) = 0;       // 0x3C (music; applies GlobalSound settings)
 };
-
-class GlobalSound;
 
 class masterVolumeKnob : public IMasterVolumeKnob, public radRefCount, public GlobalSoundCallback {
 public:

@@ -6,8 +6,7 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" void* fn_801634D8(unsigned long size); // pure3d malloc
-extern "C" void fn_80163500(void* p);             // its free
+#include "pure3d/utility.h"
 extern "C" int fn_801535EC(const void* src, int srcSize, void* dst, int dstSize); // LZR decompress
 
 // 0x80147B10

@@ -16,7 +16,7 @@
 
 // 0x801E85D0
 radTypeInfoMethod::radTypeInfoMethod() : radRefCount(0), m_index(0xDEADBEEF) {
-    radObjectListCreate(&m_params, m_thisAllocator);
+    radObjectListCreate(m_params.Address(), m_thisAllocator);
 }
 
 // 0x801E8674

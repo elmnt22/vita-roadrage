@@ -3,6 +3,8 @@
 // 0x802AA618-0x802AA6C0. The tMoveableObject TU before it is game/tMoveableObject.cpp; the
 // Pedestrian TU after it is game/Pedestrian.cpp.
 #include "pure3d/tEvent.h" // first: the real tEntity / tFrameController win over the game stand-ins
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
+#include "radmath/vector.hpp" // rmt::CartesianToPolar
 #include "pure3d/tCamera.h"
 #include "game/Passenger.h"
 #include "game/CellObject.h"
@@ -171,7 +173,6 @@ public:
 };
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);                     // FillRotateY
 extern "C" void fn_801A3D30(rmt::Matrix* out, rmt::Matrix* a, rmt::Matrix* b); // Mult
-extern "C" void fn_801A3830(float* r, float* theta, float x, float y);        // CartesianToPolar
 struct tPlayerCarModel {
     unsigned char m_pad0[0x43C];
     rmt::Vector m_seat; // 0x43C
@@ -262,7 +263,6 @@ extern "C" tWorldPhysics lbl_8026A304;
 extern "C" void* fn_8013D148(void* world); // gravity
 extern "C" void fn_8006F370(const char* name); // play a sound
 int fn_80018A7C();
-extern "C" float fn_80103310(float range); // random
 extern "C" void fn_801A2764(rmt::Matrix* m); // Invert
 extern "C" void fn_801A1FE4(rmt::Matrix* m); // clear the translation
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading); // FillHeading
@@ -1308,7 +1308,7 @@ void Passenger::fn_80085218() {
         }
         float r = 0.0f;
         float theta = 0.0f;
-        fn_801A3830(&r, &theta, side.z, side.x);
+        rmt::CartesianToPolar(side.z, side.x, &r, &theta);
         m_unkDC = m_unkE0 = theta;
         m_unkEC = 1.0f;
         fn_80080514(this, 4, this, 0, 0);
@@ -1316,7 +1316,7 @@ void Passenger::fn_80085218() {
         rmt::Vector* pos = GetPosition();
         float r = 0.0f;
         float theta = 0.0f;
-        fn_801A3830(&r, &theta, pos->z - carPos.z, pos->x - carPos.x);
+        rmt::CartesianToPolar(pos->z - carPos.z, pos->x - carPos.x, &r, &theta);
         m_unkDC = m_unkE0 = theta;
         m_unkEC = 1.0f;
         if (!isTarget && !(lbl_80269D14.GetState() & 0x10)) {
@@ -1449,7 +1449,7 @@ void Passenger::fn_80085BB0(float dt) {
     m_unkF8 = s_9198;
     float r = 0.0f;
     float theta = 0.0f;
-    fn_801A3830(&r, &theta, d.z, d.x);
+    rmt::CartesianToPolar(d.z, d.x, &r, &theta);
     m_unkDC = m_unkE0 = theta;
     m_unkEC = 1.0f;
 }

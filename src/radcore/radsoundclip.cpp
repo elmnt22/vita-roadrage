@@ -42,7 +42,7 @@ IRadSoundHalMemoryRegion* radSoundClip::GetMemoryRegion() {
 void radSoundClip::Load(const char* fileName) {
     SetState(radSoundClipState_Loading);
     m_xFileName.Get()->Copy(fileName);
-    radSoundHalSystemGetClip()->AddToLoadQueue(this);
+    fn_801F799C()->AddToLoadQueue(this);
 }
 
 // 0x801F0AE4
@@ -154,7 +154,7 @@ void radSoundClip::OnFileOperationsComplete(void* userData) {
             }
         }
     } else {
-        xRegion = radSoundHalSystemGetClip()->GetRootMemoryRegion();
+        xRegion = fn_801F799C()->GetRootMemoryRegion();
     }
     xRegion.Get()->CreateMemoryObject(&xMemory, size);
     if (xMemory != 0) {
@@ -177,7 +177,7 @@ void radSoundClip::OnFileOperationsComplete(void* userData) {
         sprintf(buffer, "    * Free in region: [%d] Bytes\n", freeBytes);
         fn_801D038C(buffer);
         m_xFile = 0;
-        radSoundHalSystemGetClip()->RemoveFromLoadQueue(this);
+        fn_801F799C()->RemoveFromLoadQueue(this);
         SetState(radSoundClipState_NoData);
     }
 }
@@ -187,7 +187,7 @@ void radSoundClip::OnFileOperationsComplete(void* userData) {
 // 0x801F157C
 void radSoundClip::OnBufferLoadComplete() {
     m_xFile = 0;
-    radSoundHalSystemGetClip()->RemoveFromLoadQueue(this);
+    fn_801F799C()->RemoveFromLoadQueue(this);
     SetState(radSoundClipState_Ready);
 }
 

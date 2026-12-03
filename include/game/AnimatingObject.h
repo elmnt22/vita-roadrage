@@ -5,18 +5,7 @@
 // is 0x800BF0A0). Normalize, the animated world textures (AnimatingTex) and the animated world
 // objects (AnimatingObject).
 
-// TODO(header): pure3d tRefCounted / tEntity (tEntity ctor 0x80146E40, dtor 0x80146E88)
-#include "pure3d/tRefCounted.h"
-#if !defined(PURE3D_TENTITY_PE_TODO) && !defined(PURE3D_TCHUNKHANDLER_SGEO_TODO)
-#define PURE3D_TENTITY_PE_TODO
-class tEntity : public tRefCounted {
-public:
-    tEntity();
-    virtual ~tEntity();
-    unsigned long long m_uid; // 0x8
-};
-#endif
-// end TODO(header)
+#include "pure3d/tEntity.h"
 
 // TODO(header): rmt::Vector (radmath)
 #include "radmath/radmath.hpp"

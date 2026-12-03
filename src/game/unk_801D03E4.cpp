@@ -4,10 +4,11 @@
 // most likely a radcore TU. The weak ref<IRadObjectList> dtor the linker kept is ragePlayList's
 // copy (0x8006C490).
 
-#include "game/ragePlayList.h" // ref<T>, IRadObjectList
+#include "radcore/ref.hpp"        // ref<T>
+#include "radcore/radobjectlist.h" // IRadObjectList
 
 // @data 0x802A9A08 lbl_802A9A08
-// @data 0x8029FE80 @10
+// @data 0x8029FE80 @18
 static ref<IRadObjectList> lbl_802A9A08;
 
 // @rename 0x801D03E4 __sinit_unk_801D03E4_cpp

@@ -66,7 +66,6 @@ radTypeInfoLoader::radTypeInfoLoader()
 void radTypeInfoLoader::Load(IRadTypeInfoSystem* system, radMemoryAllocator allocator,
                              const char* fileName, radTypeInfoLoadCallback callback, void* userData,
                              bool loadEnums) {
-    char frame[8]; // FRAME-PAD: stands in for inline temporaries of the original (unused)
     m_allocator = allocator;
     m_callback = callback;
     m_userData = userData;

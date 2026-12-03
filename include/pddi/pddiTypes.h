@@ -30,6 +30,7 @@ struct pddiRect;
 struct pddiColour {
     pddiColour() {}
     pddiColour(unsigned int colour) : c(colour) {}
+    pddiColour(int r, int g, int b, int a) { c = (a << 24) | (r << 16) | (g << 8) | b; }
     int Red() const {
         int v = (c >> 16) & 0xFF;
         return v;
@@ -63,7 +64,7 @@ public:
 
 // Reference-counted base of the pddi interfaces (device, display, render context, shader, texture,
 // prim buffer): the first four vtable slots. vtable 0x8025C67C; the out-of-line members live in
-// game/pddiObject.cpp: ctor 0x801A1D94, AddRef 0x801A1E00, Release 0x801A1E10 (deletes through
+// game/pddiObject.cpp (pddiObject TU): ctor 0x801A1D94, AddRef 0x801A1E00, Release 0x801A1E10 (deletes through
 // the virtual destructor when the count drops to 0), GetLastError 0x801A1E60, dtor 0x801A1DB4.
 class pddiObject {
 public:
@@ -76,5 +77,10 @@ public:
     int m_refCount;  // 0x4
     int m_lastError; // 0x8
 };
+
+// The pddi aligned allocator (pddiObject TU, game/pddiObject.cpp; real names unknown): the block
+// start is kept in the word before the aligned pointer.
+extern "C" void* fn_801A1E68(unsigned int size, unsigned int alignment); // 0x801A1E68 aligned alloc
+extern "C" void fn_801A1EC8(void* memory);                                // 0x801A1EC8 aligned free
 
 #endif

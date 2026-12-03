@@ -79,10 +79,7 @@ inline int ColourAlpha(const tColour& c) { return c.c >> 24; }
 // end TODO(header)
 
 // TODO(header): the pure3d utility TU's functions (0x801633CC-0x80163530)
-extern "C" int fn_801633CC(const unsigned short* s);                       // UCS-2 strlen
-extern "C" int fn_801633F0(const char* src, unsigned short* dst, int max); // char -> UCS-2
-extern "C" void* fn_801634D8(unsigned long size);                          // pure3d malloc
-extern "C" void fn_80163500(void* p);                                      // its free
+#include "pure3d/utility.h"
 // end TODO(header)
 
 // TODO(header): tFont.cpp's glyph helpers (tFontInfo, tGlyphPacker; tBitmapGlyphRetriever is in

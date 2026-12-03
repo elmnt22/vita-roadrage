@@ -12,10 +12,10 @@
 
 class IRadSoundClip;
 class IRadSoundClipPlayer;
-class ISoundStreamPlayer;
+class IRadSoundStreamPlayer;
 
-// radSoundVector whose default constructor zeroes it (radcore's real radSoundVector does;
-// GlobalSound.h's copy has an empty one).
+// radSoundVector whose default constructor zeroes it (radsoundhal.h's has an empty one; the
+// real source form is unknown).
 struct soundPlayerVector : public radSoundVector {
     soundPlayerVector() {
         x = 0.0f;
@@ -154,7 +154,7 @@ public:
     soundPlayer* m_parent;                // 0xB8
     soundPlayerVector m_position;            // 0xBC
     radSoundEventFn m_callback;           // 0xC8
-    ISoundStreamPlayer* m_streamPlayer;   // 0xCC
+    IRadSoundStreamPlayer* m_streamPlayer;   // 0xCC
     void* m_callbackData;                 // 0xD0
     bool m_callbackSet;                   // 0xD4
     bool m_unkD5;                         // 0xD5

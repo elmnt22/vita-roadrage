@@ -2,31 +2,8 @@
 #include "pure3d/tPlatform.h"
 #include "pure3d/tLoadManager.h"
 
-// TODO(header): pddi device / display (only the slots used here)
-#ifndef PDDI_DEVICE_PLATFORM_TODO
-#define PDDI_DEVICE_PLATFORM_TODO
-class pddiDisplay {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual int InitDisplay(int xres, int yres, int bpp); // 0x1C
-};
-class pddiDevice {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual pddiDisplay* NewDisplay(int id);                           // 0x1C
-    virtual pddiRenderContext* NewRenderContext(pddiDisplay* display); // 0x20
-};
-#endif
-extern "C" int fn_801963DC(int version, int unk, pddiDevice** device); // pddiCreate
-// end TODO(header)
+#include "pddi/pddiDevice.h"
+#include "pddi/pddiDisplay.h"
 
 static tPlatform* s_platform; // 0x802A9910
 
@@ -70,7 +47,7 @@ tPlatform::tPlatform() : m_context(0) {
 // 0x8014020C
 tContext* tPlatform::CreateContext(tContextInitData* init) {
     pddiDevice* device = 0;
-    int result = fn_801963DC(14, 5, &device);
+    int result = pddiCreate(14, 5, &device);
     pddiDisplay* display = device->NewDisplay(0);
     int ok = display->InitDisplay(init->xres, init->yres, init->bpp);
     pddiRenderContext* renderContext = device->NewRenderContext(display);

@@ -5,7 +5,6 @@
 #include "game/LevelSound.h"
 
 // TODO(header): radcore sound system functions (shared with GlobalSound.cpp)
-extern "C" IRadSoundHalSystem* fn_801F799C();
 extern "C" IRefCount* fn_8006A81C(radMemoryAllocator allocator); // soundPlayer
 // end TODO(header)
 
@@ -245,7 +244,7 @@ bool LevelSound::FindPlayer(const char* name, IRadSoundObject** out) {
 bool LevelSound::Find(const char* name, IRadSoundObject** out) {
     bool found = false;
     if (m_loaded) {
-        IRadSoundObject* obj = (IRadSoundObject*)m_nameSpace->FindInstance(name);
+        IRadSoundObject* obj = (IRadSoundObject*)m_nameSpace->GetInstance((radKey)name);
         found = obj ? true : false;
         if (found) {
             obj->AddRef();
@@ -371,17 +370,17 @@ void LevelSound::OnLoadQueueComplete() {
         m_library->Release();
         m_library = 0;
     }
-    m_system->vf44(this);
+    m_system->RemoveFromLoadQueue(this);
 }
 
 // 0x800665C0
 void LevelSound::OnScriptLoaded(void* userData) {
     LevelSound* self = (LevelSound*)userData;
     self->m_loaded = true;
-    self->m_scriptLoader->vf24("*", "*");
+    self->m_scriptLoader->Run("*", "*");
     self->m_scriptLoader->Release();
     self->m_scriptLoader = 0;
-    self->m_system->vf40(self);
+    self->m_system->AddToLoadQueue(self);
 }
 
 // 0x8006664C

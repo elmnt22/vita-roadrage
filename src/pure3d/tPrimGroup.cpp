@@ -12,9 +12,8 @@
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" void DCFlushRange(void* addr, unsigned int size);
-extern "C" void* fn_801634D8(unsigned long size); // pure3d temp allocation
-extern "C" void fn_80163500(void* p);              // its free
+#include "sdk/os.h"
+#include "pure3d/utility.h"
 
 #ifndef PURE3D_TCOLOUR_TODO
 #define PURE3D_TCOLOUR_TODO

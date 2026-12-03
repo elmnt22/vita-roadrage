@@ -4,7 +4,7 @@
 // radcore dispatcher: a ring buffer of (callback, user data) events queued (also from interrupts)
 // and delivered by Service(). TU .text 0x801D0420-0x801D0844.
 
-#include "game/duckInfo.h" // radMemoryAllocator, radObject, IRefCount
+#include "radcore/radobject.hpp" // radMemoryAllocator, radObject, IRefCount
 
 class IRadDispatchCallback : public IRefCount {
 public:

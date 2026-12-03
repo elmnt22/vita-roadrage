@@ -12,14 +12,13 @@
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 // TODO(header): p3d temporary heap (see tChannel.h)
-extern "C" void* fn_801634D8(int size); // allocate
-extern "C" void fn_80163500(void* p);   // free
+#include "pure3d/utility.h"
 // end TODO(header)
 
 // pure3d particle utility (pure3d/tParticleUtil.cpp): random value in [centre - spread, centre + spread]
 extern "C" float fn_80188520(float centre, float spread);
 
-// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// radmath library functions called here (src/radcore/radmath); names from behaviour
 // @rename 0x801A35A8 __ct__Q23rmt10RandomizerFUi
 // @rename 0x801A35D8 __dt__Q23rmt10RandomizerFv
 // @rename 0x801A3688 Float__Q23rmt10RandomizerFv

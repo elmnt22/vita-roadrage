@@ -8,7 +8,7 @@
 #define RADCORE_RADFILE_NO_C_API // defines radFileOpen with its real parameter types below
 #include "radcore/radrequests.h"
 #include "radcore/radcementlibrary.h"
-#include "radcore/radremotedrive.h" // fn_801D7F08 (radRemoteDriveCreate)
+#include "radcore/radremotedrive.h" // radRemoteDriveCreate, g_radRemoteDriveCreated
 #include "radcore/radmemory.h"      // IRadMemoryPool, fn_801D16B0
 #include "radcore/radtimer.h"       // fn_801E3854 & co.
 
@@ -29,7 +29,6 @@ extern "C" void fn_801DF484(radDrive** drive, int unk, const char* driveName,
                             radMemoryAllocator allocator); // memory card drive create
 extern "C" bool fn_801E2A50(const char* name, const char* pattern); // wildcard match ('?')
 extern "C" void fn_801E40D8();             // remote file server service
-extern bool g_radRemoteDriveCreated;       // 0x802A9A3C (radRemoteDrive.cpp)
 // end TODO(header)
 
 // The C API (kept on their fn_ names: the callers use them).
@@ -69,6 +68,8 @@ struct radDriveTableEntry {
     radDrive* m_drive; // 0x14
 };
 
+// @data 0x80205F64 __vt__9IRefCount
+// @data 0x80264788 __vt__20IRadDispatchCallback
 // @data 0x802A80B8 s_defaultCacheSize
 static unsigned int s_defaultCacheSize = 0x19000; // 0x802A80B8
 // @data 0x802ABEB8 s_defaultDriveName
@@ -512,7 +513,7 @@ void radFileSystemGetDrive(radDrive** drive, const char* driveName, radMemoryAll
         return;
     }
     if (strcmp(s_remoteDriveName, name) == 0) {
-        fn_801D7F08(drive, (int)&s_unk802A9A30, s_remoteDriveName, allocator);
+        radRemoteDriveCreate(drive, (int)&s_unk802A9A30, s_remoteDriveName, allocator);
     } else if (strcmp(s_defaultDriveName, name) == 0) {
         fn_801DEBF0(drive, (int)&s_unk802A9A30, s_defaultDriveName, allocator);
     } else if (fn_801E2A50(name, s_memcardDriveName)) {
@@ -549,7 +550,7 @@ void radFileSystemLoadCementLibrary(IRadCementLibrary** library, const char* fil
     radFileSystemGetDrive(&drive, driveName, allocator);
     if (drive != 0) {
         *library = 0;
-        fn_801D9260(library, drive, name, priority, allocator, cacheSpace);
+        radCementLibraryCreate(library, drive, name, priority, allocator, cacheSpace);
         drive->Release();
     }
 }

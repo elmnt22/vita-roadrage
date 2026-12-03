@@ -8,8 +8,7 @@
 #include "pure3d/tMatrixStack.h"
 #include "pure3d/tPlatform.h"
 
-extern "C" void* fn_801634D8(unsigned long size); // pure3d malloc
-extern "C" void fn_80163500(void* p);             // its free
+#include "pure3d/utility.h"
 extern "C" void fn_800FF7DC(void* base, unsigned long n, unsigned long size,
                             int (*cmp)(const void*, const void*)); // qsort
 
@@ -18,47 +17,11 @@ inline tMatrixStack* p3dStack() {
     return stack;
 }
 
-// TODO(header): tDrawable (implemented in pure3d/tDirectionalLight.cpp), rmt::Sphere
-namespace rmt {
-struct Sphere {
-    Vector centre;
-    float radius;
-};
-} // namespace rmt
-class tDrawableB : public tRefCounted {
-public:
-    virtual void Display();                              // 0x0C
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void GetBoundingSphere(rmt::Sphere* sphere); // 0x1C
-};
-// end TODO(header)
+#include "pure3d/tDrawable.h"
+#include "pure3d/tDrawList.h"
 
-// TODO(header): the draw-list entry (a drawable plus an optional transform)
-class tDrawListEntry {
-public:
-    virtual tDrawableB* GetDrawable();         // 0x08
-    virtual const rmt::Matrix* GetMatrix();    // 0x0C
-};
-// end TODO(header)
-
-class tDrawList {
-public:
-    tDrawList();
-    ~tDrawList();
-    void Display(const rmt::Matrix* m);
-    void Display();
-    void Add(tDrawListEntry* e);
-    void Clear();
-    void Resize(int size);
-    void Sort();
-
-    int m_size;                // 0x0
-    int m_count;               // 0x4
-    tDrawListEntry** m_items;  // 0x8
-    float m_unkC;              // 0xC
-};
+// the entry class (tDrawListEntry is only the symbol name of DisplayListDrawable)
+class tDrawListEntry : public DisplayListDrawable {};
 
 static int CompareDepth(const void* a, const void* b);
 
@@ -147,11 +110,11 @@ static int CompareDepth(const void* a, const void* b) {
     p3dStack()->Push();
     const rmt::Matrix* m = ea->GetMatrix();
     if (m == 0) {
-        rmt::Sphere s;
+        tSphere s;
         ea->GetDrawable()->GetBoundingSphere(&s);
         rmt::Matrix t;
         t.Identity();
-        t.FillTranslate(s.centre);
+        t.FillTranslate(*(rmt::Vector*)s.m_centre);
         p3dStack()->Multiply(t);
     } else {
         p3dStack()->Multiply(*m);
@@ -162,11 +125,11 @@ static int CompareDepth(const void* a, const void* b) {
     p3dStack()->Push();
     const rmt::Matrix* m2 = eb->GetMatrix();
     if (m2 == 0) {
-        rmt::Sphere s;
+        tSphere s;
         eb->GetDrawable()->GetBoundingSphere(&s);
         rmt::Matrix t;
         t.Identity();
-        t.FillTranslate(s.centre);
+        t.FillTranslate(*(rmt::Vector*)s.m_centre);
         p3dStack()->Multiply(t);
     } else {
         p3dStack()->Multiply(*m2);

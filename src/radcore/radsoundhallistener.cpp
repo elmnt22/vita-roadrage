@@ -2,10 +2,7 @@
 // .sdata2 0x802ABF30-0x802ABF70, .sbss 0x802A9B30.
 #include "radcore/radsoundhallistener.h"
 
-extern "C" {
-float fn_80102EF4(float x);          // acosf
-float fn_80103708(float x, float y); // powf
-}
+#include "msl/math.h" // fn_80102EF4 (acosf), fn_80103708 (powf)
 
 extern "C" float sqrtf(float x);
 

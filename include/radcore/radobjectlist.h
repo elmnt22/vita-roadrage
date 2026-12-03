@@ -3,7 +3,7 @@
 
 // radcore radObjectList: a singly linked list of ref-counted objects with a cached iterator.
 
-#include "radcore/radobjectbtree.h" // radObject, radRefCount, ref<T> (TODO(header) blocks there)
+#include "radcore/radobjectbtree.h" // radObject, radRefCount, ref<T>
 
 class IRadObjectList : public IRefCount {
 public:

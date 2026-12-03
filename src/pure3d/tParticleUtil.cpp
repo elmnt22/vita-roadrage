@@ -8,7 +8,7 @@
 
 #pragma fp_contract off
 
-// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// radmath library functions called here (src/radcore/radmath); names from behaviour
 // @rename 0x801A35A8 __ct__Q23rmt10RandomizerFUi
 // @rename 0x801A35D8 __dt__Q23rmt10RandomizerFv
 // @rename 0x801A363C Int__Q23rmt10RandomizerFUi

@@ -22,14 +22,7 @@ inline float sqrtf(float x) {
 // end TODO(header)
 
 #include "radmath/vector.hpp"
-
-// TODO(header): MSL math.h (not named yet)
-extern "C" float fn_80102C34(float x); // atanf
-extern "C" float fn_80102E28(float x); // asinf
-extern "C" float fn_80102EF4(float x); // acosf
-extern "C" float fn_801034A4(float x); // sinf
-extern "C" float fn_80103310(float x); // cosf
-// end TODO(header)
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 
 namespace rmt {
 

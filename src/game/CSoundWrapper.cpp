@@ -88,24 +88,7 @@ struct CollisionEventData {
     float m_volume;    // 0x14
 };
 
-class SoundMixer {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void SetVolume(float volume); // 0x3C
-};
-extern "C" SoundMixer* fn_801EE980();
+#include "radcore/radsoundhallistener.h" // fn_801EE980 = radSoundHalListenerGet
 // end TODO(header)
 
 // TODO(header): pure3d inventory sections and iterators
@@ -547,7 +530,7 @@ bool CSoundWrapper::OnInput(FlowServer* server, int id, unsigned int oldState, u
             sound->vf0C();
         fn_80150754(p3dInventory());
         if (!lbl_802A8D05)
-            fn_801EE980()->SetVolume(0.5f);
+            fn_801EE980()->SetRolloffFactor(0.5f);
         return true;
     }
     return true;

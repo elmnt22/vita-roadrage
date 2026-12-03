@@ -4,98 +4,28 @@
 // (game/unk_8007F7C8.cpp), the weak NAVGraph dtor (game/NAVGraph.cpp) and the weak
 // tSafeEntityCaster<TriggerLocator>::Cast 0x8007F878 (pure3d/tSafeEntityCaster_TriggerLocator_.cpp).
 // .data 0x80210A7C-0x80210BD0, .sdata 0x802A2734-0x802A2774, .bss 0x8027BD78, .sbss 0x802A9118.
+#define PURE3D_SAFECASTER_CTOR_OUTOFLINE
+#define PURE3D_P3DCONTEXT_GAME_FORM
 #include "game/NAVLoader.h"
 
-// TODO(header): pure3d entity store, inventory, context, chunk file
-extern "C" unsigned long long fn_80146F38(const char* name);    // tName::MakeUID
-extern "C" void fn_80146EEC(tEntity* entity, const char* name); // tEntity::SetName
+#include "pure3d/tChunkFile.h"
+#include "pure3d/tEntityStore.h"
 
-class tSafeEntityCasterBase {
-public:
-    tSafeEntityCasterBase();
-    virtual tEntity* Cast(tEntity* entity) = 0;
-};
-
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual tEntity* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
-
-class tEntityStore {
-public:
-    virtual void vf08();
-    virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
-    virtual void Store(tEntity* entity);                                           // 0x10
-
-    template <class T>
-    T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
-    }
-    template <class T>
-    T* FindUID(unsigned long long uid) {
-        tSafeEntityCaster<T> caster;
-        return (T*)Find(&caster, uid);
-    }
-};
-
-class tInventory : public tEntityStore {};
+// TODO(header): pure3d inventory section push / pop (unnamed tInventory members)
 extern "C" void fn_80150674(tInventory* inventory, const char* section); // PushSection
 extern "C" void fn_80150754(tInventory* inventory);                      // PopSection
+// end TODO(header)
 
-struct tContext {
-    tInventory* m_inventory; // 0x0
-};
-extern "C" tContext** fn_801402F0(); // p3d::context
-inline tContext* p3dContext() {
-    tContext* context = *fn_801402F0();
-    return context;
-}
 inline tInventory* p3dInventory() {
     tInventory* inventory = p3dContext()->m_inventory;
     return inventory;
 }
-
 template <class T>
 inline T* p3dFind(const char* name) {
-    return p3dInventory()->Find<T>(name);
+    return p3dInventory()->tEntityStore::Find<T>(name);
 }
 
-class tFileStream {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char GetUChar();                              // 0x20
-    virtual void vf24();
-    virtual long GetLong();                                        // 0x28
-    virtual void vf2C();
-    virtual void GetData(void* buf, unsigned int count, int size); // 0x30
-};
-
-class tChunkFile {
-public:
-    unsigned char GetUChar() { return m_stream->GetUChar(); }
-    long GetLong() { return m_stream->GetLong(); }
-    void GetData(void* buf, unsigned int count, int size) { m_stream->GetData(buf, count, size); }
-    char* GetPString(char* buf) {
-        unsigned char len = GetUChar();
-        GetData(buf, len, 1);
-        buf[len] = 0;
-        return buf;
-    }
-
-    unsigned char m_pad0[0x204];
-    tFileStream* m_stream; // 0x204
-};
-// end TODO(header)
-
-// TODO(header): TriggerLocator (game/Passenger.h has a stand-in too)
-class TriggerLocator : public tEntity {};
-// end TODO(header)
+#include "game/Locator.h"
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector and an unknown 8-byte type whose ctor sets its first word to -1

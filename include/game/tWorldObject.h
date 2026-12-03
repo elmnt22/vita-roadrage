@@ -6,20 +6,7 @@
 // NOTE: game/tMoveableObject.h still carries its own stand-in for this class; it should include
 // this header instead.
 
-// TODO(header): pure3d tRefCounted / tEntity (tEntity ctor 0x80146E40, dtor 0x80146E88). The real
-// tEntity (pure3d/tEntity.h) stores the UID as two words; this copy keeps the u64 because several
-// users (DriverScript.cpp, DynamicDataObj.cpp, ...) read it as one.
-#include "pure3d/tRefCounted.h"
-#if !defined(PURE3D_TENTITY_PE_TODO) && !defined(PURE3D_TCHUNKHANDLER_SGEO_TODO)
-#define PURE3D_TENTITY_PE_TODO
-class tEntity : public tRefCounted {
-public:
-    tEntity();
-    virtual ~tEntity();
-    unsigned long long m_uid; // 0x8
-};
-#endif
-// end TODO(header)
+#include "pure3d/tEntity.h"
 
 // TODO(header): rmt::Vector / rmt::Matrix (radmath)
 #include "radmath/radmath.hpp"

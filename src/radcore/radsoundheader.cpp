@@ -2,21 +2,6 @@
 // .sdata 0x802A8800-0x802A8820.
 #include "radcore/radsoundheader.h"
 
-extern "C" int fn_800FD8EC(const void* a, const void* b, unsigned long n); // memcmp
-
-inline int radSoundHeader::GetEncoding() const {
-    if (fn_800FD8EC(m_pData->m_encoding, "VAG ", 4) == 0) {
-        return radSoundEncoding_VAG;
-    } else if (fn_800FD8EC(m_pData->m_encoding, "PCM ", 4) == 0) {
-        return radSoundEncoding_PCM;
-    } else if (fn_800FD8EC(m_pData->m_encoding, "PCMB", 4) == 0) {
-        return radSoundEncoding_PCMB;
-    } else if (fn_800FD8EC(m_pData->m_encoding, "XADP", 4) == 0) {
-        return radSoundEncoding_XADPCM;
-    }
-    return radSoundEncoding_Unknown;
-}
-
 inline unsigned int radSoundSwapBytes(unsigned int value) {
     unsigned int result;
     ((unsigned char*)&result)[0] = ((unsigned char*)&value)[3];
@@ -61,7 +46,7 @@ unsigned int fn_801EF780(radSoundHeader* header, unsigned int bytes) {
 void fn_801EFA8C(radSoundHeader* header) {
     header->m_pData->m_channels = radSoundSwapBytes(header->m_pData->m_channels);
     header->m_pData->m_bitsPerSample = radSoundSwapBytes(header->m_pData->m_bitsPerSample);
-    header->m_pData->m_10 = radSoundSwapBytes(header->m_pData->m_10);
+    header->m_pData->m_sampleRate = radSoundSwapBytes(header->m_pData->m_sampleRate);
     header->m_pData->m_14 = radSoundSwapBytes(header->m_pData->m_14);
     header->m_pData->m_dataOffset = radSoundSwapBytes(header->m_pData->m_dataOffset);
 }

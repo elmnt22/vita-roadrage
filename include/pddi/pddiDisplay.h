@@ -9,6 +9,8 @@
 #include "pddi/pddiTypes.h"
 
 struct pddiRect {
+    pddiRect() {}
+    pddiRect(int l, int t, int r, int b) : left(l), top(t), right(r), bottom(b) {}
     int left;   // 0x0
     int top;    // 0x4
     int right;  // 0x8

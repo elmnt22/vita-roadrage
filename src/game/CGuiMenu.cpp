@@ -7,6 +7,7 @@
 // after the __sinit come the weak sr::CArray<T> instantiations and the inline virtuals that
 // are emitted with the vtables. The other unit files #include this one.
 #include "game/CGuiMenu.h"
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 #include "game/CGuiMenuStatic.h"
 #include "game/CGuiMenuScroll.h"
 
@@ -16,7 +17,6 @@ extern "C" char* strcpy(char* dst, const char* src);
 #include "radmath/radmath.hpp"
 
 // TODO(header): MSL sinf? (0x801034A4)
-extern "C" float fn_801034A4(float x);
 // end TODO(header)
 
 // TODO(header): sound wrapper (CSoundWrapper_2 unit); plays a front-end sound

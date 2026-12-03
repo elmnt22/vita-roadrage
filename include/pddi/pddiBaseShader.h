@@ -11,7 +11,8 @@ class pddiBaseShader;
 
 // The pddi shader-id counter and the shader the context last set up (gcContext.cpp).
 extern "C" unsigned int lbl_802A99F8; // next shader id
-extern "C" pddiShader* lbl_802A99FC;  // current shader
+extern "C" unsigned int lbl_802A70A0;     // id of the shader set up last (-1 = none)
+extern "C" pddiBaseShader* lbl_802A99FC; // that shader (EndShader is called when it changes)
 // pddi shader object statistics (pddiObject TU .sbss).
 extern "C" int lbl_802A99E8; // bytes of pddi shader objects alive
 extern "C" int lbl_802A99EC; // number of pddi shader objects alive
@@ -81,5 +82,14 @@ public:
     virtual void* GetVectorParams() { return 0; }                       // 0x54 (weak 0x8019C7B4)
     virtual void* GetMatrixParams() { return 0; }                       // 0x58 (weak 0x8019C7BC)
 };
+
+// The pddi math helpers and shader factory of the base shader TU (game/pddiBaseShader.cpp;
+// real names unknown).
+extern "C" void fn_801A0E9C(const rmt::Matrix* a, const rmt::Matrix* b, rmt::Matrix* out); // out = a * b
+extern "C" void fn_801A11C0(const rmt::Vector* v, const rmt::Matrix* m, rmt::Vector* out); // transform
+extern "C" void fn_801A126C(const rmt::Vector* v, const rmt::Matrix* m, rmt::Vector* out); // rotate
+extern "C" void fn_801A1300(rmt::Vector* v);                                              // normalise
+// Creates a shader of a registered type.
+extern "C" pddiShader* fn_801A1834(pddiRenderContext* context, const char* name, const char* aux);
 
 #endif

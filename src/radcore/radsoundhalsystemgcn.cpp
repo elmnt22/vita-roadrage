@@ -10,15 +10,9 @@ extern "C" {
 void* memset(void* dst, int value, unsigned long n);
 }
 
-// TODO(header): Dolphin SDK AI / AR / OS sound mode (C owns sdk/ai.h, sdk/ar.h, sdk/os.h).
-extern "C" {
-void fn_800DCC9C(void* stack);      // AIInit
-u32 fn_800DD27C(u32 length);        // ARAlloc
-u32 fn_800DD2E4(unsigned int* length); // ARFree (u32* length)
-u32 fn_800D0DE4(void);              // OSGetSoundMode
-void fn_800D0E64(u32 mode);         // OSSetSoundMode
-}
-// end TODO(header)
+#include "sdk/ai.h" // fn_800DCC9C (AIInit)
+#include "sdk/ar.h" // fn_800DD27C / fn_800DD2E4 (ARAlloc / ARFree)
+#include "sdk/os.h" // fn_800D0DE4 / fn_800D0E64 (OSGet/SetSoundMode)
 
 radSoundHalSystem* radSoundHalSystem::s_pInstance;
 
@@ -46,8 +40,8 @@ radSoundHalSystem::radSoundHalSystem()
         m_auxGain[i] = 0.0f;
     }
 
-    fn_800D300C(fn_801F6E24, 0);
-    fn_800D3018(fn_801F6E24, 0);
+    fn_800D300C(radSoundEffectGcn::NullAuxCallback, 0);
+    fn_800D3018(radSoundEffectGcn::NullAuxCallback, 0);
 }
 
 // 0x801F70A0
@@ -61,7 +55,7 @@ radSoundHalSystem::~radSoundHalSystem() {
     fn_801F7B54();
     fn_801EFE0C();
     fn_800DD2E4(&m_aramBase);
-    fn_801F68F4();
+    radSoundBufferAsyncRequestGcn::Terminate();
     fn_801EE8EC();
     fn_800ED6CC();
     fn_800D27E8();
@@ -76,7 +70,7 @@ void radSoundHalSystem::Initialize(unsigned int soundMemorySize, radMemoryAlloca
     fn_801EFD88(fn_801D1638(m_aramBase, 0x20), soundMemorySize, 0x20, thisAllocator);
 
     fn_801F7A8C();
-    fn_801F6894(0x20000, m_thisAllocator);
+    radSoundBufferAsyncRequestGcn::Initialize(0x20000, m_thisAllocator);
 
     if (fn_800D0DE4() == 0) {
         SetOutputMode(radSoundOutputMode_Mono, false);
@@ -204,9 +198,9 @@ void radSoundHalSystem::SetAuxEffect(unsigned int aux, IRadSoundHalEffect* pEffe
                 attached->RegisterAuxCallback();
             }
         } else if (aux == 0) {
-            fn_800D300C(fn_801F6E24, 0);
+            fn_800D300C(radSoundEffectGcn::NullAuxCallback, 0);
         } else if (aux == 1) {
-            fn_800D3018(fn_801F6E24, 0);
+            fn_800D3018(radSoundEffectGcn::NullAuxCallback, 0);
         }
     }
 }
@@ -227,9 +221,9 @@ void radSoundEffectGcn::RegisterAuxCallback() {
 // 0x801F77A8
 void radSoundEffectGcn::UnregisterAuxCallback() {
     if (m_auxIndex == 0) {
-        fn_800D300C(fn_801F6E24, 0);
+        fn_800D300C(radSoundEffectGcn::NullAuxCallback, 0);
     } else if (m_auxIndex == 1) {
-        fn_800D3018(fn_801F6E24, 0);
+        fn_800D3018(radSoundEffectGcn::NullAuxCallback, 0);
     }
 }
 
@@ -277,7 +271,7 @@ void radSoundHalSystem::GetStats(radSoundHalSystemStats* stats) {
     radSoundBufferGcn* buffer = radLinkedClass<radSoundBufferGcn>::s_pLinkedClassHead;
     while (buffer != 0) {
         stats->m_numBuffers++;
-        stats->m_bufferMemory += fn_801F57C4(buffer);
+        stats->m_bufferMemory += buffer->GetSizeInBytes();
         buffer = buffer->m_pLinkedClassNext;
     }
 

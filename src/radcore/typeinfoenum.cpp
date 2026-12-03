@@ -14,7 +14,7 @@
 
 // 0x801E8AE8
 radTypeInfoEnum::radTypeInfoEnum() : radRefCount(0) {
-    radObjectListCreate(&m_values, m_thisAllocator);
+    radObjectListCreate(m_values.Address(), m_thisAllocator);
 }
 
 // 0x801E8B7C

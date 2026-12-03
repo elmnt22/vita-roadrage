@@ -10,6 +10,8 @@
 #include "pddi/pddiRenderState.h"
 #include "radmath/matrix.hpp"
 
+class pddiDebugFont;
+
 class pddiBaseContext : public pddiRenderContext {
 public:
     pddiBaseContext(pddiDisplay* display, pddiDevice* device); // 0x8019E6EC
@@ -145,7 +147,7 @@ public:
     pddiStencilState* m_stencilState;            // 0x58
     float m_stats[36];                           // 0x5C (0 frame count, 1 last frame ms, ...)
     unsigned char m_unkEC[0x10];                 // 0xEC
-    struct pddiBaseContextText* m_text;          // 0xFC DrawString's font (game/pddiObject.cpp)
+    pddiDebugFont* m_text;                       // 0xFC DrawString's font (pddi/pddiDebugFont.h)
     bool m_unk100;                               // 0x100 stats enabled
     bool m_unk101;                               // 0x101 inside DrawString
     unsigned char m_pad102[0x2];                 // 0x102

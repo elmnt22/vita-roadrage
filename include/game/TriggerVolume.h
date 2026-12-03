@@ -5,28 +5,7 @@
 // from 0x800A8584: TriggerVolume dtor, then the RectTriggerVolume and SphereTriggerVolume
 // dtors and GetType), .data 0x80215B68-0x80215C58.
 
-// TODO(header): pure3d tRefCounted / tEntity (tEntity ctor 0x80146E40, dtor 0x80146E88)
-#ifndef PURE3D_TREFCOUNTED_TODO
-#define PURE3D_TREFCOUNTED_TODO
-class tRefCounted {
-public:
-    tRefCounted();
-    virtual ~tRefCounted();
-    void AddRef() { m_refCount++; }
-    int m_refCount; // 0x4
-};
-extern "C" void fn_8015A4C0(tRefCounted* obj); // tRefCounted::Release
-#endif
-#if !defined(PURE3D_TENTITY_PE_TODO) && !defined(PURE3D_TCHUNKHANDLER_SGEO_TODO)
-#define PURE3D_TENTITY_PE_TODO
-class tEntity : public tRefCounted {
-public:
-    tEntity();
-    virtual ~tEntity();
-    unsigned long long m_uid; // 0x8
-};
-#endif
-// end TODO(header)
+#include "pure3d/tEntity.h"
 
 // TODO(header): rmt::Vector / rmt::Matrix (radmath)
 #include "radmath/radmath.hpp"

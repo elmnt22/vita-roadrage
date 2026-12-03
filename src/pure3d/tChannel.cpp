@@ -12,7 +12,7 @@
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 // end TODO(header)
 
-// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// radmath library functions called here (src/radcore/radmath); names from behaviour
 // @rename 0x801A23BC FillRotateYZX__Q23rmt6MatrixFfff
 // @rename 0x801A2F74 BuildFromAngleXYZ__Q23rmt10QuaternionFfff
 // @rename 0x801A3084 ConvertToMatrix__Q23rmt10QuaternionCFPQ23rmt6Matrix

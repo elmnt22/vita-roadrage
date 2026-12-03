@@ -4,7 +4,8 @@
 // radsound GameCube backend: radSoundObjectGcn, the ref-counted base of every GameCube HAL object.
 // Each instance holds a reference on the HAL system. All inline: the one out-of-line copy of the
 // destructor (0x801F5354) and the vtable are the ones radSoundBufferGcn.cpp emitted.
-#include "radcore/radsoundutil.h" // radRefCount, fn_801F799C (radSoundHalSystemGet)
+#include "radcore/radsoundhal.h" // radRefCount, fn_801F799C (radSoundHalSystemGet)
+#include "radcore/ref.hpp"
 
 class radSoundObjectGcn : public radRefCount {
 public:

@@ -9,7 +9,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* dst, const char* format, ...);
 
 // TODO(header): radcore sound HAL system / dialog ducking (game/DialogQueue)
-extern "C" IRadSoundHalSystem* fn_801F799C();
 extern "C" void fn_800733E0(IRefCount** out, radMemoryAllocator allocator);
 extern "C" void fn_80072C40(IRefCount* ducker, DuckVolumeCallback* callback);
 extern "C" void fn_80073254(IRefCount* ducker, DuckVolumeCallback* callback);
@@ -182,7 +181,7 @@ void PlayList::vf0C() {
 
 // 0x8006AE18
 void PlayList::OnLoadQueueComplete() {
-    m_scriptLoader->vf24("*", "*");
+    m_scriptLoader->Run("*", "*");
     m_scriptLoader->Release();
     m_scriptLoader = 0;
     m_playList = (IRagePlayList*)m_nameSpace->GetInstance("PlayList");
@@ -205,7 +204,7 @@ void PlayList::OnLoadQueueComplete() {
     }
     fn_800733E0(&m_ducker, m_allocator);
     fn_80072C40(m_ducker, this);
-    m_system->vf44(this);
+    m_system->RemoveFromLoadQueue(this);
 }
 
 // 0x8006AFB8
@@ -280,7 +279,7 @@ void PlayList::Stop() {
 // 0x8006B304
 void PlayList::LoadCallback(void* userData) {
     PlayList* playList = (PlayList*)userData;
-    playList->m_system->vf40(playList);
+    playList->m_system->AddToLoadQueue(playList);
 }
 
 // 0x8006B344

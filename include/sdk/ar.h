@@ -1,7 +1,7 @@
 #ifndef SDK_AR_H
 #define SDK_AR_H
 
-// Dolphin SDK AR / ARQ (auxiliary RAM and its DMA request queue) types and prototypes (the SDK
+// Dolphin SDK AR / ARQ (auxiliary RAM, its allocator and its DMA request queue) types and prototypes (the SDK
 // stays linked from asm). Not named in symbols.txt yet: fn_ names with the SDK name in a comment.
 #include "sdk/types.h"
 
@@ -27,6 +27,9 @@ typedef struct ARQRequest {
     u32 length;              // 0x18
     ARQCallback callback;    // 0x1C
 } ARQRequest; // 0x20
+
+u32 fn_800DD27C(u32 length);  // ARAlloc
+u32 fn_800DD2E4(u32* length); // ARFree
 
 // ARQPostRequest
 void fn_800DDFD8(ARQRequest* task, u32 owner, u32 type, u32 priority, u32 source, u32 dest,

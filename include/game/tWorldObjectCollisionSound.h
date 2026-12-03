@@ -7,29 +7,8 @@
 
 #include "pure3d/tEntity.h"
 
-#include "game/GlobalSound.h" // IRefCount, radSoundVector
+#include "game/soundPlayer.h" // ISoundPlayer (LevelSound::CreateSoundPlayer), radSoundVector
 
-// TODO(header): the radsound clip player created by LevelSound::CreateSoundPlayer
-class IRadSoundClipPlayer : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void SetPositional(bool positional) = 0;                 // 0x20
-    virtual bool IsPlaying() = 0;                                     // 0x24
-    virtual void Play() = 0;                                          // 0x28
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void SetVolume(unsigned int volume) = 0;                  // 0x34
-    virtual void SetPosition(radSoundVector position) = 0;           // 0x38
-    virtual void vf3C() = 0;
-    virtual void vf40() = 0;
-    virtual void SetMinMaxDistance(float min, float max) = 0;        // 0x44
-    virtual void SetPitch(float pitch) = 0;                           // 0x48
-    virtual void SetConeAngles(float inside, float outside) = 0;     // 0x4C
-};
-// end TODO(header)
 
 // One pooled sound player (size 0x10).
 struct CollisionSoundSlot {
@@ -46,7 +25,7 @@ struct CollisionSoundSlot {
         Play(position, primary, impulse);
     }
 
-    IRadSoundClipPlayer* m_player; // 0x0
+    ISoundPlayer* m_player;        // 0x0
     unsigned int m_hash;           // 0x4 name hash of the sound to play
     bool m_primary;                // 0x8
     unsigned int m_time;           // 0xC

@@ -1,9 +1,11 @@
 // UNIT-NOTE: radcore/radsoundmath.cpp (real name unknown: radsound math / unit conversions):
 // .text 0x801EA770-0x801EA8D0, .sdata 0x802A8638 (the int 2), .sbss 0x802A9B28,
 // .ctors 0x801FC5BC-0x801FC5C0. Kept on fn_ names: game code calls them so.
+#include "msl/math.h" // fn_80103708 (powf)
+
+// TODO(header): not in msl/math.h yet.
 extern "C" {
-float fn_80103010(float x);          // log10f
-float fn_80103708(float x, float y); // powf
+float fn_80103010(float x);             // log10f
 double fn_80102C0C(double x, double y); // pow
 }
 

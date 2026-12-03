@@ -20,7 +20,7 @@ extern "C" IRefCount* fn_8006B9D8(radMemoryAllocator allocator) {
 // 0x8006BA1C
 ragePlayList::ragePlayList(radMemoryAllocator allocator)
     : radRefCount(0), m_volumeTarget(0), m_allocator(allocator), m_current(0) {
-    fn_801D2C80(&m_list, allocator);
+    radObjectListCreate(&m_list, allocator);
 }
 
 // 0x8006BABC
@@ -37,13 +37,13 @@ void ragePlayList::Release() {
 void ragePlayList::SetName(const char* name) {
     if (name && *name) {
         fn_801E29A8(&m_name, m_allocator);
-        m_name->SetString(name);
+        m_name->Copy(name);
     }
 }
 
 // 0x8006BB90
 const char* ragePlayList::GetName() {
-    return m_name->GetString();
+    return m_name->GetChars();
 }
 
 // 0x8006BBC0
@@ -52,7 +52,7 @@ const char* ragePlayList::GetCurrentName() {
         if (m_current >= m_list->GetSize()) {
             m_current = 0;
         }
-        return GetNode(m_current)->m_name.Get()->GetString();
+        return GetNode(m_current)->m_name.Get()->GetChars();
     }
     return 0;
 }
@@ -65,7 +65,7 @@ void ragePlayList::AddSong(const char* file, const char* name, unsigned int volu
     unsigned int count = m_list.Get()->GetSize();
     for (unsigned int i = 0; i < count; i++) {
         RagePlayListNode* node = GetNode(i);
-        if (strcmp(name, node->m_name->GetString()) == 0) {
+        if (strcmp(name, node->m_name->GetChars()) == 0) {
             node->m_volume = volume;
             if (i == m_current && m_volumeTarget) {
                 m_volumeTarget->SetVolume(volume / 127.0f);
@@ -83,9 +83,9 @@ ragePlayList::RagePlayListNode::RagePlayListNode(const char* file, const char* n
     m_volume = volume;
     m_unk1C = false;
     fn_801E29A8(&m_file, allocator);
-    m_file->SetString(file);
+    m_file->Copy(file);
     fn_801E29A8(&m_name, allocator);
-    m_name->SetString(name);
+    m_name->Copy(name);
 }
 
 // 0x8006BE9C
@@ -137,7 +137,7 @@ const char* ragePlayList::Select(unsigned int index) {
         if (m_volumeTarget) {
             m_volumeTarget->SetVolume(node->m_volume / 127.0f);
         }
-        return node->m_file->GetString();
+        return node->m_file->GetChars();
     }
     return 0;
 }

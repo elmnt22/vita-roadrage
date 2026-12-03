@@ -3,13 +3,12 @@
 // No .data.
 // Callers: PhOneDOFData, PhParticle, PhSubSTreeObj, PhRgdBody, tWorldObject.
 #include "radmath/radmath.hpp"
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 
 #include "radmath/quaternion.hpp"
 
 // TODO(header): radmath out-of-line helpers (game/pddiObject.cpp)
 extern "C" void fn_801A2BE0(rmt::Matrix* m); // re-orthonormalise the rotation rows
-extern "C" float fn_80103310(float x);       // cosf
-extern "C" float fn_801034A4(float x);       // sinf
 // end TODO(header)
 
 // 0x80122020

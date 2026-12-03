@@ -9,8 +9,7 @@
 
 typedef unsigned long size_t;
 
-extern "C" void* fn_801634D8(size_t size); // allocator used when an image is not new[]-allocated
-extern "C" void fn_80163500(void* p);      // its free
+#include "pure3d/utility.h"
 
 // vtable 0x8024EA30, size 0x30
 class tImage : public tEntity {

@@ -14,26 +14,13 @@
 
 #include "radmath/quaternion.hpp"
 
-// tColour: the default ctor is out of line (weak 0x8010C29C); same shape as the TODO(header)
-// copy in src/pure3d/tSprite.cpp (guard P3D_TCOLOUR_TODO).
-#if !defined(PURE3D_TCOLOUR_TODO) && !defined(P3D_TCOLOUR_TODO)
-#define PURE3D_TCOLOUR_TODO
-#define P3D_TCOLOUR_TODO
-class tColour {
-public:
-    tColour();
-    tColour(unsigned int v) : c(v) {}
-    tColour(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
-    unsigned int c; // 0x0
-};
-#endif
+#include "pure3d/tColour.h"
 
 class tChunkFile;
 class tEntity;
 class tEntityStore;
 
-extern "C" void* fn_801634D8(int size); // p3d temporary-heap allocate
-extern "C" void fn_80163500(void* p);   // p3d temporary-heap free
+#include "pure3d/utility.h"
 
 // vtable 0x80252900 { dtor }. size 0xC
 class tTimeIndex {

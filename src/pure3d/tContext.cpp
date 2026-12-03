@@ -11,146 +11,12 @@
 #include "pure3d/tCamera.h"
 #include "pure3d/tShader.h"
 
-// TODO(header): pddi (only the slots used by this file's TUs and by the camera TU)
-#ifndef PDDI_RENDERCONTEXT_A_TODO
-#define PDDI_RENDERCONTEXT_A_TODO
-struct pddiColour {
-    unsigned int c;
-};
-struct pddiRect {
-    pddiRect(int l, int t, int r, int b) : left(l), top(t), right(r), bottom(b) {}
-    int left;   // 0x0
-    int top;    // 0x4
-    int right;  // 0x8
-    int bottom; // 0xC
-};
-class gcPrimStream;
-class pddiShader {
-public:
-    virtual void AddRef(); // 0x8
-};
-class pddiDevice {
-public:
-    virtual void AddRef(); // 0x8
-};
-class pddiExtHardwareSkinning {
-public:
-    virtual void AddRef(); // 0x8
-};
-class pddiDisplay {
-public:
-    virtual void AddRef(); // 0x8
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual int GetHeight(); // 0x20
-    virtual int GetWidth();  // 0x24
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void SwapBuffers(bool wait); // 0x3C
-};
-class pddiRenderContext {
-public:
-    virtual void AddRef(); // 0x8
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void BeginFrame(); // 0x18
-    virtual void EndFrame(); // 0x1C
-    virtual void SetClearColour(pddiColour colour); // 0x20
-    virtual void vf24();
-    virtual void SetClearDepth(float depth); // 0x28
-    virtual void vf2C();
-    virtual void SetClearStencil(int stencil); // 0x30
-    virtual void vf34();
-    virtual void Clear(unsigned int mask); // 0x38
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void SetProjection(float nearPlane, float farPlane, float fov, float aspect); // 0x64
-    virtual void vf68();
-    virtual void SetScissor(const pddiRect& rect); // 0x6C
-    virtual void vf70();
-    virtual gcPrimStream* BeginPrims(pddiShader* shader, int type, int vertexType, int count); // 0x74
-    virtual void EndPrims(gcPrimStream* stream); // 0x78
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0(int unk); // 0xE0
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13C();
-    virtual void vf140(int unk); // 0x140
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14C();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual void vf160();
-    virtual void vf164();
-    virtual void vf168();
-    virtual void vf16C();
-    virtual void vf170();
-    virtual pddiShader* vf174(int type); // 0x174
-};
-#endif
-// end TODO(header)
+#include "pure3d/tColour.h"
+#include "pddi/pddiRenderContext.h"
+#include "pddi/pddiDisplay.h"
+#include "pddi/pddiDevice.h"
+#include "pddi/pddiPrimBuffer.h"
+#include "pddi/pddiShader.h"
 
 
 // @rename 0x80153F28 __ct__16tPddiMatrixStackFP17pddiRenderContexti
@@ -188,7 +54,7 @@ tContext::tContext(pddiDevice* device, pddiDisplay* display, pddiRenderContext* 
     m_clearDepth = 1.0f;
     m_clearStencil = 0;
     m_renderContext->vf140(0);
-    m_renderContext->vfE0(1);
+    m_renderContext->EnableZBuffer(true);
     m_world.Identity();
     m_view2.Identity();
     m_matrixStack = new tPddiMatrixStack(m_renderContext, 0);
@@ -200,11 +66,11 @@ tContext::tContext(pddiDevice* device, pddiDisplay* display, pddiRenderContext* 
     m_loadManager = new tLoadManager(0x40);
     m_loadManager->AddRef();
     m_loadManager->m_defaultStore = m_inventory;
-    m_skinning = (pddiExtHardwareSkinning*)m_renderContext->vf174(0x102);
+    m_skinning = (pddiExtHardwareSkinning*)m_renderContext->GetExtension(0x102);
     if (m_skinning) {
         m_skinning->AddRef();
     }
-    m_unkF8 = m_renderContext->vf174(0x500003);
+    m_unkF8 = (pddiShader*)m_renderContext->GetExtension(0x500003);
     if (m_unkF8) {
         m_unkF8->AddRef();
     }
@@ -231,12 +97,11 @@ void tContext::BeginFrame() {
     m_frame++;
     p3dPddiA2()->BeginFrame();
     if (m_clearMask) {
-        pddiRect rect(0, 0, p3dDisplayA2()->GetWidth(),
-                      p3dDisplayA2()->GetHeight());
-        p3dPddiA2()->SetClearColour(*(pddiColour*)&m_clearColour);
+        pddiRect rect(0, 0, p3dDisplayA2()->GetWidth(), p3dDisplayA2()->GetHeight());
+        p3dPddiA2()->SetClearColour(*(tColour*)&m_clearColour);
         p3dPddiA2()->SetClearDepth(m_clearDepth);
         p3dPddiA2()->SetClearStencil(m_clearStencil);
-        p3dPddiA2()->SetScissor(rect);
+        p3dPddiA2()->SetScissor(&rect);
         p3dPddiA2()->Clear(m_clearMask);
     }
     p3dContextA2()->GetMatrixStack(0)->LoadIdentity();

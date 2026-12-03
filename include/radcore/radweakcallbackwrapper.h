@@ -4,8 +4,7 @@
 // radcore radWeakCallbackWrapper: a ref-counted holder for a non-ref-counted (weak) callback
 // pointer plus its user data.
 
-#include "game/duckInfo.h" // TODO(header): radObject, radRefCount, radMemoryAllocator (radobject.hpp)
-#include "radcore/IRefCount.h"
+#include "radcore/radobject.hpp" // radObject, radRefCount, radMemoryAllocator, IRefCount
 
 class IRadWeakCallbackWrapper : public IRefCount {
 public:

@@ -156,7 +156,6 @@ void RemoteCommandTarget::fn_801D5494(int result) {
 }
 
 // 0x801D55D8
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot); code otherwise identical
 void RemoteCommandTarget::fn_801D55D8(RemoteCommandServer* server) {
     m_server = server;
     fn_801E40DC(0xE666, &m_channel, m_allocator);

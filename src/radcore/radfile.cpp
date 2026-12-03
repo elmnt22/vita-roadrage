@@ -8,9 +8,9 @@
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
-// TODO(header): radcore debug output (radDebug), raddrive.cpp's open-file limit
-extern "C" void fn_801D038C(const char* message); // debug print
-extern "C" void fn_801D03B4(const char* message); // fatal error
+#include "radcore/raddebug.h" // fn_801D038C, fn_801D03B4
+
+// TODO(header): raddrive.cpp's open-file limit
 extern unsigned int lbl_802A9A48;                 // max open files (radcore/raddrive.cpp)
 // end TODO(header)
 
@@ -147,7 +147,7 @@ bool radFile::CheckForCompletion() {
 }
 
 // 0x801DE38C
-void radFile::vf34() {
+void radFile::WaitForCompletion() {
     while (m_numRequests != 0) {
         fn_801DA94C();
     }

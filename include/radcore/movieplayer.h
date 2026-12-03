@@ -14,11 +14,11 @@
 #include "radcore/movieaudiobuffer.h"
 #include "sdk/hvqm4.h"
 #include "sdk/vi.h"
+#include "radcore/raddebug.h" // fn_801D038C (debug print)
+#include "radcore/radtimer.h" // fn_801E389C (radTimeGetMilliseconds)
+#include "sdk/os.h"          // fn_800CDF2C (DCStoreRange)
 
 extern "C" {
-void fn_800CDF2C(void* addr, u32 nBytes); // DCStoreRange (TODO(header): sdk/os.h)
-void fn_801D038C(const char* message);    // debug print
-unsigned int fn_801E389C();               // radTimeGetMilliseconds
 
 void fn_801FA684(IRadMoviePlayer** player, radMemoryAllocator allocator); // create the player
 void fn_801FA6DC();                                                       // service it

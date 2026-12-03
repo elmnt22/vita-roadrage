@@ -29,11 +29,8 @@ public:
 #include "pddi/pddiPrimStream.h"
 #include "pure3d/tShader.h"
 
-// TODO(header): radmath spherical coordinates (game/pddiObject.cpp library block)
+#include "msl/math.h"
 // @rename 0x801A3A50 SphericalToCartesian__3rmtFfffPfPfPf
-extern "C" float fn_80103310(float x); // cosf
-extern "C" float fn_801034A4(float x); // sinf
-// end TODO(header)
 
 #ifndef P3D_ACCESSORS_A2_TODO
 #define P3D_ACCESSORS_A2_TODO

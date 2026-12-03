@@ -10,7 +10,7 @@
 #include "pure3d/tEntityStore.h"
 #include "pure3d/tContext.h"
 
-// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// radmath library functions called here (src/radcore/radmath); names from behaviour
 // @rename 0x801A2E08 Identity__Q23rmt10QuaternionFv
 // @rename 0x801A2E24 Mult__Q23rmt10QuaternionFRCQ23rmt10Quaternion
 // @rename 0x801A3084 ConvertToMatrix__Q23rmt10QuaternionCFPQ23rmt6Matrix

@@ -9,6 +9,7 @@
 // __sinit at 0x80059A2C, then its std::map / std::string weak tail 0x80059A68-0x80059F20). It
 // needs its own unit (e.g. game/tIntersectMesh.cpp, 0x8005879C-0x80059F20).
 #include "game/cGridLoader.h"
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 #include "pure3d/tChunkFile.h"
 #include "game/GameLoopInfo.h"
 
@@ -17,10 +18,6 @@ extern "C" unsigned long strlen(const char* str);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" double fn_80102C0C(double x, double y); // pow
-extern "C" float fn_8010328C(float x);             // tanf
-extern "C" float fn_80102C34(float x);             // atanf
-extern "C" float fn_801034A4(float x);             // sinf
-extern "C" float fn_80103310(float x);             // cosf
 // end TODO(header)
 
 #include "radmath/radmath.hpp"

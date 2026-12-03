@@ -12,28 +12,8 @@ public:
 #endif
 // end TODO(header)
 
-// TODO(header): pure3d tRefCounted / tDrawable / tFrameController (only what is used here)
-#ifndef PURE3D_HUD_TYPES_DECLARED
-#define PURE3D_HUD_TYPES_DECLARED
-class tHudRefCounted {
-public:
-    virtual ~tHudRefCounted();
-    int m_refCount; // 0x4
-};
-class tDrawable : public tHudRefCounted {
-public:
-    virtual void Display(); // vtable +0xC
-};
-class tFrameController : public tHudRefCounted {
-public:
-    virtual void Advance(float deltaTime, bool update);   // vtable +0xC
-    virtual void vf10();
-    virtual void vf14();
-    virtual void SetFrame(float frame);                    // vtable +0x18
-};
-extern "C" void fn_8015A4C0(tHudRefCounted* obj); // tRefCounted::Release
-#endif
-// end TODO(header)
+#include "pure3d/tDrawable.h"
+#include "pure3d/tFrameController.h"
 
 // A 3D HUD icon (drawable + animation controller), drawn by the HUD windows.
 // size 0x28

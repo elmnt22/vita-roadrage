@@ -152,14 +152,7 @@ public:
     Passenger* m_passenger; // 0x4
 };
 
-// TODO(header): pure3d tFrameController (skipped when pure3d/tFrameController.h came first)
-#ifndef PURE3D_TFRAMECONTROLLER_H
-class tFrameController : public tRefCounted {
-public:
-    virtual void Advance(float time, bool reset); // 0xC
-};
-#endif
-// end TODO(header)
+#include "pure3d/tFrameController.h"
 
 // A pedestrian that gets picked up and driven somewhere. vtable 0x80211600
 class Passenger : public tAIMoveableObject {

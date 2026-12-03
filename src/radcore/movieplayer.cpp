@@ -17,11 +17,11 @@ void fn_801FA684(IRadMoviePlayer** player, radMemoryAllocator allocator) {
 void fn_801FA6DC() {
     if (MoviePlayer::s_instance != 0) {
         MoviePlayer::s_instance->Service();
-        fn_801F799C()->vf34();
+        fn_801F799C()->Service();
         static unsigned int s_lastTime = 0;
         if (fn_801E389C() - s_lastTime >= 16) {
             s_lastTime = fn_801E389C();
-            fn_801F799C()->vf38();
+            fn_801F799C()->ServiceOncePerFrame();
         }
         fn_801DA94C();
     }

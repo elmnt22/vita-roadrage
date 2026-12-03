@@ -7,23 +7,9 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* s, const char* format, ...);
 
-// TODO(header): GameCube DVD SDK (dvd.h; the SDK is not decompiled, kept on its fn_ names) and
-// radcore debug output.
-struct DVDFileInfo {
-    char m_commandBlock[0x30];  // 0x0 DVDCommandBlock
-    unsigned int startAddr;     // 0x30
-    unsigned int length;        // 0x34 (radGcnDVDDrive: 0xFFFFFFFF = slot free)
-    void* callback;             // 0x38
-};
-extern "C" void fn_800D68F8();                                // DVDInit
-extern "C" int fn_800D64F8(const char* fileName, DVDFileInfo* fileInfo); // DVDOpen
-extern "C" int fn_800D65C0(DVDFileInfo* fileInfo);            // DVDClose
-extern "C" int fn_800D6808(DVDFileInfo* fileInfo, void* addr, int length, int offset,
-                           void* callback, int prio);         // DVDReadAsyncPrio
-extern "C" int fn_800D865C(DVDFileInfo* fileInfo);            // DVDGetCommandBlockStatus
-extern "C" int fn_800D86A8();                                 // DVDGetDriveStatus
-extern "C" void fn_801D038C(const char* message);             // debug print
-// end TODO(header)
+#include "sdk/dvd.h" // DVDFileInfo, fn_800D68F8 (DVDInit) & co.
+
+#include "radcore/raddebug.h" // fn_801D038C (debug print)
 
 extern "C" {
 void* fn_801D15B8(radMemoryAllocator allocator, unsigned int size,

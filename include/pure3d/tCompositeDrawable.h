@@ -14,33 +14,7 @@
 #include "pure3d/tChunkHandler.h"
 #include "radmath/radmath.hpp"
 
-// TODO(header): the draw list (pure3d/tDrawList.cpp; real class name unknown, the symbols
-// already use tDrawList / tDrawListEntry). The RTTI name of its entry class is
-// DisplayListDrawable; tDrawList::Add's symbol still uses the stand-in name tDrawListEntry.
-#ifndef PURE3D_TDRAWLIST_TODO
-#define PURE3D_TDRAWLIST_TODO
-class tDrawListEntry;
-class tDrawList {
-public:
-    tDrawList();
-    ~tDrawList();
-    void Display();
-    void Add(tDrawListEntry* e);
-    void Resize(int size);
-
-    int m_size;               // 0x0
-    int m_count;              // 0x4
-    tDrawListEntry** m_items; // 0x8
-    float m_unkC;             // 0xC
-};
-#endif
-
-// vtable 0x80252F64 (weak): { GetDrawable, GetMatrix } (both pure); no dtor
-class DisplayListDrawable {
-public:
-    virtual tDrawable* GetDrawable() = 0;         // 0x08
-    virtual const rmt::Matrix* GetMatrix() = 0;   // 0x0C
-};
+#include "pure3d/tDrawList.h" // tDrawList, DisplayListDrawable
 
 // vtable 0x80252FDC, size 0x68
 class tCompositeDrawable : public tDrawablePose {

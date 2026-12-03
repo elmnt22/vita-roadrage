@@ -67,8 +67,9 @@ struct Sphere {
 
 // TODO(header): Pure3D stand-ins (drawables, skeleton, pose animation, particle systems,
 // inventory, context, matrix stack, pddi render context, view / camera). The real pure3d headers
-// (tParticleSystem.h, ...) clash with the tFrameController stand-in in game/Passenger.h and the
-// u64-UID tEntity stand-in in game/tMoveableObject.h.
+// (tPoseAnimation.h -> tAnimation.h -> tVectorCamera.h, tParticleSystem.h, ...) clash with the
+// tCamera / tDrawable / tInventory stand-ins below; tPoseAnimationController here only declares
+// the slots it calls on top of the real tFrameController.
 class tDrawable : public tEntity {
 public:
     virtual void Display(); // 0xC
@@ -105,25 +106,21 @@ extern "C" tSkeletonJoint* fn_80178C2C(tSkeleton* skeleton, unsigned long long u
 extern "C" int fn_801716D4(tPose* pose, unsigned long long uid);                  // FindJoint
 extern "C" void fn_80171734(tPose* pose, rmt::Matrix* m);
 
-class tPoseAnimation : public tEntity {
+// pure3d tAnimation / tPoseAnimation (pure3d/tAnimation.h, tPoseAnimation.h; only the fields used)
+class tAnimation : public tEntity {
 public:
     int m_numFrames;   // 0x10
     float m_frameRate; // 0x14
+    bool m_cyclic;     // 0x18
 };
+class tPoseAnimation : public tAnimation {};
 
-class tPoseAnimationController : public tFrameController {
+// pure3d tPoseAnimationController (pure3d/tPoseAnimation.h): the real frame-controller bases from
+// pure3d/tFrameController.h with the two pure slots it implements.
+class tPoseAnimationController : public tBlendFrameController {
 public:
-    virtual void vf10();
-    virtual void vf14();
-    virtual void SetFrame(float frame);                                     // 0x18
-    virtual float GetFrame();                                               // 0x1C
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void SetAnimation(tPoseAnimation* anim, float frame, float blend); // 0x2C
-
-    unsigned long long m_uid; // 0x8 (a tEntity; game/Passenger.h declares tFrameController
-                              // as a plain tRefCounted)
+    virtual void UpdateSingle();  // 0x44
+    virtual void UpdateBlended(); // 0x48
 };
 extern "C" void fn_80172134(tPoseAnimationController* self);              // ctor (size 0xC8)
 extern "C" void fn_801722B4(tPoseAnimationController* self, tPose* pose); // SetPose
@@ -647,7 +644,7 @@ void VehicleAIRenderData::Init() {
         m_animController = controller;
         m_animController->AddRef();
         fn_80146EEC((tEntity*)m_animController, buf);
-        m_animController->m_uid = m_driver->m_uid;
+        m_animController->SetUID(m_driver->GetUID());
         fn_801722B4(m_animController, m_driver->GetPose());
         m_neckJoint = fn_801716D4(m_driver->GetPose(), fn_80146F38("Neck2"));
 

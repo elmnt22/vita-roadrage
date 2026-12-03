@@ -3,6 +3,8 @@
 // (Action::Action, Action::Timeout, Action::HandleEvent, tSafeEntityCaster<Action>::Cast); it
 // #includes this file. __sinit is 0x800B9720.
 #include "game/DriverScript.h"
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
+#include "radmath/vector.hpp" // rmt::CartesianToPolar
 #include "game/EventListener.h"
 #include "game/CGameSettings.h"
 
@@ -73,8 +75,6 @@ extern "C" void fn_801A2764(rmt::Matrix* m);                    // Invert
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                    // Transpose
 // @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A3EA0(rmt::Vector* v);                    // Normalize
-extern "C" void fn_801A3830(float* r, float* theta, float x, float y); // CartesianToPolar
-extern "C" float fn_80102EF4(float x);                          // acosf
 // end TODO(header)
 
 // TODO(header): UnkCarEngine (the car's controls; game/CCarEngineController.h)
@@ -497,7 +497,7 @@ void Start::Begin(DriverAi* driver) {
     lbl_8026A92C.GetHeight(driver, &position.y, &normal, 0, position.x, position.z);
     float r = 0.0f;
     float heading = 0.0f;
-    fn_801A3830(&r, &heading, direction.z, direction.x);
+    rmt::CartesianToPolar(direction.z, direction.x, &r, &heading);
     heading = 57.295776f * heading;
     fn_800B2950(driver->m_vehicle, &position, heading);
 }

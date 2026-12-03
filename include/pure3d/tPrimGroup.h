@@ -50,6 +50,7 @@ public:
     virtual ~tPrimGroupStreamed(); // 0x80155F20
     virtual void Display();        // 0x80155FD0
     int GetVertexCount();          // 0x80156080
+    int GetIndexCount() { return m_numIndices; }
     void Stream(gcPrimStream* stream);        // 0x8015609C
     void StreamIndexed(gcPrimStream* stream); // 0x801572FC
     void StreamDirect(gcPrimStream* stream);  // 0x80157858

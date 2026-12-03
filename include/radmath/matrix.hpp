@@ -2,8 +2,8 @@
 #define RADMATH_MATRIX_HPP
 
 // radmath rmt::Matrix: 4x4 row-major, rows 0-2 = orientation, row 3 = translation.
-// Out-of-line code in radcore/rmtMatrix.cpp (radmath matrix.cpp, 0x801A1EEC-0x801A2E08; Mult
-// 0x801A3D30 is in the vector TU); names are from behaviour. The Fill*/Invert* members return *this. Matrix() is an inline user-declared ctor (weak
+// Out-of-line code in src/radcore/radmath/matrix.cpp (0x801A1EEC-0x801A2E08; Mult 0x801A3D30 is
+// in the vector TU, src/radcore/radmath/vector.cpp); names are from behaviour. The Fill*/Invert* members return *this. Matrix() is an inline user-declared ctor (weak
 // copy at 0x80095094, TrafficManager).
 
 #include "radmath/vector.hpp"
@@ -17,9 +17,9 @@ public:
     Vector& Row(int i) { return *(Vector*)m[i]; }
     const Vector& Row(int i) const { return *(const Vector*)m[i]; }
 
-    void Set(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,
-             float m20, float m21, float m22, float m23, float m30, float m31, float m32,
-             float m33);                                         // 0x801A1EEC
+    Matrix(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,
+           float m20, float m21, float m22, float m23, float m30, float m31, float m32,
+           float m33);                                           // 0x801A1EEC (scenegraph's static identity)
     void Identity();                                             // 0x801A1F58 (copy of a static identity)
     void IdentityTranslation();                                  // 0x801A1FE4 (row 3 xyz = 0)
     void IdentityProjection();                                   // 0x801A1FF8 (column 3 = 0,0,0,1)

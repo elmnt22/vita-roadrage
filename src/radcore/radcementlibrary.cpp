@@ -6,8 +6,8 @@
 extern "C" int strcmp(const char* a, const char* b);
 
 // 0x801D9260
-void fn_801D9260(IRadCementLibrary** library, radDrive* drive, const char* fileName, int priority,
-                 radMemoryAllocator allocator, int cacheSpace) {
+void radCementLibraryCreate(IRadCementLibrary** library, radDrive* drive, const char* fileName,
+                            int priority, radMemoryAllocator allocator, int cacheSpace) {
     IRadFile* file =
         (IRadFile*)new (allocator) radFile(drive, fileName, false, 0, 0, priority, allocator, cacheSpace);
     radCementLibrary* cementLibrary = new (allocator) radCementLibrary(drive, file);

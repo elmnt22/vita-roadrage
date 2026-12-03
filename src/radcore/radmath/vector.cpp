@@ -3,11 +3,7 @@
 // functions are hand-written asm.
 #define RMT_VECTOR_ASSIGN
 #include "radmath/matrix.hpp"
-
-// TODO(header): MSL math.h (not named yet)
-extern "C" float fn_80102E28(float x);          // asinf
-extern "C" float fn_80102F38(float y, float x); // atan2f
-// end TODO(header)
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 
 namespace rmt {
 

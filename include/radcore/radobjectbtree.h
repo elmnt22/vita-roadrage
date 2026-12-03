@@ -4,76 +4,10 @@
 // radcore radObjectBTree: a binary search tree of ref-counted objects keyed by radKey, with a
 // resumable pre/in/post-order iterator (GetFirst/GetNext) driven by an explicit node stack.
 
-#include "game/duckInfo.h" // TODO(header): radObject, radRefCount, radMemoryAllocator (radobject.hpp)
-#include "radcore/IRefCount.h"
+#include "radcore/radobject.hpp" // radObject, radRefCount, radMemoryAllocator, radKey
+#include "radcore/ref.hpp"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-
-// TODO(header): radcore ref<T> smart pointer (radobject.hpp). Same layout/semantics as the game
-// TODO copies (CUserController.h, CUserInputButton.h, ragePlayList.h); skipped when one came first.
-#if !defined(RADCORE_REF_DEFINED) && !defined(TODO_HEADER_RADCORE_REF) && \
-    !defined(RADCORE_REF_ONLY_TODO_DECLARED)
-#define RADCORE_REF_DEFINED
-#define TODO_HEADER_RADCORE_REF
-#define RADCORE_REF_ONLY_TODO_DECLARED
-template <class T>
-class ref {
-public:
-    ref() : m_p(0) {}
-    ref(T* p) : m_p(p) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
-    ref(const ref& r) : m_p(r.m_p) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
-    ~ref() {
-        if (m_p) {
-            T* p = m_p;
-            m_p = 0;
-            p->Release();
-        }
-    }
-    T* operator=(T* p) {
-        if (m_p != p) {
-            T* old = m_p;
-            m_p = p;
-            if (m_p) {
-                m_p->AddRef();
-            }
-            if (old) {
-                old->Release();
-            }
-        }
-        return m_p;
-    }
-    ref& operator=(const ref& r) {
-        if (r.m_p != m_p) {
-            if (m_p) {
-                m_p->Release();
-            }
-            m_p = r.m_p;
-            if (m_p) {
-                m_p->AddRef();
-            }
-        }
-        return *this;
-    }
-    T** operator&() { return &m_p; }
-    operator T*() const { return m_p; }
-    T* operator->() const { return m_p; }
-
-    T* m_p; // 0x0
-};
-#endif
-
-#ifndef RADCORE_RADKEY_DEFINED
-#define RADCORE_RADKEY_DEFINED
-typedef unsigned int radKey;
-#endif
 
 class IRadObjectBTree : public IRefCount {
 public:

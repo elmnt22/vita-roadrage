@@ -16,44 +16,15 @@
 // The stripped code is replaced by a stand-in (@stripped) that only makes CW emit the weak copies.
 #include "radmath/vector.hpp"
 
-// TODO(header): pure3d entity / caster stand-ins
-class tEntity {
-public:
-    virtual ~tEntity();
-};
+#include "pure3d/tEntityStore.h"
+#include "pure3d/tDrawablePose.h"
+#include "pure3d/tPolySkin.h"
+#include "pure3d/scenegraph.h"
 
-class tDrawablePose : public tEntity {
-public:
-    void* fn_8013E678();
-    unsigned char m_pad4[0x10];
-    void* m_unk14; // 0x14
-};
-
-class tPolySkin : public tDrawablePose {};
-
-namespace Scenegraph {
-class Drawable : public tEntity {
-public:
-    void* fn_8013E680();
-    unsigned char m_pad4[0x18];
-    void* m_unk1C; // 0x1C
-};
-} // namespace Scenegraph
-
+// TODO(header): game entity types (only their RTTI is needed here)
 class ParticleSystemOnGeom2D : public tEntity {};
 class PhComposite : public tEntity {};
 class FlexJointDef : public tEntity {};
-
-class tSafeEntityCasterBase {
-public:
-    virtual void* Cast(tEntity* entity) = 0;
-};
-
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual void* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
 // end TODO(header)
 
 // TODO(header): unknown 8-byte type whose constructor sets its first word to -1
@@ -71,8 +42,8 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 // Stand-in for the stripped code that instantiated the weak inlines (see UNIT-NOTE).
 // @stripped
 void Scenegraph_Drawable_EmitWeakInlines(tDrawablePose* pose, Scenegraph::Drawable* drawable) {
-    pose->fn_8013E678();
-    drawable->fn_8013E680();
+    pose->GetSkeleton();
+    drawable->GetDrawable();
     // CW emits these weak copies in reverse order of instantiation
     tSafeEntityCaster<tPolySkin> c3;
     c3.Cast(0);
@@ -84,11 +55,8 @@ void Scenegraph_Drawable_EmitWeakInlines(tDrawablePose* pose, Scenegraph::Drawab
     c0.Cast(0);
 }
 
-inline void* tDrawablePose::fn_8013E678() { return m_unk14; }
-inline void* Scenegraph::Drawable::fn_8013E680() { return m_unk1C; }
-
-// @rename 0x8013E678 fn_8013E678__13tDrawablePoseFv
-// @rename 0x8013E680 fn_8013E680__Q210Scenegraph8DrawableFv
+// @rename 0x8013E678 GetSkeleton__13tDrawablePoseFv
+// @rename 0x8013E680 GetDrawable__Q210Scenegraph8DrawableFv
 // @rename 0x8013E688 Cast__43tSafeEntityCaster<22ParticleSystemOnGeom2D>FP7tEntity
 // @rename 0x8013E6BC Cast__32tSafeEntityCaster<11PhComposite>FP7tEntity
 // @rename 0x8013E6F0 Cast__33tSafeEntityCaster<12FlexJointDef>FP7tEntity

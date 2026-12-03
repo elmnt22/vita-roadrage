@@ -4,31 +4,15 @@
 // The CPrimGroupShadow TU (src/game/CPrimGroupShadow.cpp): .text 0x800BC38C-0x800BE7D0.
 // Projected (stencil volume) shadows of primitive groups and the shadow generator / renderer.
 
-// TODO(header): pure3d tRefCounted / tEntity (tEntity ctor 0x80146E40, dtor 0x80146E88)
-#include "pure3d/tRefCounted.h"
-#if !defined(PURE3D_TENTITY_PE_TODO) && !defined(PURE3D_TCHUNKHANDLER_SGEO_TODO)
-#define PURE3D_TENTITY_PE_TODO
-class tEntity : public tRefCounted {
-public:
-    tEntity();
-    virtual ~tEntity();
-    unsigned long long m_uid; // 0x8
-};
-#endif
-// end TODO(header)
+#include "pure3d/tDrawable.h"
+#include "pure3d/tPrimGroup.h"
+#include "pure3d/tVertexList.h"
+#include "pddi/pddiTypes.h"
 
 // TODO(header): rmt::Vector (radmath)
 #include "radmath/radmath.hpp"
 // end TODO(header)
 
-// TODO(header): pddi colour
-struct pddiColour {
-    pddiColour() {}
-    pddiColour(unsigned int c) : m_colour(c) {}
-    pddiColour(int r, int g, int b, int a) { m_colour = (a << 24) | (r << 16) | (g << 8) | b; }
-    unsigned int m_colour;
-};
-// end TODO(header)
 
 // Light / projection setup shared by the shadows. vtable 0x80217174 (CShadowGenerator), size 0x38
 class CShadowGenerator : public tRefCounted {
@@ -68,29 +52,6 @@ public:
     CShadowGenerator m_generator; // 0x4
 };
 
-// TODO(header): pure3d tDrawable / tPrimGroup
-class tDrawable : public tEntity {
-public:
-    tDrawable() {}
-    virtual ~tDrawable() {}
-    virtual void Display() = 0; // 0xC
-};
-struct tVertexList {
-    unsigned char m_pad0[0x10];
-    rmt::Vector* m_positions; // 0x10
-};
-class tPrimGroup : public tRefCounted {
-public:
-    unsigned char m_pad8[0x4];
-    int m_primType;           // 0xC
-    unsigned char m_pad10[0x8];
-    int m_numVertices;        // 0x18
-    unsigned short* m_indices; // 0x1C
-    tVertexList* m_vertices;  // 0x20
-    int GetPrimType() { return m_primType; }
-    int GetNumVertices() { return m_numVertices; }
-};
-// end TODO(header)
 
 // Shadow volume of one primitive group: the triangles with their neighbours, face normals,
 // light-facing flags and the silhouette edges. vtable 0x80217134, size 0x38
@@ -121,7 +82,7 @@ public:
     rmt::Vector* m_normals;          // 0x20
     unsigned char* m_facing;         // 0x24
     unsigned short* m_edges;         // 0x28 pairs of vertex indices
-    tPrimGroup* m_primGroup;         // 0x2C
+    tPrimGroupStreamed* m_primGroup; // 0x2C
     CShadowGenerator* m_generator;   // 0x30
     unsigned char m_pad34[0x4];
 };

@@ -2,6 +2,7 @@
 // .sdata 0x802A25C8-0x802A25D8 (it has its own IRefCount RTTI).
 // @data 0x80205F64 __vt__9IRefCount
 #include "game/fCarPlayer.h"
+#include "radcore/radsoundclip.h" // IRadSoundClip, IRadSoundClipPlayer, fn_801F1718
 #include "game/soundPlayer.h" // ISoundPlayer
 #include "game/DialogQueue.h"
 
@@ -34,53 +35,7 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): radcore sound clip / players (radsound.hpp). Only the slots used here are
-// named; the vfXX placeholders are named after their vtable offset.
-#define FCP_PAD(off) virtual void vf##off() = 0;
-
-class IRadSoundClip : public IRefCount {
-public:
-    FCP_PAD(10) FCP_PAD(14)
-    virtual void Load(const char* name) = 0; // 0x18
-    FCP_PAD(1C)
-    virtual void SetLooping(bool looping) = 0; // 0x20
-};
-
-extern "C" IRadSoundClip* fn_801F1718(radMemoryAllocator allocator); // radSoundClipCreate
-
-class IRadSoundPlayer : public IRefCount {
-public:
-    virtual void Play(int unk) = 0; // 0x10
-    virtual void Stop() = 0;        // 0x14
-    FCP_PAD(18) FCP_PAD(1C) FCP_PAD(20) FCP_PAD(24) FCP_PAD(28)
-    virtual void SetVolume(float volume) = 0; // 0x2C
-    FCP_PAD(30)
-    virtual void SetTrim(float trim) = 0;   // 0x34
-    FCP_PAD(38)
-    virtual void SetPitch(float pitch) = 0; // 0x3C
-    FCP_PAD(40) FCP_PAD(44) FCP_PAD(48) FCP_PAD(4C) FCP_PAD(50) FCP_PAD(54) FCP_PAD(58)
-    virtual void SetPositional(bool positional) = 0; // 0x5C
-    FCP_PAD(60)
-    virtual void SetPosition(const radSoundVector& position) = 0; // 0x64
-    FCP_PAD(68)
-    virtual void SetVelocity(const radSoundVector& velocity) = 0; // 0x6C
-    FCP_PAD(70) FCP_PAD(74) FCP_PAD(78)
-    virtual void SetMinMaxDistance(float min, float max) = 0; // 0x7C
-    FCP_PAD(80)
-    virtual void vf84(float value) = 0; // 0x84
-    FCP_PAD(88)
-    virtual void vf8C(float a, float b) = 0; // 0x8C
-    FCP_PAD(90) FCP_PAD(94)
-};
-
-class IRadSoundClipPlayer : public IRadSoundPlayer {
-public:
-    virtual void SetClip(IRadSoundClip* clip) = 0; // 0x98
-    virtual IRadSoundClip* GetClip() = 0;           // 0x9C
-    virtual int GetState() = 0;                    // 0xA0
-};
-#undef FCP_PAD
-
+// TODO(header): radsoundmath.cpp (no header yet).
 extern "C" float fn_801EA80C(float cents); // radSoundCentsToPitch-like
 // end TODO(header)
 
@@ -224,7 +179,7 @@ bool ClipInfo::IsPlaying() {
 // 0x8007941C
 void ClipInfo::Play() {
     if (m_player && m_clip) {
-        m_player->Play(0);
+        m_player->Play(false);
     }
 }
 
@@ -233,8 +188,8 @@ void ClipInfo::Apply(bool unused) {
     if (m_settings) {
         m_player->SetTrim(m_settings->volume / 127.0f);
         m_player->SetMinMaxDistance(m_settings->minDistance, m_settings->maxDistance);
-        m_player->vf84(m_settings->unk0C);
-        m_player->vf8C(m_settings->unk10, m_settings->unk14);
+        m_player->SetConeOutsideVolume(m_settings->unk0C);
+        m_player->SetConeAngles(m_settings->unk10, m_settings->unk14);
     }
 }
 

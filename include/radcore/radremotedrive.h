@@ -6,15 +6,17 @@
 // and waits for one reply; all message words are little endian.
 // TU (radcore remotedrive.cpp): .text 0x801D7F08-0x801D9260 (src/radcore/radRemoteDrive.cpp).
 
-#include "radcore/radcementlibrary.h" // radDrive (TODO block), radObject
+#include "radcore/radcementlibrary.h" // radDrive, radObject
 #include "radcore/IRadDbgComChannel.h"
 
-extern "C" void fn_801E3854();              // radTimeInitialize
-extern "C" void fn_801E388C();              // radTimeTerminate
-extern "C" unsigned int fn_801E389C();      // radTimeGetMilliseconds
+#include "radcore/radtimer.h"         // fn_801E3854 (radTimeInitialize) & co.
 
-void fn_801D7F08(radDrive** drive, int unk, const char* driveName,
-                 radMemoryAllocator allocator); // radRemoteDriveCreate
+// 0x801D7F08
+void radRemoteDriveCreate(radDrive** drive, int unk, const char* driveName,
+                          radMemoryAllocator allocator);
+
+// Set once the first remote drive has been created (radDrive.cpp then services the file server).
+extern bool g_radRemoteDriveCreated; // 0x802A9A3C
 
 // Pending operation (m_operation).
 enum {

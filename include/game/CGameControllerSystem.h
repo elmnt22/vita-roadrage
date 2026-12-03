@@ -4,67 +4,8 @@
 #include "msl/vector"
 #include "game/EventListener.h"
 
-#include "radcore/IRefCount.h"
-
-// TODO(header): ref<T> (radcore smart pointer)
-template <class T>
-class ref {
-public:
-    ref() : m_p(0) {}
-    ref(T* p) : m_p(p) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
-    ~ref() {
-        if (m_p) {
-            T* p = m_p;
-            m_p = 0;
-            p->Release();
-        }
-    }
-    ref& operator=(T* p) {
-        if (m_p != p) {
-            T* old = m_p;
-            m_p = p;
-            if (m_p) {
-                m_p->AddRef();
-            }
-            if (old) {
-                old->Release();
-            }
-        }
-        return *this;
-    }
-    operator T*() const { return m_p; }
-    T* operator->() const { return m_p; }
-
-    T* m_p;
-};
-
-// TODO(header): IRadController (radcore)
-struct IRadController : IRefCount {
-    virtual bool IsConnected() = 0;     // 0x10
-    virtual void vf0x14() = 0;
-    virtual const char* GetType() = 0;  // 0x18
-};
-
-// TODO(header): IRadControllerConnectionChangeCallback (radcore)
-struct IRadControllerConnectionChangeCallback {
-    virtual void OnControllerConnectionStatusChange(IRadController* pController) = 0;
-};
-
-// TODO(header): IRadControllerSystem (radcore)
-struct IRadControllerSystem : IRefCount {
-    virtual void vf0x10() = 0;
-    virtual void vf0x14() = 0;
-    virtual IRadController* GetControllerByLocation(const char* location) = 0; // 0x18
-    virtual void vf0x1c() = 0;
-    virtual void vf0x20() = 0;
-    virtual void vf0x24() = 0;
-    virtual void vf0x28() = 0;
-    virtual void RegisterConnectionChangeCallback(IRadControllerConnectionChangeCallback* cb) = 0; // 0x2c
-};
+#include "radcore/ref.hpp"
+#include "radcore/radcontroller.h" // IRadController, IRadControllerSystem, radControllerSystemGet
 
 #include "game/Task.h"
 

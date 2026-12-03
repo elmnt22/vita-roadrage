@@ -1,6 +1,8 @@
 // soundPlayer TU: .text 0x80067904-0x8006A870, .data 0x8020E3D0-0x8020E624,
 // .sdata 0x802A1F88-0x802A1F98 ("Sfx", "Car", "Dlg", "Music"), .sdata2 0x802AA310-0x802AA338.
 #include "game/soundPlayer.h"
+#include "radcore/radsoundclip.h"         // IRadSoundClip, IRadSoundClipPlayer, fn_801F1718
+#include "radcore/radsoundstreamplayer.h" // IRadSoundStreamPlayer
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strcmp(const char* a, const char* b);
@@ -8,95 +10,8 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* dst, const char* format, ...);
 extern "C" int fn_800FF94C(); // rand
 
-// TODO(header): radcore memory (radmemory.hpp)
-extern "C" void* fn_801D15B8(radMemoryAllocator allocator, unsigned int size, unsigned int align);
-extern "C" void fn_801D1654(radMemoryAllocator allocator, void* p);
-// end TODO(header)
-
-// TODO(header): radcore sound clip / players (radsound.hpp). Only the slots soundPlayer uses
-// are named; the vfXX placeholders are named after their vtable offset.
-#define SP_PAD(off) virtual void vf##off() = 0;
-
-class IRadSoundClip : public IRefCount {
-public:
-    SP_PAD(10) SP_PAD(14)
-    virtual void Load(const char* name) = 0; // 0x18
-    SP_PAD(1C)
-    virtual void SetLooping(bool looping) = 0; // 0x20
-    SP_PAD(24)
-    virtual void SetTrim(float trim) = 0; // 0x28
-    virtual float GetTrim() = 0;          // 0x2C
-};
-
-extern "C" IRadSoundClip* fn_801F1718(radMemoryAllocator allocator); // radSoundClipCreate
+// TODO(header): radsoundmath.cpp's semitones -> pitch ratio (no header yet).
 extern "C" float fn_801EA770(float value);
-
-class IRadSoundPlayer : public IRefCount {
-public:
-    virtual void Play(int unk) = 0; // 0x10
-    virtual void Stop() = 0;        // 0x14
-    SP_PAD(18) SP_PAD(1C) SP_PAD(20)
-    virtual void vf24(bool value) = 0; // 0x24
-    SP_PAD(28)
-    virtual void SetVolume(float volume) = 0; // 0x2C
-    virtual float GetVolume() = 0;            // 0x30
-    SP_PAD(34)
-    virtual float GetTrim() = 0;           // 0x38
-    virtual void SetPan(float pan) = 0;    // 0x3C
-    SP_PAD(40) SP_PAD(44) SP_PAD(48) SP_PAD(4C) SP_PAD(50) SP_PAD(54) SP_PAD(58)
-    virtual void SetPositional(bool positional) = 0; // 0x5C
-    SP_PAD(60)
-    virtual void SetPosition(const radSoundVector& position) = 0; // 0x64
-    SP_PAD(68)
-    virtual void SetVelocity(const radSoundVector& velocity) = 0; // 0x6C
-    SP_PAD(70)
-    virtual void SetOrientation(const radSoundVector& front, const radSoundVector& up) = 0; // 0x74
-    SP_PAD(78)
-    virtual void SetMinMaxDistance(float min, float max) = 0; // 0x7C
-    SP_PAD(80)
-    virtual void vf84(float value) = 0; // 0x84
-    SP_PAD(88)
-    virtual void vf8C(float a, float b) = 0; // 0x8C
-    SP_PAD(90) SP_PAD(94)
-};
-
-class IRadSoundClipPlayer : public IRadSoundPlayer {
-public:
-    virtual void SetClip(IRadSoundClip* clip) = 0;                        // 0x98
-    virtual IRadSoundClip* GetClip() = 0;                                  // 0x9C
-    virtual int GetState() = 0;                                           // 0xA0
-    virtual void SetEventCallback(radSoundEventFn fn, void* userData) = 0;   // 0xA4
-    virtual void ClearEventCallback(radSoundEventFn fn, void* userData) = 0; // 0xA8
-};
-
-// radcore's IRadSoundStreamPlayer (GlobalSound.h declares an untyped copy of it).
-class ISoundStreamPlayer : public IRadSoundPlayer {
-public:
-    SP_PAD(98) SP_PAD(9C)
-    virtual void vfA0(unsigned int value) = 0; // 0xA0
-    SP_PAD(A4) SP_PAD(A8) SP_PAD(AC)
-    virtual void SetFile(const char* name) = 0; // 0xB0
-    SP_PAD(B4) SP_PAD(B8) SP_PAD(BC)
-    virtual void SetEventCallback(radSoundEventFn fn, void* userData) = 0;   // 0xC0
-    virtual void ClearEventCallback(radSoundEventFn fn, void* userData) = 0; // 0xC4
-    virtual int GetState() = 0;                                             // 0xC8
-};
-
-// The "SoundInfo" object GlobalSound hands out (game/soundInfo.cpp).
-class ISoundInfo : public IRefCount {
-public:
-    SP_PAD(10) SP_PAD(14) SP_PAD(18) SP_PAD(1C) SP_PAD(20) SP_PAD(24) SP_PAD(28) SP_PAD(2C)
-    SP_PAD(30) SP_PAD(34) SP_PAD(38) SP_PAD(3C) SP_PAD(40) SP_PAD(44) SP_PAD(48) SP_PAD(4C)
-    SP_PAD(50) SP_PAD(54) SP_PAD(58) SP_PAD(5C) SP_PAD(60) SP_PAD(64) SP_PAD(68) SP_PAD(6C)
-    virtual void GetDistances(float* min, float* max) = 0; // 0x70
-    SP_PAD(74)
-    virtual float vf78() = 0; // 0x78
-    SP_PAD(7C)
-    virtual void vf80(float* a, float* b) = 0; // 0x80
-    SP_PAD(84) SP_PAD(88)
-    virtual bool IsDebug() = 0; // 0x8C
-};
-#undef SP_PAD
 // end TODO(header)
 
 // TODO(header): the ducking object at 0x80072xxx (game/DialogQueue.cpp?)
@@ -155,9 +70,9 @@ soundPlayer::soundPlayer(radMemoryAllocator allocator)
     IRefCount* info = 0;
     m_globalSound->FindObject(&info, "SoundInfo");
     if (info) {
-        ((ISoundInfo*)info)->GetDistances(&m_minDistance, &m_maxDistance);
-        m_unk5C = ((ISoundInfo*)info)->vf78();
-        ((ISoundInfo*)info)->vf80(&m_unk54, &m_unk58);
+        ((ISoundInfo*)info)->fn_8006C7BC(&m_minDistance, &m_maxDistance);
+        m_unk5C = ((ISoundInfo*)info)->fn_8006C7DC();
+        ((ISoundInfo*)info)->fn_8006C7EC(&m_unk54, &m_unk58);
         info->Release();
     }
     PlayerManager::fn_8006785C(&m_playerManager, m_allocator);
@@ -347,7 +262,7 @@ void soundPlayer::AcquireStreamPlayer() {
         m_playerManager->fn_8006744C((IRadSoundStreamPlayer**)&m_streamPlayer, 2);
         if (m_streamPlayer) {
             if (m_unk4C) {
-                m_streamPlayer->vfA0(m_unk4C);
+                m_streamPlayer->SetBufferSize(m_unk4C);
             }
             soundPlayer* root = this;
             if (m_parent) {
@@ -359,7 +274,7 @@ void soundPlayer::AcquireStreamPlayer() {
                 root->m_clipChanged[root->m_clipIndex] = false;
             }
             if (m_callback) {
-                m_streamPlayer->SetEventCallback(m_callback, m_callbackData);
+                m_streamPlayer->RegisterEventCallback(m_callback, m_callbackData);
             }
             SetVolume(m_volume);
         }
@@ -440,15 +355,15 @@ void soundPlayer::Play() {
         }
         if (m_streamPlayer) {
             m_streamPlayer->SetPositional(m_positional);
-            m_streamPlayer->vf24(m_unk7F);
+            m_streamPlayer->SetMuted(m_unk7F);
             ApplySettings();
-            m_streamPlayer->Play(0);
+            m_streamPlayer->Play(false);
         }
     } else {
         AcquireClipPlayer();
         if (m_clipPlayer) {
             m_clipPlayer->SetPositional(m_positional);
-            m_clipPlayer->vf24(m_unk7F);
+            m_clipPlayer->SetMuted(m_unk7F);
             ApplySettings();
             if (!m_looping && !m_positional && m_parent == 0) {
                 m_unk98 = true;
@@ -458,7 +373,7 @@ void soundPlayer::Play() {
             IRefCount* info = 0;
             m_globalSound->FindObject(&info, "SoundInfo");
             if (info) {
-                bool debug = ((ISoundInfo*)info)->IsDebug();
+                bool debug = ((ISoundInfo*)info)->fn_8006C6B8();
                 info->Release();
                 if (debug) {
                     char buf[256];
@@ -479,7 +394,7 @@ void soundPlayer::Play() {
                             owner->m_clipNames[owner->m_clipIndex], clipTrim, trim, volume);
                 }
             }
-            m_clipPlayer->Play(0);
+            m_clipPlayer->Play(false);
         }
     }
 }
@@ -487,12 +402,12 @@ void soundPlayer::Play() {
 // 0x80068AAC
 void soundPlayer::SetEventCallback(radSoundEventFn fn, void* userData) {
     if (m_clipPlayer) {
-        m_clipPlayer->SetEventCallback(fn, userData);
+        m_clipPlayer->RegisterStateChangeCallback(fn, userData);
         m_callbackSet = true;
     } else {
         AcquireStreamPlayer();
         if (m_streamPlayer) {
-            m_streamPlayer->SetEventCallback(fn, userData);
+            m_streamPlayer->RegisterEventCallback(fn, userData);
             m_callbackSet = true;
         } else {
             fn(userData, 0);
@@ -622,7 +537,7 @@ void soundPlayer::fn_80069134() {}
 void soundPlayer::fn_80069138(unsigned int value) {
     m_unk4C = value;
     if (m_streamPlayer) {
-        m_streamPlayer->vfA0(value);
+        m_streamPlayer->SetBufferSize(value);
     }
     if (m_children) {
         for (unsigned int i = 0; i < m_maxChildren; i++) {
@@ -641,9 +556,9 @@ void soundPlayer::fn_800691F4(float a, float b) {
         m_unk54 = a;
         m_unk58 = b;
         if (m_clipPlayer) {
-            m_clipPlayer->vf8C(a, b);
+            m_clipPlayer->SetConeAngles(a, b);
         } else if (m_streamPlayer) {
-            m_streamPlayer->vf8C(a, b);
+            m_streamPlayer->SetConeAngles(a, b);
         } else {
             m_pending78 = true;
         }
@@ -664,9 +579,9 @@ void soundPlayer::fn_80069310(float value) {
         m_pending79 = false;
         m_unk5C = value;
         if (m_clipPlayer) {
-            m_clipPlayer->vf84(value);
+            m_clipPlayer->SetConeOutsideVolume(value);
         } else if (m_streamPlayer) {
-            m_streamPlayer->vf84(value);
+            m_streamPlayer->SetConeOutsideVolume(value);
         } else {
             m_pending79 = true;
         }
@@ -742,9 +657,9 @@ void soundPlayer::fn_800695EC(bool value) {
     }
     m_unk7F = value;
     if (m_clipPlayer) {
-        m_clipPlayer->vf24(value);
+        m_clipPlayer->SetMuted(value);
     } else if (m_streamPlayer) {
-        m_streamPlayer->vf24(value);
+        m_streamPlayer->SetMuted(value);
     }
     if (m_children) {
         for (unsigned int i = 0; i < m_maxChildren; i++) {
@@ -989,9 +904,9 @@ void soundPlayer::SetVolume(unsigned int volume) {
         }
     }
     if (m_clipPlayer) {
-        m_clipPlayer->SetPan(pan);
+        m_clipPlayer->SetPitch(pan);
     } else if (m_streamPlayer) {
-        m_streamPlayer->SetPan(pan);
+        m_streamPlayer->SetPitch(pan);
     }
     if (m_children) {
         for (unsigned int i = 0; i < m_maxChildren; i++) {
@@ -1050,9 +965,9 @@ void soundPlayer::Stop() {
 void soundPlayer::ClearEventCallback(radSoundEventFn fn) {
     if (m_callbackSet) {
         if (m_clipPlayer) {
-            m_clipPlayer->ClearEventCallback(fn, this);
+            m_clipPlayer->UnregisterStateChangeCallback(fn, this);
         } else if (m_streamPlayer) {
-            m_streamPlayer->ClearEventCallback(fn, m_callbackData);
+            m_streamPlayer->UnregisterEventCallback(fn, m_callbackData);
         }
         m_callbackSet = false;
     }

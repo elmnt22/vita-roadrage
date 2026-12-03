@@ -192,7 +192,7 @@ radControllerGcn::radControllerGcn(radMemoryAllocator allocator, int channel, un
     fn_801E29A8(&m_xLocation, s_allocator);
     m_xBuffer->Initialize(1, sizeof(PADStatus));
     m_xLocation->Append("Channel");
-    m_xLocation->Append(m_channel);
+    m_xLocation->Append((unsigned int)m_channel);
     for (unsigned int i = 0; i < sizeof(s_inputPoints) / sizeof(s_inputPoints[0]); i++) {
         m_xInputPoints->AddObject(new (s_allocator) radControllerInputPointGcn(
             s_inputPoints[i].m_type, s_inputPoints[i].m_name, s_inputPoints[i].m_mask));
@@ -668,7 +668,7 @@ IRadControllerOutputPoint* radControllerGcn::GetOutputPointByName(const char* na
 
 // 0x801D763C
 const char* radControllerGcn::GetLocation() {
-    return m_xLocation->GetString();
+    return m_xLocation->GetChars();
 }
 
 // 0x801D766C

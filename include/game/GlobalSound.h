@@ -5,7 +5,12 @@
 // game/LevelSound.cpp), .data 0x8020DF10-0x8020E0E8, .sdata 0x802A1EF0-0x802A1F18,
 // .sdata2 0x802AA2C8-0x802AA2F0. Singleton lbl_802A9028 (.sbss).
 
-#include "game/duckInfo.h" // IRefCount, radMemoryAllocator
+// The game's radSoundVector copies (see radcore/radsoundhal.h).
+#define RADSOUND_VECTOR_GAME_COPY
+
+#include "game/duckInfo.h"               // IRefCount, radMemoryAllocator
+#include "game/soundInfo.h"              // ISoundInfo
+#include "radcore/radscript.h"           // IRadScript, IRadNameSpace
 
 // TODO(header): GlobalSoundCallback (one pure slot; CGameSettings also derives from it)
 #ifndef GAME_GLOBALSOUNDCALLBACK_TODO_DECLARED
@@ -26,206 +31,15 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): radcore sound interfaces (only the slots GlobalSound / LevelSound use)
-struct radSoundVector {
-    radSoundVector() {}
-    radSoundVector(const radSoundVector& v) {
-        float fz = v.z;
-        float fy = v.y;
-        float fx = v.x;
-        x = fx;
-        y = fy;
-        z = fz;
-    }
-    float x, y, z;
-};
+#include "radcore/radsoundhal.h"           // IRadSoundHalSystem, IRadSoundHalLoadQueueCallback, radSoundVector
+#include "radcore/radsoundhallistener.h" // IRadSoundHalListener, fn_801EE980 (radSoundHalListenerGet)
+#include "radcore/radsoundutil.h"        // IRadSoundFade
+#include "radcore/radsoundstreamplayer.h" // IRadSoundStreamPlayer
 
-class IRadSoundHalLoadQueueCallback : public IRefCount {
-public:
-    virtual void OnLoadQueueComplete() = 0; // 0x10
-};
-
+// TODO(header): game classes / radcore pieces not yet in their own headers.
 typedef void (*radSoundCallbackFn)(void* userData);
+
 typedef void (*radSoundEventFn)(void* userData, int event);
-
-class IRadNameSpaceObject : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void SetFloat(float value) = 0; // 0x18
-};
-
-class IRadNameSpace : public IRefCount {
-public:
-    virtual void SetName(const char* name) = 0;   // 0x10
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual IRefCount* GetInstance(const char* name) = 0;  // 0x1C
-    virtual IRefCount* FindInstance(const char* name) = 0; // 0x20
-    virtual void AddInstance(const char* name, IRefCount* obj) = 0; // 0x24
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void vf3C() = 0;
-    virtual void vf40() = 0;
-    virtual void vf44() = 0;
-    virtual void SetParent(IRadNameSpace* parent) = 0; // 0x48
-};
-
-class IRadSoundHalListener : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void SetPosition(radSoundVector v) = 0; // 0x14
-    virtual void vf18() = 0;
-    virtual void SetVelocity(radSoundVector v) = 0; // 0x1C
-    virtual void vf20() = 0;
-    virtual void SetOrientation(radSoundVector front, radSoundVector up) = 0; // 0x24
-};
-
-class IMasterVolumeKnob : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual unsigned int vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual unsigned int vf20() = 0;
-    virtual void vf24() = 0;
-    virtual unsigned int vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual unsigned int vf30() = 0;
-    virtual void vf34() = 0;
-    virtual unsigned int vf38() = 0;
-};
-
-class IRadSoundStreamPlayer;
-
-class IRadSoundFader : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14(float* a, float* b) = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28(float value) = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34(IRadSoundStreamPlayer* player, int unk) = 0;
-    virtual void vf38(bool value) = 0;
-    virtual void vf3C(radSoundEventFn fn, void* userData) = 0;
-    virtual void vf40(radSoundEventFn fn, void* userData) = 0;
-};
-
-class IRadSoundStreamPlayer : public IRefCount {
-public:
-    virtual void vf10(int unk) = 0;
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void vf3C() = 0;
-    virtual void vf40() = 0;
-    virtual void vf44() = 0;
-    virtual void vf48() = 0;
-    virtual void vf4C() = 0;
-    virtual void vf50() = 0;
-    virtual void vf54() = 0;
-    virtual void vf58() = 0;
-    virtual void vf5C() = 0;
-    virtual void vf60() = 0;
-    virtual void vf64() = 0;
-    virtual void vf68() = 0;
-    virtual void vf6C() = 0;
-    virtual void vf70() = 0;
-    virtual void vf74() = 0;
-    virtual void vf78() = 0;
-    virtual void vf7C() = 0;
-    virtual void vf80() = 0;
-    virtual void vf84() = 0;
-    virtual void vf88() = 0;
-    virtual void vf8C() = 0;
-    virtual void vf90() = 0;
-    virtual void vf94() = 0;
-    virtual void vf98(IRefCount* source) = 0;
-    virtual void vf9C() = 0;
-    virtual void vfA0() = 0;
-    virtual void vfA4() = 0;
-    virtual void vfA8() = 0;
-    virtual void vfAC() = 0;
-    virtual void vfB0(IRefCount* data) = 0;
-    virtual void vfB4() = 0;
-    virtual void vfB8(IRefCount* data) = 0;
-    virtual void vfBC() = 0;
-    virtual void vfC0(radSoundEventFn fn, void* userData) = 0;
-    virtual void vfC4(radSoundEventFn fn, void* userData) = 0;
-};
-
-class IRadSoundHalDataSource;
-
-class IRadSoundObjectFactory : public IRefCount {
-public:
-    virtual IRefCount* vf10(IRefCount* obj) = 0;
-};
-
-class IRadSoundHalSystem : public IRefCount {
-public:
-    virtual void vf10(unsigned int size, int unk) = 0;
-    virtual IRadSoundObjectFactory* vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C(int value) = 0;
-    virtual int vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void vf3C() = 0;
-    virtual void vf40(IRadSoundHalLoadQueueCallback* cb) = 0;
-    virtual void vf44(IRadSoundHalLoadQueueCallback* cb) = 0;
-};
-
-class IRadScriptLoader : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14(const char* fileName, int unk) = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24(const char* a, const char* b) = 0;
-    virtual void SetNameSpace(IRadNameSpace* ns) = 0; // 0x28
-};
-
-class IRadTypeInfoLoader : public IRefCount {
-public:
-    virtual void vf10(const char* fileName, radSoundCallbackFn fn, void* userData) = 0;
-};
-
-class IRadSoundInfo : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void vf3C() = 0;
-    virtual void vf40() = 0;
-    virtual IRefCount* vf44() = 0;
-};
 
 #ifndef RAD_CEMENT_LIBRARY_TODO
 #define RAD_CEMENT_LIBRARY_TODO
@@ -243,8 +57,10 @@ public:
 extern "C" void fn_801DA9AC(IRadCementLibrary** library, const char* fileName, int cacheSize, int unk1, int unk2);
 #endif
 
-class PlayerManager;
 // end TODO(header)
+
+class PlayerManager;
+class IMasterVolumeKnob; // game/masterVolumeKnob.h
 
 class GlobalSound : public IRadSoundHalLoadQueueCallback {
 public:
@@ -266,26 +82,27 @@ public:
     void GetObject(IRefCount** out, const char* name) { FindObject(out, name); }
     unsigned int fn_80063FE4();
     void fn_8006408C(IRefCount** out);
-    void fn_80064098(IRadNameSpace** nameSpace, const char* name, IRadScriptLoader** loader,
+    void fn_80064098(IRadNameSpace** nameSpace, const char* name, IRadScript** loader,
                      const char* fileName, radSoundCallbackFn fn, void* userData);
-    void fn_80064130(IRadNameSpace* nameSpace, const char* name, IRadScriptLoader** loader, const char* fileName,
+    void fn_80064130(IRadNameSpace* nameSpace, const char* name, IRadScript** loader, const char* fileName,
                      radSoundCallbackFn fn, void* userData);
     void fn_stripped_LoadGlobals();
     void LoadNext();
     float VolumeToFloat(unsigned int volume);
     void fn_80064310(bool value);
-    void fn_80064348(IRadSoundFader* fader, unsigned int ms, bool value);
+    void fn_80064348(IRadSoundFade* fader, unsigned int ms, bool value);
     static void fn_80064388(void* userData, int event);
     static void fn_8006438C(void* userData, int event);
-    void fn_800644CC(IRefCount* data);
+    // Takes the song file name; symbols.txt has it as fn_800644CC__11GlobalSoundFP9IRefCount.
+    void fn_800644CC(IRefCount* fileName);
     void fn_80064530();
     void fn_80064584();
     void fn_800645BC();
     static void fn_800645F0(void* userData, int event);
     void ReleaseStreamPlayer() {
         if (m_streamPlayer) {
-                m_streamPlayer->vf14();
-                m_streamPlayer->vfC4(fn_800645F0, this);
+                m_streamPlayer->Stop();
+                m_streamPlayer->UnregisterEventCallback(fn_800645F0, this);
                 m_streamPlayer->Release();
                 m_streamPlayer = 0;
         }
@@ -328,16 +145,16 @@ public:
     int m_unk54;                             // 0x54
     IMasterVolumeKnob* m_knob;               // 0x58
     MusicCallback* m_musicCallback;          // 0x5C
-    IRadSoundFader* m_duckFade;              // 0x60
-    IRadSoundFader* m_masterFade;            // 0x64
+    IRadSoundFade* m_duckFade;              // 0x60
+    IRadSoundFade* m_masterFade;            // 0x64
     IRadSoundStreamPlayer* m_streamPlayer;   // 0x68
     IRadNameSpace* m_nameSpace;              // 0x6C
     unsigned int m_unk70;                    // 0x70 volume (knob slot 0x30)
     PlayerManager* m_playerManager;          // 0x74
-    IRadScriptLoader* m_scriptLoader;        // 0x78
+    IRadScript* m_scriptLoader;        // 0x78
     IRadSoundHalSystem* m_system;            // 0x7C
-    IRefCount* m_unk80;                      // 0x80
-    IRadTypeInfoLoader* m_typeLoader;        // 0x84
+    IRadSoundHalMemoryRegion* m_musicRegion; // 0x80 (music stream memory)
+    IRadTypeInfoSystem* m_typeLoader;        // 0x84
     unsigned int m_refCount;                 // 0x88
     unsigned int m_unk8C;                    // 0x8C volume (knob slot 0x20)
     bool m_unk90;                            // 0x90

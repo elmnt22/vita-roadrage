@@ -37,7 +37,6 @@ extern "C" void fn_801A2094(rmt::Matrix* m, float angle);         // FillRotateY
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading); // FillHeading
 // @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" bool fn_801A3AF8(rmt::Vector* a, rmt::Vector* b, float epsilon); // Equals
-extern "C" void fn_801A3830(float* r, float* theta, float x, float y);       // CartesianToPolar
 extern "C" void fn_801A38D4(float* r, float* theta, float* phi, float x, float y, float z);
 // end TODO(header)
 
@@ -636,7 +635,7 @@ void SuperCam::fn_800A0A58(float ms) {
             VSet(m_dirVel, 0.0f, 0.0f, 0.0f);
             VCopy(s_temp, MatrixRow(s_carTransform, 2));
             float r;
-            fn_801A3830(&r, &m_heading, s_temp.x, s_temp.z);
+            rmt::CartesianToPolar(s_temp.x, s_temp.z, &r, &m_heading);
             m_heading -= 1.5707964f;
             m_heading *= -1.0f;
             VCopy(m_unk30, m_def->m_unkC);
@@ -702,7 +701,7 @@ void SuperCam::fn_800A0A58(float ms) {
             Spring(&m_dir.z, &m_dirVel.z, s_temp.z, k);
         }
         float r;
-        fn_801A3830(&r, &m_heading, m_dir.x, m_dir.z);
+        rmt::CartesianToPolar(m_dir.x, m_dir.z, &r, &m_heading);
         m_heading -= 1.5707964f;
         m_heading *= -1.0f;
         s_rotation.Identity();
@@ -727,7 +726,7 @@ void SuperCam::fn_800A0A58(float ms) {
         VCopy(m_unkF0, m_def->m_unkC);
         VCopy(s_temp, MatrixRow(s_carTransform, 2));
         float r;
-        fn_801A3830(&r, &m_heading, s_temp.x, s_temp.z);
+        rmt::CartesianToPolar(s_temp.x, s_temp.z, &r, &m_heading);
         m_heading -= 1.5707964f;
         m_heading *= -1.0f;
         m_unkD0 = false;

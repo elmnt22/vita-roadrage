@@ -5,33 +5,13 @@
 // searched after the own list; every name space sits on a global list (radNameSpaceFind).
 // Also the object factory (radFactory: create-by-type-name functions) and the bits of the type
 // info system the script / name space code calls.
-// TUs: radnamespace.cpp .text 0x801E5F70-0x801E6BB8 (src/radcore/radNameSpace.cpp),
-// radfactory.cpp .text 0x801E6BB8-0x801E6EA4 (src/radcore/radNameSpace_4.cpp).
+// TUs: src/radcore/radnamespace.cpp .text 0x801E5F70-0x801E6BB8,
+// src/radcore/radfactory.cpp .text 0x801E6BB8-0x801E6EA4.
 // game/GlobalSound.h still carries a TODO(header) copy of IRadNameSpace with placeholder slots;
 // it should switch to this header (slot 0x20 takes a radKey, not a name).
 
-#include "radcore/radobjectbtree.h" // radObject, radRefCount, ref<T>, radKey (TODO(header) blocks there)
-
-// radMakeKey: the radcore string hash (h = h * 31 + c over signed chars). radcore/radtypeinfo.h
-// has a copy under the same guard.
-#ifndef RADCORE_RADMAKEKEY_DEFINED
-#define RADCORE_RADMAKEKEY_DEFINED
-inline radKey radMakeKey(const char* s) {
-    radKey key;
-    if (s != 0) {
-        key = 0;
-        while (*s != 0) {
-            key = (key << 5) - key + *s;
-            s++;
-        }
-    } else {
-        key = 0;
-    }
-    return key;
-}
-#endif
-
-#include "radcore/radtypeinfo.h" // type info system (radTypeInfoSystemGet etc.)
+#include "radcore/radobjectbtree.h" // radObject, radRefCount, ref<T>, radKey
+#include "radcore/radtypeinfo.h" // radMakeKey, type info system (radTypeInfoSystemGet etc.)
 
 class IRadNameSpace : public IRefCount {
 public:

@@ -10,6 +10,8 @@
 
 #include "radcore/radmemory.h" // radRefCount, fn_801D15B8 / fn_801D1654 (aligned alloc / free)
 
+extern "C" int fn_800FD8EC(const void* a, const void* b, unsigned long n); // memcmp
+
 // Sample encodings (the 4 characters at header + 0x4).
 enum radSoundEncoding {
     radSoundEncoding_Unknown = -1,
@@ -25,7 +27,7 @@ struct radSoundHeaderData {
     char m_encoding[4];           // 0x4
     unsigned int m_channels;      // 0x8
     unsigned int m_bitsPerSample; // 0xC
-    unsigned int m_10;            // 0x10
+    unsigned int m_sampleRate;    // 0x10
     unsigned int m_14;            // 0x14
     unsigned int m_dataOffset;    // 0x18 (sample data start in the file)
 };
@@ -39,6 +41,10 @@ public:
     virtual ~radSoundHeader();
 
     int GetEncoding() const;
+    unsigned int GetNumberOfChannels() const { return m_pData->m_channels; }
+    unsigned int GetBitsPerSample() const { return m_pData->m_bitsPerSample; }
+    unsigned int GetSampleRate() const { return m_pData->m_sampleRate; }
+    unsigned int GetDataOffset() const { return m_pData->m_dataOffset; }
     unsigned int GetBytesPerSampleFrame() const {
         return (m_pData->m_bitsPerSample / 8) * m_pData->m_channels;
     }
@@ -46,7 +52,20 @@ public:
     radSoundHeaderData* m_pData; // 0x10
 };
 
-// Kept on their fn_ names: the not yet decompiled HAL buffer code calls them so.
+inline int radSoundHeader::GetEncoding() const {
+    if (fn_800FD8EC(m_pData->m_encoding, "VAG ", 4) == 0) {
+        return radSoundEncoding_VAG;
+    } else if (fn_800FD8EC(m_pData->m_encoding, "PCM ", 4) == 0) {
+        return radSoundEncoding_PCM;
+    } else if (fn_800FD8EC(m_pData->m_encoding, "PCMB", 4) == 0) {
+        return radSoundEncoding_PCMB;
+    } else if (fn_800FD8EC(m_pData->m_encoding, "XADP", 4) == 0) {
+        return radSoundEncoding_XADPCM;
+    }
+    return radSoundEncoding_Unknown;
+}
+
+// Kept on their fn_ names (the HAL buffer and stream code call them so).
 extern "C" {
 unsigned int fn_801EF478(radSoundHeader* header, unsigned int samples); // SamplesToBytes
 unsigned int fn_801EF780(radSoundHeader* header, unsigned int bytes);   // BytesToSamples

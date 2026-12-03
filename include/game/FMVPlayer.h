@@ -3,37 +3,7 @@
 
 #include "game/Task.h"
 
-// TODO(header): IRadMoviePlayerCallback (radcore). One pure virtual, no destructor.
-class IRadMoviePlayerCallback {
-public:
-    virtual bool fn_8004EB20() = 0;
-};
-
-// TODO(header): IRadMoviePlayer (radcore; created by fn_801F9D84)
-class IRadMoviePlayer {
-public:
-    virtual void AddRef();                                    // 0x08
-    virtual void Release();                                   // 0x0C
-    virtual void Load(const char* name);                      // 0x10
-    virtual void vf14();                                      // 0x14
-    virtual void Play();                                      // 0x18
-    virtual void vf1C();                                      // 0x1C
-    virtual void vf20();                                      // 0x20
-    virtual void vf24();                                      // 0x24
-    virtual int GetState();                                   // 0x28
-    virtual void vf2C();                                      // 0x2C
-    virtual void vf30();                                      // 0x30
-    virtual void vf34();                                      // 0x34
-    virtual void SetVolume(float volume);                     // 0x38
-    virtual float GetVolume();                                // 0x3C
-    virtual void SetCallback(IRadMoviePlayerCallback* cb);    // 0x40
-    virtual void vf44();                                      // 0x44
-    virtual void vf48();                                      // 0x48
-    virtual void vf4C();                                      // 0x4C
-    virtual void vf50();                                      // 0x50
-    virtual void vf54();                                      // 0x54
-};
-// end TODO(header)
+#include "radcore/radmovie.h" // IRadMoviePlayer, IRadMoviePlayerCallback, fn_801F9D84
 
 class tView;
 class tPointCamera;
@@ -56,7 +26,7 @@ public:
     virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
-    virtual bool fn_8004EB20();
+    virtual bool OnMovieEvent(IRadMoviePlayer* player, int event);
     virtual const char* GetName() { return "FMV Player"; }
 
     void Skip();

@@ -20,11 +20,7 @@
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
-// TODO(header): msl math (no names yet)
-extern "C" double fn_801031E4(double x); // floor
-extern "C" float fn_801034A4(float x);   // sinf
-extern "C" float fn_80103310(float x);   // cosf
-// end TODO(header)
+#include "msl/math.h"
 
 // TODO(header): radmath atan2-like angle of (x, y) (used by rmt::CartesianToPolar)
 extern "C" float fn_801A3770(float x, float y);

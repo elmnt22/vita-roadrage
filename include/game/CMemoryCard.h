@@ -3,76 +3,7 @@
 
 #include "game/EventListener.h"
 
-// TODO(header): radcore file system interfaces (only the slots used by CMemoryCard are named)
-#ifndef RADCORE_FILE_TODO_DECLARED
-#define RADCORE_FILE_TODO_DECLARED
-#include "radcore/IRefCount.h"
-
-class IRadDriveCompletionCallback : public IRefCount {
-public:
-    virtual void OnDriveOperationsComplete(void* userData) = 0;
-};
-
-class IRadFileCompletionCallback : public IRefCount {
-public:
-    virtual void OnFileOperationsComplete(void* userData) = 0;
-};
-
-class IRadDriveErrorCallback {
-public:
-    virtual int OnDriveError(int error, const char* driveName, void* userData) = 0;
-};
-
-struct radMediaInfo {
-    int m_mediaState;         // 0x0
-    unsigned int m_freeSpace; // 0x4
-    char m_pad8[0x44];        // 0x8
-};
-
-struct radDirectoryEntry {
-    int m_type;          // 0x0 (0 = file, 2 = end of directory)
-    char m_name[0x100];  // 0x4
-};
-
-class IRadFile : public IRefCount {
-public:
-    virtual void ReadAsync(void* buffer, unsigned int size) = 0;         // 0x10
-    virtual void WriteAsync(const void* buffer, unsigned int size) = 0;  // 0x14
-    virtual void vf18() = 0;
-    virtual void vf1c() = 0;
-    virtual void vf20() = 0;
-    virtual unsigned int GetSize() = 0;                                  // 0x24
-    virtual void vf28() = 0;
-    virtual void AddCompletionCallback(IRadFileCompletionCallback* cb, void* userData) = 0; // 0x2c
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-};
-
-class IRadDrive : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void QueryMediaInfo(radMediaInfo* info) = 0;                          // 0x14
-    virtual void FormatMedia() = 0;                                               // 0x18
-    virtual void vf1c() = 0;
-    virtual void vf20() = 0;
-    virtual void FindFirst(const char* spec, radDirectoryEntry* entry) = 0;       // 0x24
-    virtual void FindNext(radDirectoryEntry* entry) = 0;                          // 0x28
-    virtual void DestroyFile(const char* name) = 0;                               // 0x2c
-    virtual void vf30() = 0;
-    virtual void AddCompletionCallback(IRadDriveCompletionCallback* cb, void* userData) = 0; // 0x34
-    virtual void vf38() = 0;
-    virtual void vf3c() = 0;
-    virtual void vf40() = 0;
-    virtual void RegisterErrorHandler(IRadDriveErrorCallback* cb, void* userData) = 0;     // 0x44
-    virtual void UnregisterErrorHandler(IRadDriveErrorCallback* cb) = 0;                   // 0x48
-    virtual void vf4c() = 0;
-    virtual void vf50() = 0;
-    virtual void FileOpen(IRadFile** file, const char* name, bool writeAccess, int flags, int priority,
-                          int cacheSize, int allocator, int cacheSpace) = 0;              // 0x54
-    virtual void SetBlockSize(unsigned int size) = 0;                                     // 0x58
-};
-#endif
-// end TODO(header)
+#include "radcore/radfile.h" // IRadDrive, IRadFile and their callbacks, radMediaInfo, radDirectoryEntry
 
 // Client callbacks (implemented by the GUI screens / BootCheck in other units).
 class CMemoryCardStatusCallback {
@@ -132,7 +63,7 @@ public:
 class CMemoryCardDriveErrorCallback : public IRadDriveErrorCallback {
 public:
     CMemoryCardDriveErrorCallback(CMemoryCard* owner);
-    virtual int OnDriveError(int error, const char* driveName, void* userData);
+    virtual bool OnDriveError(int error, const char* driveName, const char* fileName, void* userData);
     virtual ~CMemoryCardDriveErrorCallback();
 
     CMemoryCard* m_owner; // 0x4

@@ -6,9 +6,6 @@
 // from its list).
 // TU radtimer.cpp: .text 0x801E3854-0x801E40D8, .data 0x80265870-0x802659D8,
 // .sbss 0x802A9A70-0x802A9A98.
-//
-// NOTE: radcore/radcontrollergcn.h still carries a TODO(header) copy of IRadTimerCallback /
-// IRadTimer / IRadTimerList; a TU can include only one of the two until it switches to this header.
 
 #include "radcore/radmemory.h" // radMemoryAllocator, radObject, IRefCount, IRadMemoryPool
 

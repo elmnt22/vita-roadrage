@@ -9,20 +9,7 @@
 // TODO(header): rmt::Vector (radmath)
 #include "radmath/radmath.hpp"
 
-// TODO(header): pddi display classes (only the RTTI is needed: dynamic_cast)
-class pddiObject {
-public:
-    virtual void vf08();
-};
-class pddiDisplay : public pddiObject {
-public:
-    virtual void vf0C();
-};
-class gcDisplay : public pddiDisplay {
-public:
-    virtual void vf10();
-};
-extern "C" void fn_80196D68(gcDisplay* display);
+#include "pddi/gc/gcDisplay.h" // gcDisplay (dynamic_cast target), fn_80196D68
 
 // TODO(header): pure3d context (only the display pointer)
 class tContext {
@@ -77,7 +64,6 @@ extern "C" void fn_8015A4C0(tRefCounted* object); // release
 // @rename 0x80145608 __ct__17tDirectionalLightFv
 // end TODO(header)
 
-extern "C" void fn_801F9D84(IRadMoviePlayer** player, int allocator); // create a movie player
 extern "C" GameLoop lbl_80269D14;
 extern "C" bool lbl_802A8D0A;
 extern "C" bool lbl_802A8D0B;
@@ -114,7 +100,7 @@ inline GameLoop* GetGameLoop() { return &lbl_80269D14; }
 inline void RefreshDisplay() {
     gcDisplay* display = GetGCDisplay();
     if (display) {
-        fn_80196D68(display);
+        display->fn_80196D68();
     }
 }
 
@@ -140,8 +126,8 @@ void FMVPlayer::OnUpdate(FlowServer*, int, unsigned int, unsigned int, unsigned 
         nextState = 4;
     }
     if (m_done) {
-        m_player->vf20();
-        m_player->vf14();
+        m_player->Stop();
+        m_player->Unload();
         if (++m_index < m_count) {
             m_done = false;
             m_player->Load(s_movies[m_index].name);
@@ -180,7 +166,7 @@ void FMVPlayer::OnEnter(FlowServer*, int, unsigned int, unsigned int newState, i
             break;
         }
         fn_801F9D84(&m_player, 0);
-        m_player->vf54();
+        static_cast<IRadMovieScreenPlayer*>(m_player)->vf54();
         m_player->SetCallback(this);
         RefreshDisplay();
         switch (m_mode) {
@@ -242,7 +228,7 @@ void FMVPlayer::OnLeave(FlowServer*, int, unsigned int oldState, unsigned int, i
     if ((oldState & 4) || (oldState & 8)) {
         if (m_player) {
             if (m_player->GetState()) {
-                m_player->vf14();
+                m_player->Unload();
             }
             m_player->Release();
             m_player = 0;
@@ -252,7 +238,7 @@ void FMVPlayer::OnLeave(FlowServer*, int, unsigned int oldState, unsigned int, i
 }
 
 // 0x8004EB20
-bool FMVPlayer::fn_8004EB20() {
+bool FMVPlayer::OnMovieEvent(IRadMoviePlayer* player, int event) {
     m_done = true;
     return true;
 }
@@ -279,7 +265,7 @@ void FMVPlayer::Pause(bool pause) {
 // 0x8004EBF8
 void FMVPlayer::fn_8004EBF8() {
     if (m_player->GetState() == 2) {
-        m_player->vf1C();
+        m_player->Pause();
         RefreshDisplay();
     }
 }
@@ -295,6 +281,6 @@ void FMVPlayer::fn_8004EC7C() {
 // @rename 0x8004ECD4 __sinit_FMVPlayer_cpp
 
 // (merged from game/FMVPlayer_2.cpp)
-// @rename 0x8004ED10 @4@fn_8004EB20__9FMVPlayerFv
+// @rename 0x8004ED10 @4@OnMovieEvent__9FMVPlayerFP15IRadMoviePlayeri
 // @rename 0x8004ED18 OnUpdate2__9FMVPlayerFP10FlowServeriUiUiUiUii
 // @rename 0x8004ED1C GetName__9FMVPlayerFv

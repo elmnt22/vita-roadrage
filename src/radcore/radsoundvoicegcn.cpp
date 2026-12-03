@@ -5,31 +5,14 @@
 // GameCube-only backend: done at the GC bar (regalloc / scheduling only).
 #include "radcore/radsoundvoicegcn.h"
 #include "sdk/os.h" // DCFlushRange
+#include "sdk/ar.h" // ARQRequest, fn_800DDFD8 (ARQPostRequest)
 
 extern "C" {
 void* memset(void* dst, int value, unsigned long n);
-int fn_800FD8EC(const void* a, const void* b, unsigned long n); // memcmp
 float fn_801EA7BC(float value);                                 // radsound gain -> linear
 void fn_801EA860(float pan, float* left, float* right);         // radsound pan -> left/right
 }
 
-// TODO(header): Dolphin SDK ARQ (C owns sdk/ar.h).
-extern "C" {
-typedef void (*ARQCallback)(u32 request);
-typedef struct ARQRequest {
-    struct ARQRequest* next; // 0x0
-    u32 owner;               // 0x4
-    u32 type;                // 0x8
-    u32 priority;            // 0xC
-    u32 source;              // 0x10
-    u32 dest;                // 0x14
-    u32 length;              // 0x18
-    ARQCallback callback;    // 0x1C
-} ARQRequest;
-void fn_800DDFD8(ARQRequest* request, u32 owner, u32 type, u32 priority, u32 source, u32 dest,
-                 u32 length, ARQCallback callback); // ARQPostRequest
-}
-// end TODO(header)
 
 // ARAM block of silence the non-looping voices loop on once their buffer ends.
 static ref<IRadMemoryObject> s_xSilentBuffer = 0;
@@ -126,7 +109,7 @@ void radSoundVoiceGcn::Play() {
 // 0x801F8024
 // NONMATCHING: GC backend, regalloc/scheduling only
 void radSoundVoiceGcn::StartVoices() {
-    for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_numChannels; i++) {
+    for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_channels; i++) {
         fn_800D4C5C(m_voices[i], AX_PB_STATE_RUN);
     }
 }
@@ -148,7 +131,7 @@ void radSoundVoiceGcn::UpdatePitch() {
         pitch = 0.0f;
     }
 
-    for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_numChannels; i++) {
+    for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_channels; i++) {
         fn_800D5114(m_voices[i], pitch);
     }
 }
@@ -210,7 +193,7 @@ void radSoundVoiceGcn::UpdateMix() {
     float leftVolume = leftGain * m_volume;
     float rightVolume = rightGain * m_volume;
 
-    if (m_xBuffer->GetFormat()->m_pData->m_numChannels == 1) {
+    if (m_xBuffer->GetFormat()->m_pData->m_channels == 1) {
         mix.vL = radSoundVoiceAxVolume(scale, leftVolume);
         mix.vR = radSoundVoiceAxVolume(scale, rightVolume);
 
@@ -289,14 +272,6 @@ void radSoundVoiceGcn::UpdateMix() {
     }
 }
 
-// Sample encodings of a buffer's format (the format's 4-character code).
-enum {
-    radSoundEncoding_PCM = 0,
-    radSoundEncoding_VAG = 1,
-    radSoundEncoding_PCMB = 2,
-    radSoundEncoding_XADP = 3
-};
-
 static inline int radSoundVoiceGetEncoding(radSoundHeader* format) {
     if (fn_800FD8EC(format->m_pData->m_encoding, "VAG ", 4) == 0) {
         return radSoundEncoding_VAG;
@@ -308,7 +283,7 @@ static inline int radSoundVoiceGetEncoding(radSoundHeader* format) {
         return radSoundEncoding_PCMB;
     }
     if (fn_800FD8EC(format->m_pData->m_encoding, "XADP", 4) == 0) {
-        return radSoundEncoding_XADP;
+        return radSoundEncoding_XADPCM;
     }
     return -1;
 }
@@ -317,8 +292,8 @@ static inline int radSoundVoiceGetEncoding(radSoundHeader* format) {
 // NONMATCHING: GC backend, regalloc/scheduling only
 void radSoundVoiceGcn::UpdateAddresses() {
     AXPBADDR addr;
-    for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_numChannels; i++) {
-        unsigned int start = fn_801F5808(m_xBuffer, i);
+    for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_channels; i++) {
+        unsigned int start = static_cast<radSoundBufferGcn*>((IRadSoundHalBuffer*)m_xBuffer)->GetChannelSampleAddress(i);
         unsigned int end = start + (m_xBuffer->GetNumberOfFrames() - 1);
         unsigned int current = start + m_playbackPosition;
 
@@ -331,7 +306,7 @@ void radSoundVoiceGcn::UpdateAddresses() {
             }
         }
 
-        if (!m_xBuffer->GetLooping()) {
+        if (!m_xBuffer->IsLooping()) {
             radSoundHeader* format = m_xBuffer->GetFormat();
             unsigned int loop = (unsigned int)s_xSilentBuffer->GetMemoryAddress() /
                                 (format->m_pData->m_bitsPerSample >> 3);
@@ -364,7 +339,7 @@ void radSoundVoiceGcn::AcquireVoices() {
         src.ratioLo = ratio;
         ve.currentDelta = 0;
 
-        for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_numChannels; i++) {
+        for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_channels; i++) {
             m_voices[i] = fn_800D2B7C(AX_PRIORITY_NODROP, 0, (u32)this);
             if (m_voices == 0) {
                 FreeVoices();
@@ -380,7 +355,7 @@ void radSoundVoiceGcn::AcquireVoices() {
 // 0x801F8CB8
 // NONMATCHING: GC backend, regalloc/scheduling only
 void radSoundVoiceGcn::FreeVoices() {
-    for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_numChannels; i++) {
+    for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_channels; i++) {
         if (m_voices[i] != 0) {
             fn_800D2AFC(m_voices[i]);
             m_voices[i] = 0;
@@ -393,7 +368,7 @@ void radSoundVoiceGcn::FreeVoices() {
 void radSoundVoiceGcn::Stop() {
     if (m_voices[0] != 0) {
         m_playbackPosition = GetPlaybackPosition();
-        for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_numChannels; i++) {
+        for (unsigned int i = 0; i < m_xBuffer->GetFormat()->m_pData->m_channels; i++) {
             fn_800D4C5C(m_voices[i], AX_PB_STATE_STOP);
         }
         FreeVoices();
@@ -426,10 +401,10 @@ unsigned int radSoundVoiceGcn::GetPlaybackPosition() {
     if (voice != 0) {
         unsigned int position =
             (voice->pb.addr.currentAddressHi << 16) + voice->pb.addr.currentAddressLo;
-        if (position < fn_801F5808(m_xBuffer, 0)) {
+        if (position < static_cast<radSoundBufferGcn*>((IRadSoundHalBuffer*)m_xBuffer)->GetChannelSampleAddress(0)) {
             position = m_xBuffer->GetNumberOfFrames() - 1;
         } else {
-            position = position - fn_801F5808(m_xBuffer, 0);
+            position = position - static_cast<radSoundBufferGcn*>((IRadSoundHalBuffer*)m_xBuffer)->GetChannelSampleAddress(0);
         }
         return position;
     }

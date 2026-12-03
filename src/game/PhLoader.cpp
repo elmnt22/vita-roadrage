@@ -203,7 +203,7 @@ tEntity* PhLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         m_dynamic = false;
     } else {
         file->GetPString(m_objName);
-        m_dynamic = file->GetUWord() == 0 ? false : true;
+        m_dynamic = file->GetWord() == 0 ? false : true;
     }
     m_mass = file->GetFloat();
     m_radius = file->GetFloat();
@@ -371,7 +371,7 @@ void PhLoader::ReadPair(tChunkFile* file) {
 PhCollEl* PhLoader::GetCollEl(tChunkFile* file) {
     file->BeginChunk();
     int index = file->GetLong();
-    bool child = file->GetUWord() == 0 ? false : true;
+    bool child = file->GetWord() == 0 ? false : true;
     file->EndChunk();
     if (child) {
         return m_links[index].GetCollEl()->fn_80128674();
@@ -384,7 +384,7 @@ PhCollEl* PhLoader::GetCollEl(tChunkFile* file) {
 void PhLoader::ReadLink(tChunkFile* file, PhSubSTreeObj* link) {
     int parent = file->GetLong();
     int unk5C = file->GetLong();
-    file->GetUWord();
+    file->GetWord();
     float mass = file->GetFloat();
     float unk = file->GetFloat();
     float upper = file->GetFloat();

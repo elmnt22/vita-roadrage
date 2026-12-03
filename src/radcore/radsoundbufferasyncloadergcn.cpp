@@ -47,7 +47,7 @@ void radSoundBufferAsyncLoaderGcn::ReadBlock() {
 // 0x801F5CE8
 void radSoundBufferAsyncLoaderGcn::OnFileOperationsComplete(void* userData) {
     if (m_xBuffer->GetFormat()->GetNumberOfChannels() > 1 ||
-        m_xBuffer->GetFormat()->GetEncoding() == radSoundHalEncodingPcm) {
+        radSoundBufferGcnGetEncoding(m_xBuffer->GetFormat()) == radSoundEncoding_PCM) {
         Convert();
     }
     m_channel = 0;
@@ -59,7 +59,7 @@ void radSoundBufferAsyncLoaderGcn::Convert() {
     char* destination = s_pConvertBuffer;
     unsigned int frames = fn_801EF780(m_xBuffer.Get()->GetFormat(), m_blockSize);
     unsigned int channels = m_xBuffer->GetFormat()->GetNumberOfChannels();
-    if (m_xBuffer->GetFormat()->GetEncoding() == radSoundHalEncodingPcm) {
+    if (radSoundBufferGcnGetEncoding(m_xBuffer->GetFormat()) == radSoundEncoding_PCM) {
         // Little endian, interleaved -> big endian, one block per channel.
         for (unsigned int channel = 0; channel < channels; channel++) {
             char* source = s_pTransferBuffer + channel * sizeof(short);
@@ -70,7 +70,7 @@ void radSoundBufferAsyncLoaderGcn::Convert() {
                 destination += sizeof(short);
             }
         }
-    } else if (m_xBuffer->GetFormat()->GetEncoding() == radSoundHalEncodingPcmB) {
+    } else if (radSoundBufferGcnGetEncoding(m_xBuffer->GetFormat()) == radSoundEncoding_PCMB) {
         // Big endian, interleaved -> one block per channel.
         for (unsigned int channel = 0; channel < channels; channel++) {
             char* source = s_pTransferBuffer + channel * sizeof(short);
@@ -111,7 +111,7 @@ void radSoundBufferAsyncLoaderGcn::TransferChannel() {
     unsigned int offset = fn_801D1638(m_channel * channelBytes, 32);
     char* source;
     if (m_xBuffer->GetFormat()->GetNumberOfChannels() > 1 ||
-        m_xBuffer->GetFormat()->GetEncoding() == radSoundHalEncodingPcm) {
+        radSoundBufferGcnGetEncoding(m_xBuffer->GetFormat()) == radSoundEncoding_PCM) {
         source = s_pConvertBuffer + offset;
     } else {
         source = s_pTransferBuffer + offset;

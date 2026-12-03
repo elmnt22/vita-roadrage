@@ -8,15 +8,14 @@
 // split over the radRemoteDrive / radCementLibraryList / radCementLibrary provisional units.
 // Slot names are inferred from use.
 
-#include "game/duckInfo.h" // TODO: radObject / radRefCount / radMemoryAllocator (radcore object header)
-#include "radcore/IRefCount.h"
+#include "radcore/radobject.hpp" // radObject, radRefCount, radMemoryAllocator, IRefCount
+#include "radcore/raddebug.h"   // fn_801D038C (debug print)
 #include "radcore/raddispatch.h" // IRadDispatchCallback
 #include "radcore/raddrive.h"     // radDrive, radFile, IRadFile
 
 extern "C" void* fn_801D15B8(radMemoryAllocator allocator, unsigned int size,
                              unsigned int alignment);           // radMemoryAllocAligned
 extern "C" void fn_801D1654(radMemoryAllocator allocator, void* p); // radMemoryFreeAligned
-extern "C" void fn_801D038C(const char* message);                  // debug print
 extern "C" void fn_801DA94C();                                     // radFileService
 
 class radDrive;
@@ -100,8 +99,9 @@ public:
     void* m_userData;          // 0x40
 };
 
-void fn_801D9260(IRadCementLibrary** library, radDrive* drive, const char* fileName, int priority,
-                 radMemoryAllocator allocator, int cacheSpace); // radCementLibraryCreate
+// 0x801D9260
+void radCementLibraryCreate(IRadCementLibrary** library, radDrive* drive, const char* fileName,
+                            int priority, radMemoryAllocator allocator, int cacheSpace);
 
 // A drive's list of cement libraries (size 0x18), sorted by descending search priority.
 class radCementLibraryList : public radRefCount {

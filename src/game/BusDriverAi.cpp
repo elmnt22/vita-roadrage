@@ -2,6 +2,8 @@
 // (RTTI glue, vtable), .sdata 0x802A3878-0x802A3898 (the 2.0f spline step, "bus", RTTI),
 // .bss 0x8027CC20 (header statics). Its implicit dtor is emitted in the BurnsDriverAi TU.
 #include "game/BusDriverAi.h"
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
+#include "radmath/vector.hpp" // rmt::CartesianToPolar
 #include "game/cGridManager.h"
 #include "game/CellObject.h"
 
@@ -46,8 +48,6 @@ extern "C" DynamicTrigger* fn_800C4A98(DynamicEventTriggerMaker* maker, int hand
 
 // TODO(header): radmath
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading);     // FillHeading
-extern "C" void fn_801A3830(float* r, float* theta, float y, float x); // CartesianToPolar
-extern "C" float fn_80103310(float x);                                 // cosf
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -196,7 +196,7 @@ void BusDriverAi::PlaceAt(SplineCVLocator* stop) {
     fn_801A2514(&transform, &heading);
     float r = 0.0f;
     float theta = 0.0f;
-    fn_801A3830(&r, &theta, heading.z, heading.x);
+    rmt::CartesianToPolar(heading.z, heading.x, &r, &theta);
     theta *= 57.29578f;
     fn_800B2950(m_vehicle, &position, theta);
     SetStop(stop);

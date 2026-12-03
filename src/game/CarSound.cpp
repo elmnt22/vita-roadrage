@@ -11,7 +11,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_801DA96C(IRadFile** file, const char* name, int, int, int, int, int, int); // radFileOpen
 extern "C" void* fn_801D15B8(radMemoryAllocator allocator, unsigned int size, unsigned int align);
 extern "C" void fn_801D1654(radMemoryAllocator allocator, void* p);
-extern "C" IRadSoundHalSystem* fn_801F799C();
 // end TODO(header)
 
 inline float Fabs(float f) {
@@ -103,7 +102,7 @@ void CarSound::OnFileLoaded() {
         m_data = 0;
         IRadSoundHalSystem* system = fn_801F799C();
         system->AddRef();
-        system->vf40(this);
+        system->AddToLoadQueue(this);
         system->Release();
         break;
     }
@@ -114,7 +113,7 @@ void CarSound::OnFileLoaded() {
 void CarSound::OnLoadQueueComplete() {
     IRadSoundHalSystem* system = fn_801F799C();
     system->AddRef();
-    system->vf44(this);
+    system->RemoveFromLoadQueue(this);
     system->Release();
     m_callback->OnCarSoundLoaded();
     m_loaded = true;

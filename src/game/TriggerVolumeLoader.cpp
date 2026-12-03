@@ -3,6 +3,7 @@
 // UNIT-NOTE: this TU starts at 0x800A86E0 with the constructor (the provisional unit
 // pure3d/tChunkHandler_5.cpp, which #includes this file) and ends with its __sinit, the
 // provisional unit game/unk_800A8C78.cpp (0x800A8C78-0x800A8CB4, also #includes this file).
+#define PURE3D_P3DCONTEXT_GAME_FORM
 #include "game/TriggerVolumeLoader.h"
 
 extern "C" int strcmp(const char* a, const char* b);
@@ -12,74 +13,26 @@ extern "C" void fn_801A3E64(rmt::Vector* out, const rmt::Vector* a, const rmt::V
 extern "C" void fn_801A3EA0(rmt::Vector* v);                                               // Normalize
 // end TODO(header)
 
-// TODO(header): pure3d entity store, inventory, context, chunk file
-extern "C" unsigned long long fn_80146F38(const char* name);    // tName::MakeUID
-extern "C" void fn_80146EEC(tEntity* entity, const char* name); // tEntity::SetName
+#include "pure3d/tChunkFile.h"
+#include "pure3d/tEntityStore.h"
 
-class tEntityStore {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void Store(tEntity* entity); // 0x10
-};
-
-class tInventory : public tEntityStore {};
+// TODO(header): pure3d inventory section push / pop (unnamed tInventory members)
 extern "C" void fn_80150674(tInventory* inventory, const char* section); // PushSection
 extern "C" void fn_80150754(tInventory* inventory);                      // PopSection
+// end TODO(header)
 
-struct tContext {
-    tInventory* m_inventory; // 0x0
-};
-extern "C" tContext** fn_801402F0(); // p3d::context
-inline tContext* p3dContext() {
-    tContext* context = *fn_801402F0();
-    return context;
-}
 inline tContext* p3dCurrentContext() {
     tContext* context = p3dContext();
     return context;
 }
-inline tInventory* p3dSectionInventory() {
-    tInventory* inventory = p3dCurrentContext()->m_inventory;
-    return inventory;
+
+// Load reads its floats through two inline levels (stream read + reinterpret), one more than
+// tChunkFile::GetFloat; the extra level sets Load's frame (0x18 bytes larger).
+inline float StreamGetFloat(tFile* stream) {
+    long value = stream->GetLong();
+    return *(float*)&value;
 }
-
-class tFileStream {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char GetUChar();                              // 0x20
-    virtual void vf24();
-    virtual long GetLong();                                        // 0x28
-    virtual void vf2C();
-    virtual void GetData(void* buf, unsigned int count, int size); // 0x30
-    float GetFloat() {
-        long value = GetLong();
-        return *(float*)&value;
-    }
-};
-
-class tChunkFile {
-public:
-    unsigned char GetUChar() { return m_stream->GetUChar(); }
-    long GetLong() { return m_stream->GetLong(); }
-    float GetFloat() { return m_stream->GetFloat(); }
-    void GetData(void* buf, unsigned int count, int size) { m_stream->GetData(buf, count, size); }
-    char* GetPString(char* buf) {
-        unsigned char len = GetUChar();
-        GetData(buf, len, 1);
-        buf[len] = 0;
-        return buf;
-    }
-
-    unsigned char m_pad0[0x204];
-    tFileStream* m_stream; // 0x204
-};
-// end TODO(header)
+inline float ChunkGetFloat(tChunkFile* file) { return StreamGetFloat(file->m_stream); }
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): unknown 8-byte type whose constructor sets its first word to -1
@@ -110,15 +63,15 @@ int TriggerVolumeLoader::Load(tChunkFile* file, tEntityStore* store) {
     int numPoints = file->GetLong();
     rmt::Vector points[12];
     for (int i = 0; i < numPoints; i++) {
-        points[i].x = file->GetFloat();
-        points[i].y = file->GetFloat();
-        points[i].z = file->GetFloat();
+        points[i].x = ChunkGetFloat(file);
+        points[i].y = ChunkGetFloat(file);
+        points[i].z = ChunkGetFloat(file);
     }
     float radius;
-    float extentY = radius = file->GetFloat();
-    float x = file->GetFloat();
-    float y = file->GetFloat();
-    float z = file->GetFloat();
+    float extentY = radius = ChunkGetFloat(file);
+    float x = ChunkGetFloat(file);
+    float y = ChunkGetFloat(file);
+    float z = ChunkGetFloat(file);
 
     TriggerVolume* volume;
     if (strcmp(type, "SPHERE") == 0) {
@@ -143,7 +96,7 @@ int TriggerVolumeLoader::Load(tChunkFile* file, tEntityStore* store) {
         return 1;
     }
     fn_80146EEC(volume, name);
-    volume->m_uid = fn_80146F38(name);
+    volume->SetUID(tName::MakeUID(name));
     fn_80150674(p3dCurrentContext()->m_inventory, "TriggerVolumes");
     p3dContext()->m_inventory->Store(volume);
     fn_80150754(p3dContext()->m_inventory);

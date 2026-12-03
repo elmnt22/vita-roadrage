@@ -6,10 +6,15 @@
 // earlier TU); declaring it out of line keeps users from emitting their own copy, and arrays of
 // tColour are built with __construct_array, as in the target.
 //
-// Older TODO(header) copies (game/SkidMark.h, pure3d/tChannel.h, src/pure3d/tSprite.cpp, ...) use
-// the same inner guard P3D_TCOLOUR_TODO; whichever comes first wins until they include this file.
-#ifndef P3D_TCOLOUR_TODO
+// Older TODO(header) copies still in game / scrooby / pure3d .cpp files use one of the stand-in
+// guards below; whichever comes first wins until they include this file.
+#if !defined(P3D_TCOLOUR_TODO) && !defined(PURE3D_TCOLOUR_TODO) && !defined(PURE3D_TCOLOUR_P3D_TODO) &&     !defined(PURE3D_TCOLOUR_TODO_GUI2) && !defined(PURE3D_TCOLOUR_TODO_SCROOBY) &&                      !defined(TCOLOUR_TODO_DECLARED)
 #define P3D_TCOLOUR_TODO
+#define PURE3D_TCOLOUR_TODO
+#define PURE3D_TCOLOUR_P3D_TODO
+#define PURE3D_TCOLOUR_TODO_GUI2
+#define PURE3D_TCOLOUR_TODO_SCROOBY
+#define TCOLOUR_TODO_DECLARED
 class tColour {
 public:
     tColour(); // weak 0x8010C29C (empty)

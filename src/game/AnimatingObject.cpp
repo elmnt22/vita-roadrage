@@ -243,7 +243,7 @@ void AnimatingObject::Init() {
     int numBound = 0;
     for (int i = 0; i < count; i++) {
         tEntity* drawable = GetElement(m_drawable, i)->GetDrawable();
-        tWorldObject* object = p3dFind<tWorldObject>(drawable->m_uid);
+        tWorldObject* object = p3dFind<tWorldObject>(drawable->GetUID());
         if (object) {
             object->SetFlag28(true);
             binding->m_object = object;

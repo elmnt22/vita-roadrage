@@ -3,6 +3,8 @@
 #include "radcore/radsoundutil.h"
 #include "radcore/radstring.h"
 
+extern "C" int fn_800FF94C(); // rand
+
 class radSoundPlayListItem : public IRadSoundPlayListItem, public radRefCount {
 public:
     radSoundPlayListItem();

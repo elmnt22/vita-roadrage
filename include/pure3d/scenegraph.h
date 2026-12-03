@@ -28,29 +28,9 @@
 #include "pure3d/tChunkHandler.h"
 #include "radmath/radmath.hpp"
 
-// TODO(header): the draw list (src/pure3d/tDrawList.cpp, no header yet). Same layout as the copy
-// in pure3d/tCompositeDrawable.h (same guard), plus Display(const rmt::Matrix*).
-#ifndef PURE3D_TDRAWLIST_TODO
-#define PURE3D_TDRAWLIST_TODO
-class tDrawListEntry;
-class tDrawList {
-public:
-    tDrawList();
-    ~tDrawList();
-    void Display(const rmt::Matrix* m);
-    void Display();
-    void Add(tDrawListEntry* e);
-    void Resize(int size);
+#include "pure3d/tDrawList.h"
 
-    int m_size;               // 0x0
-    int m_count;              // 0x4
-    tDrawListEntry** m_items; // 0x8
-    float m_unkC;             // 0xC
-};
-#endif
-// end TODO(header)
-
-#include "pure3d/tCompositeDrawable.h" // DisplayListDrawable
+#include "pure3d/tCompositeDrawable.h"
 #include "pure3d/tCamera.h"
 #include "pure3d/tLight.h"
 #include "pure3d/tDrawablePose.h"

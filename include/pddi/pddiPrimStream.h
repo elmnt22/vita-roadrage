@@ -52,6 +52,11 @@ public:
         m_verts[m_current].position.y = y;
         m_verts[m_current].position.z = z;
     }
+    void Coord(const rmt::Vector& v) {
+        m_verts[m_current].position.x = v.x;
+        m_verts[m_current].position.y = v.y;
+        m_verts[m_current].position.z = v.z;
+    }
     void Normal(float x, float y, float z) {
         m_verts[m_current].normal.x = x;
         m_verts[m_current].normal.y = y;

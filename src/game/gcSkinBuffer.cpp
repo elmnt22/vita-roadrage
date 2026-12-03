@@ -5,7 +5,7 @@
 #include "pddi/gc/gcSkinBuffer.h"
 #include "pddi/gc/gcMISkinBuffer.h"
 #include "pddi/gc/gcContext.h"
-#include "pddi/pddiShader.h"
+#include "pddi/pddiBaseShader.h"
 #include "sdk/gx.h"
 #include "sdk/os.h"
 
@@ -30,16 +30,10 @@
 // @rename 0x80198EEC GetMemImageLength__18gcSkinBufferStreamFv
 
 
-// TODO(header): pddi aligned heap (game/pddiObject.cpp TU)
-extern "C" void* fn_801A1E68(unsigned int size, int alignment);
-extern "C" void fn_801A1EC8(void* memory);
-// end TODO(header)
 
 // pddi primitive type -> GX primitive (gcContext TU); the u16 copy is the display-list command.
 extern "C" int lbl_802585F8[5];
 // pddi shader state shared by every GameCube shader (defined in the gcContext TU).
-extern "C" unsigned int lbl_802A70A0;
-extern "C" pddiShader* lbl_802A99FC;
 
 // The vertex ring buffer that indexed skinned buffers write into (units of 16 bytes).
 static volatile int s_consumed;  // .sbss 0x802A99C8 entries the GPU has finished with
@@ -397,16 +391,17 @@ void gcSkinBuffer::SetIndices(unsigned short* indices, int count) {
 // NONMATCHING: GC backend, regalloc/scheduling only
 void gcSkinBuffer::Display(gcContext* context, pddiShader* shader, rmt::Matrix* matrices,
                            gcExtHardwareSkinning* ext) {
-    if (shader->m_id != lbl_802A70A0) {
+    pddiBaseShader* base = (pddiBaseShader*)shader;
+    if (base->m_id != lbl_802A70A0) {
         if (lbl_802A99FC) {
             lbl_802A99FC->EndShader();
         }
-        lbl_802A70A0 = shader->m_id;
-        shader->SetupShader();
-        shader->SetPass(0);
-        lbl_802A99FC = shader;
-    } else if (shader->GetPasses() != 1) {
-        shader->SetPass(0);
+        lbl_802A70A0 = base->m_id;
+        base->SetupShader();
+        base->SetPass(0);
+        lbl_802A99FC = base;
+    } else if (base->GetPasses() != 1) {
+        base->SetPass(0);
     }
     fn_800E7404();
     if (m_numIndices == 0) {

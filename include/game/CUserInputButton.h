@@ -1,35 +1,7 @@
 #ifndef GAME_CUSERINPUTBUTTON_H
 #define GAME_CUSERINPUTBUTTON_H
 
-// TODO(header): IRefCount / ref<T> (radcore). Same definitions as the TODO block in
-// game/CGameControllerSystem.h; guarded so both can be included until the real radcore
-// headers exist (the CGameControllerSystem.h copy should get the same guard).
-#ifndef TODO_HEADER_RADCORE_REF
-#define TODO_HEADER_RADCORE_REF
-struct IRefCount {
-    virtual void AddRef() = 0;
-    virtual void Release() = 0;
-};
-
-template <class T>
-class ref {
-public:
-    ref() : m_p(0) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
-    ~ref() {
-        if (m_p) {
-            T* p = m_p;
-            m_p = 0;
-            p->Release();
-        }
-    }
-    T* m_p; // 0x0
-};
-#endif
-// end TODO(header)
+#include "radcore/ref.hpp" // IRefCount, ref<T>
 
 // One input button/axis of a CUserController (created in a loop in fn_8000755C).
 // size 0x24

@@ -133,12 +133,11 @@ inline rmt::Vector& VectorSubAssign(rmt::Vector& a, const rmt::Vector& b) {
 }
 // end TODO(header)
 
-// TODO(header): tEntity::GetUID
+// UID helper over tEntity::GetUID (the local sets the caller's frame).
 inline unsigned long long EntityUID(tEntity* entity) {
-    unsigned long long uid = entity->m_uid;
+    unsigned long long uid = entity->GetUID();
     return uid;
 }
-// end TODO(header)
 
 // TODO(header): DrawPassenger needs an inline DrawPassenger(Passenger* p) ctor that stores p at
 // 0x4 (CtfManager::LoadPassengers calls `new DrawPassenger(passenger)`); without it the
@@ -653,7 +652,7 @@ void CtfManager::LoadPickups() {
         if (((LocatorTyped*)locator)->GetType() == 0x10 ||
             ((LocatorTyped*)locator)->GetType() == 0x1000 ||
             ((LocatorTyped*)locator)->GetType() == 0x20000) {
-            if ((int)lbl_8026A9CC.m_solver.FindNode(locator->m_uid)->m_edges.size() != 0) {
+            if ((int)lbl_8026A9CC.m_solver.FindNode(locator->GetUID())->m_edges.size() != 0) {
                 m_pickups.push_back(LocatorEntry(locator, 0));
             }
         }

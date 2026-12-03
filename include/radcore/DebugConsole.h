@@ -4,10 +4,9 @@
 // radcore remote debug console: DebugConsole (IRadDebugConsole implementation, one per console window
 // on the host) and ConsoleClient (the single host-link client that serialises the console requests into
 // big-endian -> little-endian messages over an IRadDbgComChannel).
-// Source TU: src/game/DebugConsole.cpp (provisional; really radcore).
+// Source TU: src/radcore/debugconsole.cpp.
 
-#include "game/duckInfo.h" // TODO: radObject / radMemoryAllocator (radcore object header)
-#include "radcore/IRefCount.h"
+#include "radcore/radobject.hpp" // radObject, radMemoryAllocator, IRefCount
 #include "radcore/IRadDbgComChannel.h"
 
 class ConsoleClient;

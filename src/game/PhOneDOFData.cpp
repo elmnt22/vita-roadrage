@@ -45,12 +45,12 @@ inline void operator*=(PhVector& a, float f) {
 
 
 #include "game/PhOneDOFData.h"
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 #include "game/PhSubSTreeObj.h"
 
 // TODO(header): radmath / physics helpers in other units
 extern "C" void fn_801A3E64(PhVector* out, const PhVector* a, const PhVector* b); // Vector::CrossProduct
 extern "C" void fn_801A3EA0(PhVector* v);                                          // Vector::Normalize
-extern "C" float fn_80102EF4(float x);                                              // acosf
 extern "C" void fn_80122020(const PhVector* w, rmt::Matrix* m, float maxStep);     // integrate rotation
 extern "C" void fn_80138F5C(PhSubSTreeObj* link, rmt::Matrix m);                       // set the link's matrix
 // end TODO(header)

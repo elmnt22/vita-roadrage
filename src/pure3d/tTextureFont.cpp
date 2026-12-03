@@ -12,189 +12,14 @@
 #include "pure3d/tEntityStore.h"
 #include "pure3d/tMatrixStack.h"
 
-// TODO(header): pddi texture / shader / render context slots used here (no pddi headers yet;
-// pure3d/tTexture.cpp has the same texture block)
-#ifndef PURE3D_PDDITEXTURE_T_TODO
-#define PURE3D_PDDITEXTURE_T_TODO
-class pddiTextureT {
-public:
-    virtual void AddRef();  // 0x08
-    virtual void Release(); // 0x0C
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual int GetWidth();  // 0x24
-    virtual int GetHeight(); // 0x28
-    virtual void vf2C();
-    virtual void vf30();
-    virtual int GetNumMipMaps(); // 0x34
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void SetPriority(int priority); // 0x58
-};
-class pddiDeviceT {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual pddiTexture* NewTexture(pddiRenderContext* context); // 0x24
-};
-inline pddiTextureT* PDDI(pddiTexture* t) { return (pddiTextureT*)t; }
-#endif
-class pddiShader {
-public:
-    virtual void AddRef();  // 0x08
-    virtual void Release(); // 0x0C
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void SetTexture(unsigned int param, pddiTexture* texture); // 0x1C
-    virtual void SetInt(unsigned int param, int value);                // 0x20
-};
-inline void tShader::SetTexture(unsigned int param, tTexture* texture) {
-    m_shader->SetTexture(param, texture ? texture->m_pddi : 0);
-}
-inline void tShader::SetInt(unsigned int param, int value) {
-    m_shader->SetInt(param, value);
-}
-
-// pddi GameCube prim stream (see pure3d/tBillboardQuad.cpp)
-class gcPrimStream {
-public:
-    struct Vert {
-        float position[3];   // 0x0
-        float normal[3];     // 0xC
-        float uv[4][2];      // 0x18
-        unsigned int colour; // 0x38, stored RGBA
-    };
-
-    void Next();
-    void Colour(tColour col) {
-        m_verts[m_current].colour = (((col.c >> 16) & 0xFF) << 24) | (((col.c >> 8) & 0xFF) << 16) |
-                                    ((col.c & 0xFF) << 8) | ((col.c >> 24) & 0xFF);
-    }
-    void UV(float u, float v) {
-        m_verts[m_current].uv[0][0] = u;
-        m_verts[m_current].uv[0][1] = v;
-    }
-    void Coord(float x, float y, float z) {
-        m_verts[m_current].position[0] = x;
-        m_verts[m_current].position[1] = y;
-        m_verts[m_current].position[2] = z;
-    }
-
-    unsigned char m_pad0[0x14];
-    int m_current;   // 0x14
-    Vert m_verts[2]; // 0x18
-};
-
-// pddi render context (slots used here)
-class pddiRenderContext {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual gcPrimStream* BeginPrims(pddiShader* shader, int type, int vertexType, int count); // 0x74
-    virtual void EndPrims(gcPrimStream* stream); // 0x78
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14C();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual int GetMaxTextureDimension(); // 0x160
-};
-// end TODO(header)
+#include "pure3d/tColour.h"
+#include "pddi/pddiTexture.h"
+#include "pddi/pddiShader.h"
+#include "pddi/pddiRenderContext.h"
+#include "pddi/pddiPrimStream.h"
 
 // TODO(header): tFont TU helpers (pure3d/tFont.cpp has its own copies; names are guesses)
-extern "C" void fn_801633F0(const char* src, unsigned short* dst, int max); // char -> UCS-2
+#include "pure3d/utility.h"
 
 #ifndef PURE3D_TBITMAPGLYPHRETRIEVER_TODO
 #define PURE3D_TBITMAPGLYPHRETRIEVER_TODO
@@ -228,20 +53,7 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): tImageConverter::ImageToTexture takes a second argument (pure3d/tImageConverter.h
-// declares slot 0xC with the image only)
-class tImageConverterT {
-public:
-    virtual void vf08();
-    virtual tTexture* ImageToTexture(tImage* image, int mip); // 0xC
-};
-inline tTexture* ImageToTexture(tImageConverter* converter, tImage* image) {
-    return ((tImageConverterT*)converter)->ImageToTexture(image, 0);
-}
-// end TODO(header)
 
-// TODO(header): tRefCounted's release-and-clear helper (pure3d/tRefCounted.h has no template)
-// end TODO(header)
 
 inline bool IsPow2(int x) {
     return (x & (x - 1)) == 0;
@@ -509,8 +321,8 @@ void tTextureFont::PrintLine(const unsigned short* text) {
 // NONMATCHING: frame size (0x110 vs 0x90) and float register choice / scheduling in the uv setup
 // 0x80160794
 void tTextureFont::DrawGlyph(gcPrimStream* stream, tTextureGlyph* glyph, float x) {
-    float uScale = 1.0f / (float)PDDI(m_textures[(int)glyph->m_texture]->m_pddi)->GetWidth();
-    float vScale = 1.0f / (float)PDDI(m_textures[(int)glyph->m_texture]->m_pddi)->GetHeight();
+    float uScale = 1.0f / (float)m_textures[(int)glyph->m_texture]->m_pddi->GetWidth();
+    float vScale = 1.0f / (float)m_textures[(int)glyph->m_texture]->m_pddi->GetHeight();
     float height = 0.0f;
     float width = height;
     float texelHeight = m_glyphs->m_height;
@@ -568,8 +380,8 @@ void tTextureFont::DrawGlyph(gcPrimStream* stream, tTextureGlyph* glyph, float x
 // NONMATCHING: frame size (0x110 vs 0x90) and one scheduling swap before the first vertex
 // 0x80160C98
 void tTextureFont::DrawGap(gcPrimStream* stream, float x, float gap) {
-    float uScale = 1.0f / PDDI(m_textures[0]->m_pddi)->GetWidth();
-    float vScale = 1.0f / PDDI(m_textures[0]->m_pddi)->GetHeight();
+    float uScale = 1.0f / m_textures[0]->m_pddi->GetWidth();
+    float vScale = 1.0f / m_textures[0]->m_pddi->GetHeight();
     float height = 0.0f;
     float width = height;
     float texelHeight = m_glyphs->m_height;
@@ -739,7 +551,7 @@ tEntity* tTextureFontLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         if (IsPow2(image->m_width) && IsPow2(image->m_height) && image->m_width <= maxSize &&
             image->m_height <= maxSize) {
             numTextures = 1;
-            textures[0] = ImageToTexture(m_converter, image);
+            textures[0] = m_converter->ImageToTexture(image);
             textures[0]->AddRef();
         } else {
             tTextureGlyphRetriever retriever(glyphs);
@@ -766,7 +578,7 @@ tEntity* tTextureFontLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
                 page->Create(w, h);
                 page->Fill(0);
                 packer.Pack(page, (void*)numTextures, 2, true);
-                *next = ImageToTexture(m_converter, page);
+                *next = m_converter->ImageToTexture(page);
                 numTextures++;
                 (*next)->AddRef();
                 next++;

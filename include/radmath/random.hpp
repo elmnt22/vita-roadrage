@@ -2,8 +2,8 @@
 #define RADMATH_RANDOM_HPP
 
 // radmath rmt::Randomizer: 8-byte multiply-with-carry generator (two 16-bit lag states, seeded
-// from the high/low halves of the seed; seed 0 means 0xFC7D2BA2). Out-of-line code in the library
-// block game/pddiObject.cpp (0x801A35A8-0x801A3770); names are from behaviour.
+// from the high/low halves of the seed; seed 0 means 0xFC7D2BA2). Out-of-line code in
+// src/radcore/radmath/random.cpp (0x801A35A8-0x801A3770); names are from behaviour.
 
 namespace rmt {
 

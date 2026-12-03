@@ -7,26 +7,7 @@
 #include "pure3d/tCompositeDrawable.h"
 #include "pure3d/tChunkFile.h"
 
-// TODO(header): Scenegraph (game/Scenegraph_*.cpp; only what is used here)
-namespace Scenegraph {
-class Node {
-public:
-    virtual ~Node();
-};
-class Visibility : public Node {
-public:
-    unsigned char m_pad4[0x24];
-    bool m_visible; // 0x28
-};
-class Scenegraph : public tDrawable {
-public:
-    Node* m_root; // 0x10
-};
-} // namespace Scenegraph
-// 0x80190A10: the node of the subtree below root whose UID is uid
-extern "C" Scenegraph::Node* fn_80190A10(Scenegraph::Scenegraph* sg, Scenegraph::Node* root,
-                                         unsigned long long uid);
-// end TODO(header)
+#include "pure3d/scenegraph.h"
 
 // 0x8017B180
 tUID tVisibilityAnimation::GetSceneGraphUID() {
@@ -79,7 +60,7 @@ void tVisibilityAnimationController::SetAnimation(tVisibilityAnimation* anim) {
         m_nodes = new Scenegraph::Visibility*[count];
         for (i = 0; i < count; i++) {
             m_nodes[i] = dynamic_cast<Scenegraph::Visibility*>(
-                fn_80190A10(m_sceneGraph, m_sceneGraph->m_root, anim->GetChannel(i)->GetUID()));
+                m_sceneGraph->FindSubNode(m_sceneGraph->m_root, anim->GetChannel(i)->GetUID()));
         }
     }
 }

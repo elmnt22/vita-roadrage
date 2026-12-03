@@ -1,8 +1,8 @@
 #ifndef RADMATH_QUATERNION_HPP
 #define RADMATH_QUATERNION_HPP
 
-// radmath rmt::Quaternion (w first). Out-of-line code in the library block game/pddiObject.cpp
-// (radcore/rmtQuaternion.cpp, 0x801A2E08-0x801A35A8); names are from behaviour. The real class has an empty inline default
+// radmath rmt::Quaternion (w first). Out-of-line code in src/radcore/radmath/quaternion.cpp
+// (0x801A2E08-0x801A35A8); names are from behaviour. The real class has an empty inline default
 // ctor (a weak copy is emitted in pure3d/tPoseExpressionMixer).
 //
 // RMT_QUATERNION_TODO is the old stand-in guard; any remaining stand-in must not precede this header.

@@ -34,187 +34,27 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
-// TODO(header): pure3d (p3d::context, inventory lookup, the entity types used here)
-class tPddiRenderContext {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void SetZWrite(bool enable); // +0x148
-    virtual bool GetZWrite();            // +0x14C
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual void vf160();
-    virtual void vf164();
-    virtual void vf168();
-    virtual void vf16C();
-    virtual void vf170();
-    virtual void vf174();
-    virtual void vf178();
-    virtual void vf17C();                // +0x17C
-};
-class tRefCounted {
-public:
-    virtual ~tRefCounted();
-    void AddRef() { m_refCount++; }
-    int m_refCount; // 0x4
-};
-extern "C" void fn_8015A4C0(tRefCounted* obj); // tRefCounted::Release
+#define PURE3D_SAFECASTER_CTOR_OUTOFLINE
+#include "pure3d/tEntityStore.h"
+#include "pure3d/tLight.h"
+#include "pure3d/tCamera.h"
+#include "pure3d/tLoadManager.h"
+#include "pure3d/utility.h"
+#include "pure3d/scenegraph.h"
+#include "pddi/pddiRenderContext.h"
 
-class tEntity : public tRefCounted {
-public:
-};
-class tDrawable : public tEntity {
-public:
-    virtual void Display(); // +0xC
-};
-class tCamera : public tEntity {};
-class tLight;
-class tLightGroup : public tEntity {
-public:
-    unsigned char m_pad8[0x8];
-    int m_count;       // 0x10
-    tLight** m_lights; // 0x14
-};
-namespace Scenegraph {
-class Scenegraph : public tDrawable {};
-}
-
-extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
-
-class tSafeEntityCasterBase {
-public:
-    tSafeEntityCasterBase();
-    virtual void* Cast(tEntity* entity) = 0;
-};
-
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual void* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
-
-class tInventory {
-public:
-    virtual void vf08();
-    virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // +0xC
-
-    template <class T>
-    T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
-    }
-    template <class T>
-    T* FindUID(unsigned long long uid) {
-        tSafeEntityCaster<T> caster;
-        return (T*)Find(&caster, uid);
-    }
-};
+// TODO(header): tInventory section functions (pure3d/tEntityStore.h; names unknown)
 extern "C" void fn_80150090(tInventory* inventory, const char* section); // AddSection
 extern "C" void fn_80150674(tInventory* inventory, const char* section); // SelectSection
 extern "C" void fn_80150754(tInventory* inventory);                      // pop section
 extern "C" void fn_801503B8(tInventory* inventory, const char* section); // RemoveSectionElements
 extern "C" void fn_80150154(tInventory* inventory, const char* section); // DeleteSection
-
-class tLoadRequest;
-class tLoadManager;
-extern "C" tLoadRequest* fn_80163438(const char* fileName, int async);
-extern "C" void fn_80152598(tLoadManager* manager, tLoadRequest* request, int unk);
-
-struct tContextImpl {
-    tInventory* m_inventory;        // 0x0
-    tLoadManager* m_loadManager;    // 0x4
-    unsigned char m_pad8[0xE4];
-    tPddiRenderContext* m_pddi;     // 0xEC
-};
-struct tContext {
-    tContextImpl* m_impl; // 0x0
-};
-extern "C" tContext* fn_801402F0(); // p3d context
+// end TODO(header)
 
 template <class T>
 inline T* p3dFind(const char* name) {
-    return fn_801402F0()->m_impl->m_inventory->Find<T>(name);
+    return tPlatform::Get()->m_context->m_inventory->tEntityStore::Find<T>(name);
 }
-// end TODO(header)
 
 // TODO(header): render engine (global lbl_8026A700)
 struct cRenderView;
@@ -243,28 +83,28 @@ static bool s_backgroundZWrite;
 
 // 0x80049A48
 void CGuiForegroundRenderer::Display() {
-    s_foregroundZWrite = fn_801402F0()->m_impl->m_pddi->GetZWrite();
-    fn_801402F0()->m_impl->m_pddi->SetZWrite(false);
+    s_foregroundZWrite = tPlatform::Get()->m_context->m_renderContext->IsFogEnabled();
+    tPlatform::Get()->m_context->m_renderContext->EnableFog(false);
     fn_8011C568()->DrawForeground();
-    fn_801402F0()->m_impl->m_pddi->SetZWrite(s_foregroundZWrite);
+    tPlatform::Get()->m_context->m_renderContext->EnableFog(s_foregroundZWrite);
 }
 
 // 0x80049AD8
 void CGui3DRenderer::Display() {
     if (m_enabled) {
-        s_3dZWrite = fn_801402F0()->m_impl->m_pddi->GetZWrite();
-        fn_801402F0()->m_impl->m_pddi->SetZWrite(false);
+        s_3dZWrite = tPlatform::Get()->m_context->m_renderContext->IsFogEnabled();
+        tPlatform::Get()->m_context->m_renderContext->EnableFog(false);
         lbl_8026A1E4.DrawScene();
-        fn_801402F0()->m_impl->m_pddi->SetZWrite(s_3dZWrite);
+        tPlatform::Get()->m_context->m_renderContext->EnableFog(s_3dZWrite);
     }
 }
 
 // 0x80049B6C
 void CGuiBackgroundRenderer::Display() {
-    s_backgroundZWrite = fn_801402F0()->m_impl->m_pddi->GetZWrite();
-    fn_801402F0()->m_impl->m_pddi->SetZWrite(false);
+    s_backgroundZWrite = tPlatform::Get()->m_context->m_renderContext->IsFogEnabled();
+    tPlatform::Get()->m_context->m_renderContext->EnableFog(false);
     fn_8011C568()->DrawBackground();
-    fn_801402F0()->m_impl->m_pddi->SetZWrite(s_backgroundZWrite);
+    tPlatform::Get()->m_context->m_renderContext->EnableFog(s_backgroundZWrite);
 }
 
 // 0x80049BFC
@@ -406,11 +246,11 @@ void CGuiSystem::OnEnter(FlowServer*, int, unsigned int oldState, unsigned int n
         return;
     }
     if (!(oldState & 0x480C) && (newState & 0x480C)) {
-        fn_80150090(fn_801402F0()->m_impl->m_inventory, "FERoad");
-        fn_80150674(fn_801402F0()->m_impl->m_inventory, "FERoad");
-        tLoadManager* loadManager = fn_801402F0()->m_impl->m_loadManager;
-        fn_80152598(loadManager, fn_80163438("road.p3d", 1), 0);
-        fn_80150754(fn_801402F0()->m_impl->m_inventory);
+        fn_80150090(tPlatform::Get()->m_context->m_inventory, "FERoad");
+        fn_80150674(tPlatform::Get()->m_context->m_inventory, "FERoad");
+        tLoadManager* loadManager = tPlatform::Get()->m_context->m_loadManager;
+        loadManager->Load(fn_80163438("road.p3d", 1), 0);
+        fn_80150754(tPlatform::Get()->m_context->m_inventory);
         m_scene = p3dFind<Scenegraph::Scenegraph>("RoadScene");
         if (m_scene) {
             m_scene->AddRef();
@@ -494,40 +334,40 @@ void CGuiSystem::OnLeave(FlowServer*, int, unsigned int oldState, unsigned int n
         fn_8011C59C();
     } else if (!(oldState & 0x13F0) && (newState & 0x13F0)) {
         if (m_project) {
-            fn_801402F0()->m_impl->m_pddi->vf17C();
+            tPlatform::Get()->m_context->m_renderContext->vf17C();
             m_app->UnloadProject(m_project);
             m_project = 0;
         }
     } else if (!(oldState & 0x8) && (newState & 0x8)) {
         if (m_project) {
-            fn_801402F0()->m_impl->m_pddi->vf17C();
+            tPlatform::Get()->m_context->m_renderContext->vf17C();
             m_app->UnloadProject(m_project);
             m_project = 0;
         }
     } else if (!(oldState & 0x800) && (newState & 0x800)) {
         if (m_project) {
-            fn_801402F0()->m_impl->m_pddi->vf17C();
+            tPlatform::Get()->m_context->m_renderContext->vf17C();
             m_app->UnloadProject(m_project);
             m_project = 0;
         }
     }
     if ((oldState & 0x480C) && !(newState & 0x480C)) {
-        fn_801402F0()->m_impl->m_pddi->vf17C();
+        tPlatform::Get()->m_context->m_renderContext->vf17C();
         fn_8005E9B8(lbl_8026A700.m_view);
         if (m_scene) {
-            fn_8015A4C0(m_scene);
+            m_scene->Release();
             m_scene = 0;
         }
         if (m_lights) {
-            fn_8015A4C0(m_lights);
+            m_lights->Release();
             m_lights = 0;
         }
         if (m_camera) {
-            fn_8015A4C0(m_camera);
+            m_camera->Release();
             m_camera = 0;
         }
-        fn_801503B8(fn_801402F0()->m_impl->m_inventory, "FERoad");
-        fn_80150154(fn_801402F0()->m_impl->m_inventory, "FERoad");
+        fn_801503B8(tPlatform::Get()->m_context->m_inventory, "FERoad");
+        fn_80150154(tPlatform::Get()->m_context->m_inventory, "FERoad");
     }
 }
 

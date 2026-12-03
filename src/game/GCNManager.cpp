@@ -13,43 +13,11 @@
 #include "radmath/radmath.hpp"
 #include "game/TextBible.h"
 
-// TODO(header): Dolphin SDK (os, dvd, pad, vi), called by address
-extern "C" void* fn_800D0414(void (*callback)(void)); // OSSetResetCallback
-extern "C" int fn_800D0488(void);                    // OSGetResetButtonState
-extern "C" void fn_800D10A4(OSStopwatch* sw, char* name); // OSInitStopwatch
-extern "C" void fn_800D10D0(OSStopwatch* sw);        // OSStartStopwatch
-extern "C" OSTime fn_800D110C(OSStopwatch* sw);      // OSCheckStopwatch
-extern "C" void fn_800D117C(OSStopwatch* sw);        // OSResetStopwatch
-extern "C" void OSResetSystem(int reset, unsigned long resetCode, int forceMenu);
-extern "C" int fn_800D86A8(void);                    // DVDGetDriveStatus
-extern "C" void fn_800D972C(void);
-extern "C" void fn_800D9BA4(void);
-extern "C" void fn_800DA808(void);                   // VIWaitForRetrace?
-extern "C" void fn_800DA990(int black);              // VISetBlack?
-extern "C" void fn_800DB620(unsigned long mask);     // PADReset
-struct PADStatus {
-    unsigned short button;      // 0x0
-    signed char stickX;         // 0x2
-    signed char stickY;         // 0x3
-    signed char substickX;      // 0x4
-    signed char substickY;      // 0x5
-    unsigned char triggerLeft;  // 0x6
-    unsigned char triggerRight; // 0x7
-    unsigned char analogA;      // 0x8
-    unsigned char analogB;      // 0x9
-    signed char err;            // 0xA
-};
-extern "C" void fn_800DBA34(PADStatus* status);      // PADRead
-extern "C" void fn_800DBDE0(int chan, unsigned long command); // PADControlMotor
-extern "C" unsigned long __OSBusClock : 0x800000F8;
-#define OS_BUS_CLOCK __OSBusClock
-#define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
-#define OSTicksToMilliseconds(ticks) ((ticks) / (OS_TIMER_CLOCK / 1000))
-// end TODO(header)
-
-// TODO(header): radcore drive open
-extern "C" void fn_801DA98C(IRadDrive** drive, const char* name, int, int);
-// end TODO(header)
+#include "sdk/dvd.h" // fn_800D86A8 (DVDGetDriveStatus)
+#include "sdk/pad.h" // PADStatus, fn_800DB620 (PADReset), fn_800DBA34 (PADRead), fn_800DBDE0 (PADControlMotor)
+#include "sdk/vi.h"  // fn_800D972C & co.
+#undef OS_BUS_CLOCK
+#define OS_BUS_CLOCK __OSBusClock // the SDK's own form (see sdk/os.h)
 
 // TODO(header): CSoundWrapper (game/CSoundWrapper.h pulls in game/LevelSound.h, which clashes with
 // the unguarded LevelSound stand-in in game/CGameSettings.h; only the member used here)
@@ -273,14 +241,14 @@ void GCNManager::CheckReset() {
 
 // 0x800C74B8
 // NONMATCHING: the target frame is 8 bytes larger (0x28 vs 0x20); code otherwise identical
-int GCNManager::OnDriveError(int error, const char* driveName, void* userData) {
+bool GCNManager::OnDriveError(int error, const char* driveName, const char* fileName, void* userData) {
     if (!m_discError) {
         UpdateDiscStatus();
         if (m_discError) {
             HandleDiscError();
         }
     }
-    return 1;
+    return true;
 }
 
 // 0x800C7558
@@ -349,7 +317,7 @@ void GCNManager::fn_800C787C() {
 // (__sinit_GCNManager_cpp: unit GCNManager_2.cpp)
 
 // @rename 0x800FB458 __div2i
-// @rename 0x800C78C4 @4@OnDriveError__10GCNManagerFiPCcPv
+// @rename 0x800C78C4 @4@OnDriveError__10GCNManagerFiPCcPCcPv
 
 // (merged from game/GCNManager_2.cpp)
 // @rename 0x800C7888 __sinit_GCNManager_cpp

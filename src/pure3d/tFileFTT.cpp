@@ -45,7 +45,7 @@ inline tMatrixStack* p3dStack() {
 // end TODO(header)
 
 // TODO(header): pure3d string helpers
-extern "C" void fn_801633F0(const char* src, unsigned short* dst, int max); // to UCS-2
+#include "pure3d/utility.h"
 // end TODO(header)
 
 // Waits for the pending radcore operation, servicing the load manager unless synchronous.

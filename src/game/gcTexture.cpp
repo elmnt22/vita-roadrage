@@ -11,8 +11,6 @@
 
 // TODO(header): pddi aligned memory (pddiObject TU), libc
 extern "C" {
-void* fn_801A1E68(unsigned int size, int alignment); // pddi aligned alloc
-void fn_801A1EC8(void* memory);                      // pddi aligned free
 void* memcpy(void* dst, const void* src, unsigned int n);
 void* memset(void* dst, int c, unsigned int n);
 }

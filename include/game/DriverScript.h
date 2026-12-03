@@ -54,7 +54,6 @@ public:
 
     // Adds the action to the pure3d inventory unless one with its name is there already.
     inline void Register();
-    unsigned long long GetUID() { return m_uid; }
     int GetParam(int i) { int value = m_params[i]; return value; }
 
     static Action* Copy(Action* prototype); // 0x800B6DB0

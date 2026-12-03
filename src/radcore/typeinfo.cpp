@@ -14,9 +14,8 @@
 
 // 0x801E7218
 radTypeInfo::radTypeInfo(radMemoryAllocator allocator) : radRefCount(0), m_allocator(allocator) {
-    char frame[8]; // FRAME-PAD: stands in for inline temporaries of the original (unused)
     radObjectListCreate(&m_methods, allocator);
-    radObjectListCreate(&m_enums, allocator);
+    radObjectListCreate(m_enums.Address(), allocator);
 }
 
 // 0x801E72C4

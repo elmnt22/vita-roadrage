@@ -16,7 +16,13 @@ extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
 
 class tSafeEntityCasterBase {
 public:
+#ifdef PURE3D_SAFECASTER_CTOR_OUTOFLINE
+    // Game TUs call the ctor out of line (weak copies, e.g. 0x8001E110): they define this
+    // before including the header and, if they emit the weak copy, define it inline after its use.
+    tSafeEntityCasterBase();
+#else
     tSafeEntityCasterBase() {}
+#endif
     virtual void* Cast(tEntity* entity) = 0;
 };
 template <class T>
@@ -79,6 +85,16 @@ public:
 #endif
 
 #include "pure3d/tPlatform.h"
+// Game TUs see p3d::context through a form that keeps a local (one more stack slot in the
+// callers' frames); pure3d's own TUs return it directly. A game TU defines
+// PURE3D_P3DCONTEXT_GAME_FORM before including pure3d headers to get its form.
+#ifdef PURE3D_P3DCONTEXT_GAME_FORM
+inline tContext* p3dContext() {
+    tContext* context = tPlatform::Get()->m_context;
+    return context;
+}
+#else
 inline tContext* p3dContext() { return tPlatform::Get()->m_context; }
+#endif
 
 #endif

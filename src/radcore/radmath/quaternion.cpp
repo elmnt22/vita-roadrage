@@ -1,12 +1,7 @@
 // UNIT-NOTE: real TU = radmath quaternion.cpp: .text 0x801A2E08-0x801A35A8,
 // .sdata2 0x802ABD38-0x802ABD50 (1, 0, 0.5, -1, 1/360).
 #include "radmath/quaternion.hpp"
-
-// TODO(header): MSL math.h (not named yet)
-extern "C" float fn_80102EF4(float x); // acosf
-extern "C" float fn_801034A4(float x); // sinf
-extern "C" float fn_80103310(float x); // cosf
-// end TODO(header)
+#include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 
 namespace rmt {
 

@@ -3,6 +3,7 @@
 // CGuiScreenSave_2.cpp (0x800472D0-0x8004730C, this TU's __sinit) and CGuiScreenSave_3.cpp
 // (0x8004730C-0x8004736C, the this-adjusting thunks of the callback interfaces) are this one TU;
 // the other two files #include this one. The weak std::list<> members it uses were kept from the
+#include "sdk/os.h" // OSResetSystem
 // CGuiScreenLoad TU.
 #include "game/CGuiScreenSave.h"
 
@@ -17,7 +18,6 @@ struct CGuiSystemView {
     bool m_unk28; // 0x28
 };
 extern "C" CGuiSystemView lbl_8026A1E4;
-extern "C" void OSResetSystem(int reset, unsigned int resetCode, int forceMenu);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" unsigned long strlen(const char* s);

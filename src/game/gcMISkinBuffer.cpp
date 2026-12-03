@@ -8,21 +8,17 @@
 #include "pddi/gc/gcMISkinBuffer.h"
 #include "pddi/gc/gcSkinBuffer.h"
 #include "pddi/gc/gcContext.h"
-#include "pddi/pddiShader.h"
+#include "pddi/pddiBaseShader.h"
 #include "radmath/matrix.hpp"
 #include "sdk/gx.h"
 #include "sdk/os.h"
 
 
 // TODO(header): pddi memory (pddiObject TU)
-extern "C" void* fn_801A1E68(int size, int align); // aligned alloc
-extern "C" void fn_801A1EC8(void* p);              // aligned free
 // end TODO(header)
 
 
 // pddi shader state shared by every GameCube shader (defined in the gcContext TU).
-extern "C" unsigned int lbl_802A70A0;
-extern "C" pddiShader* lbl_802A99FC;
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
@@ -135,7 +131,7 @@ static void SkinPositions(gcMISkinBuffer* buffer, rmt::Matrix* matrices, const c
 static void SkinNormals(gcMISkinBuffer* buffer, rmt::Matrix* matrices, const char* skin,
                         const unsigned char* normalIndices, float (*normals)[3]);
 
-static inline void SelectShader(pddiShader* shader) {
+static inline void SelectShader(pddiBaseShader* shader) {
     if (shader->m_id != lbl_802A70A0) {
         if (lbl_802A99FC != 0) {
             lbl_802A99FC->EndShader();
@@ -192,7 +188,7 @@ void gcMISkinBuffer::Display(gcContext* context, pddiShader* shader, rmt::Matrix
     }
 
     pddiShader* current = shader;
-    SelectShader(current);
+    SelectShader((pddiBaseShader*)current);
     context->LoadMatrices();
     fn_800EBADC(m_displayList, m_displayListSize);
     fn_800E7C58(token);

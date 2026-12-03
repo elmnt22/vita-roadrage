@@ -13,6 +13,10 @@
 struct tColour {
     tColour() {}
     tColour(unsigned int v) : c(v) {}
+    int Red() const { return (c >> 16) & 0xFF; }
+    int Green() const { return (c >> 8) & 0xFF; }
+    int Blue() const { return c & 0xFF; }
+    int Alpha() const { return c >> 24; }
     unsigned int c; // 0x0
 };
 #endif

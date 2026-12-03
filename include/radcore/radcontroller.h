@@ -2,11 +2,9 @@
 #define RADCORE_RADCONTROLLER_H
 
 // radcore controller interfaces (radcontroller.hpp): the controller system, its controllers, and their
-// input / output points. game/CGameControllerSystem.h still carries TODO(header) copies of
-// IRadController, IRadControllerConnectionChangeCallback and IRadControllerSystem.
+// input / output points.
 
-#include "game/duckInfo.h" // TODO(header): radMemoryAllocator (radobject.hpp)
-#include "radcore/IRefCount.h"
+#include "radcore/radobject.hpp" // radMemoryAllocator, IRefCount
 
 class IRadControllerInputPoint;
 class IRadControllerOutputPoint;

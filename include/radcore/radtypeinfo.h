@@ -7,9 +7,9 @@
 // method by name on registered objects.
 //
 // TUs (.text):
-//   radTypeInfoInstanceMethod 0x801E6EA4-0x801E7218 (head in radcore/radNameSpace_4)
-//   radTypeInfo               0x801E7218-0x801E789C (src/radcore/radTypeInfo.cpp)
-//   radTypeInfoLoader         0x801E789C-0x801E85D0 (same file)
+//   radTypeInfoInstanceMethod 0x801E6EA4-0x801E7218 (src/radcore/typeinfoinstancemethod.cpp)
+//   radTypeInfo               0x801E7218-0x801E789C (src/radcore/typeinfo.cpp)
+//   radTypeInfoLoader         0x801E789C-0x801E85D0 (src/radcore/typeinfoloader.cpp)
 //   radTypeInfoMethod         0x801E85D0-0x801E8AE8
 //   radTypeInfoEnum           0x801E8AE8-0x801E8FB4
 //   radTypeInfoParam          0x801E8FB4-0x801E9368
@@ -21,13 +21,14 @@
 
 #include "radcore/radfile.h"       // IRadFile, IRadFileCompletionCallback, fn_801DA96C (radFileOpen)
 
-// TODO(header): radcore string hash (radKey from a name). The game TUs call the out-of-line copy
-// (0x8008C104); the type info TUs inline it.
+// radMakeKey: the radcore string hash (h = h * 31 + c over signed chars). The game TUs call the
+// out-of-line copy (0x8008C104); the type info / name space TUs inline it. Kept here rather than in
+// radcore/radobject.hpp: an inline body there shifts the anonymous label numbers (@N) of all users.
 #ifndef RADCORE_RADMAKEKEY_DEFINED
 #define RADCORE_RADMAKEKEY_DEFINED
-inline unsigned int radMakeKey(const char* s) {
+inline radKey radMakeKey(const char* s) {
     if (s != 0) {
-        unsigned int hash = 0;
+        radKey hash = 0;
         while (*s != 0) {
             hash = (hash << 5) - hash + *s;
             s++;

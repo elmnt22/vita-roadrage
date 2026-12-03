@@ -1,6 +1,7 @@
 // UNIT-NOTE: radcore/radsoundjukebox.cpp: .text 0x801EA8D0-0x801EB4F8, .data 0x802668D0-0x80266A50,
 // .sdata 0x802A8640-0x802A8670 ("SetTrim", type_info).
 #include "radcore/radsoundutil.h"
+#include "radcore/radsoundstreamplayer.h" // IRadSoundStreamPlayer, fn_801F51AC
 
 class radSoundJukeBox : public IRadSoundJukeBox, public IRadTimerCallback, public radRefCount {
 public:
@@ -12,8 +13,8 @@ public:
     virtual void Release();
     virtual void SetCacheSize(unsigned int size);
     virtual unsigned int GetCacheSize();
-    virtual void vf18(unsigned int value);
-    virtual void vf1C(unsigned int value);
+    virtual void SetBufferSize(unsigned int frames);
+    virtual unsigned int GetBufferSize();
     virtual void SetTrim(float trim);
     virtual float GetTrim();
     virtual void SetFadeTime(unsigned int milliseconds);
@@ -22,7 +23,7 @@ public:
     virtual IRadSoundPlayList* GetPlayList();
     virtual void Play();
     virtual void Stop();
-    virtual void vf40();
+    virtual const char* GetFileName();
 
     // Loads the play list's next item into the stream player.
     void QueueNextItem() {
@@ -31,7 +32,7 @@ public:
             m_xCurrentItem = m_xPlayList->GetNext();
         }
         if (m_xCurrentItem != 0) {
-            m_xStreamPlayer.Get()->SetTrim(m_trim * m_xCurrentItem->GetTrim());
+            m_xStreamPlayer.Get()->SetVolume(m_trim * m_xCurrentItem->GetTrim());
             if (m_cacheSize == 0) {
                 m_xStreamPlayer.Get()->SetFile(m_xCurrentItem->GetFileName());
             } else {
@@ -88,13 +89,13 @@ unsigned int radSoundJukeBox::GetCacheSize() {
 }
 
 // 0x801EAC70
-void radSoundJukeBox::vf18(unsigned int value) {
-    m_xStreamPlayer->vfA0(value);
+void radSoundJukeBox::SetBufferSize(unsigned int frames) {
+    m_xStreamPlayer->SetBufferSize(frames);
 }
 
 // 0x801EACA0
-void radSoundJukeBox::vf1C(unsigned int value) {
-    m_xStreamPlayer->vfA4(value);
+unsigned int radSoundJukeBox::GetBufferSize() {
+    return m_xStreamPlayer->GetBufferSize();
 }
 
 // 0x801EACD0
@@ -102,7 +103,7 @@ void radSoundJukeBox::SetTrim(float trim) {
     if (trim != m_trim) {
         m_trim = trim;
         if (m_xCurrentItem != 0) {
-            m_xStreamPlayer->SetTrim(m_trim * m_xCurrentItem->GetTrim());
+            m_xStreamPlayer->SetVolume(m_trim * m_xCurrentItem->GetTrim());
         }
     }
 }
@@ -174,8 +175,8 @@ void radSoundJukeBox::FadeCallback(void* userData, int state) {
                 self->QueueNextItem();
             }
             self->m_xFade.Get()->Fade(true);
-            self->m_xStreamPlayer->Play(0);
-            if (self->m_xStreamPlayer->GetState() == 0) {
+            self->m_xStreamPlayer->Play(false);
+            if (self->m_xStreamPlayer->GetState() == radSoundStreamPlayerState_NoSource) {
                 self->m_playing = false;
             }
         } else {
@@ -192,22 +193,22 @@ void radSoundJukeBox::StreamCallback(void* userData, int event) {
     radSoundJukeBox* self = (radSoundJukeBox*)userData;
     if (event == 0 && self->m_playing == true) {
         self->QueueNextItem();
-        self->m_xStreamPlayer->Play(0);
-        if (self->m_xStreamPlayer->GetState() == 0) {
+        self->m_xStreamPlayer->Play(false);
+        if (self->m_xStreamPlayer->GetState() == radSoundStreamPlayerState_NoSource) {
             self->m_playing = false;
         }
     }
 }
 
 // 0x801EB3AC
-void radSoundJukeBox::vf40() {
-    m_xStreamPlayer->vfB4();
+const char* radSoundJukeBox::GetFileName() {
+    return m_xStreamPlayer->GetFileName();
 }
 
 // 0x801EB3DC
 void radSoundJukeBox::OnTimerDone(unsigned int elapsedTime, void* userData) {
     if (m_xCurrentItem != 0 && m_xStreamPlayer != 0) {
-        m_xStreamPlayer->SetTrim(m_trim * m_xCurrentItem->GetTrim());
+        m_xStreamPlayer->SetVolume(m_trim * m_xCurrentItem->GetTrim());
     }
 }
 

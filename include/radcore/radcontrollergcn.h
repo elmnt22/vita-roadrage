@@ -7,122 +7,15 @@
 
 #include "radcore/radcontroller.h"
 
-// TODO(header): radcore ref<T> smart pointer (radobject.hpp). Same as the copy in
-// radcore/radobjectbtree.h plus Get() (see below). Defined here first so radobjectbtree.h skips
-// its copy.
-#if !defined(RADCORE_REF_DEFINED) && !defined(TODO_HEADER_RADCORE_REF) &&     !defined(RADCORE_REF_ONLY_TODO_DECLARED)
-#define RADCORE_REF_DEFINED
-#define RADCORE_REF_ONLY_TODO_DECLARED
-template <class T>
-class ref {
-public:
-    ref() : m_p(0) {}
-    ref(T* p) : m_p(p) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
-    ref(const ref& r) : m_p(r.m_p) {
-        if (m_p) {
-            m_p->AddRef();
-        }
-    }
-    ~ref() {
-        if (m_p) {
-            T* p = m_p;
-            m_p = 0;
-            p->Release();
-        }
-    }
-    T* operator=(T* p) {
-        if (m_p != p) {
-            T* old = m_p;
-            m_p = p;
-            if (m_p) {
-                m_p->AddRef();
-            }
-            if (old) {
-                old->Release();
-            }
-        }
-        return m_p;
-    }
-    ref& operator=(const ref& r) {
-        if (r.m_p != m_p) {
-            if (m_p) {
-                m_p->Release();
-            }
-            m_p = r.m_p;
-            if (m_p) {
-                m_p->AddRef();
-            }
-        }
-        return *this;
-    }
-    T** operator&() {
-        T** pp = &m_p;
-        return pp;
-    }
-    operator T*() const { return m_p; }
-    T* operator->() const { return m_p; }
-    // Same as operator->, but the inlined local costs the caller a stack slot (as in
-    // game/ragePlayList.h); the original frames need exactly one such slot per call site written
-    // with Get() here. The real source construct is unknown.
-    T* Get() const {
-        T* p = m_p;
-        return p;
-    }
-
-    T* m_p; // 0x0
-};
-#endif
-
-#include "radcore/radobjectbtree.h" // radObject, radRefCount, ref<T> (TODO(header) blocks there)
+#include "radcore/ref.hpp"
+#include "radcore/radobjectbtree.h"
 #include "radcore/radobjectlist.h"
 #include "radcore/radweakcallbackwrapper.h"
 #include "radcore/radweakinterfacewrapper.h"
 #include "sdk/pad.h"
 
-// TODO(header): IRadString (radstring.hpp); game/ragePlayList.h has a partial copy.
-class IRadString : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void SetString(const char* s) = 0; // 0x18
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual const char* GetString() = 0;       // 0x24
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void Append(const char* s) = 0;    // 0x30
-    virtual void Append(unsigned int n) = 0;   // 0x34
-};
-extern "C" void fn_801E29A8(IRadString** string, radMemoryAllocator allocator); // radStringCreate
-
-// TODO(header): radcore timers (radtime.hpp)
-class IRadTimer;
-class IRadTimerCallback {
-public:
-    virtual void OnTimerDone(unsigned int elapsedTime, void* userData) = 0; // 0x8
-};
-class IRadTimer : public IRefCount {
-public:
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual unsigned int GetTimeout() = 0;            // 0x18
-    virtual void SetTimeout(unsigned int timeout) = 0; // 0x1C
-};
-class IRadTimerList : public IRefCount {
-public:
-    virtual void CreateTimer(IRadTimer** timer, unsigned int timeout, IRadTimerCallback* callback,
-                             void* userData, bool enabled, int type) = 0; // 0x10
-    virtual void Service() = 0;                                          // 0x14
-};
-extern "C" void fn_801E3854();                       // radTimeInitialize
-extern "C" unsigned int fn_801E389C();               // radTimeGetMilliseconds
-extern "C" void fn_801E397C(IRadTimerList** list, unsigned int numTimers,
-                            radMemoryAllocator allocator); // radTimeCreateList
-// end TODO(header)
+#include "radcore/radstring.h" // IRadString, fn_801E29A8 (radStringCreate)
+#include "radcore/radtimer.h"  // IRadTimer, IRadTimerList, fn_801E3854 & co.
 
 // A ring buffer of fixed-size entries (the timestamped PAD samples).
 class IRadControllerBuffer : public IRefCount {

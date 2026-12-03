@@ -36,12 +36,8 @@ public:
     void EndInset(tFile* file);     // 0x80142CA4
 
     unsigned char GetUChar() { return m_stream->GetUChar(); }
-    // TODO(header): the original has GetWord() (short, extsh) and GetUWord() (unsigned short).
-    // GetUWord still returns short because game/PhLoader.cpp (GetCollEl, LoadObject, ReadLink)
-    // relies on the sign extension; switch those calls to GetWord, then make GetUWord unsigned
-    // and drop the (unsigned short) casts in the loaders.
-    short GetUWord() {
-        short w = m_stream->GetUWord();
+    unsigned short GetUWord() {
+        unsigned short w = m_stream->GetUWord();
         return w;
     }
     short GetWord() {

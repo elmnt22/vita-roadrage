@@ -11,35 +11,7 @@
 
 #include "radcore/radsoundutil.h"            // ref<T>, IRadObjectList, radObjectListCreate
 #include "radcore/radweakinterfacewrapper.h" // IRadWeakInterfaceWrapper
-
-// radsound vector (x, y, z). game/GlobalSound.h carries an unguarded TODO(header) copy (copy ctor
-// only), so a TU cannot include both headers until GlobalSound.h switches to this one.
-#ifndef RADSOUND_VECTOR_DECLARED
-#define RADSOUND_VECTOR_DECLARED
-struct radSoundVector {
-    radSoundVector() {}
-    radSoundVector(float x, float y, float z);
-
-    bool operator==(const radSoundVector& v) const {
-        bool xyz = false;
-        bool xy = false;
-        if (x == v.x && y == v.y) {
-            xy = true;
-        }
-        if (xy && z == v.z) {
-            xyz = true;
-        }
-        return xyz;
-    }
-    radSoundVector operator-(const radSoundVector& v) const {
-        return radSoundVector(x - v.x, y - v.y, z - v.z);
-    }
-    float GetLength() const;
-    float Dot(const radSoundVector& v) const { return x * v.x + y * v.y + z * v.z; }
-
-    float x, y, z;
-};
-#endif
+#include "radcore/radsoundhal.h"             // radSoundVector
 
 // Positional data of one software-positional source, filled in by the listener.
 struct radSoundPositionalInfo {
