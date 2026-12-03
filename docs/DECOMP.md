@@ -234,3 +234,13 @@ A unit whose functions all match **and** whose data split is exact is flipped to
   lwz/stw) and add the frame slot the original has.
 - `new char[strlen(s)+1]` emits a stray `clrrwi`; `int length = strlen(s) + 1; new char[length];`
   matches. `fn_800FB278` is `__cvt_fp2unsigned` (needs an `(unsigned int)` cast).
+- radcore is built -O4,s (stmw/lmw) with -fp_contract off; radcore/radmath is -O4,p -fp_contract off (configure.py
+  cflags_radcore / cflags_radmath). FreeType/libpng/zlib (0x801A3F00-0x801D03E4) stay asm like the SDK.
+- Each `ref.Get()->` through an inline costs an 8-byte frame slot; `ref->` and `&x.m_p` cost none: toggle per call site
+  to tune frame size and slot order.
+- Inline members defined after their callers become weak functions at the TU end; auto-inline only happens where the
+  definition precedes the call. A `__sinit` with a dtor chain needs `// @data 0x... @10`.
+- `bool same = fn(...) == 0; return same;` in an inline gives `neg/cntlzw/extrwi.`; a plain `!= 0` test gives `cmpwi`.
+- CW appends a derived class's new virtuals after the IRefCount group of the primary vtable, before the dtor; MI thunks
+  are @renamed `@4@__dt__...`.
+- Windows is case-insensitive: renaming radFoo.cpp -> radfoo.cpp must go via a temp name (deleting the old name deletes the new).

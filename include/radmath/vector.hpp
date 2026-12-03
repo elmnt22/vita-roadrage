@@ -30,7 +30,9 @@ inline float Sqr(float x) { return x * x; }
 inline float Min(float a, float b) { return a < b ? a : b; }
 inline float Max(float a, float b) { return a < b ? b : a; }
 
-// 0x801A3830: r = |(x, y)|, theta = atan2 (fn_801A3770)
+// 0x801A3770: atan2 of y over x in [0, 2 pi) (0 when x is 0)
+float ATan2(float x, float y);
+// 0x801A3830: r = |(x, y)|, theta = ATan2(x, y)
 void CartesianToPolar(float x, float y, float* r, float* theta);
 // 0x801A38D4
 void CartesianToSpherical(float x, float y, float z, float* r, float* theta, float* phi);

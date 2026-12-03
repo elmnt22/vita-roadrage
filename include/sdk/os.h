@@ -29,6 +29,7 @@ u32 OSGetConsoleType(void);
 int OSDisableInterrupts(void);
 int OSEnableInterrupts(void);
 int OSRestoreInterrupts(int level);
+void fn_800D18D0(void); // OSYieldThread
 
 void DCEnable(void);
 void DCFlushRange(void* addr, u32 nBytes);

@@ -35,14 +35,14 @@ public:
     virtual void EnableZBuffer(bool enable);                          // 0xE0
     virtual void SetZCompare(int compare);                            // 0xE8
     virtual void SetZWrite(bool enable);                              // 0xF0
-    virtual void vfF8();                                              // 0xF8 (no-op)
-    virtual void vf100();                                             // 0x100
-    virtual void vf108();                                             // 0x108
-    virtual void vf110();                                             // 0x110
-    virtual void vf118();                                             // 0x118
-    virtual void vf120();                                             // 0x120
-    virtual void vf128();                                             // 0x128
-    virtual void vf130();                                             // 0x130
+    virtual void vfF8(float v);                                       // 0xF8 (no-op)
+    virtual void vf100(float a, float b);                             // 0x100
+    virtual void EnableStencilBuffer(bool enable);                    // 0x108
+    virtual void SetStencilCompare(int compare);                      // 0x110
+    virtual void SetStencilRef(int ref);                              // 0x118
+    virtual void SetStencilMask(unsigned int mask);                   // 0x120
+    virtual void SetStencilWriteMask(unsigned int mask);              // 0x128
+    virtual void SetStencilOp(int failOp, int zFailOp, int zPassOp);  // 0x130
     virtual void SetAlphaRef(float ref);                              // 0x138
     virtual void vf140(int mode);                                     // 0x140
     virtual void EnableFog(bool enable);                              // 0x148

@@ -1266,543 +1266,252 @@ game/gcLightMapShader.cpp:
 game/gcErrorShader.cpp:
 	.text       start:0x8019DFD8 end:0x8019E218
 
-game/pddiRenderState.cpp:
-	.text       start:0x8019E218 end:0x8019E300
-
-game/pddiViewState.cpp:
-	.text       start:0x8019E300 end:0x8019E430
-
-game/pddiLightingState.cpp:
-	.text       start:0x8019E430 end:0x8019E5AC
-
-game/pddiFogState.cpp:
-	.text       start:0x8019E5AC end:0x8019E620
-
-game/pddiStencilState.cpp:
-	.text       start:0x8019E620 end:0x8019E6EC
-
 game/pddiBaseContext.cpp:
-	.text       start:0x8019E6EC end:0x801A0D4C
+	.text       start:0x8019E218 end:0x801A0D4C
 
 game/pddiExtMemRegistration.cpp:
-	.text       start:0x801A0D4C end:0x801A0DB8
+	.text       start:0x801A0D4C end:0x801A0E9C
 	.ctors      start:0x801FC5A8 end:0x801FC5AC
 
-game/_pddiExtMemRegistration.cpp:
-	.text       start:0x801A0DB8 end:0x801A0E38
+game/pddiBaseShader.cpp:
+	.text       start:0x801A0E9C end:0x801A18F4
+
+game/pddiDebugFont.cpp:
+	.text       start:0x801A18F4 end:0x801A1D94
 
 game/pddiObject.cpp:
-	.text       start:0x801A0E38 end:0x801D03E4
+	.text       start:0x801A1D94 end:0x801A1EEC
+
+radcore/radmath/matrix.cpp:
+	.text       start:0x801A1EEC end:0x801A2E08
+
+radcore/radmath/quaternion.cpp:
+	.text       start:0x801A2E08 end:0x801A35A8
+
+radcore/radmath/random.cpp:
+	.text       start:0x801A35A8 end:0x801A3770
+
+radcore/radmath/util.cpp:
+	.text       start:0x801A3770 end:0x801A3AF8
+
+radcore/radmath/vector.cpp:
+	.text       start:0x801A3AF8 end:0x801A3F00
 
 game/unk_801D03E4.cpp:
 	.text       start:0x801D03E4 end:0x801D0420
 	.ctors      start:0x801FC5AC end:0x801FC5B0
 
-game/ExternalMemoryHeap.cpp:
-	.text       start:0x801D0420 end:0x801D1340
+radcore/dispatcher.cpp:
+	.text       start:0x801D0420 end:0x801D0844
 
-game/MemoryPool.cpp:
-	.text       start:0x801D1340 end:0x801D1E00
+radcore/externalmemoryheap.cpp:
+	.text       start:0x801D0844 end:0x801D1340
 
-radcore/radRefCount_3.cpp:
-	.text       start:0x801D1E00 end:0x801D1EEC
+radcore/externalmemoryobject.cpp:
+	.text       start:0x801D1340 end:0x801D148C
 
-radcore/radObjectBTree.cpp:
-	.text       start:0x801D1EEC end:0x801D2100
+radcore/memorymanager.cpp:
+	.text       start:0x801D148C end:0x801D16B0
 
-radcore/radObjectBTreeNode.cpp:
-	.text       start:0x801D2100 end:0x801D212C
+radcore/memorypool.cpp:
+	.text       start:0x801D16B0 end:0x801D1D78
 
-radcore/radObjectBTree_2.cpp:
-	.text       start:0x801D212C end:0x801D2324
+radcore/radobjectbtree.cpp:
+	.text       start:0x801D1D78 end:0x801D2C80
 
-radcore/radObjectBTreeNode_2.cpp:
-	.text       start:0x801D2324 end:0x801D23C0
+radcore/radobjectlist.cpp:
+	.text       start:0x801D2C80 end:0x801D31E0
 
-radcore/radObjectBTree_3.cpp:
-	.text       start:0x801D23C0 end:0x801D2D40
+radcore/radweakcallbackwrapper.cpp:
+	.text       start:0x801D31E0 end:0x801D33A8
 
-radcore/radObjectList.cpp:
-	.text       start:0x801D2D40 end:0x801D2E88
+radcore/radweakinterfacewrapper.cpp:
+	.text       start:0x801D33A8 end:0x801D355C
 
-radcore/radObjectListNode.cpp:
-	.text       start:0x801D2E88 end:0x801D2EB4
+radcore/debugconsole.cpp:
+	.text       start:0x801D355C end:0x801D4260
 
-radcore/radObjectList_2.cpp:
-	.text       start:0x801D2EB4 end:0x801D2F70
+radcore/functionlist.cpp:
+	.text       start:0x801D4260 end:0x801D45B8
 
-radcore/radObjectListNode_2.cpp:
-	.text       start:0x801D2F70 end:0x801D300C
+radcore/remotecommandserver.cpp:
+	.text       start:0x801D45B8 end:0x801D4CEC
 
-radcore/radObjectList_3.cpp:
-	.text       start:0x801D300C end:0x801D328C
+radcore/remotecommandtarget.cpp:
+	.text       start:0x801D4CEC end:0x801D56E0
 
-radcore/radWeakCallbackWrapper.cpp:
-	.text       start:0x801D328C end:0x801D3450
+radcore/controllerbuffer.cpp:
+	.text       start:0x801D56E0 end:0x801D5AEC
 
-radcore/radWeakInterfaceWrapper.cpp:
-	.text       start:0x801D3450 end:0x801D355C
-
-game/DebugConsole.cpp:
-	.text       start:0x801D355C end:0x801D37D0
-
-game/ConsoleClient.cpp:
-	.text       start:0x801D37D0 end:0x801D4220
-
-game/DebugConsole_2.cpp:
-	.text       start:0x801D4220 end:0x801D4228
-
-game/ConsoleClient_2.cpp:
-	.text       start:0x801D4228 end:0x801D4260
-
-radcore/radRefCount_4.cpp:
-	.text       start:0x801D4260 end:0x801D42A8
-
-game/FunctionList.cpp:
-	.text       start:0x801D42A8 end:0x801D47A8
-
-game/RemoteCommandTarget.cpp:
-	.text       start:0x801D47A8 end:0x801D4814
-
-game/RemoteCommandServer.cpp:
-	.text       start:0x801D4814 end:0x801D4CEC
-
-radcore/radRefCount_5.cpp:
-	.text       start:0x801D4CEC end:0x801D4DEC
-
-radcore/radControllerGcn.cpp:
-	.text       start:0x801D4DEC end:0x801D7E74
-
-radcore/radControllerSystemGcn.cpp:
-	.text       start:0x801D7E74 end:0x801D7EE0
+radcore/radcontrollergcn.cpp:
+	.text       start:0x801D5AEC end:0x801D7F08
 	.ctors      start:0x801FC5B0 end:0x801FC5B4
 
-radcore/radControllerSystemGcn_2.cpp:
-	.text       start:0x801D7EE0 end:0x801D7EF0
+radcore/radremotedrive.cpp:
+	.text       start:0x801D7F08 end:0x801D9260
 
-radcore/radControllerGcn_2.cpp:
-	.text       start:0x801D7EF0 end:0x801D7EF8
+radcore/radcementlibrary.cpp:
+	.text       start:0x801D9260 end:0x801DA12C
 
-radcore/radControllerOutputPointGcn.cpp:
-	.text       start:0x801D7EF8 end:0x801D7F00
+radcore/raddrive.cpp:
+	.text       start:0x801DA12C end:0x801DB0CC
 
-radcore/radRemoteDrive.cpp:
-	.text       start:0x801D7F00 end:0x801D9C18
+radcore/radrequests.cpp:
+	.text       start:0x801DB0CC end:0x801DDD40
 
-radcore/radCementLibraryList.cpp:
-	.text       start:0x801D9C18 end:0x801DA10C
-
-radcore/radCementLibrary.cpp:
-	.text       start:0x801DA10C end:0x801DA12C
-
-radcore/radDrive.cpp:
-	.text       start:0x801DA12C end:0x801DB32C
-
-game/FileOpenRequest.cpp:
-	.text       start:0x801DB32C end:0x801DB84C
-
-radcore/radFileRequest.cpp:
-	.text       start:0x801DB84C end:0x801DB8D8
-
-game/FileCloseRequest.cpp:
-	.text       start:0x801DB8D8 end:0x801DB9DC
-
-radcore/radFileRequest_2.cpp:
-	.text       start:0x801DB9DC end:0x801DBA80
-
-game/FileReadRequest.cpp:
-	.text       start:0x801DBA80 end:0x801DBE08
-
-radcore/radFileRequest_3.cpp:
-	.text       start:0x801DBE08 end:0x801DBEA8
-
-game/FileWriteRequest.cpp:
-	.text       start:0x801DBEA8 end:0x801DBFA8
-
-radcore/radFileRequest_4.cpp:
-	.text       start:0x801DBFA8 end:0x801DC03C
-
-game/FileSetPositionRequest.cpp:
-	.text       start:0x801DC03C end:0x801DC058
-
-radcore/radFileRequest_5.cpp:
-	.text       start:0x801DC058 end:0x801DC0EC
-
-game/FileGetPositionRequest.cpp:
-	.text       start:0x801DC0EC end:0x801DC10C
-
-radcore/radFileRequest_6.cpp:
-	.text       start:0x801DC10C end:0x801DC1A0
-
-game/FileGetSizeRequest.cpp:
-	.text       start:0x801DC1A0 end:0x801DC1C0
-
-radcore/radFileRequest_7.cpp:
-	.text       start:0x801DC1C0 end:0x801DC24C
-
-game/FileCancelRequest.cpp:
-	.text       start:0x801DC24C end:0x801DC298
-
-radcore/radFileRequest_8.cpp:
-	.text       start:0x801DC298 end:0x801DC34C
-
-game/FileCompletionRequest.cpp:
-	.text       start:0x801DC34C end:0x801DC3B4
-
-radcore/radDriveRequest.cpp:
-	.text       start:0x801DC3B4 end:0x801DC440
-
-game/DriveOpenRequest.cpp:
-	.text       start:0x801DC440 end:0x801DC4C8
-
-radcore/radDriveRequest_2.cpp:
-	.text       start:0x801DC4C8 end:0x801DC55C
-
-game/DriveMediaRequest.cpp:
-	.text       start:0x801DC55C end:0x801DC620
-
-radcore/radDriveRequest_3.cpp:
-	.text       start:0x801DC620 end:0x801DC6AC
-
-game/DriveFormatRequest.cpp:
-	.text       start:0x801DC6AC end:0x801DC734
-
-radcore/radDriveRequest_4.cpp:
-	.text       start:0x801DC734 end:0x801DC7D4
-
-game/DriveCreateDirectoryRequest.cpp:
-	.text       start:0x801DC7D4 end:0x801DC860
-
-radcore/radDriveRequest_5.cpp:
-	.text       start:0x801DC860 end:0x801DC900
-
-game/DriveDestroyDirectoryRequest.cpp:
-	.text       start:0x801DC900 end:0x801DC98C
-
-radcore/radDriveRequest_6.cpp:
-	.text       start:0x801DC98C end:0x801DCA2C
-
-game/DriveFileDestroyRequest.cpp:
-	.text       start:0x801DCA2C end:0x801DCAB8
-
-radcore/radDriveRequest_7.cpp:
-	.text       start:0x801DCAB8 end:0x801DCB60
-
-game/DriveFindFirstRequest.cpp:
-	.text       start:0x801DCB60 end:0x801DCBF8
-
-radcore/radDriveRequest_8.cpp:
-	.text       start:0x801DCBF8 end:0x801DCC8C
-
-game/DriveFindNextRequest.cpp:
-	.text       start:0x801DCC8C end:0x801DCD20
-
-radcore/radDriveRequest_9.cpp:
-	.text       start:0x801DCD20 end:0x801DCDAC
-
-game/DriveFindCloseRequest.cpp:
-	.text       start:0x801DCDAC end:0x801DCE3C
-
-radcore/radDriveRequest_10.cpp:
-	.text       start:0x801DCE3C end:0x801DCEC8
-
-game/DriveCancelRequest.cpp:
-	.text       start:0x801DCEC8 end:0x801DCF14
-
-radcore/radDriveRequest_11.cpp:
-	.text       start:0x801DCF14 end:0x801DCFC8
-
-game/DriveCompletionRequest.cpp:
-	.text       start:0x801DCFC8 end:0x801DD0E0
-
-game/DriveCancelRequest_2.cpp:
-	.text       start:0x801DD0E0 end:0x801DD190
-
-game/DriveFindCloseRequest_2.cpp:
-	.text       start:0x801DD190 end:0x801DD240
-
-game/DriveFindNextRequest_2.cpp:
-	.text       start:0x801DD240 end:0x801DD2F0
-
-game/DriveFindFirstRequest_2.cpp:
-	.text       start:0x801DD2F0 end:0x801DD3A0
-
-game/DriveFileDestroyRequest_2.cpp:
-	.text       start:0x801DD3A0 end:0x801DD450
-
-game/DriveDestroyDirectoryRequest_2.cpp:
-	.text       start:0x801DD450 end:0x801DD500
-
-game/DriveCreateDirectoryRequest_2.cpp:
-	.text       start:0x801DD500 end:0x801DD5B0
-
-game/DriveFormatRequest_2.cpp:
-	.text       start:0x801DD5B0 end:0x801DD660
-
-game/DriveMediaRequest_2.cpp:
-	.text       start:0x801DD660 end:0x801DD710
-
-game/DriveOpenRequest_2.cpp:
-	.text       start:0x801DD710 end:0x801DD7C0
-
-game/FileCancelRequest_2.cpp:
-	.text       start:0x801DD7C0 end:0x801DD870
-
-game/FileGetSizeRequest_2.cpp:
-	.text       start:0x801DD870 end:0x801DD920
-
-game/FileGetPositionRequest_2.cpp:
-	.text       start:0x801DD920 end:0x801DD9D0
-
-game/FileSetPositionRequest_2.cpp:
-	.text       start:0x801DD9D0 end:0x801DDA80
-
-game/FileWriteRequest_2.cpp:
-	.text       start:0x801DDA80 end:0x801DDB30
-
-game/FileReadRequest_2.cpp:
-	.text       start:0x801DDB30 end:0x801DDBE0
-
-game/FileCloseRequest_2.cpp:
-	.text       start:0x801DDBE0 end:0x801DDC90
-
-game/FileOpenRequest_2.cpp:
-	.text       start:0x801DDC90 end:0x801DDD40
-
-radcore/radFile.cpp:
+radcore/radfile.cpp:
 	.text       start:0x801DDD40 end:0x801DE440
 
-radcore/radInstanceDrive.cpp:
-	.text       start:0x801DE440 end:0x801E1318
+radcore/radinstancedrive.cpp:
+	.text       start:0x801DE440 end:0x801DEBF0
 
-radcore/radGcnMemcardGenerateIconsAsync.cpp:
-	.text       start:0x801E1318 end:0x801E2998
+radcore/radgcndvddrive.cpp:
+	.text       start:0x801DEBF0 end:0x801DF3AC
 
-radcore/radGcnMemcardDrive.cpp:
-	.text       start:0x801E2998 end:0x801E29A0
+radcore/radgcnmemcarddrive.cpp:
+	.text       start:0x801DF3AC end:0x801E29A8
 
-radcore/radString.cpp:
-	.text       start:0x801E29A0 end:0x801E3574
+radcore/radstring.cpp:
+	.text       start:0x801E29A8 end:0x801E33B0
 
-radcore/radGcnMemcardInformation.cpp:
-	.text       start:0x801E3574 end:0x801E36E0
-
-radcore/radPlatform.cpp:
-	.text       start:0x801E36E0 end:0x801E3738
+radcore/radplatform.cpp:
+	.text       start:0x801E33B0 end:0x801E3854
 	.ctors      start:0x801FC5B4 end:0x801FC5B8
 
-radcore/radPlatform_2.cpp:
-	.text       start:0x801E3738 end:0x801E384C
+radcore/radtimer.cpp:
+	.text       start:0x801E3854 end:0x801E40D8
 
-radcore/radTimerList.cpp:
-	.text       start:0x801E384C end:0x801E3D98
+radcore/raddbgcomstubs.cpp:
+	.text       start:0x801E40D8 end:0x801E40E8
 
-radcore/radTimer.cpp:
-	.text       start:0x801E3D98 end:0x801E40D0
+radcore/radscript.cpp:
+	.text       start:0x801E40E8 end:0x801E5A00
 
-radcore/radScript.cpp:
-	.text       start:0x801E40D0 end:0x801E6310
+radcore/radremotescript.cpp:
+	.text       start:0x801E5A00 end:0x801E5F70
 
-radcore/radObject_2.cpp:
-	.text       start:0x801E6310 end:0x801E6334
+radcore/radnamespace.cpp:
+	.text       start:0x801E5F70 end:0x801E6BB8
 
-radcore/radNameSpace.cpp:
-	.text       start:0x801E6334 end:0x801E64A0
+radcore/radfactory.cpp:
+	.text       start:0x801E6BB8 end:0x801E6EA4
 
-radcore/radNameSpace_InstanceListNode.cpp:
-	.text       start:0x801E64A0 end:0x801E6508
+radcore/typeinfoinstancemethod.cpp:
+	.text       start:0x801E6EA4 end:0x801E7218
 
-radcore/radNameSpace_2.cpp:
-	.text       start:0x801E6508 end:0x801E67F8
+radcore/typeinfo.cpp:
+	.text       start:0x801E7218 end:0x801E789C
 
-radcore/radObject_3.cpp:
-	.text       start:0x801E67F8 end:0x801E681C
+radcore/typeinfoloader.cpp:
+	.text       start:0x801E789C end:0x801E85D0
 
-radcore/radNameSpace_3.cpp:
-	.text       start:0x801E681C end:0x801E68C4
+radcore/typeinfomethod.cpp:
+	.text       start:0x801E85D0 end:0x801E8AE8
 
-radcore/radNameSpace_LinkedNameSpaceListNode.cpp:
-	.text       start:0x801E68C4 end:0x801E692C
+radcore/typeinfoenum.cpp:
+	.text       start:0x801E8AE8 end:0x801E8FB4
 
-radcore/radNameSpace_4.cpp:
-	.text       start:0x801E692C end:0x801E7014
+radcore/typeinfoparam.cpp:
+	.text       start:0x801E8FB4 end:0x801E9368
 
-radcore/radTypeInfoInstanceMethod.cpp:
-	.text       start:0x801E7014 end:0x801E7218
+radcore/typeinfointliteral.cpp:
+	.text       start:0x801E9368 end:0x801E95D4
 
-radcore/radRefCount_6.cpp:
-	.text       start:0x801E7218 end:0x801E72C4
-
-radcore/radTypeInfo.cpp:
-	.text       start:0x801E72C4 end:0x801E85D0
-
-radcore/radRefCount_7.cpp:
-	.text       start:0x801E85D0 end:0x801E8674
-
-radcore/radTypeInfoMethod.cpp:
-	.text       start:0x801E8674 end:0x801E8AE8
-
-radcore/radRefCount_8.cpp:
-	.text       start:0x801E8AE8 end:0x801E8B7C
-
-radcore/radTypeInfoEnum.cpp:
-	.text       start:0x801E8B7C end:0x801E8FB4
-
-radcore/radRefCount_9.cpp:
-	.text       start:0x801E8FB4 end:0x801E9014
-
-radcore/radTypeInfoParam.cpp:
-	.text       start:0x801E9014 end:0x801E9368
-
-radcore/radRefCount_10.cpp:
-	.text       start:0x801E9368 end:0x801E93C8
-
-radcore/radTypeInfoIntLiteral.cpp:
-	.text       start:0x801E93C8 end:0x801E95D4
-
-radcore/radRefCount_11.cpp:
-	.text       start:0x801E95D4 end:0x801E96E0
-
-radcore/radTypeInfoSystem.cpp:
-	.text       start:0x801E96E0 end:0x801EA224
+radcore/typeinfosystem.cpp:
+	.text       start:0x801E95D4 end:0x801EA22C
 	.ctors      start:0x801FC5B8 end:0x801FC5BC
 
-radcore/radTypeInfoSystem_2.cpp:
-	.text       start:0x801EA224 end:0x801EA39C
+radcore/typeinfodistributor.cpp:
+	.text       start:0x801EA22C end:0x801EA770
 
-radcore/radTypeInfoDistributor.cpp:
-	.text       start:0x801EA39C end:0x801EA8A0
-
-game/unk_801EA8A0.cpp:
-	.text       start:0x801EA8A0 end:0x801EA8D0
+radcore/radsoundmath.cpp:
+	.text       start:0x801EA770 end:0x801EA8D0
 	.ctors      start:0x801FC5BC end:0x801FC5C0
 
-radcore/radSoundJukeBox.cpp:
-	.text       start:0x801EA8D0 end:0x801EC230
+radcore/radsoundjukebox.cpp:
+	.text       start:0x801EA8D0 end:0x801EB4F8
 
-radcore/radSoundMultiplier.cpp:
-	.text       start:0x801EC230 end:0x801EC5EC
+radcore/radsoundfade.cpp:
+	.text       start:0x801EB4F8 end:0x801EC104
 
-radcore/radSoundKnob.cpp:
-	.text       start:0x801EC5EC end:0x801ECA88
+radcore/radsoundmultiplier.cpp:
+	.text       start:0x801EC104 end:0x801EC4C4
 
-radcore/radSoundPlayListItem.cpp:
-	.text       start:0x801ECA88 end:0x801ECC1C
+radcore/radsoundknob.cpp:
+	.text       start:0x801EC4C4 end:0x801EC7F0
 
-radcore/radSoundPlayList.cpp:
-	.text       start:0x801ECC1C end:0x801ED040
+radcore/radsoundutilregistration.cpp:
+	.text       start:0x801EC7F0 end:0x801EC8EC
 
-radcore/radSoundPlayListItem_2.cpp:
-	.text       start:0x801ED040 end:0x801ED17C
+radcore/radsoundplaylist.cpp:
+	.text       start:0x801EC8EC end:0x801ED048
 
-radcore/radSoundChannelSwitch.cpp:
-	.text       start:0x801ED17C end:0x801ED42C
+radcore/radsoundchannelswitch.cpp:
+	.text       start:0x801ED048 end:0x801ED42C
 
-radcore/radRefCount_12.cpp:
-	.text       start:0x801ED42C end:0x801ED48C
+radcore/radsoundutilenvelope.cpp:
+	.text       start:0x801ED42C end:0x801ED864
 
-radcore/radSoundUtilEnvelope.cpp:
-	.text       start:0x801ED48C end:0x801ED864
+radcore/radsoundutileventsequencer.cpp:
+	.text       start:0x801ED864 end:0x801EE7C0
 
-game/SequencerEvent.cpp:
-	.text       start:0x801ED864 end:0x801ED8CC
+radcore/radsoundhallistener.cpp:
+	.text       start:0x801EE7C0 end:0x801EF478
 
-game/SequencerEvent_QueueStream.cpp:
-	.text       start:0x801ED8CC end:0x801EDA18
+radcore/radsoundheader.cpp:
+	.text       start:0x801EF478 end:0x801EFD84
 
-game/SequencerEvent_PlayStream.cpp:
-	.text       start:0x801EDA18 end:0x801EDB3C
+radcore/radsoundmemoryregion.cpp:
+	.text       start:0x801EFD84 end:0x801F0640
 
-game/SequencerEvent_PlayClip.cpp:
-	.text       start:0x801EDB3C end:0x801EDD50
+radcore/radsoundclip.cpp:
+	.text       start:0x801F0640 end:0x801F17A4
 
-radcore/radSoundUtilEventSequencer.cpp:
-	.text       start:0x801EDD50 end:0x801EDF74
+radcore/radsoundclipplayer.cpp:
+	.text       start:0x801F17A4 end:0x801F2C18
 
-radcore/radRefCount_13.cpp:
-	.text       start:0x801EDF74 end:0x801EE080
+radcore/radsoundstreamplayer.cpp:
+	.text       start:0x801F2C18 end:0x801F5248
 
-radcore/radSoundUtilEventSequencer_2.cpp:
-	.text       start:0x801EE080 end:0x801EE554
+radcore/radsoundbuffergcn.cpp:
+	.text       start:0x801F5248 end:0x801F5998
 
-game/SequencerEvent_PlayClip_2.cpp:
-	.text       start:0x801EE554 end:0x801EE62C
-
-game/SequencerEvent_PlayStream_2.cpp:
-	.text       start:0x801EE62C end:0x801EE6D8
-
-game/SequencerEvent_QueueStream_2.cpp:
-	.text       start:0x801EE6D8 end:0x801EE7B0
-
-radcore/radSoundHalListener.cpp:
-	.text       start:0x801EE7B0 end:0x801EFC70
-
-radcore/radSoundMemoryRegion.cpp:
-	.text       start:0x801EFC70 end:0x801F0640
-
-radcore/radRefCount_14.cpp:
-	.text       start:0x801F0640 end:0x801F0800
-
-radcore/radSoundClip.cpp:
-	.text       start:0x801F0800 end:0x801F17A4
-
-radcore/radRefCount_15.cpp:
-	.text       start:0x801F17A4 end:0x801F1930
-
-radcore/radSoundClipPlayer.cpp:
-	.text       start:0x801F1930 end:0x801F2C18
-
-radcore/radRefCount_16.cpp:
-	.text       start:0x801F2C18 end:0x801F2EC0
-
-radcore/radSoundStreamPlayer.cpp:
-	.text       start:0x801F2EC0 end:0x801F5248
-
-radcore/radRefCount_17.cpp:
-	.text       start:0x801F5248 end:0x801F5354
-
-radcore/radSoundObjectGcn.cpp:
-	.text       start:0x801F5354 end:0x801F53E8
-
-radcore/radSoundBufferGcn.cpp:
-	.text       start:0x801F53E8 end:0x801F5998
-
-radcore/radSoundBufferAsyncLoaderGcn.cpp:
+radcore/radsoundbufferasyncloadergcn.cpp:
 	.text       start:0x801F5998 end:0x801F6410
 
-radcore/radSoundBufferAsyncRequestGcn.cpp:
+radcore/radsoundbufferasyncrequestgcn.cpp:
 	.text       start:0x801F6410 end:0x801F6930
 
-radcore/radSoundBufferAsyncClearerGcn.cpp:
-	.text       start:0x801F6930 end:0x801F6EE4
+radcore/radsoundbufferasyncclearergcn.cpp:
+	.text       start:0x801F6930 end:0x801F6E24
 
-radcore/radSoundVoiceGcn.cpp:
-	.text       start:0x801F6EE4 end:0x801F9734
+radcore/radsoundeffectgcn.cpp:
+	.text       start:0x801F6E24 end:0x801F6EE4
 
-radcore/radSoundVoiceGcn_2.cpp:
-	.text       start:0x801F9734 end:0x801F978C
+radcore/radsoundhalsystemgcn.cpp:
+	.text       start:0x801F6EE4 end:0x801F7A7C
+
+radcore/radsoundvoicegcn.cpp:
+	.text       start:0x801F7A7C end:0x801F97B4
 	.ctors      start:0x801FC5C0 end:0x801FC5C4
 
-radcore/radSoundVoiceGcn_3.cpp:
-	.text       start:0x801F978C end:0x801F9DC4
+radcore/radsoundeffectstdreverbgcn.cpp:
+	.text       start:0x801F97B4 end:0x801F9D84
 
-game/unk_801F9DC4.cpp:
-	.text       start:0x801F9DC4 end:0x801F9E1C
+radcore/radmovie.cpp:
+	.text       start:0x801F9D84 end:0x801F9E1C
 	.ctors      start:0x801FC5C4 end:0x801FC5C8
 
-game/MovieReadBuffer.cpp:
-	.text       start:0x801F9E1C end:0x801FA658
+radcore/moviereadbuffer.cpp:
+	.text       start:0x801F9E1C end:0x801FA34C
 
-game/unk_801FA658.cpp:
-	.text       start:0x801FA658 end:0x801FA684
+radcore/movieplayerutil.cpp:
+	.text       start:0x801FA34C end:0x801FA684
 	.ctors      start:0x801FC5C8 end:0x801FC5CC
 
-radcore/radObject_4.cpp:
-	.text       start:0x801FA684 end:0x801FB6C8
-
-game/unk_801FB6C8.cpp:
-	.text       start:0x801FB6C8 end:0x801FB720
+radcore/movieplayer.cpp:
+	.text       start:0x801FA684 end:0x801FB800
 	.ctors      start:0x801FC5CC end:0x801FC5D0
 
-game/MovieAudioBuffer.cpp:
-	.text       start:0x801FB720 end:0x801FC300
+radcore/movieaudiobuffer.cpp:
+	.text       start:0x801FB800 end:0x801FC300

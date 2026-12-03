@@ -2534,1242 +2534,563 @@
   "status": "NonMatching"
  },
  {
-  "path": "game/pddiRenderState.cpp",
-  "start": "8019E218",
-  "end": "8019E300",
-  "funcs": 0,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiViewState.cpp",
-  "start": "8019E300",
-  "end": "8019E430",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiLightingState.cpp",
-  "start": "8019E430",
-  "end": "8019E5AC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiFogState.cpp",
-  "start": "8019E5AC",
-  "end": "8019E620",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/pddiStencilState.cpp",
-  "start": "8019E620",
-  "end": "8019E6EC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
   "path": "game/pddiBaseContext.cpp",
-  "start": "8019E6EC",
+  "start": "8019E218",
   "end": "801A0D4C",
-  "funcs": 115,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/pddiExtMemRegistration.cpp",
   "start": "801A0D4C",
-  "end": "801A0DB8",
-  "funcs": 1,
+  "end": "801A0E9C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/_pddiExtMemRegistration.cpp",
-  "start": "801A0DB8",
-  "end": "801A0E38",
-  "funcs": 3,
+  "path": "game/pddiBaseShader.cpp",
+  "start": "801A0E9C",
+  "end": "801A18F4",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "game/pddiDebugFont.cpp",
+  "start": "801A18F4",
+  "end": "801A1D94",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/pddiObject.cpp",
-  "start": "801A0E38",
-  "end": "801D03E4",
-  "funcs": 536,
+  "start": "801A1D94",
+  "end": "801A1EEC",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "radcore/radmath/matrix.cpp",
+  "start": "801A1EEC",
+  "end": "801A2E08",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "radcore/radmath/quaternion.cpp",
+  "start": "801A2E08",
+  "end": "801A35A8",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "radcore/radmath/random.cpp",
+  "start": "801A35A8",
+  "end": "801A3770",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "radcore/radmath/util.cpp",
+  "start": "801A3770",
+  "end": "801A3AF8",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "radcore/radmath/vector.cpp",
+  "start": "801A3AF8",
+  "end": "801A3F00",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "game/unk_801D03E4.cpp",
   "start": "801D03E4",
   "end": "801D0420",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/ExternalMemoryHeap.cpp",
+  "path": "radcore/dispatcher.cpp",
   "start": "801D0420",
+  "end": "801D0844",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "radcore/externalmemoryheap.cpp",
+  "start": "801D0844",
   "end": "801D1340",
-  "funcs": 38,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/MemoryPool.cpp",
+  "path": "radcore/externalmemoryobject.cpp",
   "start": "801D1340",
-  "end": "801D1E00",
-  "funcs": 31,
+  "end": "801D148C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_3.cpp",
-  "start": "801D1E00",
-  "end": "801D1EEC",
-  "funcs": 1,
+  "path": "radcore/memorymanager.cpp",
+  "start": "801D148C",
+  "end": "801D16B0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radObjectBTree.cpp",
-  "start": "801D1EEC",
-  "end": "801D2100",
-  "funcs": 2,
+  "path": "radcore/memorypool.cpp",
+  "start": "801D16B0",
+  "end": "801D1D78",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radObjectBTreeNode.cpp",
-  "start": "801D2100",
-  "end": "801D212C",
-  "funcs": 1,
+  "path": "radcore/radobjectbtree.cpp",
+  "start": "801D1D78",
+  "end": "801D2C80",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radObjectBTree_2.cpp",
-  "start": "801D212C",
-  "end": "801D2324",
-  "funcs": 1,
+  "path": "radcore/radobjectlist.cpp",
+  "start": "801D2C80",
+  "end": "801D31E0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radObjectBTreeNode_2.cpp",
-  "start": "801D2324",
-  "end": "801D23C0",
-  "funcs": 1,
+  "path": "radcore/radweakcallbackwrapper.cpp",
+  "start": "801D31E0",
+  "end": "801D33A8",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radObjectBTree_3.cpp",
-  "start": "801D23C0",
-  "end": "801D2D40",
-  "funcs": 14,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radObjectList.cpp",
-  "start": "801D2D40",
-  "end": "801D2E88",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radObjectListNode.cpp",
-  "start": "801D2E88",
-  "end": "801D2EB4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radObjectList_2.cpp",
-  "start": "801D2EB4",
-  "end": "801D2F70",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radObjectListNode_2.cpp",
-  "start": "801D2F70",
-  "end": "801D300C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radObjectList_3.cpp",
-  "start": "801D300C",
-  "end": "801D328C",
-  "funcs": 9,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radWeakCallbackWrapper.cpp",
-  "start": "801D328C",
-  "end": "801D3450",
-  "funcs": 10,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radWeakInterfaceWrapper.cpp",
-  "start": "801D3450",
+  "path": "radcore/radweakinterfacewrapper.cpp",
+  "start": "801D33A8",
   "end": "801D355C",
-  "funcs": 6,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/DebugConsole.cpp",
+  "path": "radcore/debugconsole.cpp",
   "start": "801D355C",
-  "end": "801D37D0",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "game/ConsoleClient.cpp",
-  "start": "801D37D0",
-  "end": "801D4220",
-  "funcs": 17,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DebugConsole_2.cpp",
-  "start": "801D4220",
-  "end": "801D4228",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/ConsoleClient_2.cpp",
-  "start": "801D4228",
   "end": "801D4260",
-  "funcs": 7,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_4.cpp",
+  "path": "radcore/functionlist.cpp",
   "start": "801D4260",
-  "end": "801D42A8",
-  "funcs": 1,
+  "end": "801D45B8",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/FunctionList.cpp",
-  "start": "801D42A8",
-  "end": "801D47A8",
-  "funcs": 16,
-  "status": "NonMatching"
- },
- {
-  "path": "game/RemoteCommandTarget.cpp",
-  "start": "801D47A8",
-  "end": "801D4814",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "game/RemoteCommandServer.cpp",
-  "start": "801D4814",
+  "path": "radcore/remotecommandserver.cpp",
+  "start": "801D45B8",
   "end": "801D4CEC",
-  "funcs": 10,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_5.cpp",
+  "path": "radcore/remotecommandtarget.cpp",
   "start": "801D4CEC",
-  "end": "801D4DEC",
-  "funcs": 1,
+  "end": "801D56E0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radControllerGcn.cpp",
-  "start": "801D4DEC",
-  "end": "801D7E74",
-  "funcs": 96,
+  "path": "radcore/controllerbuffer.cpp",
+  "start": "801D56E0",
+  "end": "801D5AEC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radControllerSystemGcn.cpp",
-  "start": "801D7E74",
-  "end": "801D7EE0",
-  "funcs": 1,
+  "path": "radcore/radcontrollergcn.cpp",
+  "start": "801D5AEC",
+  "end": "801D7F08",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radControllerSystemGcn_2.cpp",
-  "start": "801D7EE0",
-  "end": "801D7EF0",
-  "funcs": 2,
+  "path": "radcore/radremotedrive.cpp",
+  "start": "801D7F08",
+  "end": "801D9260",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radControllerGcn_2.cpp",
-  "start": "801D7EF0",
-  "end": "801D7EF8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radControllerOutputPointGcn.cpp",
-  "start": "801D7EF8",
-  "end": "801D7F00",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radRemoteDrive.cpp",
-  "start": "801D7F00",
-  "end": "801D9C18",
-  "funcs": 48,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radCementLibraryList.cpp",
-  "start": "801D9C18",
-  "end": "801DA10C",
-  "funcs": 12,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radCementLibrary.cpp",
-  "start": "801DA10C",
+  "path": "radcore/radcementlibrary.cpp",
+  "start": "801D9260",
   "end": "801DA12C",
-  "funcs": 4,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radDrive.cpp",
+  "path": "radcore/raddrive.cpp",
   "start": "801DA12C",
-  "end": "801DB32C",
-  "funcs": 57,
+  "end": "801DB0CC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/FileOpenRequest.cpp",
-  "start": "801DB32C",
-  "end": "801DB84C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radFileRequest.cpp",
-  "start": "801DB84C",
-  "end": "801DB8D8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileCloseRequest.cpp",
-  "start": "801DB8D8",
-  "end": "801DB9DC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radFileRequest_2.cpp",
-  "start": "801DB9DC",
-  "end": "801DBA80",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileReadRequest.cpp",
-  "start": "801DBA80",
-  "end": "801DBE08",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radFileRequest_3.cpp",
-  "start": "801DBE08",
-  "end": "801DBEA8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileWriteRequest.cpp",
-  "start": "801DBEA8",
-  "end": "801DBFA8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radFileRequest_4.cpp",
-  "start": "801DBFA8",
-  "end": "801DC03C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileSetPositionRequest.cpp",
-  "start": "801DC03C",
-  "end": "801DC058",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radFileRequest_5.cpp",
-  "start": "801DC058",
-  "end": "801DC0EC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileGetPositionRequest.cpp",
-  "start": "801DC0EC",
-  "end": "801DC10C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radFileRequest_6.cpp",
-  "start": "801DC10C",
-  "end": "801DC1A0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileGetSizeRequest.cpp",
-  "start": "801DC1A0",
-  "end": "801DC1C0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radFileRequest_7.cpp",
-  "start": "801DC1C0",
-  "end": "801DC24C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileCancelRequest.cpp",
-  "start": "801DC24C",
-  "end": "801DC298",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radFileRequest_8.cpp",
-  "start": "801DC298",
-  "end": "801DC34C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileCompletionRequest.cpp",
-  "start": "801DC34C",
-  "end": "801DC3B4",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest.cpp",
-  "start": "801DC3B4",
-  "end": "801DC440",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveOpenRequest.cpp",
-  "start": "801DC440",
-  "end": "801DC4C8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_2.cpp",
-  "start": "801DC4C8",
-  "end": "801DC55C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveMediaRequest.cpp",
-  "start": "801DC55C",
-  "end": "801DC620",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_3.cpp",
-  "start": "801DC620",
-  "end": "801DC6AC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFormatRequest.cpp",
-  "start": "801DC6AC",
-  "end": "801DC734",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_4.cpp",
-  "start": "801DC734",
-  "end": "801DC7D4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveCreateDirectoryRequest.cpp",
-  "start": "801DC7D4",
-  "end": "801DC860",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_5.cpp",
-  "start": "801DC860",
-  "end": "801DC900",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveDestroyDirectoryRequest.cpp",
-  "start": "801DC900",
-  "end": "801DC98C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_6.cpp",
-  "start": "801DC98C",
-  "end": "801DCA2C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFileDestroyRequest.cpp",
-  "start": "801DCA2C",
-  "end": "801DCAB8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_7.cpp",
-  "start": "801DCAB8",
-  "end": "801DCB60",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFindFirstRequest.cpp",
-  "start": "801DCB60",
-  "end": "801DCBF8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_8.cpp",
-  "start": "801DCBF8",
-  "end": "801DCC8C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFindNextRequest.cpp",
-  "start": "801DCC8C",
-  "end": "801DCD20",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_9.cpp",
-  "start": "801DCD20",
-  "end": "801DCDAC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFindCloseRequest.cpp",
-  "start": "801DCDAC",
-  "end": "801DCE3C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_10.cpp",
-  "start": "801DCE3C",
-  "end": "801DCEC8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveCancelRequest.cpp",
-  "start": "801DCEC8",
-  "end": "801DCF14",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radDriveRequest_11.cpp",
-  "start": "801DCF14",
-  "end": "801DCFC8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveCompletionRequest.cpp",
-  "start": "801DCFC8",
-  "end": "801DD0E0",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveCancelRequest_2.cpp",
-  "start": "801DD0E0",
-  "end": "801DD190",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFindCloseRequest_2.cpp",
-  "start": "801DD190",
-  "end": "801DD240",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFindNextRequest_2.cpp",
-  "start": "801DD240",
-  "end": "801DD2F0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFindFirstRequest_2.cpp",
-  "start": "801DD2F0",
-  "end": "801DD3A0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFileDestroyRequest_2.cpp",
-  "start": "801DD3A0",
-  "end": "801DD450",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveDestroyDirectoryRequest_2.cpp",
-  "start": "801DD450",
-  "end": "801DD500",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveCreateDirectoryRequest_2.cpp",
-  "start": "801DD500",
-  "end": "801DD5B0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveFormatRequest_2.cpp",
-  "start": "801DD5B0",
-  "end": "801DD660",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveMediaRequest_2.cpp",
-  "start": "801DD660",
-  "end": "801DD710",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/DriveOpenRequest_2.cpp",
-  "start": "801DD710",
-  "end": "801DD7C0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileCancelRequest_2.cpp",
-  "start": "801DD7C0",
-  "end": "801DD870",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileGetSizeRequest_2.cpp",
-  "start": "801DD870",
-  "end": "801DD920",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileGetPositionRequest_2.cpp",
-  "start": "801DD920",
-  "end": "801DD9D0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileSetPositionRequest_2.cpp",
-  "start": "801DD9D0",
-  "end": "801DDA80",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileWriteRequest_2.cpp",
-  "start": "801DDA80",
-  "end": "801DDB30",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileReadRequest_2.cpp",
-  "start": "801DDB30",
-  "end": "801DDBE0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileCloseRequest_2.cpp",
-  "start": "801DDBE0",
-  "end": "801DDC90",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/FileOpenRequest_2.cpp",
-  "start": "801DDC90",
+  "path": "radcore/radrequests.cpp",
+  "start": "801DB0CC",
   "end": "801DDD40",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radFile.cpp",
+  "path": "radcore/radfile.cpp",
   "start": "801DDD40",
   "end": "801DE440",
-  "funcs": 22,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radInstanceDrive.cpp",
+  "path": "radcore/radinstancedrive.cpp",
   "start": "801DE440",
-  "end": "801E1318",
-  "funcs": 70,
+  "end": "801DEBF0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radGcnMemcardGenerateIconsAsync.cpp",
-  "start": "801E1318",
-  "end": "801E2998",
-  "funcs": 10,
+  "path": "radcore/radgcndvddrive.cpp",
+  "start": "801DEBF0",
+  "end": "801DF3AC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radGcnMemcardDrive.cpp",
-  "start": "801E2998",
-  "end": "801E29A0",
-  "funcs": 1,
+  "path": "radcore/radgcnmemcarddrive.cpp",
+  "start": "801DF3AC",
+  "end": "801E29A8",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radString.cpp",
-  "start": "801E29A0",
-  "end": "801E3574",
-  "funcs": 33,
+  "path": "radcore/radstring.cpp",
+  "start": "801E29A8",
+  "end": "801E33B0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radGcnMemcardInformation.cpp",
-  "start": "801E3574",
-  "end": "801E36E0",
-  "funcs": 11,
+  "path": "radcore/radplatform.cpp",
+  "start": "801E33B0",
+  "end": "801E3854",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radPlatform.cpp",
-  "start": "801E36E0",
-  "end": "801E3738",
-  "funcs": 1,
+  "path": "radcore/radtimer.cpp",
+  "start": "801E3854",
+  "end": "801E40D8",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radPlatform_2.cpp",
-  "start": "801E3738",
-  "end": "801E384C",
-  "funcs": 5,
+  "path": "radcore/raddbgcomstubs.cpp",
+  "start": "801E40D8",
+  "end": "801E40E8",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radTimerList.cpp",
-  "start": "801E384C",
-  "end": "801E3D98",
-  "funcs": 13,
+  "path": "radcore/radscript.cpp",
+  "start": "801E40E8",
+  "end": "801E5A00",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radTimer.cpp",
-  "start": "801E3D98",
-  "end": "801E40D0",
-  "funcs": 14,
+  "path": "radcore/radremotescript.cpp",
+  "start": "801E5A00",
+  "end": "801E5F70",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radScript.cpp",
-  "start": "801E40D0",
-  "end": "801E6310",
-  "funcs": 59,
+  "path": "radcore/radnamespace.cpp",
+  "start": "801E5F70",
+  "end": "801E6BB8",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radObject_2.cpp",
-  "start": "801E6310",
-  "end": "801E6334",
-  "funcs": 1,
+  "path": "radcore/radfactory.cpp",
+  "start": "801E6BB8",
+  "end": "801E6EA4",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radNameSpace.cpp",
-  "start": "801E6334",
-  "end": "801E64A0",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radNameSpace_InstanceListNode.cpp",
-  "start": "801E64A0",
-  "end": "801E6508",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radNameSpace_2.cpp",
-  "start": "801E6508",
-  "end": "801E67F8",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radObject_3.cpp",
-  "start": "801E67F8",
-  "end": "801E681C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radNameSpace_3.cpp",
-  "start": "801E681C",
-  "end": "801E68C4",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radNameSpace_LinkedNameSpaceListNode.cpp",
-  "start": "801E68C4",
-  "end": "801E692C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radNameSpace_4.cpp",
-  "start": "801E692C",
-  "end": "801E7014",
-  "funcs": 16,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radTypeInfoInstanceMethod.cpp",
-  "start": "801E7014",
+  "path": "radcore/typeinfoinstancemethod.cpp",
+  "start": "801E6EA4",
   "end": "801E7218",
-  "funcs": 8,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_6.cpp",
+  "path": "radcore/typeinfo.cpp",
   "start": "801E7218",
-  "end": "801E72C4",
-  "funcs": 1,
+  "end": "801E789C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radTypeInfo.cpp",
-  "start": "801E72C4",
+  "path": "radcore/typeinfoloader.cpp",
+  "start": "801E789C",
   "end": "801E85D0",
-  "funcs": 28,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_7.cpp",
+  "path": "radcore/typeinfomethod.cpp",
   "start": "801E85D0",
-  "end": "801E8674",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radTypeInfoMethod.cpp",
-  "start": "801E8674",
   "end": "801E8AE8",
-  "funcs": 14,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_8.cpp",
+  "path": "radcore/typeinfoenum.cpp",
   "start": "801E8AE8",
-  "end": "801E8B7C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radTypeInfoEnum.cpp",
-  "start": "801E8B7C",
   "end": "801E8FB4",
-  "funcs": 12,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_9.cpp",
+  "path": "radcore/typeinfoparam.cpp",
   "start": "801E8FB4",
-  "end": "801E9014",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radTypeInfoParam.cpp",
-  "start": "801E9014",
   "end": "801E9368",
-  "funcs": 12,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_10.cpp",
+  "path": "radcore/typeinfointliteral.cpp",
   "start": "801E9368",
-  "end": "801E93C8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radTypeInfoIntLiteral.cpp",
-  "start": "801E93C8",
   "end": "801E95D4",
-  "funcs": 9,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_11.cpp",
+  "path": "radcore/typeinfosystem.cpp",
   "start": "801E95D4",
-  "end": "801E96E0",
-  "funcs": 1,
+  "end": "801EA22C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radTypeInfoSystem.cpp",
-  "start": "801E96E0",
-  "end": "801EA224",
-  "funcs": 21,
+  "path": "radcore/typeinfodistributor.cpp",
+  "start": "801EA22C",
+  "end": "801EA770",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radTypeInfoSystem_2.cpp",
-  "start": "801EA224",
-  "end": "801EA39C",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radTypeInfoDistributor.cpp",
-  "start": "801EA39C",
-  "end": "801EA8A0",
-  "funcs": 11,
-  "status": "NonMatching"
- },
- {
-  "path": "game/unk_801EA8A0.cpp",
-  "start": "801EA8A0",
+  "path": "radcore/radsoundmath.cpp",
+  "start": "801EA770",
   "end": "801EA8D0",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundJukeBox.cpp",
+  "path": "radcore/radsoundjukebox.cpp",
   "start": "801EA8D0",
-  "end": "801EC230",
-  "funcs": 50,
+  "end": "801EB4F8",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundMultiplier.cpp",
-  "start": "801EC230",
-  "end": "801EC5EC",
-  "funcs": 13,
+  "path": "radcore/radsoundfade.cpp",
+  "start": "801EB4F8",
+  "end": "801EC104",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundKnob.cpp",
-  "start": "801EC5EC",
-  "end": "801ECA88",
-  "funcs": 13,
+  "path": "radcore/radsoundmultiplier.cpp",
+  "start": "801EC104",
+  "end": "801EC4C4",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundPlayListItem.cpp",
-  "start": "801ECA88",
-  "end": "801ECC1C",
-  "funcs": 7,
+  "path": "radcore/radsoundknob.cpp",
+  "start": "801EC4C4",
+  "end": "801EC7F0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundPlayList.cpp",
-  "start": "801ECC1C",
-  "end": "801ED040",
-  "funcs": 8,
+  "path": "radcore/radsoundutilregistration.cpp",
+  "start": "801EC7F0",
+  "end": "801EC8EC",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundPlayListItem_2.cpp",
-  "start": "801ED040",
-  "end": "801ED17C",
-  "funcs": 3,
+  "path": "radcore/radsoundplaylist.cpp",
+  "start": "801EC8EC",
+  "end": "801ED048",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundChannelSwitch.cpp",
-  "start": "801ED17C",
+  "path": "radcore/radsoundchannelswitch.cpp",
+  "start": "801ED048",
   "end": "801ED42C",
-  "funcs": 12,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_12.cpp",
+  "path": "radcore/radsoundutilenvelope.cpp",
   "start": "801ED42C",
-  "end": "801ED48C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundUtilEnvelope.cpp",
-  "start": "801ED48C",
   "end": "801ED864",
-  "funcs": 9,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/SequencerEvent.cpp",
+  "path": "radcore/radsoundutileventsequencer.cpp",
   "start": "801ED864",
-  "end": "801ED8CC",
-  "funcs": 1,
+  "end": "801EE7C0",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/SequencerEvent_QueueStream.cpp",
-  "start": "801ED8CC",
-  "end": "801EDA18",
-  "funcs": 4,
+  "path": "radcore/radsoundhallistener.cpp",
+  "start": "801EE7C0",
+  "end": "801EF478",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/SequencerEvent_PlayStream.cpp",
-  "start": "801EDA18",
-  "end": "801EDB3C",
-  "funcs": 4,
+  "path": "radcore/radsoundheader.cpp",
+  "start": "801EF478",
+  "end": "801EFD84",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/SequencerEvent_PlayClip.cpp",
-  "start": "801EDB3C",
-  "end": "801EDD50",
-  "funcs": 4,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundUtilEventSequencer.cpp",
-  "start": "801EDD50",
-  "end": "801EDF74",
-  "funcs": 5,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radRefCount_13.cpp",
-  "start": "801EDF74",
-  "end": "801EE080",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundUtilEventSequencer_2.cpp",
-  "start": "801EE080",
-  "end": "801EE554",
-  "funcs": 11,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SequencerEvent_PlayClip_2.cpp",
-  "start": "801EE554",
-  "end": "801EE62C",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SequencerEvent_PlayStream_2.cpp",
-  "start": "801EE62C",
-  "end": "801EE6D8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/SequencerEvent_QueueStream_2.cpp",
-  "start": "801EE6D8",
-  "end": "801EE7B0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundHalListener.cpp",
-  "start": "801EE7B0",
-  "end": "801EFC70",
-  "funcs": 33,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundMemoryRegion.cpp",
-  "start": "801EFC70",
+  "path": "radcore/radsoundmemoryregion.cpp",
+  "start": "801EFD84",
   "end": "801F0640",
-  "funcs": 25,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_14.cpp",
+  "path": "radcore/radsoundclip.cpp",
   "start": "801F0640",
-  "end": "801F0800",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundClip.cpp",
-  "start": "801F0800",
   "end": "801F17A4",
-  "funcs": 31,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_15.cpp",
+  "path": "radcore/radsoundclipplayer.cpp",
   "start": "801F17A4",
-  "end": "801F1930",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundClipPlayer.cpp",
-  "start": "801F1930",
   "end": "801F2C18",
-  "funcs": 51,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_16.cpp",
+  "path": "radcore/radsoundstreamplayer.cpp",
   "start": "801F2C18",
-  "end": "801F2EC0",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundStreamPlayer.cpp",
-  "start": "801F2EC0",
   "end": "801F5248",
-  "funcs": 74,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radRefCount_17.cpp",
+  "path": "radcore/radsoundbuffergcn.cpp",
   "start": "801F5248",
-  "end": "801F5354",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundObjectGcn.cpp",
-  "start": "801F5354",
-  "end": "801F53E8",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "radcore/radSoundBufferGcn.cpp",
-  "start": "801F53E8",
   "end": "801F5998",
-  "funcs": 16,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundBufferAsyncLoaderGcn.cpp",
+  "path": "radcore/radsoundbufferasyncloadergcn.cpp",
   "start": "801F5998",
   "end": "801F6410",
-  "funcs": 14,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundBufferAsyncRequestGcn.cpp",
+  "path": "radcore/radsoundbufferasyncrequestgcn.cpp",
   "start": "801F6410",
   "end": "801F6930",
-  "funcs": 9,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundBufferAsyncClearerGcn.cpp",
+  "path": "radcore/radsoundbufferasyncclearergcn.cpp",
   "start": "801F6930",
+  "end": "801F6E24",
+  "funcs": 0,
+  "status": "NonMatching"
+ },
+ {
+  "path": "radcore/radsoundeffectgcn.cpp",
+  "start": "801F6E24",
   "end": "801F6EE4",
-  "funcs": 11,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundVoiceGcn.cpp",
+  "path": "radcore/radsoundhalsystemgcn.cpp",
   "start": "801F6EE4",
-  "end": "801F9734",
-  "funcs": 87,
+  "end": "801F7A7C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundVoiceGcn_2.cpp",
-  "start": "801F9734",
-  "end": "801F978C",
-  "funcs": 1,
+  "path": "radcore/radsoundvoicegcn.cpp",
+  "start": "801F7A7C",
+  "end": "801F97B4",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radSoundVoiceGcn_3.cpp",
-  "start": "801F978C",
-  "end": "801F9DC4",
-  "funcs": 41,
+  "path": "radcore/radsoundeffectstdreverbgcn.cpp",
+  "start": "801F97B4",
+  "end": "801F9D84",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_801F9DC4.cpp",
-  "start": "801F9DC4",
+  "path": "radcore/radmovie.cpp",
+  "start": "801F9D84",
   "end": "801F9E1C",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/MovieReadBuffer.cpp",
+  "path": "radcore/moviereadbuffer.cpp",
   "start": "801F9E1C",
-  "end": "801FA658",
-  "funcs": 15,
+  "end": "801FA34C",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_801FA658.cpp",
-  "start": "801FA658",
+  "path": "radcore/movieplayerutil.cpp",
+  "start": "801FA34C",
   "end": "801FA684",
-  "funcs": 1,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "radcore/radObject_4.cpp",
+  "path": "radcore/movieplayer.cpp",
   "start": "801FA684",
-  "end": "801FB6C8",
-  "funcs": 38,
+  "end": "801FB800",
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_801FB6C8.cpp",
-  "start": "801FB6C8",
-  "end": "801FB720",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "game/MovieAudioBuffer.cpp",
-  "start": "801FB720",
+  "path": "radcore/movieaudiobuffer.cpp",
+  "start": "801FB800",
   "end": "801FC300",
-  "funcs": 62,
+  "funcs": 0,
   "status": "NonMatching"
  }
 ]

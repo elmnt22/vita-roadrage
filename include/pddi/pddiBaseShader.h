@@ -63,13 +63,13 @@ public:
     }
 
     virtual const char* GetType() = 0;                                  // 0x18
-    // The generic setters return whether the id was found (pddiShader declares them void).
-    virtual void SetTexture(unsigned int param, pddiTexture* texture);  // 0x1C 0x801A13DC
-    virtual void SetInt(unsigned int param, int value);                 // 0x20 0x801A1480
-    virtual void SetFloat(unsigned int param, float value);             // 0x24 0x801A1524
-    virtual void SetColour(unsigned int param, pddiColour colour);      // 0x28 0x801A15C8
-    virtual void SetVector(unsigned int param, const rmt::Vector& v);   // 0x2C 0x801A1674
-    virtual void SetMatrix(unsigned int param, const rmt::Matrix& m);   // 0x30 0x801A1718
+    // The generic setters return 1 when the id was found, else 0.
+    virtual int SetTexture(unsigned int param, pddiTexture* texture);  // 0x1C 0x801A13DC
+    virtual int SetInt(unsigned int param, int value);                 // 0x20 0x801A1480
+    virtual int SetFloat(unsigned int param, float value);             // 0x24 0x801A1524
+    virtual int SetColour(unsigned int param, pddiColour colour);      // 0x28 0x801A15C8
+    virtual int SetVector(unsigned int param, const rmt::Vector& v);   // 0x2C 0x801A1674
+    virtual int SetMatrix(unsigned int param, const rmt::Matrix& m);   // 0x30 0x801A1718
     virtual int GetPasses() = 0;                                        // 0x34
     virtual void SetPass(int pass) = 0;                                 // 0x38
     virtual void SetupShader() {}                                       // 0x3C (weak 0x800BE8AC)

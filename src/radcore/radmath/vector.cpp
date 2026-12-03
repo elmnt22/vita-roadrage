@@ -1,0 +1,217 @@
+// UNIT-NOTE: real TU = radmath vector.cpp: .text 0x801A3AF8-0x801A3F00, .sdata2 0x802ABD80-0x802ABD90
+// (1, 0, 1e-15). Also holds the paired-single Matrix::Mult (0x801A3D30). The paired-single
+// functions are hand-written asm.
+#define RMT_VECTOR_ASSIGN
+#include "radmath/matrix.hpp"
+
+// TODO(header): MSL math.h (not named yet)
+extern "C" float fn_80102E28(float x);          // asinf
+extern "C" float fn_80102F38(float y, float x); // atan2f
+// end TODO(header)
+
+namespace rmt {
+
+static inline bool IsNear(float a, float b, float epsilon) {
+    bool result = false;
+    if (a >= -epsilon + b && a <= epsilon + b) {
+        result = true;
+    }
+    return result;
+}
+
+static inline float FAbs(float x) {
+    return x >= 0.0f ? x : -x;
+}
+
+inline float ATan2f(float y, float x) { return fn_80102F38(y, x); }
+inline float ASinf(float x) { return fn_80102E28(x); }
+
+// 0x801A3AF8
+bool Vector::Equals(const Vector& v, float epsilon) const {
+    bool result = false;
+    bool xy = false;
+    if (IsNear(x, v.x, epsilon) && IsNear(y, v.y, epsilon)) {
+        xy = true;
+    }
+    if (xy && IsNear(z, v.z, epsilon)) {
+        result = true;
+    }
+    return result;
+}
+
+// 0x801A3BC4
+Vector& Vector::Transform(const Matrix& m) {
+    Vector t;
+    m.Transform(*this, &t);
+    *this = t;
+    return *this;
+}
+
+// 0x801A3C18
+Vector& Vector::Rotate(const Matrix& m) {
+    Vector t;
+    m.Rotate(*this, &t);
+    *this = t;
+    return *this;
+}
+
+// 0x801A3C6C
+Vector& Vector::ExtractEulerYZX(const Matrix& m) {
+    if (FAbs(FAbs(m.m[1][0]) - 1.0f) < 1e-15f) {
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+    } else {
+        x = ATan2f(m.m[1][2], m.m[1][1]);
+        y = ATan2f(m.m[2][0], m.m[0][0]);
+        z = ASinf(-m.m[1][0]);
+    }
+    return *this;
+}
+
+// 0x801A3D30
+asm Matrix& Matrix::Mult(register const Matrix& a, register const Matrix& b) {
+    nofralloc
+    dcbt       r0, r5
+    fsub       f11, f11, f11
+    dcbtst     r0, r3
+    li         r6, 0x20
+    psq_l      f0, 0x0(r4), 0, 0
+    lfs        f1, 0x8(r4)
+    psq_l      f2, 0x0(r5), 0, 0
+    lfs        f3, 0x8(r5)
+    psq_l      f4, 0x10(r5), 0, 0
+    lfs        f5, 0x18(r5)
+    dcbt       r6, r5
+    ps_muls0   f12, f2, f0
+    psq_l      f6, 0x20(r5), 0, 0
+    ps_muls0   f13, f3, f0
+    lfs        f7, 0x28(r5)
+    dcbt       r6, r4
+    ps_madds1  f12, f4, f0, f12
+    psq_l      f8, 0x30(r5), 0, 0
+    ps_madds1  f13, f5, f0, f13
+    psq_l      f9, 0x38(r5), 1, 0
+    ps_madds0  f12, f6, f1, f12
+    psq_l      f0, 0x10(r4), 0, 0
+    ps_madds0  f13, f7, f1, f13
+    lfs        f1, 0x18(r4)
+    psq_st     f12, 0x0(r3), 0, 0
+    ps_muls0   f12, f2, f0
+    psq_st     f13, 0x8(r3), 1, 0
+    ps_muls0   f13, f3, f0
+    stfs       f11, 0xc(r3)
+    ps_madds1  f12, f4, f0, f12
+    dcbtst     r6, r3
+    ps_madds1  f13, f5, f0, f13
+    psq_l      f0, 0x20(r4), 0, 0
+    ps_madds0  f12, f6, f1, f12
+    ps_madds0  f13, f7, f1, f13
+    lfs        f1, 0x28(r4)
+    psq_st     f12, 0x10(r3), 0, 0
+    ps_muls0   f12, f2, f0
+    psq_st     f13, 0x18(r3), 1, 0
+    ps_muls0   f13, f3, f0
+    stfs       f11, 0x1c(r3)
+    ps_madds1  f12, f4, f0, f12
+    ps_madds1  f13, f5, f0, f13
+    psq_l      f0, 0x30(r4), 0, 0
+    ps_madds0  f12, f6, f1, f12
+    ps_madds0  f13, f7, f1, f13
+    lfs        f1, 0x38(r4)
+    psq_st     f12, 0x20(r3), 0, 0
+    ps_muls0   f12, f2, f0
+    psq_st     f13, 0x28(r3), 1, 0
+    ps_muls0   f13, f3, f0
+    ps_madds1  f12, f4, f0, f12
+    ps_madds1  f13, f5, f0, f13
+    stfs       f11, 0x2c(r3)
+    ps_madds0  f12, f6, f1, f12
+    ps_madds0  f13, f7, f1, f13
+    ps_add     f12, f12, f8
+    ps_add     f13, f13, f9
+    ps_merge01 f13, f13, f9
+    psq_st     f12, 0x30(r3), 0, 0
+    psq_st     f13, 0x38(r3), 0, 0
+    blr
+}
+
+// *this = *this x v
+// 0x801A3E28
+asm void Vector::CrossProduct(register const Vector& v) {
+    nofralloc
+    psq_l      f1, 0x0(r4), 0, 0
+    lfs        f2, 0x8(r3)
+    psq_l      f0, 0x0(r3), 0, 0
+    ps_merge10 f6, f1, f1
+    lfs        f3, 0x8(r4)
+    ps_mul     f4, f1, f2
+    ps_muls0   f7, f1, f0
+    ps_msub    f5, f0, f3, f4
+    ps_msub    f8, f0, f6, f7
+    ps_merge11 f9, f5, f5
+    ps_merge01 f10, f5, f8
+    psq_st     f9, 0x0(r3), 1, 0
+    ps_neg     f10, f10
+    psq_st     f10, 0x4(r3), 0, 0
+    blr
+}
+
+// *this = a x b
+// 0x801A3E64
+asm void Vector::CrossProduct(register const Vector& a, register const Vector& b) {
+    nofralloc
+    psq_l      f1, 0x0(r5), 0, 0
+    lfs        f2, 0x8(r4)
+    psq_l      f0, 0x0(r4), 0, 0
+    ps_merge10 f6, f1, f1
+    lfs        f3, 0x8(r5)
+    ps_mul     f4, f1, f2
+    ps_muls0   f7, f1, f0
+    ps_msub    f5, f0, f3, f4
+    ps_msub    f8, f0, f6, f7
+    ps_merge11 f9, f5, f5
+    ps_merge01 f10, f5, f8
+    psq_st     f9, 0x0(r3), 1, 0
+    ps_neg     f10, f10
+    psq_st     f10, 0x4(r3), 0, 0
+    blr
+}
+
+// no zero check (ps_rsqrte estimate only)
+// 0x801A3EA0
+asm void Vector::Normalize() {
+    nofralloc
+    psq_l      f2, 0x0(r3), 0, 0
+    lfs        f3, 0x8(r3)
+    ps_mul     f4, f2, f2
+    fmuls      f5, f3, f3
+    ps_sum1    f4, f4, f5, f4
+    ps_sum0    f5, f4, f4, f4
+    ps_rsqrte  f4, f5
+    ps_muls0   f2, f2, f4
+    fmuls      f3, f3, f4
+    psq_st     f2, 0x0(r3), 0, 0
+    stfs       f3, 0x8(r3)
+    blr
+}
+
+// *this = v normalized (same estimate)
+// 0x801A3ED0
+asm void Vector::Normalize(register const Vector& v) {
+    nofralloc
+    psq_l      f2, 0x0(r4), 0, 0
+    lfs        f3, 0x8(r4)
+    ps_mul     f4, f2, f2
+    fmuls      f5, f3, f3
+    ps_sum1    f4, f4, f5, f4
+    ps_sum0    f5, f4, f4, f4
+    ps_rsqrte  f4, f5
+    ps_muls0   f2, f2, f4
+    fmuls      f3, f3, f4
+    psq_st     f2, 0x0(r3), 0, 0
+    stfs       f3, 0x8(r3)
+    blr
+}
+
+} // namespace rmt

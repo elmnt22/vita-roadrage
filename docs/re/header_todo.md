@@ -624,3 +624,33 @@ Follow-ups:
   0x8019E300: extend/merge next round. gcSurface .data precedes gcDisplay's: gcSurface may be part of the gcDisplay TU.
 - Not at the GC bar yet: gcTexture Swizzle32/Swizzle8/Swizzle4 (address reassociation), TransformAnimationController::UpdateBlended 92%.
 - Many +8 frame gaps: inline accessors that copy into a local before returning (GetFlags, p3dStack, pddiColour Red()) tune frame size.
+
+## Round 20 (pddi state/context/tail, radmath, all of radcore 0x8019E218-0x801FC300; third-party 0x801A3F00-0x801D03E4 stays asm)
+- One shared radcore object header: radObject/radRefCount/radMemoryAllocator still come from the game/duckInfo.h TODO block;
+  ref<T> is copied ~5x behind different guards (TODO_HEADER_RADCORE_REF etc.) -> radcore/radobject.hpp + ref.hpp
+  (operator=(const ref&) compares m_p != r.m_p and loads m_p first; out-of-line weak copies exist, e.g. 0x801F1508, 0x801F5988).
+  Also radKey/radMakeKey, radMemory externs, IRefCount vtable lbl_80205F64 (`__vt__9IRefCount`).
+- One real radSound HAL header: radsoundclip.h, radsoundutil.h, radsoundbuffergcn.h, radsoundvoicegcn.h, radsoundstreamplayer.h
+  each hold partial HAL copies (IRadSoundHalVoice/Buffer/MemoryRegion/LoadQueueCallback, radSoundHeaderData,
+  IRadSoundHalSystemTimers; guards RADSOUND_GCN_OBJECT_TODO_DECLARED, RADSOUND_STREAMPLAYER_TODO_DECLARED,
+  RADSOUND_HAL_STREAM_TODO_DECLARED). fn_801F799C returns IRadSoundHalSystem* (radsoundutil.h says Timers*).
+  IRadSoundPlayer vf30 = float GetVolume(), vf94 = unsigned play position (ms). radsoundutil.h's IRadSoundStreamPlayer copy ->
+  radsoundstreamplayer.h; MovieAudioBuffer's IRadSoundStreamPlayerMovie stand-in -> same.
+- Game-side copies to switch to the real radcore headers: GlobalSound.h (fader -> IRadSoundFade, HAL listener ->
+  radsoundhallistener.h, namespace GetInstance slot 0x20, load-queue callback), ClipInfo/fCarPlayer/soundPlayer/PlayerManager/
+  tWorldObjectCollisionSound clip copies -> radsoundclip.h, CMemoryCard.h -> radfile.h (OnDriveError 4 args),
+  CGameControllerSystem.h -> radcontroller.h, ragePlayList.h IRadString -> radstring.h, FMVPlayer.h -> radmovie.h
+  (real callback OnMovieEvent(IRadMoviePlayer*, int) at slot 0x8), radcontrollergcn.h timer copy -> radtimer.h,
+  radtypeinfo.h file interface copy -> radfile.h, radnamespace.h IRadTypeInfo* block -> radtypeinfo.h.
+- radfile.h: slot 0x20 GetSizeAsync(unsigned*), slot 0x34 WaitForCompletion; radFileOpen fn_801DA96C declaration.
+- SDK: sdk/dvd.h (TODO block in radgcndvddrive.cpp), os.h DCStoreRange fn_800CDF2C (now in movieplayer.h), AI/AR/OS sound-mode
+  fns in radsoundhalsystemgcn.cpp (ARFree takes u32*), ARQRequest + ARQPostRequest in radsoundvoicegcn.cpp.
+- radmath: fn_801A3830 = rmt::CartesianToPolar (BurnsDriverAi, BusDriverAi, DriverScript, Passenger_2 externs); MSL math
+  fn_801034A4 sinf, 80103310 cosf, 80102C34 atanf, 80102E28 asinf, 80102EF4 acosf, 80102F38 atan2f; scenegraph's
+  IdentityMatrix stand-in -> Matrix(16 floats) ctor 0x801A1EEC.
+- pddiDebugFont (8 bytes) is local to pddiDebugFont.cpp -> shared header (pddiBaseContext holds one at +0xFC).
+- C++-declared fn_801D7F08/801D9260/801D0420/801D16B0 -> extern "C" or real names; fn_801D038C debug print, fn_801D03B4 fatal.
+- Stale comments: ~17 files still say code lives in game/pddiObject.cpp (gcContext, gcDevice, gcDisplay, gcSkinBuffer, tChannel,
+  radmath/*.hpp, pddiTypes.h, pddiBaseContext.h); movie*/radsoundbuffergcn/radsoundstreamplayer headers name provisional paths.
+- Not at the GC bar / portable NONMATCHING worth a polish pass: radsoundvoicegcn UpdateMix/SetAuxEffect, reverb ctor (target
+  calls weak SetParameter 0x801F9BD4), radgcnmemcarddrive (14), radscript (5), remotecommandtarget (8), radmath quaternion (4).

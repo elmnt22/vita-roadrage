@@ -70,13 +70,13 @@ static struct StreamSlotInit {
 // @rename 0x801A05F4 EnableZBuffer__15pddiBaseContextFb
 // @rename 0x801A060C SetZCompare__15pddiBaseContextFi
 // @rename 0x801A0624 SetZWrite__15pddiBaseContextFb
-// @rename 0x801A0654 vf100__15pddiBaseContextFv
-// @rename 0x801A0684 vf108__15pddiBaseContextFv
-// @rename 0x801A069C vf110__15pddiBaseContextFv
-// @rename 0x801A06B4 vf118__15pddiBaseContextFv
-// @rename 0x801A06CC vf120__15pddiBaseContextFv
-// @rename 0x801A06E4 vf128__15pddiBaseContextFv
-// @rename 0x801A06FC vf130__15pddiBaseContextFv
+// @rename 0x801A0654 vf100__15pddiBaseContextFff
+// @rename 0x801A0684 EnableStencilBuffer__15pddiBaseContextFb
+// @rename 0x801A069C SetStencilCompare__15pddiBaseContextFi
+// @rename 0x801A06B4 SetStencilRef__15pddiBaseContextFi
+// @rename 0x801A06CC SetStencilMask__15pddiBaseContextFUi
+// @rename 0x801A06E4 SetStencilWriteMask__15pddiBaseContextFUi
+// @rename 0x801A06FC SetStencilOp__15pddiBaseContextFiii
 // @rename 0x801A0740 SetAlphaRef__15pddiBaseContextFf
 // @rename 0x801A0758 vf140__15pddiBaseContextFi
 // @rename 0x801A0770 EnableFog__15pddiBaseContextFb
@@ -189,17 +189,17 @@ void gcContext::LoadProjection() {
     case 2: {
         float width = m_display->GetWidth();
         float height = m_display->GetHeight();
-        fn_800D52E0(m, 0.0f, height, 0.0f, width, view->m_near, view->m_far);
+        fn_800D52E0(m, 0.0f, height, 0.0f, width, view->m_camera.nearPlane, view->m_camera.farPlane);
         fn_800EBB4C(m, GX_ORTHOGRAPHIC);
         break;
     }
     case 1:
-        fn_800D52E0(m, 0.5f / view->m_aspect, -0.5f / view->m_aspect, -0.5f, 0.5f, view->m_near,
-                    view->m_far);
+        fn_800D52E0(m, 0.5f / view->m_camera.aspect, -0.5f / view->m_camera.aspect, -0.5f, 0.5f, view->m_camera.nearPlane,
+                    view->m_camera.farPlane);
         fn_800EBB4C(m, GX_ORTHOGRAPHIC);
         break;
     case 0: {
-        float* p = &view->m_near;
+        float* p = &view->m_camera.nearPlane;
         float cot = 1.0f / fn_8010328C(0.5f * p[2]);
         float n = p[0];
         float f = p[1];
@@ -228,7 +228,7 @@ void gcContext::LoadProjection() {
 
     float width = m_display->GetWidth();
     float height = m_display->GetHeight();
-    float* w = &m_viewState->m_viewLeft;
+    float* w = &m_viewState->m_window.left;
     fn_800EBF04(w[0] * width, w[1] * height, width * (w[2] - w[0]), height * (w[3] - w[1]), 0.0f, 1.0f);
 }
 
@@ -484,41 +484,41 @@ void gcContext::SetZWrite(bool enable) {
 }
 
 // 0x80194AB0
-void gcContext::vfF8() {}
+void gcContext::vfF8(float v) {}
 
 // 0x80194AB4
-void gcContext::vf100() {
-    pddiBaseContext::vf100();
+void gcContext::vf100(float a, float b) {
+    pddiBaseContext::vf100(a, b);
 }
 
 // 0x80194AD4
-void gcContext::vf108() {
-    pddiBaseContext::vf108();
+void gcContext::EnableStencilBuffer(bool enable) {
+    pddiBaseContext::EnableStencilBuffer(enable);
 }
 
 // 0x80194AF4
-void gcContext::vf110() {
-    pddiBaseContext::vf110();
+void gcContext::SetStencilCompare(int compare) {
+    pddiBaseContext::SetStencilCompare(compare);
 }
 
 // 0x80194B14
-void gcContext::vf118() {
-    pddiBaseContext::vf118();
+void gcContext::SetStencilRef(int ref) {
+    pddiBaseContext::SetStencilRef(ref);
 }
 
 // 0x80194B34
-void gcContext::vf120() {
-    pddiBaseContext::vf120();
+void gcContext::SetStencilMask(unsigned int mask) {
+    pddiBaseContext::SetStencilMask(mask);
 }
 
 // 0x80194B54
-void gcContext::vf128() {
-    pddiBaseContext::vf128();
+void gcContext::SetStencilWriteMask(unsigned int mask) {
+    pddiBaseContext::SetStencilWriteMask(mask);
 }
 
 // 0x80194B74
-void gcContext::vf130() {
-    pddiBaseContext::vf130();
+void gcContext::SetStencilOp(int failOp, int zFailOp, int zPassOp) {
+    pddiBaseContext::SetStencilOp(failOp, zFailOp, zPassOp);
 }
 
 // 0x80194B94
@@ -542,7 +542,7 @@ void gcContext::EnableFog(bool enable) {
     GetFog(&colour, &start, &end);
     GXColor c;
     TO_GXCOLOR(c, colour.c);
-    float* planes = &m_viewState->m_near;
+    float* planes = &m_viewState->m_camera.nearPlane;
     float nearZ = planes[0];
     float farZ = planes[1];
     if (enable) {
@@ -561,7 +561,7 @@ void gcContext::SetFog(tColour colour, float start, float end) {
     GXColor c;
     TO_GXCOLOR(c, colour.c);
     if (IsFogEnabled()) {
-        float* planes = &m_viewState->m_near;
+        float* planes = &m_viewState->m_camera.nearPlane;
         fn_800EB390(GX_FOG_LIN, start, end, planes[0], planes[1], c);
     } else {
         fn_800EB390(GX_FOG_NONE, start, end, start, end, c);

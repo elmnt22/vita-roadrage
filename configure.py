@@ -302,6 +302,12 @@ cflags_game_fp = [f if f != "-fp_contract on" else "-fp_contract off" for f in c
 # has no fused multiply-adds either.
 cflags_scrooby = [f if f != "-O4,p" else "-O4,s" for f in cflags_game_fp]
 
+# radcore (Radical's core library: objects, memory, files/drives, script/type info, sound,
+# movie) was optimised for size too (stmw/lmw everywhere) and has no fused multiply-adds.
+# radmath (radcore/radmath/) is the exception: speed-optimised (-O4,p), still without fmadds.
+cflags_radcore = cflags_scrooby
+cflags_radmath = cflags_game_fp
+
 # The physics library (Ph*, VoidPList and the pure3d export-info
 # units linked among them) was built with the newer GC/1.2.5n compiler: its epilogues put
 # `mr r3` before `lwz r0` and `addi r1` before `mtlr`, which GC/1.2.5 cannot reproduce. Non-physics
@@ -317,6 +323,8 @@ for _u in _units:
     _extra = {}
     if PHYSICS_TEXT[0] <= int(_u["start"], 16) < PHYSICS_TEXT[1]:
         _extra["mw_version"] = PHYSICS_MW_VERSION
+    if _u["path"].startswith("radcore/radmath/"):
+        _extra["cflags"] = cflags_radmath
     _by_area.setdefault(_u["path"].split("/")[0], []).append(Object(_status, _u["path"], **_extra))
 
 _categories = {"game": "game", "radcore": "radcore", "pure3d": "pure3d", "scrooby": "scrooby"}
@@ -324,7 +332,7 @@ config.libs = [
     {
         "lib": _area,
         "mw_version": GAME_MW_VERSION,
-        "cflags": {"game": cflags_game_fp, "scrooby": cflags_scrooby}.get(_area, cflags_game),
+        "cflags": {"game": cflags_game_fp, "scrooby": cflags_scrooby, "radcore": cflags_radcore}.get(_area, cflags_game),
         "progress_category": _categories[_area],
         "objects": _objs,
     }
