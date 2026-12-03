@@ -152,7 +152,7 @@ The decompiled C/C++ is compiled for a new target. Only the platform layer is re
 
 | GameCube subsystem | PC (dev target) | Vita |
 |---|---|---|
-| GX / VI | OpenGL 3 / SDL2 window | vitaGL (fixed-function emulation over GXM) |
+| GX / VI | OpenGL 3 / SDL2 window | native libgxm (no vitaGL); the PDDI backend sits on a thin render API with GL and GXM implementations |
 | GX textures (CMPR/I4/I8/RGB5A3…) | decode, or upload DXT1 directly | DXT1 native on GXM; other formats decoded at load |
 | DVD (`dvdfs.c`) | filesystem over extracted files | `ux0:data/roadrage/` |
 | PAD / SI | SDL gamecontroller | `sceCtrl` (+ `sceTouch` rear zones), through the shared R2 mapping table |
@@ -167,7 +167,7 @@ The decompiled C/C++ is compiled for a new target. Only the platform layer is re
 Port-specific work:
 - **Byte order.** Code that reads big-endian structures needs `swap` helpers. They're centralised in the file and Pure3D loaders.
 - **Pointer size.** The PC build runs as 32-bit, or audits pointer-sized fields. The Vita is 32-bit ARM, which matches the GameCube.
-- **Performance.** The Vita's Cortex-A9 (4 cores, 444 MHz) against a 486 MHz Gekko should be fine natively. Rendering through vitaGL is the main risk, so profile early.
+- **Performance.** The Vita's Cortex-A9 (4 cores, 444 MHz) against a 486 MHz Gekko should be fine natively. The GXM renderer (shader permutations for the GameCube TEV states, .gxp shader binaries) is the main risk, so profile early.
 - **Milestones:**
   1. The front end boots on PC.
   2. The first level is drivable on PC.
