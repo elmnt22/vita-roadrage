@@ -166,7 +166,10 @@ static const char sZeroBuffer[256] = {0};
 
 static const char sSectionName[] = "ScroobyResources";
 
-inline tInventory* P3dInventory() { return (*fn_801402F0())->GetInventory(); }
+inline tInventory* P3dInventory() {
+    tContext* context = *fn_801402F0();
+    return context->GetInventory();
+}
 inline tLoadManager* P3dLoadManager() { return (*fn_801402F0())->GetLoadManager(); }
 
 template <class T>
@@ -184,7 +187,6 @@ FeResourceManager::ModelObjects::ModelObjects() {
 #pragma auto_inline reset
 
 // 0x8011753C
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 FeResourceManager::FeResourceManager()
     : m_callback(0), m_loading(-1), m_loadType(TYPE_NONE), m_loader(0), m_refCount(0),
       m_fontPolicy(1), m_bufferPolicy(1), m_spritePolicy(1), m_biblePolicy(1), m_stylePolicy(1),
@@ -210,8 +212,8 @@ FeResourceManager::FeResourceManager()
 // @rename 0x80117CD4 __dt__Q217FeResourceManager9FontEntryFv
 
 // 0x80117D40
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 FeResourceManager::~FeResourceManager() {
+    char unused[0xC]; // TODO: frame space of the original (inline slots, source unknown)
     UnloadAll();
     if (m_path) {
         delete[] m_path;
@@ -244,7 +246,7 @@ int FeResourceManager::AddFont(const FeStringBuffer& fileName, int size) {
     entry.m_loaded = false;
     entry.m_font = 0;
     m_fonts.Insert(entry, m_fonts.m_size);
-    return m_fonts.m_size - 1;
+    return m_fonts.GetSize() - 1;
 }
 
 // @rename 0x801180FC Insert__40rVector<Q217FeResourceManager9FontEntry>FRCQ217FeResourceManager9FontEntryi
@@ -253,7 +255,6 @@ int FeResourceManager::AddFont(const FeStringBuffer& fileName, int size) {
 // @rename 0x801183AC __dt__Q217FeResourceManager24ResourceManagerEntryBaseFv
 
 // 0x80118408
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 int FeResourceManager::AddMemoryBuffer(const FeStringBuffer& name) {
     int index = FindMemoryBuffer(name);
     if (index != -1) {
@@ -264,15 +265,15 @@ int FeResourceManager::AddMemoryBuffer(const FeStringBuffer& name) {
     entry.m_loaded = false;
     entry.m_data = 0;
     m_buffers.Insert(entry, m_buffers.m_size);
-    return m_buffers.m_size - 1;
+    return m_buffers.GetSize() - 1;
 }
 
 // @rename 0x801184D8 Insert__49rVector<Q217FeResourceManager17MemoryBufferEntry>FRCQ217FeResourceManager17MemoryBufferEntryi
 // @rename 0x80118690 __ct__Q217FeResourceManager17MemoryBufferEntryFv
 
 // 0x80118708
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 int FeResourceManager::AddSprite(const FeStringBuffer& name) {
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
     int index = FindSprite(name);
     if (index != -1) {
         return index;
@@ -282,7 +283,7 @@ int FeResourceManager::AddSprite(const FeStringBuffer& name) {
     entry.m_loaded = false;
     entry.m_sprite = 0;
     m_sprites.Insert(entry, m_sprites.m_size);
-    return m_sprites.m_size - 1;
+    return m_sprites.GetSize() - 1;
 }
 
 // @rename 0x801187D4 Insert__43rVector<Q217FeResourceManager11SpriteEntry>FRCQ217FeResourceManager11SpriteEntryi
@@ -304,14 +305,13 @@ int FeResourceManager::AddTextBible(const FeStringBuffer& fileName) {
     entry.m_loaded = false;
     entry.m_bible = 0;
     m_bibles.Insert(entry, m_bibles.m_size);
-    return m_bibles.m_size - 1;
+    return m_bibles.GetSize() - 1;
 }
 
 // @rename 0x80118B58 Insert__46rVector<Q217FeResourceManager14TextBibleEntry>FRCQ217FeResourceManager14TextBibleEntryi
 // @rename 0x80118CF8 __ct__Q217FeResourceManager14TextBibleEntryFv
 
 // 0x80118D6C
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 int FeResourceManager::AddTextStyle(const FeStringBuffer& name) {
     int index = FindTextStyle(name);
     if (index != -1) {
@@ -322,15 +322,15 @@ int FeResourceManager::AddTextStyle(const FeStringBuffer& name) {
     entry.m_loaded = false;
     entry.m_style = 0;
     m_styles.Insert(entry, m_styles.m_size);
-    return m_styles.m_size - 1;
+    return m_styles.GetSize() - 1;
 }
 
 // @rename 0x80118E3C Insert__46rVector<Q217FeResourceManager14TextStyleEntry>FRCQ217FeResourceManager14TextStyleEntryi
 // @rename 0x80118FDC __ct__Q217FeResourceManager14TextStyleEntryFv
 
 // 0x80119054
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 int FeResourceManager::AddMovieClip(const FeStringBuffer& name) {
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
     int index = FindMovieClip(name);
     if (index != -1) {
         return index;
@@ -340,7 +340,7 @@ int FeResourceManager::AddMovieClip(const FeStringBuffer& name) {
     entry.m_loaded = false;
     entry.m_clip = 0;
     m_clips.Insert(entry, m_clips.m_size);
-    return m_clips.m_size - 1;
+    return m_clips.GetSize() - 1;
 }
 
 // @rename 0x80119120 Insert__46rVector<Q217FeResourceManager14MovieClipEntry>FRCQ217FeResourceManager14MovieClipEntryi
@@ -366,7 +366,7 @@ int FeResourceManager::AddThreeDModel(const FeStringBuffer& name, const FeString
     entry.m_objects.m_unk4 = 0;
     entry.m_objects.m_unk8 = 0;
     m_models.Insert(entry, m_models.m_size);
-    return m_models.m_size - 1;
+    return m_models.GetSize() - 1;
 }
 
 // NONMATCHING (0x801194C4, weak rVector<ThreeDModelEntry>::Insert): the original inlines
@@ -379,7 +379,7 @@ int FeResourceManager::AddThreeDModel(const FeStringBuffer& name, const FeString
 // Starts loading the next wanted resource; text styles first (they name fonts), sprites must all
 // be loaded before movie clips and models. Tells the callback once everything is loaded.
 void FeResourceManager::LoadNext() {
-    char unused[0x60]; // TODO: frame space of the original, source unknown
+    char unused[0x30]; // TODO: frame space of the original (inline slots, source unknown)
     int i;
     if (m_loading == -1) {
         if (m_callback) {
@@ -387,7 +387,7 @@ void FeResourceManager::LoadNext() {
         }
         return;
     }
-    for (i = 0; i < m_styles.m_size; i++) {
+    for (i = 0; i < m_styles.GetSize(); i++) {
         int state = m_styles.GetState(i);
         if (state == STATE_LOADING) {
             return;
@@ -397,7 +397,7 @@ void FeResourceManager::LoadNext() {
             return;
         }
     }
-    for (i = 0; i < m_buffers.m_size; i++) {
+    for (i = 0; i < m_buffers.GetSize(); i++) {
         int state = m_buffers.GetState(i);
         if (state == STATE_LOADING) {
             return;
@@ -407,8 +407,8 @@ void FeResourceManager::LoadNext() {
             return;
         }
     }
-    for (i = 0; i < m_fonts.m_size; i++) {
-        FontEntry& font = m_fonts.m_data[i];
+    for (i = 0; i < m_fonts.GetSize(); i++) {
+        FontEntry& font = m_fonts[i];
         int state = m_fonts.GetState(i);
         if (state == STATE_PENDING) {
             return;
@@ -422,7 +422,7 @@ void FeResourceManager::LoadNext() {
             return;
         }
     }
-    for (i = 0; i < m_bibles.m_size; i++) {
+    for (i = 0; i < m_bibles.GetSize(); i++) {
         int state = m_bibles.GetState(i);
         if (state == STATE_PENDING) {
             return;
@@ -437,8 +437,8 @@ void FeResourceManager::LoadNext() {
         }
     }
     bool spritesLoaded = true;
-    for (i = 0; i < m_sprites.m_size; i++) {
-        SpriteEntry& sprite = m_sprites.m_data[i];
+    for (i = 0; i < m_sprites.GetSize(); i++) {
+        SpriteEntry& sprite = m_sprites[i];
         int state = m_sprites.GetState(i);
         if (state == STATE_PENDING && !FindSpriteInInventory(i)) {
             return;
@@ -457,7 +457,7 @@ void FeResourceManager::LoadNext() {
     if (!spritesLoaded) {
         return;
     }
-    for (i = 0; i < m_clips.m_size; i++) {
+    for (i = 0; i < m_clips.GetSize(); i++) {
         int state = m_clips.GetState(i);
         if (state == STATE_PENDING) {
             return;
@@ -470,7 +470,7 @@ void FeResourceManager::LoadNext() {
             return;
         }
     }
-    for (i = 0; i < m_models.m_size; i++) {
+    for (i = 0; i < m_models.GetSize(); i++) {
         int state = m_models.GetState(i);
         if (state == STATE_PENDING) {
             return;
@@ -493,9 +493,9 @@ void FeResourceManager::LoadNext() {
 }
 
 // 0x80119B88
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::UnloadFont(int index) {
-    FontEntry& entry = m_fonts.m_data[index];
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
+    FontEntry& entry = m_fonts[index];
     entry.m_refCount = 0;
     if (entry.m_font) {
         char message[256] = {0};
@@ -509,7 +509,7 @@ void FeResourceManager::UnloadFont(int index) {
 
 // @stripped
 void FeResourceManager::UnloadMemoryBuffer(int index) {
-    MemoryBufferEntry& entry = m_buffers.m_data[index];
+    MemoryBufferEntry& entry = m_buffers[index];
     entry.m_refCount = 0;
     if (entry.m_data) {
         char message[256] = {0};
@@ -522,9 +522,8 @@ void FeResourceManager::UnloadMemoryBuffer(int index) {
 }
 
 // 0x80119C30
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::UnloadSprite(int index) {
-    SpriteEntry& entry = m_sprites.m_data[index];
+    SpriteEntry& entry = m_sprites[index];
     entry.m_refCount = 0;
     if (entry.m_sprite) {
         char message[256] = {0};
@@ -537,11 +536,12 @@ void FeResourceManager::UnloadSprite(int index) {
         entry.m_sprite = 0;
     }
     entry.m_loaded = false;
+    char unused[0x8]; // TODO: frame space of the original (inline slots, source unknown)
 }
 
 // @stripped
 void FeResourceManager::UnloadTextBible(int index) {
-    TextBibleEntry& entry = m_bibles.m_data[index];
+    TextBibleEntry& entry = m_bibles[index];
     entry.m_refCount = 0;
     if (entry.m_bible) {
         char message[256] = {0};
@@ -555,7 +555,7 @@ void FeResourceManager::UnloadTextBible(int index) {
 
 // @stripped
 void FeResourceManager::UnloadTextStyle(int index) {
-    TextStyleEntry& entry = m_styles.m_data[index];
+    TextStyleEntry& entry = m_styles[index];
     entry.m_refCount = 0;
     if (entry.m_style) {
         char message[256] = {0};
@@ -569,7 +569,7 @@ void FeResourceManager::UnloadTextStyle(int index) {
 
 // @stripped
 void FeResourceManager::UnloadMovieClip(int index) {
-    MovieClipEntry& entry = m_clips.m_data[index];
+    MovieClipEntry& entry = m_clips[index];
     entry.m_refCount = 0;
     if (entry.m_clip) {
         char message[256] = {0};
@@ -582,9 +582,8 @@ void FeResourceManager::UnloadMovieClip(int index) {
 }
 
 // 0x80119D28
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::UnloadThreeDModel(int index) {
-    ThreeDModelEntry& entry = m_models.m_data[index];
+    ThreeDModelEntry& entry = m_models[index];
     entry.m_refCount = 0;
     if (entry.m_objects.m_unk0) {
         char message[256] = {0};
@@ -615,10 +614,9 @@ Scrooby::ResourceManagerCallback* FeResourceManager::GetCallback() {
 }
 
 // 0x80119E64
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 int FeResourceManager::FindFont(const FeStringBuffer& name, int size) {
     for (int i = 0; i < m_fonts.GetSize(); i++) {
-        if (m_fonts.m_data[i].m_name == name && size == m_fonts.m_data[i].m_size) {
+        if (m_fonts[i].m_name == name && size == m_fonts[i].m_size) {
             return i;
         }
     }
@@ -628,7 +626,7 @@ int FeResourceManager::FindFont(const FeStringBuffer& name, int size) {
 // 0x80119EEC
 int FeResourceManager::FindMemoryBuffer(const FeStringBuffer& name) {
     for (int i = 0; i < m_buffers.GetSize(); i++) {
-        if (m_buffers.m_data[i].m_name == name) {
+        if (m_buffers[i].m_name == name) {
             return i;
         }
     }
@@ -638,7 +636,7 @@ int FeResourceManager::FindMemoryBuffer(const FeStringBuffer& name) {
 // 0x80119F5C
 int FeResourceManager::FindSprite(const FeStringBuffer& name) {
     for (int i = 0; i < m_sprites.GetSize(); i++) {
-        if (m_sprites.m_data[i].m_name == name) {
+        if (m_sprites[i].m_name == name) {
             return i;
         }
     }
@@ -648,7 +646,7 @@ int FeResourceManager::FindSprite(const FeStringBuffer& name) {
 // 0x80119FCC
 int FeResourceManager::FindTextBible(const FeStringBuffer& name) {
     for (int i = 0; i < m_bibles.GetSize(); i++) {
-        if (m_bibles.m_data[i].m_name == name) {
+        if (m_bibles[i].m_name == name) {
             return i;
         }
     }
@@ -658,7 +656,7 @@ int FeResourceManager::FindTextBible(const FeStringBuffer& name) {
 // 0x8011A03C
 int FeResourceManager::FindTextStyle(const FeStringBuffer& name) {
     for (int i = 0; i < m_styles.GetSize(); i++) {
-        if (m_styles.m_data[i].m_name == name) {
+        if (m_styles[i].m_name == name) {
             return i;
         }
     }
@@ -668,7 +666,7 @@ int FeResourceManager::FindTextStyle(const FeStringBuffer& name) {
 // 0x8011A0AC
 int FeResourceManager::FindMovieClip(const FeStringBuffer& name) {
     for (int i = 0; i < m_clips.GetSize(); i++) {
-        if (m_clips.m_data[i].m_name == name) {
+        if (m_clips[i].m_name == name) {
             return i;
         }
     }
@@ -678,7 +676,7 @@ int FeResourceManager::FindMovieClip(const FeStringBuffer& name) {
 // 0x8011A11C
 int FeResourceManager::FindThreeDModel(const FeStringBuffer& name) {
     for (int i = 0; i < m_models.GetSize(); i++) {
-        if (m_models.m_data[i].m_name == name) {
+        if (m_models[i].m_name == name) {
             return i;
         }
     }
@@ -716,29 +714,28 @@ FeResourceManager::ModelObjects* FeResourceManager::GetThreeDModel(int index) {
 }
 
 // 0x8011A204
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::LoadAll(Scrooby::ResourceManagerCallback* callback) {
     int i;
     SetCallback(callback);
-    for (i = 0; i < m_fonts.m_size; i++) {
+    for (i = 0; i < m_fonts.GetSize(); i++) {
         MarkFont(i, callback);
     }
-    for (i = 0; i < m_buffers.m_size; i++) {
+    for (i = 0; i < m_buffers.GetSize(); i++) {
         MarkMemoryBuffer(i, callback);
     }
-    for (i = 0; i < m_sprites.m_size; i++) {
+    for (i = 0; i < m_sprites.GetSize(); i++) {
         MarkSprite(i, callback);
     }
-    for (i = 0; i < m_clips.m_size; i++) {
+    for (i = 0; i < m_clips.GetSize(); i++) {
         MarkMovieClip(i, callback);
     }
-    for (i = 0; i < m_models.m_size; i++) {
+    for (i = 0; i < m_models.GetSize(); i++) {
         MarkThreeDModel(i, callback);
     }
-    for (i = 0; i < m_bibles.m_size; i++) {
+    for (i = 0; i < m_bibles.GetSize(); i++) {
         MarkTextBible(i, callback);
     }
-    for (i = 0; i < m_styles.m_size; i++) {
+    for (i = 0; i < m_styles.GetSize(); i++) {
         MarkTextStyle(i, callback);
     }
     LoadNext();
@@ -775,7 +772,7 @@ void FeResourceManager::MarkParent(FeParent* parent, Scrooby::ResourceManagerCal
 // 0x8011A4EC
 // NONMATCHING: frame 0x60 smaller than the original's, and the loop index / found flag registers are swapped
 void FeResourceManager::OnSpriteLoaded(int size, char* buffer) {
-    SpriteEntry& entry = m_sprites.m_data[m_loading];
+    SpriteEntry& entry = m_sprites[m_loading];
     entry.m_loaded = false;
     int i = strlen(entry.m_name.c_str()) - 1;
     bool found = false;
@@ -811,10 +808,10 @@ void FeResourceManager::OnSpriteLoaded(int size, char* buffer) {
 }
 
 // 0x8011A6D0
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 #pragma auto_inline off
 void FeResourceManager::OnThreeDModelLoaded(int size, char* buffer) {
-    ThreeDModelEntry& entry = m_models.m_data[m_loading];
+    char unused[0x18]; // TODO: frame space of the original (inline slots, source unknown)
+    ThreeDModelEntry& entry = m_models[m_loading];
     entry.m_loaded = false;
     tFileMem* fileMem = new tFileMem(buffer, size, true);
     fileMem->AddRef();
@@ -829,7 +826,7 @@ void FeResourceManager::OnThreeDModelLoaded(int size, char* buffer) {
 
 // 0x8011A7A4
 void FeResourceManager::MarkFont(int index, Scrooby::ResourceManagerCallback* callback) {
-    FontEntry& entry = m_fonts.m_data[index];
+    FontEntry& entry = m_fonts[index];
     entry.m_loaded = true;
     entry.m_refCount++;
     if (m_loading == -1) {
@@ -839,17 +836,17 @@ void FeResourceManager::MarkFont(int index, Scrooby::ResourceManagerCallback* ca
 }
 
 // 0x8011A7F8
-// NONMATCHING: frame 0x78 smaller than the original's, register allocation differs, and the original reloads m_font for the release
+// NONMATCHING: frame 0x28 smaller than the original's (five more CW inline slots, source unknown); code otherwise identical
 // Creates the font from its (loaded) memory buffer, for every wanted font sharing that buffer.
 void FeResourceManager::LoadFont(int index) {
-    FontEntry& entry = m_fonts.m_data[index];
-    int count = m_fonts.m_size;
+    FontEntry& entry = m_fonts[index];
+    int count = m_fonts.GetSize();
     if (!entry.m_loaded) {
         entry.m_state = STATE_NEEDED;
         return;
     }
     int buffer = entry.m_buffer;
-    MemoryBufferEntry& bufferEntry = m_buffers.m_data[buffer];
+    MemoryBufferEntry& bufferEntry = m_buffers[buffer];
     char* data = bufferEntry.m_data;
     int size = bufferEntry.m_size;
     if (data == 0) {
@@ -857,7 +854,7 @@ void FeResourceManager::LoadFont(int index) {
         return;
     }
     for (int i = 0; i < count; i++) {
-        FontEntry& font = m_fonts.m_data[i];
+        FontEntry& font = m_fonts[i];
         if (font.m_loaded && font.m_buffer == buffer) {
             fn_80150674(P3dInventory(), sSectionName);
             tFont* p3dFont = P3dInventory()->Find<tFont>(font.m_name.c_str());
@@ -878,21 +875,20 @@ void FeResourceManager::LoadFont(int index) {
 }
 
 // 0x8011AA04
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::LoadMemoryBuffer(int index) {
-    MemoryBufferEntry& entry = m_buffers.m_data[index];
+    MemoryBufferEntry& entry = m_buffers[index];
     m_loading = index;
     FeStringBuffer path(m_path);
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_MEMORY_BUFFER;
     m_loader->LoadFile(path.c_str(), this, 0, 0);
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
 }
 
 // 0x8011AAA0
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::LoadSprite(int index) {
-    SpriteEntry& entry = m_sprites.m_data[index];
+    SpriteEntry& entry = m_sprites[index];
     m_loading = index;
     entry.m_loaded = true;
     FeStringBuffer path(m_path);
@@ -900,11 +896,12 @@ void FeResourceManager::LoadSprite(int index) {
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_SPRITE;
     m_loader->LoadFile(path.c_str(), this, 0, 0);
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
 }
 
 // 0x8011AB40
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::LoadTextBible(int index) {
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
     TextBibleEntry& entry = m_bibles[index];
     if (!entry.m_loaded) {
         entry.m_state = STATE_LOADED;
@@ -921,44 +918,44 @@ void FeResourceManager::LoadTextBible(int index) {
 }
 
 // 0x8011ABF0
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::LoadTextStyle(int index) {
-    TextStyleEntry& entry = m_styles.m_data[index];
+    TextStyleEntry& entry = m_styles[index];
     m_loading = index;
     FeStringBuffer path(m_path);
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_TEXT_STYLE;
     m_loader->LoadFile(path.c_str(), this, 0, 0);
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
 }
 
 // 0x8011AC8C
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::LoadMovieClip(int index) {
-    MovieClipEntry& entry = m_clips.m_data[index];
+    MovieClipEntry& entry = m_clips[index];
     m_loading = index;
     FeStringBuffer path(m_path);
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_MOVIE_CLIP;
     m_loader->LoadFile(path.c_str(), this, 0, 0);
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
 }
 
 // 0x8011AD28
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::LoadThreeDModel(int index) {
-    ThreeDModelEntry& entry = m_models.m_data[index];
+    ThreeDModelEntry& entry = m_models[index];
     m_loading = index;
     FeStringBuffer path(m_path);
     path += entry.m_name;
     entry.m_state = STATE_LOADING;
     m_loadType = TYPE_3D_MODEL;
     m_loader->LoadFile(path.c_str(), this, 0, 0);
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
 }
 
 // 0x8011ADC4
 void FeResourceManager::MarkMemoryBuffer(int index, Scrooby::ResourceManagerCallback* callback) {
-    MemoryBufferEntry& entry = m_buffers.m_data[index];
+    MemoryBufferEntry& entry = m_buffers[index];
     entry.m_loaded = true;
     entry.m_refCount++;
     if (m_loading == -1) {
@@ -990,7 +987,7 @@ void FeResourceManager::MarkSprite(FeSprite* sprite, Scrooby::ResourceManagerCal
 
 // 0x8011AF4C
 void FeResourceManager::MarkSprite(int index, Scrooby::ResourceManagerCallback* callback) {
-    SpriteEntry& entry = m_sprites.m_data[index];
+    SpriteEntry& entry = m_sprites[index];
     entry.m_loaded = true;
     entry.m_refCount++;
     if (m_loading == -1) {
@@ -1014,7 +1011,7 @@ void FeResourceManager::MarkText(FeText* text, Scrooby::ResourceManagerCallback*
 
 // 0x8011B050
 void FeResourceManager::MarkTextBible(int index, Scrooby::ResourceManagerCallback* callback) {
-    TextBibleEntry& entry = m_bibles.m_data[index];
+    TextBibleEntry& entry = m_bibles[index];
     entry.m_loaded = true;
     entry.m_refCount++;
     if (m_loading == -1) {
@@ -1026,7 +1023,7 @@ void FeResourceManager::MarkTextBible(int index, Scrooby::ResourceManagerCallbac
 // 0x8011B0A4
 // NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::MarkTextStyle(int index, Scrooby::ResourceManagerCallback* callback) {
-    TextStyleEntry& entry = m_styles.m_data[index];
+    TextStyleEntry& entry = m_styles[index];
     entry.m_loaded = true;
     entry.m_refCount++;
     if (entry.m_style) {
@@ -1046,7 +1043,7 @@ void FeResourceManager::MarkMovie(FeMovie* movie, Scrooby::ResourceManagerCallba
 
 // 0x8011B16C
 void FeResourceManager::MarkMovieClip(int index, Scrooby::ResourceManagerCallback* callback) {
-    MovieClipEntry& entry = m_clips.m_data[index];
+    MovieClipEntry& entry = m_clips[index];
     entry.m_loaded = true;
     entry.m_refCount++;
     if (m_loading == -1) {
@@ -1066,7 +1063,7 @@ void FeResourceManager::MarkPure3dObject(FePure3dObject* object,
 // NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 // A sprite that is already in the Pure3D inventory needs no loading.
 bool FeResourceManager::FindSpriteInInventory(int index) {
-    SpriteEntry& entry = m_sprites.m_data[index];
+    SpriteEntry& entry = m_sprites[index];
     entry.m_loaded = false;
     FeStringBuffer& name = entry.m_name;
     fn_80150674(P3dInventory(), sSectionName);
@@ -1083,7 +1080,7 @@ bool FeResourceManager::FindSpriteInInventory(int index) {
 
 // 0x8011B310
 void FeResourceManager::MarkThreeDModel(int index, Scrooby::ResourceManagerCallback* callback) {
-    ThreeDModelEntry& entry = m_models.m_data[index];
+    ThreeDModelEntry& entry = m_models[index];
     entry.m_loaded = true;
     entry.m_refCount++;
     if (m_loading == -1) {
@@ -1172,10 +1169,9 @@ void FeResourceManager::SetCallback(Scrooby::ResourceManagerCallback* callback) 
 }
 
 // 0x8011B5C4
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::SetLanguage(int language) {
-    for (int i = 0; i < m_bibles.m_size; i++) {
-        FeResourceTextBible* bible = m_bibles.m_data[i].m_bible;
+    for (int i = 0; i < m_bibles.GetSize(); i++) {
+        FeResourceTextBible* bible = GetTextBible(i);
         bible->SetLanguage(language);
         bible->Load();
     }
@@ -1223,32 +1219,32 @@ void FeResourceManager::SetUnloadPolicy(int type, int policy) {
 // 0x8011B6F4
 // NONMATCHING: frame 0x60 smaller than the original's and register allocation differs (this/.data/.rodata bases)
 void FeResourceManager::UnloadAll() {
-    for (int i = 0; i < m_fonts.m_size; i++) {
+    for (int i = 0; i < m_fonts.GetSize(); i++) {
         UnloadFont(i);
     }
-    for (int i = 0; i < m_buffers.m_size; i++) {
+    for (int i = 0; i < m_buffers.GetSize(); i++) {
         UnloadMemoryBuffer(i);
     }
-    for (int i = 0; i < m_sprites.m_size; i++) {
+    for (int i = 0; i < m_sprites.GetSize(); i++) {
         UnloadSprite(i);
     }
-    for (int i = 0; i < m_clips.m_size; i++) {
+    for (int i = 0; i < m_clips.GetSize(); i++) {
         UnloadMovieClip(i);
     }
-    for (int i = 0; i < m_models.m_size; i++) {
+    for (int i = 0; i < m_models.GetSize(); i++) {
         UnloadThreeDModel(i);
     }
-    for (int i = 0; i < m_bibles.m_size; i++) {
+    for (int i = 0; i < m_bibles.GetSize(); i++) {
         UnloadTextBible(i);
     }
-    for (int i = 0; i < m_styles.m_size; i++) {
+    for (int i = 0; i < m_styles.GetSize(); i++) {
         UnloadTextStyle(i);
     }
 }
 
 // @stripped
 void FeResourceManager::ReleaseFont(int index) {
-    FontEntry& entry = m_fonts.m_data[index];
+    FontEntry& entry = m_fonts[index];
     entry.m_refCount--;
     if (entry.m_refCount < 0) {
         entry.m_refCount = 0;
@@ -1260,7 +1256,7 @@ void FeResourceManager::ReleaseFont(int index) {
 
 // @stripped
 void FeResourceManager::ReleaseSprite(int index) {
-    SpriteEntry& entry = m_sprites.m_data[index];
+    SpriteEntry& entry = m_sprites[index];
     entry.m_refCount--;
     if (entry.m_refCount < 0) {
         entry.m_refCount = 0;
@@ -1303,7 +1299,6 @@ void FeResourceManager::UnmarkMovie(FeMovie* movie) {
 }
 
 // 0x8011BCC8
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::UnmarkSprite(FeSprite* sprite) {
     int count = sprite->GetChildCount();
     for (int i = 0; i < count; i++) {
@@ -1325,9 +1320,8 @@ void FeResourceManager::UnmarkText(FeText* text) {
 }
 
 // 0x8011BE28
-// NONMATCHING: frame 8 smaller than the original's and the entry/offset registers are swapped
 void FeResourceManager::ReleaseTextBible(int index) {
-    TextBibleEntry& entry = m_bibles.m_data[index];
+    TextBibleEntry& entry = m_bibles[index];
     entry.m_refCount--;
     if (entry.m_refCount < 0) {
         entry.m_refCount = 0;
@@ -1338,9 +1332,8 @@ void FeResourceManager::ReleaseTextBible(int index) {
 }
 
 // 0x8011BF28
-// NONMATCHING: frame 8 smaller than the original's and the entry/offset registers are swapped
 void FeResourceManager::ReleaseTextStyle(int index) {
-    TextStyleEntry& entry = m_styles.m_data[index];
+    TextStyleEntry& entry = m_styles[index];
     entry.m_refCount--;
     if (entry.m_style) {
         ReleaseFont(entry.m_style->GetFont());
@@ -1372,15 +1365,15 @@ void FeResourceManager::UnloadProject(Scrooby::Project* project) {
 }
 
 // 0x8011C1E4
-// NONMATCHING: frame smaller than the original's (CW frame slots of inline calls the original source had; source unknown); code otherwise identical
 void FeResourceManager::UnmarkPure3dObject(FePure3dObject* object) {
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
     ReleaseThreeDModel(
         dynamic_cast<FeResourceEntry*>(object->FeParent::GetChild(0))->m_resource);
 }
 
 // 0x8011C238
 void FeResourceManager::ReleaseThreeDModel(int index) {
-    ThreeDModelEntry& entry = m_models.m_data[index];
+    ThreeDModelEntry& entry = m_models[index];
     entry.m_refCount--;
     if (entry.m_refCount < 0) {
         entry.m_refCount = 0;

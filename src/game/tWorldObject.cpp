@@ -231,16 +231,21 @@ tWorldObjectCollisionSound* tWorldObject::FindCollisionSound(const char* name) {
     return sound;
 }
 
+// pure3d's ref-counted pointer assignment (tRefCounted::Assign): the reference parameter puts
+// the new pointer in a stack slot, which is the 8 bytes the setters' frames have.
+template <class T> static inline void RefAssign(T*& dst, T* const& src) {
+    if (src) {
+        src->AddRef();
+    }
+    if (dst) {
+        fn_8015A4C0(dst);
+    }
+    dst = src;
+}
+
 // 0x8008AE50
-// NONMATCHING: stack frame 8 bytes larger in the target
 void tWorldObject::SetCollisionSound(tWorldObjectCollisionSound* sound) {
-    if (sound) {
-        sound->AddRef();
-    }
-    if (m_collisionSound) {
-        fn_8015A4C0(m_collisionSound);
-    }
-    m_collisionSound = sound;
+    RefAssign(m_collisionSound, sound);
 }
 
 // 0x8008AEA8
@@ -299,15 +304,8 @@ tWorldObjectParticleSystemInstance* tWorldObject::FindParticleSystem(const char*
 }
 
 // 0x8008B22C
-// NONMATCHING: stack frame 8 bytes larger in the target
 void tWorldObject::SetParticleSystem(tWorldObjectParticleSystemInstance* particles) {
-    if (particles) {
-        particles->AddRef();
-    }
-    if (m_particles) {
-        fn_8015A4C0(m_particles);
-    }
-    m_particles = particles;
+    RefAssign(m_particles, particles);
 }
 
 // 0x8008B284
@@ -361,12 +359,14 @@ rmt::Matrix* tWorldObject::GetMatrix() {
     return &m_transform;
 }
 
+// The translation row as a vector (an inline accessor with a local: costs the target's 8-byte frame slot).
+static inline const rmt::Vector* RowT(const rmt::Matrix* m) { const rmt::Vector* v = (const rmt::Vector*)m->m[3]; return v; }
+
 // 0x8008B43C
-// NONMATCHING: stack frame 8 bytes larger, the matrix pointer is copied to r5 first
 void tWorldObject::SetFullTransform(const rmt::Matrix* matrix) {
     m_transform = *matrix;
     if (m_physics) {
-        m_physics->SetTransform((const rmt::Vector*)matrix->m[3], matrix);
+        m_physics->SetTransform(RowT(matrix), matrix);
         m_physics->GetPosition(&m_position);
     } else {
         m_position.x = m_transform.m[3][0];
@@ -414,7 +414,8 @@ void tWorldObject::SetPosition(const rmt::Vector* pos) {
 }
 
 // 0x8008B72C
-// NONMATCHING: stack frame 0x18 larger in the target (temporary Vector placement)
+// NONMATCHING: frame 0x48 vs 0x30 (pos sits at 0x28, ours 0x10; unused locals/arrays do not grow it)
+// and the else-branch matrix copy loads matrix[0] before the three translation floats
 void tWorldObject::SetTransform(const rmt::Matrix* matrix) {
     const float* row = matrix->m[1];
     fn_801224B4(row[0]);
@@ -506,9 +507,10 @@ void tWorldObject::FillEvent(tWorldObjectEvent* event, void* unk, const rmt::Vec
 }
 
 // 0x8008BC04
-// NONMATCHING: stack frame 8 bytes larger and a dead fmr f1 before SFXManager::OnHit (an inline taking impulse?)
+// NONMATCHING: a dead fmr f1,f31 before SFXManager::OnHit (wrappers passing impulse do not reproduce it)
+// and the Abs/event slots sit 0xC higher in the target; frame size now matches
 void tWorldObject::OnCollision(tCollision* collision, const rmt::Vector* pos, float impulse) {
-    if (AbsImpulse(impulse) < 0.00001f) {
+    float a = AbsImpulse(impulse); if (a < 0.00001f) {
         return;
     }
     lbl_8026AD44.OnHit(this, *pos);

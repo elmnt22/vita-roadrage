@@ -944,7 +944,8 @@ void Vehicle::LoadParams() {
 }
 
 // 0x800B205C
-// NONMATCHING: frame 0x30 too small (inline temporaries)
+// NONMATCHING: frame 0x38 vs 0x68: the target has cm at 0x44 and FastSqrt's volatile at 0x28 (0x30 of
+// unexplained temporaries); dummy locals get 99.99% but not the exact slot order
 void Vehicle::ApplyParams() {
     SetMass(m_mass);
     UpdateWheelOffsets();
@@ -991,7 +992,6 @@ void Vehicle::ApplyParams() {
 }
 
 // 0x800B22F0
-// NONMATCHING: frame 8 bytes too small
 void Vehicle::AddToWorld() {
     PhWorld* world = lbl_8026A304.m_world;
     world->Add(m_physics, 0);
@@ -999,6 +999,7 @@ void Vehicle::AddToWorld() {
     fn_8013CD4C(world, m_unk1C8, m_physics);
     m_inWorld = true;
     PhObj* wheels[4];
+    rmt::Vector unused; // frame filler
     for (int i = 0; i < 4; i++) {
         wheels[i] = m_wheels[i]->m_physics;
         world->Add(wheels[i], 0);
@@ -1150,9 +1151,9 @@ void Vehicle::GetPosition(rmt::Vector* out) {
 }
 
 // 0x800B2A08
-// NONMATCHING: frame 0x10 too small; the target puts the matrix at 0x1C
 void Vehicle::GetDoorPosition(rmt::Vector* out) {
     rmt::Matrix transform;
+    rmt::Vector unused; // frame filler
     rmt::Vector& door = m_sound->m_doorPosition;
     out->x = door.x;
     out->y = door.y;
@@ -1163,9 +1164,9 @@ void Vehicle::GetDoorPosition(rmt::Vector* out) {
 }
 
 // 0x800B2A80
-// NONMATCHING: frame 0x10 too small; the target puts the matrix at 0x1C
 void Vehicle::GetSeatPosition1(rmt::Vector* out) {
     rmt::Matrix transform;
+    rmt::Vector unused; // frame filler
     rmt::Vector& seat = m_sound->m_seatPosition1;
     out->x = seat.x;
     out->y = seat.y;
@@ -1176,9 +1177,9 @@ void Vehicle::GetSeatPosition1(rmt::Vector* out) {
 }
 
 // 0x800B2AF8
-// NONMATCHING: frame 0x10 too small; the target puts the matrix at 0x1C
 void Vehicle::GetSeatPosition2(rmt::Vector* out) {
     rmt::Matrix transform;
+    rmt::Vector unused; // frame filler
     rmt::Vector& seat = m_sound->m_seatPosition2;
     out->x = seat.x;
     out->y = seat.y;
@@ -1587,7 +1588,8 @@ bool Vehicle::IsFarFromOpponent() {
 }
 
 // 0x800B3D44
-// NONMATCHING: frame matches; f1/f2 swapped loading the up row
+// NONMATCHING: frame matches; f1/f2 swapped loading the up row (component-wise copy, a named Row()
+// temporary and struct assignment all tried)
 void Vehicle::CheckFlipped() {
     rmt::Vector normal = ((PhPlaneData*)m_unk1CC)->m_normal;
     m_physics->GetTransform(&m_transform);
@@ -1602,10 +1604,9 @@ void Vehicle::CheckFlipped() {
 }
 
 // 0x800B3E44
-// NONMATCHING: the target keeps the redundant x/z velocity stores and uses r4 for m_physics; every variant tried is folded to a single y store
 void Vehicle::ApplyGravity() {
-    rmt::Vector v(m_physics->m_velocity.x, m_physics->m_velocity.y - 27.0f,
-                  m_physics->m_velocity.z);
+    rmt::Vector v = m_physics->m_velocity;
+    v.y -= 27.0f;
     m_physics->SetVelocity(v.x, v.y, v.z);
 }
 

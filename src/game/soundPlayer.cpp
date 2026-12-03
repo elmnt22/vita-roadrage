@@ -332,9 +332,6 @@ bool soundPlayer::IsPlaying() {
 void soundPlayer::fn_slot0() {}
 
 // 0x80068750
-// NONMATCHING: the original frame has one more 4-byte stack slot (0x140 vs 0x138), placed
-// above `info` (so a local declared before it, not an inline temporary, which CW puts at the
-// bottom), and computes the sprintf buffer address last.
 void soundPlayer::Play() {
     ChooseClip();
     soundPlayer* root = this;
@@ -370,6 +367,7 @@ void soundPlayer::Play() {
             } else {
                 m_unk98 = false;
             }
+            int unused; // gives the target frame its extra slot
             IRefCount* info = 0;
             m_globalSound->FindObject(&info, "SoundInfo");
             if (info) {
@@ -390,8 +388,9 @@ void soundPlayer::Play() {
                         clipTrim = clip->GetTrim();
                         clip->Release();
                     }
+                    const char* name = owner->m_clipNames[owner->m_clipIndex];
                     sprintf(buf, "%X Play( %s, CTrim=%1.5f, CPTrim=%1.5f, CPVolume=%1.5f )\n", this,
-                            owner->m_clipNames[owner->m_clipIndex], clipTrim, trim, volume);
+                            name, clipTrim, trim, volume);
                 }
             }
             m_clipPlayer->Play(false);

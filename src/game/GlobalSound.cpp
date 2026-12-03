@@ -492,15 +492,15 @@ void GlobalSound::fn_80064D84(unsigned int volume) {
 }
 
 // 0x80064D98
-// NONMATCHING: the by-value vector copies for SetOrientation are emitted up-before-front;
-// the original copies front first (96.8%).
 void GlobalSound::SetListener(const radSoundVector& position, const radSoundVector& velocity,
                               const radSoundVector& front, const radSoundVector& up) {
     if (m_loaded) {
-        m_listener->SetPosition(radSoundVector(position));
-        m_listener->SetVelocity(radSoundVector(velocity));
-        radSoundVector u(up);
+        radSoundVector p(position);
+        m_listener->SetPosition(p);
+        radSoundVector v(velocity);
+        m_listener->SetVelocity(v);
         radSoundVector f(front);
+        radSoundVector u(up);
         m_listener->SetOrientation(&f, &u);
     }
 }

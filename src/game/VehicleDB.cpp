@@ -152,7 +152,7 @@ const char* VehicleDB::GetSoundConfigFilename() {
 bool VehicleDB::SetSoundConfigFilename(const char* value) {
     if (fn_80075760(m_flags, 3)) {
         char buf[128];
-        sprintf(buf, "VehicleDB::SetSoundConfigFilename() Warning: Sound Config Filename has been overwritten. Previous value (%s)\n", m_soundConfigFilename);
+        sprintf(buf, "VehicleDB::SetSoundConfigFilename() Warning: Sound Config Filename has been overwritten. Previous value (%s)\n", m_soundsFilename); // the original prints the sounds filename
     }
     strcpy(m_soundConfigFilename, value);
     MarkSet(3);

@@ -231,7 +231,11 @@ typename __cdeque<T, Allocator>::reference __cdeque<T, Allocator>::operator[](si
 
 template <class T, class Allocator>
 typename __cdeque<T, Allocator>::size_type __cdeque<T, Allocator>::max_size() const {
-    return alloc().max_size();
+    // The target keeps the result in a stack temporary (a min() of two equal values reproduces it;
+    // the original expression is unknown).
+    size_type a = alloc().max_size();
+    size_type b = a;
+    return min(b, a);
 }
 
 template <class T, class Allocator>

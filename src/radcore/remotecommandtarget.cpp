@@ -31,11 +31,10 @@ RemoteCommandTarget::~RemoteCommandTarget() {
 }
 
 // 0x801D4F20
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot); code otherwise identical
 void RemoteCommandTarget::OnStatusChange(radDbgComConnectionState state) {
     switch (state) {
     case radDbgComAttached:
-        m_channel->ReceiveAsync(m_receiveBuffer, sizeof(m_receiveBuffer), this);
+        m_channel.Get()->ReceiveAsync(m_receiveBuffer, sizeof(m_receiveBuffer), this);
         m_attached = true;
         break;
     case radDbgComDetached:
@@ -58,7 +57,6 @@ void RemoteCommandTarget::OnStatusChange(radDbgComConnectionState state) {
 }
 
 // 0x801D4FF0
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot); code otherwise identical
 void RemoteCommandTarget::OnReceiveComplete(bool successful, unsigned int bytesReceived) {
     if (successful) {
         char* p = m_receiveBuffer;
@@ -69,11 +67,13 @@ void RemoteCommandTarget::OnReceiveComplete(bool successful, unsigned int bytesR
                 bytesReceived -= 4;
                 p += 4;
                 break;
-            case 3:
-                m_server->fn_801D4B18(p + 4, SwapEndian(*(unsigned int*)(p + 0x2C)), p + 0x30);
+            case 3: {
+                int length = SwapEndian(*(unsigned int*)(p + 0x2C));
+                m_server->fn_801D4B18(p + 4, length, p + 0x30);
                 bytesReceived -= 0x130;
                 p += 0x130;
                 break;
+            }
             }
         }
         m_channel->ReceiveAsync(m_receiveBuffer, sizeof(m_receiveBuffer), this);
@@ -81,7 +81,6 @@ void RemoteCommandTarget::OnReceiveComplete(bool successful, unsigned int bytesR
 }
 
 // 0x801D50C4
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot); code otherwise identical
 void RemoteCommandTarget::OnSendComplete(bool successful) {
     m_sending = false;
     if (successful) {
@@ -89,16 +88,15 @@ void RemoteCommandTarget::OnSendComplete(bool successful) {
     }
     if (m_detachPending && !m_sending) {
         m_attached = false;
-        m_channel->Detach();
+        m_channel.Get()->Detach();
     }
 }
 
 // 0x801D5138
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot); code otherwise identical
 void RemoteCommandTarget::Flush() {
     if (m_attached && !m_sending && m_sendSize != 0) {
         if (m_firstBuffer) {
-            m_channel->SendAsync(m_sendBuffer[0], m_sendSize, this);
+            m_channel.Get()->SendAsync(m_sendBuffer[0], m_sendSize, this);
             m_sendPtr = m_sendBuffer[1];
         } else {
             m_channel->SendAsync(m_sendBuffer[1], m_sendSize, this);
@@ -111,7 +109,6 @@ void RemoteCommandTarget::Flush() {
 }
 
 // 0x801D5214
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot); code otherwise identical
 void RemoteCommandTarget::fn_801D5214(unsigned int count) {
     if (m_sendSize + 4 <= sizeof(m_sendBuffer[0])) {
         unsigned int* msg = (unsigned int*)m_sendPtr;
@@ -126,7 +123,6 @@ void RemoteCommandTarget::fn_801D5214(unsigned int count) {
 }
 
 // 0x801D5358
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot); code otherwise identical
 void RemoteCommandTarget::fn_801D5358(const char* name) {
     if (m_sendSize + 0x2C <= sizeof(m_sendBuffer[0])) {
         unsigned int* msg = (unsigned int*)m_sendPtr;
@@ -141,7 +137,6 @@ void RemoteCommandTarget::fn_801D5358(const char* name) {
 }
 
 // 0x801D5494
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot); code otherwise identical
 void RemoteCommandTarget::fn_801D5494(int result) {
     if (m_sendSize + 8 <= sizeof(m_sendBuffer[0])) {
         unsigned int* msg = (unsigned int*)m_sendPtr;

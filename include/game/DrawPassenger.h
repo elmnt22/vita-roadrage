@@ -13,11 +13,14 @@ public:
 // end TODO(header)
 
 class Vehicle;
+class Passenger;
 
 // Draws the player's passenger vehicle (or the vehicle it is attached to) with its shadow.
 // vtable 0x8020C500. size 0x8
 class DrawPassenger : public IRenderable {
 public:
+    DrawPassenger() {}
+    DrawPassenger(Passenger* passenger) : m_vehicle((Vehicle*)passenger) {}
     virtual ~DrawPassenger();
     virtual void Display();
 

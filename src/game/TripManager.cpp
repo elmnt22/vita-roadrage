@@ -826,15 +826,15 @@ void TripManager::SpawnPassengers() {
 }
 
 // 0x800991C4
-// NONMATCHING: the original inlines a DrawPassenger(Passenger*) ctor (store inside the null check); include/game/DrawPassenger.h has none
 void TripManager::AddPassenger(Passenger* passenger, TriggerLocator* pickup,
                                Locator* destination) {
     passenger->Reset(pickup, destination);
     passenger->AddRef();
     m_passengers.push_back(passenger);
-    DrawPassenger* draw = new DrawPassenger;
-    draw->m_vehicle = (Vehicle*)passenger;
-    passenger->m_unk94 = lbl_8026A700.m_playerViews[0]->Add(draw, 0xC, 0x13F0);
+    int unused; // frame filler
+    DrawPassenger* draw = new DrawPassenger(passenger);
+    cViewDisplay* view = lbl_8026A700.m_playerViews[0];
+    passenger->m_unk94 = view->Add(draw, 0xC, 0x13F0);
 }
 
 inline tSafeEntityCasterBase::tSafeEntityCasterBase() {}
@@ -1096,7 +1096,7 @@ void TripManager::DropOff(Passenger* passenger) {
 }
 
 // 0x80099DB4
-// NONMATCHING: stack frame 8 smaller, query field offsets +4 and a `mr r5,r3` copy of the destination; also the DrawPassenger(Passenger*) ctor as in AddPassenger
+// NONMATCHING: stack frame 8 smaller, query field offsets +4, a `mr r5,r3` copy of the destination and the slot/position registers swapped
 void TripManager::ReplacePassenger(Passenger* passenger, TriggerLocator* pickup) {
     if (lbl_80269DA4.m_unk4 == 5) {
         return;
@@ -1123,9 +1123,9 @@ void TripManager::ReplacePassenger(Passenger* passenger, TriggerLocator* pickup)
         Passenger* replacement = new Passenger(query.m_character);
         replacement->AddRef();
         replacement->Reset(pickup, query.m_destination);
-        DrawPassenger* draw = new DrawPassenger;
-        draw->m_vehicle = (Vehicle*)replacement;
-        replacement->m_unk94 = lbl_8026A700.m_playerViews[0]->Add(draw, 0xC, 0x13F0);
+        DrawPassenger* draw = new DrawPassenger(replacement);
+        cViewDisplay* view = lbl_8026A700.m_playerViews[0];
+        replacement->m_unk94 = view->Add(draw, 0xC, 0x13F0);
         for (unsigned int i = 0; i < m_passengers.size(); i++) {
             if (m_passengers[i] == passenger) {
                 m_passengers[i] = replacement;

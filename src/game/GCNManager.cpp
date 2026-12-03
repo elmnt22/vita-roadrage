@@ -240,7 +240,6 @@ void GCNManager::CheckReset() {
 }
 
 // 0x800C74B8
-// NONMATCHING: the target frame is 8 bytes larger (0x28 vs 0x20); code otherwise identical
 bool GCNManager::OnDriveError(int error, const char* driveName, const char* fileName, void* userData) {
     if (!m_discError) {
         UpdateDiscStatus();

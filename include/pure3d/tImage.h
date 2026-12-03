@@ -81,7 +81,7 @@ public:
     virtual unsigned int GetPaletteEntry(int i);               // 0x3C
     virtual unsigned int* GetPalette();                        // 0x40
     virtual void SetIndex(int x, int y, int index);            // 0x44
-    virtual unsigned char GetIndex(int x, int y);              // 0x48
+    virtual unsigned int GetIndex(int x, int y);               // 0x48 (tSprite uses the result without a clrlwi)
 
     unsigned int m_palette[256]; // 0x30
     int m_numColours;            // 0x430

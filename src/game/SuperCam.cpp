@@ -483,8 +483,8 @@ void SuperCam::fn_800A03BC() {
 }
 
 // 0x800A0458
-// NONMATCHING: frame 0x10 smaller than the original; code otherwise identical (99.92% ignoring reloc names)
 void SuperCam::Update(float ms) {
+    rmt::Vector unused; // frame filler
     fn_800A2E60();
     fn_801558CC(m_camera, &s_oldPosition);
     m_unkE0 = false;

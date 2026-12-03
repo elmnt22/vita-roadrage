@@ -70,8 +70,6 @@ inline pddiRenderContext* p3dPddi() {
 }
 // end TODO(header)
 
-// TODO(header): tImageConverter::ImageToTexture takes a second argument (r5 = m_noTiling) here;
-// pure3d/tImageConverter.h declares ImageToTexture(tImage*).
 // TODO(header): tChunkFile::fn_80142CA4 takes the tFile GetFile returned (r4); tChunkFile.h
 // declares it without parameters. Called through this stand-in (reloc name differs only).
 extern "C" void fn_80142CA4_tChunkFile(tChunkFile* file, tFile* stream);
@@ -334,12 +332,9 @@ void tSprite::BuildTextures(tImage* image, tImageConverter* converter) {
     fn_80163500(tiles);
 }
 
-inline unsigned int GetTexel(tImage* image, int x, int y) {
-    return image->m_bpp == 8 ? ((tImage8*)image)->GetIndex(x, y) : image->GetPixel(x, y);
-}
 
 // 0x8015CA08
-// NONMATCHING: ImageToTexture is missing its second argument (r5 = m_noTiling, see TODO(header)); register allocation in the edge and corner loops
+// NONMATCHING: frame 0x88 vs 0x78 and register allocation (this r16 vs r24, tile/border/edge counters) (98.3%)
 void tSprite::BuildTile(int index, tSpriteTile* tile, int width, int height, tImage* image,
                         tImage* scratch, tImageConverter* converter) {
     scratch->Create(width, height);
@@ -392,7 +387,12 @@ void tSprite::BuildTile(int index, tSpriteTile* tile, int width, int height, tIm
     // and the corners
     if (dstX > 0) {
         if (dstY > 0) {
-            unsigned int c = GetTexel(scratch, dstX, dstY);
+            unsigned int c;
+            if (scratch->m_bpp == 8) {
+                c = ((tImage8*)scratch)->GetIndex(dstX, dstY);
+            } else {
+                c = scratch->GetPixel(dstX, dstY);
+            }
             for (int x = dstX - 1; x >= 0; x--) {
                 for (int y = dstY - 1; y >= 0; y--) {
                     scratch->SetPixel(x, y, c);
@@ -400,7 +400,12 @@ void tSprite::BuildTile(int index, tSpriteTile* tile, int width, int height, tIm
             }
         }
         if (dstBottom < height) {
-            unsigned int c = GetTexel(scratch, dstX, dstBottom - 1);
+            unsigned int c;
+            if (scratch->m_bpp == 8) {
+                c = ((tImage8*)scratch)->GetIndex(dstX, dstBottom - 1);
+            } else {
+                c = scratch->GetPixel(dstX, dstBottom - 1);
+            }
             for (int x = dstX - 1; x >= 0; x--) {
                 for (int y = dstBottom; y < height; y++) {
                     scratch->SetPixel(x, y, c);
@@ -410,7 +415,12 @@ void tSprite::BuildTile(int index, tSpriteTile* tile, int width, int height, tIm
     }
     if (dstRight < width) {
         if (dstY > 0) {
-            unsigned int c = GetTexel(scratch, dstRight - 1, dstY);
+            unsigned int c;
+            if (scratch->m_bpp == 8) {
+                c = ((tImage8*)scratch)->GetIndex(dstRight - 1, dstY);
+            } else {
+                c = scratch->GetPixel(dstRight - 1, dstY);
+            }
             for (int x = dstRight; x < width; x++) {
                 for (int y = dstY - 1; y >= 0; y--) {
                     scratch->SetPixel(x, y, c);
@@ -418,7 +428,12 @@ void tSprite::BuildTile(int index, tSpriteTile* tile, int width, int height, tIm
             }
         }
         if (dstBottom < height) {
-            unsigned int c = GetTexel(scratch, dstRight - 1, dstBottom - 1);
+            unsigned int c;
+            if (scratch->m_bpp == 8) {
+                c = ((tImage8*)scratch)->GetIndex(dstRight - 1, dstBottom - 1);
+            } else {
+                c = scratch->GetPixel(dstRight - 1, dstBottom - 1);
+            }
             for (int x = dstRight; x < width; x++) {
                 for (int y = dstBottom; y < height; y++) {
                     scratch->SetPixel(x, y, c);
@@ -427,13 +442,12 @@ void tSprite::BuildTile(int index, tSpriteTile* tile, int width, int height, tIm
         }
     }
 
-    // the original passes m_noTiling as a second argument (r5), see TODO(header)
-    m_textures[index] = converter->ImageToTexture(scratch);
+    m_textures[index] = converter->ImageToTexture(scratch, m_noTiling);
     m_textures[index]->AddRef();
 }
 
 // 0x8015CF60
-// NONMATCHING: the four colour stores use indexed stores with -1 held in r31, and the frame is 0x98 vs 0x88; uv math scheduled differently
+// NONMATCHING: frame 0x98 vs 0x88; the original keeps -1 in r31 and reloads m_verts before each colour stwx (offsets precomputed); uv float registers numbered differently (92%)
 void tSprite::SetupTile(int index, tSpriteTile* tile, int width, int height) {
     float u0, v0, u1, v1;
     if (m_noTiling) {
@@ -454,10 +468,14 @@ void tSprite::SetupTile(int index, tSpriteTile* tile, int width, int height) {
     int n1 = n0 + 1;
     int n2 = n0 + 2;
     int n3 = n0 + 3;
-    m_verts[n0].colour = 0xFFFFFFFF;
-    m_verts[n1].colour = 0xFFFFFFFF;
-    m_verts[n2].colour = 0xFFFFFFFF;
-    m_verts[n3].colour = 0xFFFFFFFF;
+    unsigned int* c0 = &m_verts[n0].colour;
+    unsigned int* c1 = &m_verts[n1].colour;
+    unsigned int* c2 = &m_verts[n2].colour;
+    unsigned int* c3 = &m_verts[n3].colour;
+    *c0 = 0xFFFFFFFF;
+    *c1 = 0xFFFFFFFF;
+    *c2 = 0xFFFFFFFF;
+    *c3 = 0xFFFFFFFF;
 
     m_verts[index * 4].position.Set(tile->right * m_scaleX, m_scaleY * (m_height - tile->bottom), 0.0f);
     m_verts[index * 4 + 0].uv.u = u1;
@@ -487,18 +505,21 @@ void tSprite::SetColour(tColour colour) {
 }
 
 // 0x8015D354
-// NONMATCHING: frame 0xd8 vs 0xa8 and each vertex's colour is loaded through a separate address than its position (original inline prim-stream helpers not recovered)
 void tSprite::Display() {
     for (int i = 0; i < m_numTiles; i++) {
-        PddiShader(m_shader)->SetTexture(kTEX, m_textures[i]->m_pddi);
+        tTexture* tex = m_textures[i];
+        PddiShader(m_shader)->SetTexture(kTEX, tex->m_pddi);
         gcPrimStream* stream = p3dPddi()->BeginPrims(PddiShader(m_shader), 1, 0x21, 4);
-        stream->Vertex(m_verts[i * 4 + 0].position, *(tColour*)&m_verts[i * 4 + 0].colour,
-                       m_verts[i * 4 + 0].uv);
-        stream->Vertex(m_verts[i * 4 + 1].position, *(tColour*)&m_verts[i * 4 + 1].colour,
+        stream->Vertex(m_verts[i * 4].position, *(tColour*)&m_verts[i * 4].colour,
+                       m_verts[i * 4].uv);
+        // The original reads vertices 1-3's colours as one folded offset from m_verts
+        // (i * 0x60 + 0x24 ...), not from the vertex's own address; indexing m_verts as a
+        // tColour array (0x18-byte vertices, colour at +0xC) reproduces that.
+        stream->Vertex(m_verts[i * 4 + 1].position, ((tColour*)m_verts)[i * 24 + 9],
                        m_verts[i * 4 + 1].uv);
-        stream->Vertex(m_verts[i * 4 + 2].position, *(tColour*)&m_verts[i * 4 + 2].colour,
+        stream->Vertex(m_verts[i * 4 + 2].position, ((tColour*)m_verts)[i * 24 + 15],
                        m_verts[i * 4 + 2].uv);
-        stream->Vertex(m_verts[i * 4 + 3].position, *(tColour*)&m_verts[i * 4 + 3].colour,
+        stream->Vertex(m_verts[i * 4 + 3].position, ((tColour*)m_verts)[i * 24 + 21],
                        m_verts[i * 4 + 3].uv);
         p3dPddi()->EndPrims(stream);
     }

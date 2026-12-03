@@ -136,7 +136,8 @@ tPoseController* lbl_8027BFAC[100];
 }
 
 inline void DampVelocity(PhRgdBody* physics) {
-    physics->SetVelocity(0.8f * physics->m_velocity.x, physics->m_velocity.y, 0.8f * physics->m_velocity.z);
+    rmt::Vector& v = physics->m_velocity;
+    physics->SetVelocity(0.8f * v.x, v.y, 0.8f * v.z);
     rmt::Vector a = physics->m_angular;
     a.x *= 0.9f;
     a.y *= 0.9f;
@@ -155,6 +156,16 @@ inline void AssignController(tMoveableObject* object) {
             }
         }
     }
+}
+
+// Inline element access with a local: costs the frame slot the target has (see DECOMP.md)
+static inline tWorldObject* StatAt(PhizObjectManager* m, int i) {
+    tWorldObject* o = m->m_statics[i];
+    return o;
+}
+static inline tMoveableObject* MovAt(PhizObjectManager* m, int i) {
+    tMoveableObject* o = m->m_moveables[i];
+    return o;
 }
 
 // 0x80088B54
@@ -186,7 +197,6 @@ PhizObjectManager::~PhizObjectManager() {
     delete[] m_moveables;
 }
 
-// NONMATCHING: frame 0x10 larger in the target (inline-local temporaries)
 // 0x80088E4C
 void PhizObjectManager::Reset() {
     int i;
@@ -201,8 +211,8 @@ void PhizObjectManager::Reset() {
         if (m_moveables[i]) {
             m_moveables[i]->m_physics->SetMode(2);
             m_moveables[i]->SetPlayerFlag(m_player, false);
-            m_moveables[i]->SetPlayerHit(m_player, false);
-            ((PhRgdBody*)m_moveables[i]->m_physics)->SetVelocity(rmt::Vector(0.0f, 0.0f, 0.0f));
+            MovAt(this, i)->SetPlayerHit(m_player, false);
+            ((PhRgdBody*)MovAt(this, i)->m_physics)->SetVelocity(rmt::Vector(0.0f, 0.0f, 0.0f));
         }
     }
     ReleaseMoveables(0);
@@ -228,7 +238,12 @@ void PhizObjectManager::ClearMoveables() {
     m_numNearMoveables = 0;
 }
 
-// NONMATCHING: frame 8 larger in the target
+// The original reads the static branch's state through an inline with a local (one frame slot)
+static inline int DynState(DynamicDataObj* d) {
+    int s = fn_800C247C(d);
+    return s;
+}
+
 // 0x80089054
 void PhizObjectManager::Collect(void* context, CellObject* cell) {
     PhizObjectManager* self = (PhizObjectManager*)context;
@@ -236,7 +251,7 @@ void PhizObjectManager::Collect(void* context, CellObject* cell) {
         tWorldObject* object;
         if (cell->m_flags & 0x20000000) {
             DynamicDataObj* dynamic = (DynamicDataObj*)cell->m_object;
-            if (fn_800C247C(dynamic) == 0) {
+            if (DynState(dynamic) == 0) {
                 object = dynamic->m_object;
             } else {
                 return;
@@ -518,12 +533,12 @@ void PhizObjectManager::SetCarCollision(PhObj* physics, bool enable) {
     }
 }
 
-// NONMATCHING: frame 0x28 larger in the target (local layout)
 // 0x80089DE4
 void PhizObjectManager::AddCarCollisions(PhObj* physics) {
     fn_8013CD4C(m_world, physics, m_car->m_physics);
     PhizCarWheel* wheels[4];
     PhObj* objects[4];
+    rmt::Vector unused[3]; // never touched; the target frame has these 0x24 bytes below objects
     for (int i = 0; i < 4; i++) {
         wheels[i] = m_car->m_wheels[i];
         objects[i] = wheels[i]->m_physics;
@@ -583,14 +598,14 @@ bool PhizObjectManager::AddStatic(tWorldObject* object) {
     return false;
 }
 
-// NONMATCHING: frame 8 larger and regalloc (this/hit registers) in the target
 // 0x8008A06C
 void PhizObjectManager::ReleaseStatics() {
     for (int i = 0; i < 30; i++) {
         if (m_statics[i] && !m_statics[i]->TestPlayerFlag(m_player)) {
-            m_statics[i]->SetPlayerHit(m_player, false);
+            StatAt(this, i)->SetPlayerHit(m_player, false);
+            int j;
             bool hit = false;
-            for (int j = 0; j < 4; j++) {
+            for (j = 0; j < 4; j++) {
                 hit |= m_statics[i]->TestPlayerHit(j);
             }
             if (!hit) {
@@ -603,15 +618,16 @@ void PhizObjectManager::ReleaseStatics() {
     }
 }
 
-// NONMATCHING: frame 0x20 larger and regalloc; the target also stores the unchanged velocity.y back, which CW elides here
+// NONMATCHING: frame 0x78 vs 0x60 (the inline-slot helpers MovAt/StatAt only add 8) and f0/f2 swapped in DampVelocity's x/y velocity stores
 // 0x8008A14C
 void PhizObjectManager::ReleaseMoveables(int unused) {
     for (int i = 0; i < 25; i++) {
         if (m_moveables[i] && !m_moveables[i]->TestPlayerFlag(m_player)) {
             if (m_moveables[i]->m_physics->GetType() == 2) {
                 m_moveables[i]->SetPlayerHit(m_player, false);
+                int j;
                 bool hit = false;
-                for (int j = 0; j < 4; j++) {
+                for (j = 0; j < 4; j++) {
                     hit |= m_moveables[i]->TestPlayerHit(j);
                 }
                 if (!hit) {
@@ -631,15 +647,15 @@ void PhizObjectManager::ReleaseMoveables(int unused) {
     }
 }
 
-// NONMATCHING: frame 0x10 larger and regalloc (this/index registers)
 // 0x8008A30C
 void PhizObjectManager::RemoveMoveable(tMoveableObject* object) {
     for (int i = 0; i < 25; i++) {
         if (m_moveables[i] == object) {
-            m_moveables[i]->SetPlayerHit(m_player, false);
+            MovAt(this, i)->SetPlayerHit(m_player, false);
+            int j;
             bool hit = false;
-            for (int j = 0; j < 4; j++) {
-                hit |= m_moveables[i]->TestPlayerHit(j);
+            for (j = 0; j < 4; j++) {
+                hit |= MovAt(this, i)->TestPlayerHit(j);
             }
             if (!hit) {
                 m_moveables[i]->m_physics->SetMode(2);
@@ -657,26 +673,24 @@ void PhizObjectManager::RemoveMoveable(tMoveableObject* object) {
     }
 }
 
-// NONMATCHING: frame 0x10 larger in the target
 // 0x8008A470
 void PhizObjectManager::SyncMoveables() {
     for (int i = 0; i < 25; i++) {
-        if (m_moveables[i]) {
+        if (MovAt(this, i)) {
             bool sync = true;
             for (int j = 0; j < m_player; j++) {
-                if (m_moveables[i]->TestPlayerHit(j)) {
+                if (MovAt(this, i)->TestPlayerHit(j)) {
                     sync = false;
                     break;
                 }
             }
             if (sync) {
-                m_moveables[i]->fn_8008289C();
+                MovAt(this, i)->fn_8008289C();
             }
         }
     }
 }
 
-// NONMATCHING: frame 8 larger in the target
 // 0x8008A510
 void PhizObjectManager::UpdateMoveables(float dt) {
     for (int i = 0; i < 25; i++) {
@@ -689,7 +703,7 @@ void PhizObjectManager::UpdateMoveables(float dt) {
                 }
             }
             if (update) {
-                m_moveables[i]->Update(dt);
+                MovAt(this, i)->Update(dt);
             }
         }
     }
@@ -715,7 +729,8 @@ void PhizSpeedHistory::Add(float speed) {
     m_speeds[m_index] = speed;
 }
 
-// NONMATCHING: block layout: an extra trailing blr in this compile
+// NONMATCHING: code identical; CW emits a second trailing blr here, which is the 4-byte
+// "fn_8008A700" (unreferenced) that symbols.txt splits off: GetAverage really is 0x88 bytes
 // 0x8008A67C
 float PhizSpeedHistory::GetAverage() {
     float sum = 0.0f;

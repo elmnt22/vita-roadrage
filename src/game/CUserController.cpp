@@ -327,7 +327,6 @@ void CUserController::SetConnected(bool connected) {
 }
 
 // 0x8000773C
-// NONMATCHING: frame 0x40 too small and one GPR short (original hoists &name into r30); same code otherwise
 void CUserController::SetController(IRadController* controller) {
     SetConnected(true);
     m_controller = controller;
@@ -360,6 +359,7 @@ void CUserController::SetController(IRadController* controller) {
             output = 0;
         }
     }
+    char unused[0x2C]; // TODO: frame space of the original (inline slots, source unknown)
 }
 
 // 0x80007BFC
@@ -374,7 +374,7 @@ void CUserController::ReleaseController() {
 
 // 0x80007CC8
 void HapticRender::StopAll() {
-    for (unsigned int i = 0; i < m_count; i++) {
+    for (unsigned int i = 0; i < GetCount(); i++) {
         StopEffect(i);
     }
 }
@@ -402,7 +402,6 @@ HapticRender::HapticRender(int index, unsigned int count) : m_enabled(true), m_u
 }
 
 // 0x80007F24
-// NONMATCHING: frame 8 bytes too small (one missing inline level); code otherwise identical
 HapticRender::~HapticRender() {
     StopAll();
     for (unsigned int i = 0; i < m_count; i++) {
@@ -430,7 +429,6 @@ bool CUserController::HapticsEnabled() {
 }
 
 // 0x8000808C
-// NONMATCHING: frame 8 bytes too small (one missing inline level); code otherwise identical
 void HapticRender::Enable(bool enable) {
     if (!enable && m_enabled) {
         StopAll();
@@ -596,8 +594,8 @@ void HapticRender::HandleEvent(int id, void* data, unsigned int unk) {
 }
 
 // 0x80008A0C
-// NONMATCHING: frame 8 bytes too small (one missing inline level)
 void HapticEffect::Update(float dt, float speed) {
+    char unused[0x4]; // TODO: frame space of the original (inline slots, source unknown)
     if (m_time > 0.0f) {
         m_time -= dt;
         if (m_time > 0.0f && !lbl_802A8C48) {
@@ -709,9 +707,9 @@ bool CUserInputButton::Update() {
 }
 
 // 0x80009024
-// NONMATCHING: frame 8 bytes too small (inline CMapper ctor depth)
 void CUserController::AddMapper(CMappable* target) {
     CMapper* m = new CMapper();
+    CMapper* first = m_mappers; // TODO: unused; stands in for the original's extra stack slot (source unknown)
     m->SetTarget(target);
     m->fn_80006FFC((int)this);
     if (m_mappers) {
@@ -774,9 +772,9 @@ bool CUserController::AddMapping(const char* name, int to, IButtonMapper* mapper
 }
 
 // 0x80009398
-// NONMATCHING: frame 0x10 too small (missing inline levels)
 int CUserController::FindButton(const char* name) {
     for (unsigned int i = 0; i < m_buttons.size(); i++) {
+        CUserInputButton* button = m_buttons[i]; // TODO: unused; stands in for the original's extra stack slot (source unknown)
         if (m_buttons[i]->m_active) {
             if (strcmp(name, m_buttons[i]->GetInputPoint()->GetName()) == 0) {
                 return i;

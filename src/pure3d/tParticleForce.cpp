@@ -281,7 +281,7 @@ inline void tParticlePlaneForce::UpdateInfinite(rmt::Matrix* parent) {
 }
 
 // 0x80187248
-// NONMATCHING: needs rmt::Matrix::Mult to return Matrix& (the target copies from r3); with that 99.2%, then 0x40 frame-slot offsets
+// NONMATCHING: stack layout only (frame 0x4a8 vs 0x428; the plane temporaries sit 0x80 higher)
 void tParticlePlaneForce::UpdateBounded(rmt::Matrix* parent) {
     UpdateInfinite(parent);
     m_width = m_widthCurve->GetValue(m_frame);
@@ -312,7 +312,7 @@ void tParticlePlaneForce::UpdateBounded(rmt::Matrix* parent) {
 }
 
 // 0x801879FC
-// NONMATCHING: needs rmt::Matrix::Mult to return Matrix& (the target copies from r3); with that 99.6%, then a 0x40 frame gap after the vectors
+// NONMATCHING: stack layout only (a 0x40 frame gap after the vectors)
 void tParticlePlaneForce::Update(rmt::Matrix* parent) {
     if (m_unkD0) {
         UpdateInfinite(parent);

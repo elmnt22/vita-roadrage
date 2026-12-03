@@ -14,22 +14,8 @@
 #include "game/PhOBBox.h"
 #include "game/PhWall.h"
 #include "game/PhBBox.h"
+#include "game/PhSymMat.h"
 
-// TODO(header): PhSymMat (symmetric 3x3 matrix, game/PhSTreeObj.cpp; vtable 0x8024D3B4)
-class PhSymMat {
-public:
-    PhSymMat();                         // 0x8013BE24
-    virtual ~PhSymMat();                // 0x8013BE34
-    float m_xx, m_xy, m_xz, m_yy, m_yz, m_zz; // 0x4
-};
-// @rename 0x8013BE24 __ct__8PhSymMatFv
-// @rename 0x8013BE34 __dt__8PhSymMatFv
-extern "C" void fn_8013BE80(PhSymMat* m, PhSymMat* other);  // m += other
-extern "C" void fn_8013BF48(PhSymMat* m, float s);          // m *= s
-extern "C" void fn_8013BFE0(PhSymMat* m, rmt::Matrix* rot); // m = rot^T m rot
-extern "C" void fn_8013C618(PhSymMat* m);                   // identity
-extern "C" void fn_8013C63C(PhSymMat* m);                   // zero
-// end TODO(header)
 
 // TODO(header): PhBasicObj (the physics object a PhCollEl is attached to; only the slots used)
 class PhBasicObj {
@@ -95,12 +81,16 @@ PhCollEl::PhCollEl() {
     m_pos.Set(0.0f, 0.0f, 0.0f);
 }
 
+// Inline accessors from the original source: each costs frame slots for its parameters/local,
+// which the target frames show (dtor, Scale, UpdatePosition).
+static inline PhCollEl* ChildAt(PhCollElList* l, int i) { PhCollEl* c = (*l)[i]; return c; }
+static inline rmt::Vector* OwnerPos(PhBasicObj* o) { return o->GetPosition(); }
+
 // 0x8012845C
-// NONMATCHING: frame 0x50 vs 0x48 (inline-temporary slack); code otherwise identical
 PhCollEl::~PhCollEl() {
     if (m_children) {
         for (int i = 0; i < m_children->GetNum(); i++) {
-            if ((*m_children)[i]->m_owner == m_owner) {
+            if (ChildAt(m_children, i)->m_owner == m_owner) {
                 delete (*m_children)[i];
             }
         }
@@ -215,12 +205,11 @@ void PhCollEl::fn_80128CDC() {
 void PhCollEl::UpdateSphereExtents() {}
 
 // 0x80128D20
-// NONMATCHING: frame 0x50 vs 0x48 and the Rotate result slot offset; code otherwise identical
 void PhCollEl::UpdatePosition() {
     m_unk34 = false;
     if (m_offset) {
-        rmt::Vector pos = *m_owner->GetPosition();
         rmt::Vector offset;
+        rmt::Vector pos = *OwnerPos(m_owner);
         m_owner->GetTransform()->Rotate(*m_offset, &offset);
         VecAdd(m_pos, offset, pos);
     } else {
@@ -260,12 +249,10 @@ void PhCollEl::UpdateOrientation() {
 }
 
 // 0x80128FEC
-// NONMATCHING: frame 0x50 vs 0x48; code otherwise identical (the same +8 shows in the
-// subclass Scale functions, which inline this one)
 void PhCollEl::Scale(float scale) {
     if (m_owner) {
         if (m_offset) {
-            rmt::Vector pos = *m_owner->GetPosition();
+            rmt::Vector pos = *OwnerPos(m_owner);
             m_offset->Scale(scale);
             VecAdd(m_pos, *m_offset, pos);
         } else if (m_type != 6) {
@@ -318,8 +305,8 @@ bool PhCollEl::RemoveChild(PhCollEl* child) {
 }
 
 // 0x80129380
-// NONMATCHING: frame 0xd0 vs 0xa0 and r0/r3/r4 allocation in the loop (the
-// recursive call is inlined one level); code otherwise identical
+// NONMATCHING: frame 0xd0 vs 0xa0 (12 inline-helper slots missing; ChildAt/owner-list helpers
+// give lwzx) and r0/r3/r4 allocation in the loop (the recursive call is inlined one level)
 void PhCollEl::fn_80129380(VoidPList* owners) {
     SetOwner((PhBasicObj*)owners->Get(m_group), false);
     ((PhBasicObj*)owners->Get(m_group))->SetCollEl(this);
@@ -368,10 +355,10 @@ void PhCollEl::SetGroup(int group) {
 }
 
 // 0x8012968C
-// NONMATCHING: load scheduling of the difference (target loads owner pos.x first)
 void PhCollEl::UpdateOffset() {
     rmt::Vector d;
-    d.Sub(m_pos, *m_owner->GetPosition());
+    d = *m_owner->GetPosition();
+    d.Sub(m_pos, d);
     if (d.MagnitudeSqr() > 0.00001f) {
         if (m_offset == 0) {
             m_offset = new rmt::Vector;
@@ -432,7 +419,6 @@ PhSphere::PhSphere(const rmt::Vector& pos, float radius) {
 PhSphere::~PhSphere() {}
 
 // 0x80129A04
-// NONMATCHING: frame +8 inherited from the inlined PhCollEl::Scale
 void PhSphere::Scale(float scale) {
     PhCollEl::Scale(scale);
     m_radius = m_baseRadius * scale;
@@ -464,7 +450,6 @@ void PhCyl::UpdateOrientation() {
 }
 
 // 0x80129D6C
-// NONMATCHING: frame +8 inherited from the inlined PhCollEl::Scale
 void PhCyl::Scale(float scale) {
     m_halfLength = m_baseHalfLength * scale;
     m_cylRadius = m_baseCylRadius * scale;
@@ -521,7 +506,6 @@ void PhOBBox::UpdateOrientation() {
 }
 
 // 0x8012A2A0
-// NONMATCHING: frame +8 inherited from the inlined PhCollEl::Scale
 void PhOBBox::Scale(float scale) {
     m_halfExtents[0] = m_baseExtents[0] * scale;
     m_halfExtents[1] = m_baseExtents[1] * scale;
@@ -572,12 +556,12 @@ float PhOBBox::ProjectedRadius(const rmt::Vector& dir, int skipAxis) {
 }
 
 // 0x8012A7B0
-// NONMATCHING: f4/f5 swapped for the x/y half extents
 void PhOBBox::GetCorner(rmt::Vector* out, int corner) {
     float s = corner > 3 ? -1.0f : 1.0f;
-    float x = s * m_halfExtents[0];
-    float y = s * m_halfExtents[1];
-    float z = s * m_halfExtents[2];
+    float y, x, z;
+    x = s * m_halfExtents[0];
+    y = s * m_halfExtents[1];
+    z = s * m_halfExtents[2];
     if (corner > 1) {
         y = -1.0f * y;
     }
@@ -654,8 +638,8 @@ PhBBox::PhBBox() {
 PhBBox::~PhBBox() {}
 
 // 0x8012AD34
-// NONMATCHING: fcmpu operand order and constant load order for the bool-to-float
-// compare of m_unk35; frame size
+// NONMATCHING: fcmpu operand order (target puts the converted bool first; any operand order or
+// float helper gives the same fcmpu 0.0f,x here) and f30/f31 constant order; frame identical
 void PhBBox::UpdateSphereExtents() {
     m_unk34 = true;
     if (m_children) {
@@ -682,7 +666,8 @@ void PhBBox::UpdateSphereExtents() {
 }
 
 // 0x8012AF50
-// NONMATCHING: frame 0x80 vs 0x70; code otherwise identical
+// NONMATCHING: frame 0x80 vs 0x70 (max/min sit 0x10 higher: 4 inline slots missing; ChildAt
+// adds them but turns the child loads into lwzx); code otherwise identical
 void PhBBox::UpdateExtents() {
     m_unk34 = true;
     if (m_children) {
@@ -727,7 +712,7 @@ void PhCollEl::fn_8012B24C(PhSymMat* inertia, rmt::Vector* centre, float* volume
         centre->y = moment.y * inv;
         centre->z = moment.z * inv;
         fn_8012B52C(inertia, centre);
-        fn_8013BF48(inertia, *volume * density);
+        inertia->Scale(*volume * density);
     }
 }
 
@@ -750,7 +735,7 @@ float PhCollEl::Volume() {
 }
 
 // 0x8012B41C
-// NONMATCHING: frame 0x78 vs 0x80; code otherwise identical
+// NONMATCHING: frame 0x78 vs 0x80 (one slot too many; v at 0x3c vs 0x38); code otherwise identical
 rmt::Vector PhCollEl::VolumeMoment() {
     float x = 0.0f;
     float y = x;
@@ -776,12 +761,12 @@ rmt::Vector PhCollEl::VolumeMoment() {
 // 0x8012B52C
 void PhCollEl::fn_8012B52C(PhSymMat* inertia, rmt::Vector* centre) {
     if (m_children) {
-        fn_8013C618(inertia);
+        inertia->Identity();
         for (int i = 0; i < m_children->GetNum(); i++) {
             if (((*m_children)[i])->m_owner == m_owner) {
                 PhSymMat child;
                 ((*m_children)[i])->fn_8012B52C(&child, centre);
-                fn_8013BE80(inertia, &child);
+                inertia->Add(child);
             }
         }
     } else {
@@ -799,7 +784,7 @@ void PhCollEl::fn_8012B52C(PhSymMat* inertia, rmt::Vector* centre) {
 
 // 0x8012B694
 void PhCollEl::Inertia(PhSymMat* inertia) {
-    fn_8013C63C(inertia);
+    inertia->Zero();
 }
 
 // 0x8012B6B8
@@ -821,10 +806,10 @@ float PhOBBox::Volume() {
 }
 
 // 0x8012B740
-// NONMATCHING: frame 0x28 vs 0x20; code otherwise identical
 void PhSphere::Inertia(PhSymMat* inertia) {
-    fn_8013C618(inertia);
-    inertia->m_xx = inertia->m_yy = inertia->m_zz = 0.4f * Sqr(m_radius);
+    inertia->Identity();
+    float i = 0.4f * Sqr(m_radius);
+    inertia->m_xx = inertia->m_yy = inertia->m_zz = i;
 }
 
 inline float SafeNormalize(rmt::Vector& v) {
@@ -843,9 +828,9 @@ inline float SafeNormalize(rmt::Vector& v) {
 }
 
 // 0x8012B798
-// NONMATCHING: f0/f1 swapped for the length temporary; code otherwise identical
+// NONMATCHING: regalloc only: length lives in f1 instead of f0 (and Sqr(length) reads it)
 void PhCyl::Inertia(PhSymMat* inertia) {
-    fn_8013C618(inertia);
+    inertia->Identity();
     float length;
     if (m_flat) {
         length = 2.0f * m_halfLength;
@@ -868,12 +853,12 @@ void PhCyl::Inertia(PhSymMat* inertia) {
     m.Row(0) = m_axis;
     m.Row(1) = side;
     m.Row(2) = up;
-    fn_8013BFE0(inertia, &m);
+    inertia->Rotate(m);
 }
 
 // 0x8012B960
 void PhOBBox::Inertia(PhSymMat* inertia) {
-    fn_8013C618(inertia);
+    inertia->Identity();
     inertia->m_xx = (Sqr(m_halfExtents[1]) + Sqr(m_halfExtents[2])) / 3.0f;
     inertia->m_yy = (Sqr(m_halfExtents[0]) + Sqr(m_halfExtents[2])) / 3.0f;
     inertia->m_zz = (Sqr(m_halfExtents[0]) + Sqr(m_halfExtents[1])) / 3.0f;
@@ -882,7 +867,7 @@ void PhOBBox::Inertia(PhSymMat* inertia) {
     m.Row(0) = m_axes[0];
     m.Row(1) = m_axes[1];
     m.Row(2) = m_axes[2];
-    fn_8013BFE0(inertia, &m);
+    inertia->Rotate(m);
 }
 
 // (merged from game/PhBBox.cpp)

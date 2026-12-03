@@ -35,6 +35,14 @@ inline float PhSqrt(float x) {
     return x;
 }
 
+// Inline helpers with a local: each costs the 8-byte frame slot the target functions have.
+static inline bool HasObj(PhBasicObjList& l, PhBasicObj* o) { bool r = l.Contains(o); return r; }
+static inline bool HasTree(PhSTreeObjList& l, PhSTreeObj* o) { bool r = l.Contains(o); return r; }
+static inline PhCollEl* ElOf(PhBasicObj* o) { PhCollEl* e = o->m_collEl; return e; }
+
+static inline PhBasicObj* ObjAt(PhBasicObjList& l, int i) { PhBasicObj* o = l[i]; return o; }
+static inline float MassOf(PhParticle* p) { float m = p->GetMass(); return m; }
+
 // 0x8013C65C
 void PhWorld::SetSolver(PhCollSolver* solver) {
     if (s_solver != 0) {
@@ -114,9 +122,8 @@ void PhWorld::ReleasePairs() {
 }
 
 // 0x8013CB04
-// NONMATCHING: stack frame 8 bytes smaller (an inline layer is missing)
 void PhWorld::Remove(PhBasicObj* obj) {
-    if (m_objects.Contains(obj)) {
+    if (HasObj(m_objects, obj)) {
         RemovePairs(obj);
         if (m_hasTrees && obj->m_class == 0x150) {
             RemoveTree((PhSTreeObj*)obj);
@@ -178,9 +185,8 @@ inline bool PhWorldHasPair(PhPairElList& pairs, PhCollEl* a, PhCollEl* b) {
 }
 
 // 0x8013CD4C
-// NONMATCHING: stack frame size
 void PhWorld::EnablePair(PhBasicObj* a, PhBasicObj* b) {
-    if (!PhWorldHasPair(m_pairs, a->m_collEl, b->m_collEl)) {
+    if (!PhWorldHasPair(m_pairs, ElOf(a), b->m_collEl)) {
         m_pairs.Add(PhPairEl::Create(a->m_collEl, b->m_collEl));
     }
 }
@@ -237,7 +243,6 @@ void PhWorld::AddPairs(PhBasicObj* obj) {
 }
 
 // 0x8013D088
-// NONMATCHING: stack frame size
 void PhWorld::SetEnv(iPhEnv* env) {
     if (m_env != 0) {
         m_env->Release();
@@ -248,7 +253,7 @@ void PhWorld::SetEnv(iPhEnv* env) {
     m_env = env;
     m_env->AddRef();
     for (int i = 0; i < m_objects.GetNum(); i++) {
-        if (m_objects[i]->m_class == 0x150) {
+        if (ObjAt(m_objects, i)->m_class == 0x150) {
             ((PhSTreeObj*)m_objects[i])->SetEnv(m_env);
         }
     }
@@ -294,11 +299,10 @@ void PhWorld::Solve() {
 }
 
 // 0x8013D2E0
-// NONMATCHING: stack frame size
 void PhWorld::ApplyGravity(PhParticle* obj) {
     if (obj->GetType() & 4) {
         rmt::Vector g = m_env->m_gravityInternal;
-        float mass = obj->GetMass();
+        float mass = MassOf(obj);
         g.x *= mass;
         g.y *= mass;
         g.z *= mass;
@@ -359,9 +363,8 @@ void PhWorld::UpdateMaxDt() {
 // @rename 0x8013D8E8 __dt__8PhLengthFv
 
 // 0x8013D95C
-// NONMATCHING: stack frame size
 void PhWorld::AddTree(PhSTreeObj* tree) {
-    if (tree != 0 && tree->m_pairs != 0 && !m_trees.Contains(tree)) {
+    if (tree != 0 && tree->m_pairs != 0 && !HasTree(m_trees, tree)) {
         m_trees.Add(tree);
     }
 }

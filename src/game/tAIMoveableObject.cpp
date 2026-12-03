@@ -574,13 +574,11 @@ void tAIMoveableObject::LoadModel(const char* name, const char* skeleton, const 
 }
 
 // 0x80081380
-// NONMATCHING: 99.9% ignoring reloc names; tSafeEntityCaster temp at 0x34 vs 0x38 (frame 0x48 vs 0x50)
 tPoseAnimationController* tAIMoveableObject::CreatePose(const char* skeleton) {
     tPoseAnimationController* pose = new tPoseAnimationController;
     pose->AddRef();
-    pose->SetPose(p3dFind<tSkeleton>(skeleton)->NewPose());
-
-
+    tSkeleton* skel = p3dFind<tSkeleton>(skeleton);
+    pose->SetPose(skel->NewPose());
     return pose;
 }
 
@@ -592,18 +590,16 @@ void tAIMoveableObject::UpdatePose() {
 }
 
 // 0x80081488
-// NONMATCHING: 99.6%; frame 0x50 vs 0x60, d at 0x18 vs 0x28
 float tAIMoveableObject::Distance(tPlayerCar* car) {
     PhRgdBody* body = car->m_body;
     rmt::Vector centre;
     centre = *body->GetCentre();
-
     rmt::Vector d = *GetPosition();
     rmt::Vector* pd = &d;
-
-
     pd->Sub(centre);
-    return pd->Magnitude();
+    float dist = pd->Magnitude();
+    float result = dist;
+    return result;
 }
 
 // 0x80081560

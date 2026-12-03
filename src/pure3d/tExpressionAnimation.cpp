@@ -122,7 +122,7 @@ void tExpressionAnimationController::SetMixer(tExpressionMixer* mixer) {
 }
 
 // 0x8016ED84
-// NONMATCHING: stack frame 8 bytes small and the first SetWeight0 loads its weight after MakeUID in the target
+// NONMATCHING: frame 0x58 vs 0x50 (the value vector sits at 0x1C vs 0x10) and register allocation (anim/count/name rotate) (95%)
 void tExpressionAnimationController::UpdateSingle() {
     if (m_mixer) {
         tExpressionAnimation* anim = (tExpressionAnimation*)m_layers[0].anim;
@@ -133,7 +133,9 @@ void tExpressionAnimationController::UpdateSingle() {
             const char* name = channel->GetName();
             rmt::Vector value;
             channel->GetValue(frame, &value);
-            m_mixer->SetWeight0(name, value.x);
+            tExpressionMixer* mixer = m_mixer;
+            tUID uid = tName::MakeUID(name);
+            mixer->SetWeight0(uid, value.x);
             m_mixer->SetWeight1(name, value.y);
         }
         m_mixer->Apply();

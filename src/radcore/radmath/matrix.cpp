@@ -91,6 +91,7 @@ Matrix& Matrix::FillRotateZ(float angle) {
 }
 
 // 0x801A2194
+// NONMATCHING: the target frame is 0x10 bigger and also saves f29 (angle kept in f29 across Normalize, y later reuses it); the float products are scheduled in a different order. Same values stored
 // Rotation of `angle` radians about `axis` (through the unit quaternion).
 Matrix& Matrix::FillRotation(const Vector& axis, float angle) {
     Vector a;
@@ -272,6 +273,7 @@ inline bool IsNear(float x, float lo, float hi) {
 }
 
 // 0x801A2848
+// NONMATCHING: float scheduling/register allocation only in the cofactor block (f26-f31 assigned differently); frame and stores identical
 // General affine inverse (InvertOrtho when the determinant is 1).
 Matrix& Matrix::Invert() {
     float det = m[2][2] * (m[0][0] * m[1][1]);

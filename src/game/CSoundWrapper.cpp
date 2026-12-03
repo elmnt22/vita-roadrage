@@ -167,7 +167,8 @@ inline unsigned long long MakeUID(const char* s) {
             s++;
         }
     }
-    return hash;
+    unsigned long long uid = hash;
+    return uid;
 }
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -319,7 +320,7 @@ void CSoundWrapper::SetObjectVelocity(const char* name, const radSoundVector& ve
 }
 
 // 0x8006D854
-// NONMATCHING: frame 0x10 too small (locals 0x14 lower in the target); the uid hash inline gives the right registers but not the frame
+// NONMATCHING: frame size now right; pos/buf sit 4 bytes lower than the target's (a 4-byte slot is above them in the target, below in ours), and the uid low word is copied with addi r6,r31,0 instead of mr
 void CSoundWrapper::HandleEvent(int id, void* data, unsigned int userData) {
     switch (id) {
     case 0x44:

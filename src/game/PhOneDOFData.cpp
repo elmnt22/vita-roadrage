@@ -25,8 +25,16 @@ public:
 inline float PhVectorDot(const PhVector& a, const PhVector& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
+// Square through a local (the extra slot the original's frame has); rmt::Sqr has none.
+inline float PhSqr(float f) {
+    float r = f * f;
+    return r;
+}
 inline PhVector operator+(const PhVector& a, const PhVector& b) {
     return PhVector(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+inline PhVector operator-(const PhVector& a, const PhVector& b) {
+    return PhVector(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 inline PhVector operator*(const PhVector& a, float f) {
     return PhVector(a.x * f, a.y * f, a.z * f);
@@ -49,10 +57,7 @@ inline void operator*=(PhVector& a, float f) {
 #include "game/PhSubSTreeObj.h"
 
 // TODO(header): radmath / physics helpers in other units
-extern "C" void fn_801A3E64(PhVector* out, const PhVector* a, const PhVector* b); // Vector::CrossProduct
-extern "C" void fn_801A3EA0(PhVector* v);                                          // Vector::Normalize
-extern "C" void fn_80122020(const PhVector* w, rmt::Matrix* m, float maxStep);     // integrate rotation
-extern "C" void fn_80138F5C(PhSubSTreeObj* link, rmt::Matrix m);                       // set the link's matrix
+void fn_80122020(const rmt::Vector* w, rmt::Matrix* m, float maxStep); // integrate rotation (game/unk_80122020.cpp)
 // end TODO(header)
 
 float PhDOFData::s_maxRotStep = 0.5f;
@@ -87,19 +92,19 @@ inline float PhDOFLimit(float v) {
 }
 
 // 0x8012D808
-// NONMATCHING: frame 0x28 vs 0x30 (inline helper slots)
+// NONMATCHING: frame 0x28 vs 0x30, PhAbs slots 0x1c/0x20 vs 0x24/0x28 (one more inline slot below them; ~25 helper/local variants tried)
 void PhDOFData::SetUpperLimit(float v) {
     m_upper = PhDOFLimit(v);
 }
 
 // 0x8012D860
-// NONMATCHING: frame 0x28 vs 0x30 (inline helper slots)
+// NONMATCHING: frame 0x28 vs 0x30, PhAbs slots (see SetUpperLimit)
 void PhDOFData::SetLowerLimit(float v) {
     m_lower = PhDOFLimit(v);
 }
 
 // 0x8012D8B8
-// NONMATCHING: frame size (inline helper slots)
+// NONMATCHING: frame size / PhAbs slots (see SetUpperLimit)
 void PhThreeDOFData::SetLowerLimit(float v) {
     m_lower = PhDOFLimit(v);
     m_lower = PhDOFLimit(v);
@@ -110,7 +115,7 @@ void PhThreeDOFData::SetLowerLimit(float v) {
 }
 
 // 0x8012D990
-// NONMATCHING: frame size (inline helper slots)
+// NONMATCHING: frame size / PhAbs slots (see SetUpperLimit)
 void PhOneDOFData::SetLowerLimit(float v) {
     m_lower = PhDOFLimit(v);
     if (m_upper == m_lower && m_upper > 0.0f) {
@@ -133,13 +138,12 @@ void PhDOFData::SetFixed(bool fixed) {
 }
 
 // 0x8012DA74
-// NONMATCHING: abs temp stack slot 0x28 vs 0x24
 void PhDOFData::Setup(PhSubSTreeObj* link) {
     if (!m_limited) {
         m_angle = GetPosMagnitude();
     } else {
         m_angle = PhVectorDot((PhVector&)link->m_center, (PhVector&)link->GetParentSub()->m_center) /
-                  (link->m_centerDist * link->GetParentSub()->m_centerDist);
+                  (link->m_centerDist * link->m_parent->m_centerDist);
         m_angle = fn_80102EF4(m_angle);
         if (PhAbs(m_angle) < s_minLimit) {
             m_angle = 0.0f;
@@ -245,7 +249,6 @@ float PhOneDOFData::GetImpulseScale(float dt, PhVector* v) {
 }
 
 // 0x8012E094
-// NONMATCHING: float register order (98%)
 float PhOneDOFData::GetScale(float impulse, float dt) {
     float vel = m_resting ? 0.0f : m_vel;
     float newVel = vel + impulse;
@@ -253,8 +256,8 @@ float PhOneDOFData::GetScale(float impulse, float dt) {
         return 0.0f;
     }
     float scale = 1.0f;
-    if (PhAbs(newVel) > s_maxVel) {
-        float max = s_maxVel;
+    float max = s_maxVel;
+    if (PhAbs(newVel) > max) {
         if (newVel < 0.0f) {
             max = -max;
         }
@@ -269,7 +272,6 @@ float PhOneDOFData::GetScale(float impulse, float dt) {
 }
 
 // 0x8012E174
-// NONMATCHING: scheduling and register allocation (94%)
 void PhOneDOFData::Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link) {
     if (m_resting) {
         return;
@@ -286,9 +288,13 @@ void PhOneDOFData::Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link) {
                 m_pos *= 1.0f - s_limitGain;
             }
         }
-        PhVector w(m_axis.x * m_pos, m_axis.y * m_pos, m_axis.z * m_pos);
-        fn_80122020(&w, m, s_maxRotStep);
-        fn_80138F5C(link, *m);
+        float pos = m_pos;
+        PhVector w;
+        w.x = m_axis.x * pos;
+        w.y = m_axis.y * pos;
+        w.z = m_axis.z * pos;
+        fn_80122020((const rmt::Vector*)&w, m, s_maxRotStep);
+        link->fn_80138F5C(*m);
         Constrain(dt, link);
     } else {
         Reset();
@@ -302,12 +308,11 @@ void PhOneDOFData::SetAxis(const PhVector& axis) {
 }
 
 // 0x8012E3B4
-// NONMATCHING: stack slot of a temp (99.9%)
 void PhOneDOFData::Setup(PhSubSTreeObj* link) {
     if (m_limited) {
         PhDOFData::Setup(link);
         PhVector c;
-        fn_801A3E64(&c, &(PhVector&)link->m_parent->m_center, &(PhVector&)link->m_center);
+        ((rmt::Vector*)&c)->CrossProduct(link->m_parent->m_center, link->m_center);
         if (PhVectorDot(m_axis, c) <= 0.0f) {
             m_angle = -m_angle;
         }
@@ -427,8 +432,8 @@ void PhThreeDOFData::AddImpulse(const PhVector* v) {
 
 // 0x8012E9A0
 void PhThreeDOFData::GetAxis(PhVector* out, const PhVector* a, PhSubSTreeObj* link) {
-    fn_801A3E64(out, a, &(PhVector&)link->m_center);
-    fn_801A3EA0(out);
+    ((rmt::Vector*)out)->CrossProduct(*(const rmt::Vector*)a, link->m_center);
+    ((rmt::Vector*)out)->Normalize();
 }
 
 // 0x8012E9E0
@@ -440,22 +445,23 @@ void PhThreeDOFData::ApplyImpulse() {
 }
 
 // 0x8012EA1C
-// NONMATCHING: scheduling (95.8%)
+// NONMATCHING: float scheduling/regalloc in the smoothing block (frame now right, 93.7%)
 void PhThreeDOFData::Update(float damping, float scale) {
+    PhVector d;
+    d.x = m_prevVel.x - m_vel.x;
+    d.y = m_prevVel.y - m_vel.y;
+    d.z = m_prevVel.z - m_vel.z;
     float k = s_velSmooth;
-    float dx = (m_prevVel.x - m_vel.x) * k;
-    float dy = (m_prevVel.y - m_vel.y) * k;
-    float dz = (m_prevVel.z - m_vel.z) * k;
-    m_vel.x += dx;
-    m_vel.y += dy;
-    m_vel.z += dz;
+    m_vel.x += d.x * k;
+    m_vel.y += d.y * k;
+    m_vel.z += d.z * k;
+    d.x = m_prevPos.x - m_pos.x;
+    d.y = m_prevPos.y - m_pos.y;
+    d.z = m_prevPos.z - m_pos.z;
     k = s_posSmooth;
-    dx = (m_prevPos.x - m_pos.x) * k;
-    dy = (m_prevPos.y - m_pos.y) * k;
-    dz = (m_prevPos.z - m_pos.z) * k;
-    m_pos.x += dx;
-    m_pos.y += dy;
-    m_pos.z += dz;
+    m_pos.x += d.x * k;
+    m_pos.y += d.y * k;
+    m_pos.z += d.z * k;
     m_vel.x *= scale;
     m_vel.y *= scale;
     m_vel.z *= scale;
@@ -483,7 +489,7 @@ void PhThreeDOFData::Update(float damping, float scale) {
 }
 
 // 0x8012EC54
-// NONMATCHING: frame 0x78 vs 0x88 and scheduling (90.6%)
+// NONMATCHING: frame 0x80 vs 0x88 (8 bytes of inline slots missing) and the two dot products interleave in the target (90.6%)
 float PhThreeDOFData::GetImpulseScale(float dt, PhVector* v) {
     PhVector total = *v;
     PhVector vel;
@@ -497,8 +503,8 @@ float PhThreeDOFData::GetImpulseScale(float dt, PhVector* v) {
         total.y += vel.y;
         total.z += vel.z;
     }
-    float bend = PhVectorDot(*v, m_bendAxis);
     float twist = PhVectorDot(total, m_twistAxis);
+    float bend = PhVectorDot(*v, m_bendAxis);
     if (ClampToLimits(m_angle + bend * dt, m_twist + dt * twist, v)) {
         if (PhVectorDot(*v, *v) < 0.000001f) {
             return 0.0f;
@@ -513,23 +519,18 @@ float PhThreeDOFData::GetImpulseScale(float dt, PhVector* v) {
 }
 
 // 0x8012EE30
-// NONMATCHING: float register allocation (96.7%)
+// NONMATCHING: float regalloc: (bb - maxSqr) gets f5 in the target, f0 here (frame right, 98.4%)
 void PhThreeDOFData::GetScale(const PhVector* v, float vb, float bb, float maxSqr, float* out) {
     if (bb > maxSqr && vb > 0.0f) {
         *out = 0.0f;
         return;
     }
-    float over = bb - maxSqr;
-    float vv = v->x * v->x + v->y * v->y + v->z * v->z;
     float b = 2.0f * vb;
-    *out = b * b - 4.0f * vv * over;
+    float vv = PhVectorDot(*v, *v);
+    *out = PhSqr(b) - 4.0f * vv * (bb - maxSqr);
     if (*out >= 0.0f) {
         *out = sqrtf(*out);
-        if (*out > 0.0f) {
-            *out = *out - b;
-        } else {
-            *out = -*out - b;
-        }
+        *out = *out > 0.0f ? *out - b : -*out - b;
         if (*out < 0.0f) {
             *out = 0.0f;
         } else {
@@ -546,16 +547,15 @@ void PhThreeDOFData::GetScale(const PhVector* v, float vb, float bb, float maxSq
 // 0x8012EF4C
 void PhThreeDOFData::Transform(rmt::Matrix* m) {
     if (!m_resting) {
-        fn_801A2D70(m, &m_pos, &m_pos);
-        fn_801A2D70(m, &m_vel, &m_vel);
+        m->Rotate(*(const rmt::Vector*)&m_pos, (rmt::Vector*)&m_pos);
+        m->Rotate(*(const rmt::Vector*)&m_vel, (rmt::Vector*)&m_vel);
         if (m_fixed) {
-            fn_801A2D70(m, &m_fixedPos, &m_fixedPos);
+            m->Rotate(*(const rmt::Vector*)&m_fixedPos, (rmt::Vector*)&m_fixedPos);
         }
     }
 }
 
 // 0x8012EFC8
-// NONMATCHING: scheduling (98.3%)
 void PhThreeDOFData::Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link) {
     if (m_resting) {
         return;
@@ -563,17 +563,14 @@ void PhThreeDOFData::Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link) {
     m_pos.x += m_vel.x * dt;
     m_pos.y += m_vel.y * dt;
     m_pos.z += m_vel.z * dt;
-    float magSqr = m_pos.x * m_pos.x + m_pos.y * m_pos.y + m_pos.z * m_pos.z;
-    if (magSqr > s_minMotion * s_minMotion) {
+    float magSqr = PhVectorDot(m_pos, m_pos);
+    if (magSqr > PhSqr(s_minMotion)) {
         float range = m_upper - m_lower;
-        if (magSqr > range * range) {
-            float f = 1.0f - s_limitGain;
-            m_pos.x *= f;
-            m_pos.y *= f;
-            m_pos.z *= f;
+        if (magSqr > rmt::Sqr(range)) {
+            m_pos *= 1.0f - s_limitGain;
         }
-        fn_80122020(&m_pos, m, s_maxRotStep);
-        fn_80138F5C(link, *m);
+        fn_80122020((const rmt::Vector*)&m_pos, m, s_maxRotStep);
+        link->fn_80138F5C(*m);
         Constrain(dt, link);
     } else {
         Reset();
@@ -581,7 +578,6 @@ void PhThreeDOFData::Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link) {
 }
 
 // 0x8012F1A4
-// NONMATCHING: stack slot of a temp (99.9%)
 void PhThreeDOFData::Setup(PhSubSTreeObj* link) {
     PhDOFData::Setup(link);
     if (m_limited) {
@@ -593,10 +589,10 @@ void PhThreeDOFData::Setup(PhSubSTreeObj* link) {
         m_twistAxis.y = dir.y * inv;
         m_twistAxis.z = dir.z * inv;
         m_twist = PhVectorDot(m_pos, m_twistAxis);
-        fn_801A3E64(&m_bendAxis, &(PhVector&)link->m_parent->m_center, &(PhVector&)link->m_center);
-        fn_801A3EA0(&m_bendAxis);
+        ((rmt::Vector*)&m_bendAxis)->CrossProduct(link->m_parent->m_center, link->m_center);
+        ((rmt::Vector*)&m_bendAxis)->Normalize();
         PhVector up;
-        fn_801A2D70(&link->m_parent->m_matrix, &s_up, &up);
+        link->m_parent->m_matrix.Rotate(*(const rmt::Vector*)&s_up, (rmt::Vector*)&up);
         if (PhVectorDot(up, m_bendAxis) < 0.0f) {
             m_bendAxis.x *= -1.0f;
             m_bendAxis.y *= -1.0f;
@@ -615,12 +611,11 @@ void PhThreeDOFData::Setup(PhSubSTreeObj* link) {
         m_bendAxis.x = m_pos.x + m_twistAxis.x * d;
         m_bendAxis.y = m_pos.y + m_twistAxis.y * d;
         m_bendAxis.z = m_pos.z + m_twistAxis.z * d;
-        fn_801A3EA0(&m_bendAxis);
+        ((rmt::Vector*)&m_bendAxis)->Normalize();
     }
 }
 
 // 0x8012F4A8
-// NONMATCHING: float register allocation (98.7%)
 void PhThreeDOFData::Constrain(float dt, PhSubSTreeObj* link) {
     Setup(link);
     PhVector zero(0.0f, 0.0f, 0.0f);
@@ -630,32 +625,34 @@ void PhThreeDOFData::Constrain(float dt, PhSubSTreeObj* link) {
         m_vel.y *= scale;
         m_vel.z *= scale;
         if (s_correctLimits) {
-            if (PhAbs(m_twist) > s_maxTwist) {
+            float max = s_maxTwist;
+            if (PhAbs(m_twist) > max) {
                 float over = m_twist;
                 if (over > 0.0f) {
-                    over -= s_maxTwist;
+                    over -= max;
                 } else {
-                    over += s_maxTwist;
+                    over += max;
                 }
                 float c = over * s_limitGain;
-                float d = -c;
-                m_pos.x += m_twistAxis.x * d;
-                m_pos.y += m_twistAxis.y * d;
-                m_pos.z += m_twistAxis.z * d;
+                over = -c;
+                m_pos.x += m_twistAxis.x * over;
+                m_pos.y += m_twistAxis.y * over;
+                m_pos.z += m_twistAxis.z * over;
                 m_twist -= c;
             }
             if (PhAbs(m_angle) > m_upper) {
+                max = m_upper;
                 float over = m_angle;
                 if (over > 0.0f) {
-                    over -= m_upper;
+                    over -= max;
                 } else {
-                    over += m_upper;
+                    over += max;
                 }
                 float c = over * s_limitGain;
-                float d = -c;
-                m_pos.x += m_bendAxis.x * d;
-                m_pos.y += m_bendAxis.y * d;
-                m_pos.z += m_bendAxis.z * d;
+                over = -c;
+                m_pos.x += m_bendAxis.x * over;
+                m_pos.y += m_bendAxis.y * over;
+                m_pos.z += m_bendAxis.z * over;
                 m_angle -= c;
             }
         }
@@ -663,14 +660,13 @@ void PhThreeDOFData::Constrain(float dt, PhSubSTreeObj* link) {
 }
 
 // 0x8012F67C
-// NONMATCHING: one register swap (99.99%)
 bool PhThreeDOFData::ClampToLimits(float bend, float twist, PhVector* v) {
     bool clamped = false;
     if (PhAbs(twist) > s_maxTwist || bend >= m_upper || bend <= m_lower) {
         bool twistHit = false;
         bool bendHit = false;
-        float vt = v->x * m_twistAxis.x + v->y * m_twistAxis.y + v->z * m_twistAxis.z;
-        float vb = v->x * m_bendAxis.x + v->y * m_bendAxis.y + v->z * m_bendAxis.z;
+        float vt = PhVectorDot(*v, m_twistAxis);
+        float vb = PhVectorDot(*v, m_bendAxis);
         if (PhAbs(twist) > s_maxTwist && vt * twist >= 0.0f) {
             clamped = true;
             twistHit = true;
@@ -708,18 +704,23 @@ void PhOneDOFData::Write(float** p) {
     (*p)++;
 }
 
+// fabs that masks its own argument slot (PhAbs uses a second one)
+inline float PhAbsInPlace(float f) {
+    *(int*)&f &= 0x7FFFFFFF;
+    return f;
+}
+
 // 0x8012F8B0
-// NONMATCHING: stream pointer load order (99.6%)
 void PhOneDOFData::Read(rmt::Matrix* m, rmt::Matrix* out, float** p) {
     float angle = **p;
     (*p)++;
-    if (PhAbs(angle) > s_minMotion) {
+    if (PhAbsInPlace(angle) > s_minMotion) {
         PhVector w;
-        fn_801A2D70(m, &m_localAxis, &w);
+        m->Rotate(*(const rmt::Vector*)&m_localAxis, (rmt::Vector*)&w);
         w.x *= angle;
         w.y *= angle;
         w.z *= angle;
-        fn_80122020(&w, out, s_maxRotStep);
+        fn_80122020((const rmt::Vector*)&w, out, s_maxRotStep);
     }
 }
 
@@ -734,7 +735,6 @@ void PhThreeDOFData::Write(float** p) {
 }
 
 // 0x8012F9A4
-// NONMATCHING: stream pointer load order (99.0%)
 void PhThreeDOFData::Read(rmt::Matrix* m, rmt::Matrix* out, float** p) {
     PhVector w;
     w.x = **p;
@@ -743,8 +743,8 @@ void PhThreeDOFData::Read(rmt::Matrix* m, rmt::Matrix* out, float** p) {
     (*p)++;
     w.z = **p;
     (*p)++;
-    if (w.x * w.x + w.y * w.y + w.z * w.z > s_minMotion * s_minMotion) {
-        fn_80122020(&w, out, s_maxRotStep);
+    if (PhVectorDot(w, w) > rmt::Sqr(s_minMotion)) {
+        fn_80122020((const rmt::Vector*)&w, out, s_maxRotStep);
     }
 }
 

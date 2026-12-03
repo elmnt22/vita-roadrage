@@ -143,6 +143,7 @@ public:
     int GetUnkB8() { return m_unkB8; }
     float GetUnkC4() { return m_unkC4; }
     int GetUnkD0() { return m_unkD0; }
+    UnkCarPlayer* GetPlayer(); // 0x80076E3C
     unsigned char m_pad0[0x1C];
     float m_unk1C; // 0x1C
     float m_unk20; // 0x20
@@ -156,7 +157,6 @@ public:
     unsigned char m_padC8[0xD0 - 0xC8];
     int m_unkD0;   // 0xD0
 };
-extern "C" UnkCarPlayer* fn_80076E3C(UnkCarEngine* car);
 
 struct PlayerIntEvent {
     UnkCarPlayer* m_player; // 0x0
@@ -211,7 +211,7 @@ CCarEngineSoundRender::CCarEngineSoundRender(UnkCarEngine* car)
     if (lbl_802A8D05) {
         return;
     }
-    m_playerIndex = fn_80076E3C(car)->GetPlayerIndex();
+    m_playerIndex = car->GetPlayer()->GetPlayerIndex();
     m_car = car;
     if (m_playerIndex < 2) {
         m_view = GetPlayer(m_playerIndex)->m_view;
@@ -244,9 +244,9 @@ void CCarEngineSoundRender::UpdateNormal(FlowServer* server, int id, unsigned in
     if (mask & 0x30) {
         m_sound->fn_80078DE8(m_car->GetUnkD0());
         rmt::Vector position;
-        fn_80076E3C(m_car)->GetPhys()->GetPosition(&position);
+        m_car->GetPlayer()->GetPhys()->GetPosition(&position);
         m_sound->fn_80078DB8(position.x, position.y, position.z);
-        rmt::Vector velocity = fn_80076E3C(m_car)->GetPhys()->m_velocity;
+        rmt::Vector velocity = m_car->GetPlayer()->GetPhys()->m_velocity;
         m_sound->fn_80078EA8(velocity.x, velocity.y, velocity.z);
         m_sound->fn_80078E18(m_car->GetUnk24());
         m_sound->fn_80078D88(m_car->GetUnk20());
@@ -279,14 +279,15 @@ void CCarEngineSoundRender::UpdateNormal(FlowServer* server, int id, unsigned in
 }
 
 // 0x80077A2C
-// NONMATCHING: stack only: the original frame is 8 bytes bigger (a 4-byte gap above the locals)
+
 void CCarEngineSoundRender::UpdateMode4(FlowServer* server, int id, unsigned int elapsed,
                                         unsigned int frame, unsigned int mask, int userData) {
     if (m_playerIndex < 2) {
         if (mask & 0x30) {
             m_sound->fn_80078DE8(m_car->GetUnkD0());
             rmt::Vector position;
-            fn_80076E3C(m_car)->GetPhys()->GetPosition(&position);
+            PhObj* phys = m_car->GetPlayer()->GetPhys();
+            phys->GetPosition(&position);
             if (m_view) {
                 rmt::Vector viewPosition;
                 m_view->GetCamera()->Transform(&position, &viewPosition);

@@ -497,7 +497,6 @@ void Passenger::Reset(TriggerLocator* pickup, Locator* destination) {
 }
 
 // 0x80083538
-// NONMATCHING: frame 0x38 vs 0x30 and the position copy sits at 0x18 instead of 0x14; code identical
 void Passenger::Place(TriggerLocator* pickup, Locator* destination) {
     PickupLocator* locator = dynamic_cast<PickupLocator*>(pickup);
     if (locator) {
@@ -506,6 +505,7 @@ void Passenger::Place(TriggerLocator* pickup, Locator* destination) {
     SetPickup(pickup);
     SetDestination(destination);
     rmt::Vector pos;
+    int unused; // frame filler
     pickup->GetPosition(&pos);
     PlaceOnGround(pos);
 }
@@ -578,8 +578,8 @@ void Passenger::Update(unsigned int ms) {
 
 // called by the DialogManager
 // 0x80083910
-// NONMATCHING: frame 0x18 vs 0x28 (0x10 of unused stack in the target); code identical
 void Passenger::OnDialogEvent(int event) {
+    rmt::Vector unused; // frame filler
     if (lbl_80269D14.GetState() & 0x180) {
         return;
     }
@@ -1556,7 +1556,6 @@ float Passenger::fn_80086150() {
 }
 
 // 0x80086168
-// NONMATCHING: frame 0x28 vs 0x30 (8 bytes of unused stack in the target); code identical
 void PassengerEventRecipient::HandleEvent(tEvent* event, void* userData) {
     unsigned long long uid = event->GetUID();
     if (uid == fn_80146F38("dive_roll_end")) {

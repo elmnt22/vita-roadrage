@@ -60,7 +60,7 @@ bool EventManager::RemoveAll(EventListener* listener) {
 // FlowServer (a separate TU, #included below) calls this; keep it from being auto-inlined there.
 #pragma auto_inline off
 // 0x80010F80
-// NONMATCHING: auto_inline off: register allocation differs slightly
+// NONMATCHING: stack layout only: frame 0x78 vs 0x70, the set.end() temp at sp+0x40 vs 0x30 and the iterators 8 higher (++i gives 0x68 with the key holder 8 low)
 int EventManager::TriggerEvent(int id, void* data) const {
     EventListenerMap::const_iterator it = m_listeners.find(id);
     if (it == m_listeners.end()) {
@@ -69,7 +69,8 @@ int EventManager::TriggerEvent(int id, void* data) const {
     const EventListenerSet& set = it->second;
     int count = 0;
     for (EventListenerSet::const_iterator i = set.begin(); i != set.end();) {
-        const EventListenerEntry& e = *i++;
+        const EventListenerEntry& e = *i;
+        i++;
         e.listener->HandleEvent(id, data, e.userData);
         count++;
     }

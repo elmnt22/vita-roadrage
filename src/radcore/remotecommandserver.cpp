@@ -54,11 +54,10 @@ void RemoteCommandServer::Initialize() {
 }
 
 // 0x801D4A00
-// NONMATCHING: same code, but the original frame has one more 8-byte slot (unidentified inline local)
 void RemoteCommandServer::Terminate() {
     m_target->fn_801D564C();
     m_target = 0;
-    m_functionList->RemoveAll();
+    m_functionList.Get()->RemoveAll();
     m_functionList = 0;
 }
 
@@ -75,7 +74,7 @@ bool RemoteCommandServer::UnregisterRemoteCommand(const char* name) {
 
 // 0x801D4B18
 // NONMATCHING: same code, but the original frame has two more 8-byte slots below the locals
-// (unidentified inline locals)
+// (unidentified inline locals; all 16 ref->/ref.Get()-> combinations of the four calls tried)
 void RemoteCommandServer::fn_801D4B18(const char* name, int argc, char* args) {
     radRemoteCommandFunction function = 0;
     void* userData = 0;
@@ -104,16 +103,14 @@ void RemoteCommandServer::fn_801D4B18(const char* name, int argc, char* args) {
 }
 
 // 0x801D4C1C
-// NONMATCHING: same code, but the original frame has three more 8-byte slots below the name buffer
-// (unidentified inline locals; the buffer is 40-44 bytes)
 void RemoteCommandServer::fn_801D4C1C() {
     m_target->fn_801D5214(m_functionList->GetCount());
     m_functionList->Reset();
-    for (unsigned int i = 0; i < m_functionList->GetCount(); i++) {
+    for (unsigned int i = 0; i < m_functionList.Get()->GetCount(); i++) {
         char name[44];
-        strcpy(name, m_functionList->GetNext());
+        strcpy(name, m_functionList.Get()->GetNext());
         if (strcmp(name, "") != 0) {
-            m_target->fn_801D5358(name);
+            m_target.Get()->fn_801D5358(name);
         }
     }
 }

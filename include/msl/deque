@@ -28,6 +28,12 @@ struct __deque_map : public __cdeque<T, Allocator> {
     typedef __cdeque<T, Allocator> base;
     explicit __deque_map(const Allocator& a = Allocator()) : base(a) {}
     typename base::iterator begin() { return base::begin(); }
+    // deque<T> reaches the map's begin through one more level that keeps a local (the target calls
+    // the map-iterator copy ctor out of line there; deque<T*> does not).
+    typename base::iterator lbegin() {
+        typename base::iterator i = base::begin();
+        return i;
+    }
     typename base::const_iterator begin() const { return base::begin(); }
     typename base::iterator end() { return base::end(); }
     typename base::const_iterator end() const { return base::end(); }
@@ -471,14 +477,15 @@ void deque<T, Allocator>::tear_down() {
         destroy(make_iterator(start_), make_iterator(start_ + size_));
         typename buf_type::iterator e = buf_.end();
         --e;
-        for (typename buf_type::iterator i = buf_.begin(); i != e; ++i)
+        for (typename buf_type::iterator i = buf_.lbegin(); i != e; ++i)
             Allocator().deallocate((pointer)*i, bs_type::bs_);
     }
 }
 
 template <class T, class Allocator>
 typename deque<T, Allocator>::iterator deque<T, Allocator>::make_iterator(size_type n) {
-    typename buf_type::iterator i = buf_.begin();
+    typename buf_type::iterator i;
+    i = buf_.lbegin();
     pointer first;
     pointer cur;
     if (n < bs_type::bs_) {
@@ -515,9 +522,8 @@ void deque<T, Allocator>::destroy(iterator first, iterator last) {
     size_type b = first.idx_ / bs_type::bs_;
     size_type off = first.idx_ - b * bs_type::bs_;
     size_type n = last.idx_ - first.idx_;
-    size_type e = min(off + n, bs_type::bs_);
-    typename buf_type::iterator i = buf_.begin();
-    i += b;
+    size_type e = min(bs_type::bs_, off + n);
+    typename buf_type::iterator i = buf_.lbegin() + b;
     pointer p = (pointer)*i;
     for (pointer q = p + off; q < p + e; ++q)
         Allocator().destroy(q);

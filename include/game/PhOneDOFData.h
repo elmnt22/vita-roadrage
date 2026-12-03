@@ -41,10 +41,6 @@ inline float PhAbs(float f) {
 class PhSubSTreeObj;
 typedef PhSubSTreeObj PhDOFLink; // old name, still used by game/PhSubSTreeObj.cpp: remove
 
-// TODO(header): rmt::Matrix::Rotate(in, out) (radmath, game/pddiObject.cpp; unnamed yet)
-extern "C" void fn_801A2D70(rmt::Matrix* m, const PhVector* in, PhVector* out);
-// end TODO(header)
-
 // vtable 0x8024C08C (pure virtuals are null slots)
 class PhDOFData {
 public:
@@ -131,7 +127,7 @@ public:
     virtual void ProjectVelocity(const PhVector* in, PhVector* out);
     virtual float GetImpulseScale(float dt, PhVector* v);
     virtual void Transform(rmt::Matrix* m) {}
-    virtual void TransformAxis(rmt::Matrix* m) { fn_801A2D70(m, &m_localAxis, &m_axis); }
+    virtual void TransformAxis(rmt::Matrix* m) { m->Rotate(*(const rmt::Vector*)&m_localAxis, (rmt::Vector*)&m_axis); }
     virtual void Integrate(float dt, rmt::Matrix* m, PhSubSTreeObj* link);
     virtual void AddImpulse(const PhVector* v);
     virtual float GetPosMagnitude();

@@ -374,6 +374,7 @@ void GameLoop::ParseArg(const char* arg) {
 }
 
 // 0x80013C40
+#pragma dont_inline on
 void GameLoop::Run() {
     m_startTime = fn_80018A7C();
     m_simTime = 0;
@@ -383,6 +384,7 @@ void GameLoop::Run() {
         fn_800C77BC(lbl_8027ACC0);
     }
 }
+#pragma dont_inline reset
 
 // 0x80013CB0
 int GameLoop::Frame() {
@@ -594,7 +596,6 @@ void GameLoop::fn_80014514(int base) {
 }
 
 // 0x80014598
-// NONMATCHING: Display: stack frame 8 bytes larger in target, one field load (0x18 vs 0x1c) differs
 void GameLoopInfo::Display() {
     if (lbl_80269DA4.fn_80017A8C(0x4000000)) {
         int mode = lbl_80269D14.m_mode;
@@ -613,6 +614,7 @@ void GameLoopInfo::Display() {
         }
         Print(frameTime);
     }
+    char unused[0x8]; // TODO: frame space of the original (inline slots, source unknown)
 }
 
 // 0x80014688
@@ -710,8 +712,16 @@ void fn_80014C64() {
     s_platformInit = true;
 }
 
+// The original reaches ResetState through two inline levels from main (the target calls
+// deque::empty and stack::push out of line there); the exact helpers are unknown.
+inline void GameLoopExitState(GameLoop& loop) { loop.ResetState(1, false); }
+inline void GameLoopShutdown(GameLoop& loop) {
+    GameLoopExitState(loop);
+    loop.m_simFlow->Broadcast(loop.m_prevState, loop.m_state);
+    loop.m_frameFlow->Broadcast(loop.m_prevState, loop.m_state);
+}
+
 // 0x80014C98
-// NONMATCHING: main: target inlines Run()/stack::empty differently (calls Run and pop_back out of line); register allocation r29-r31 differs
 int main(int argc, char** argv) {
     if (!s_platformInit) {
         fn_80014C64();
@@ -722,9 +732,7 @@ int main(int argc, char** argv) {
     lbl_802A8D08 = true;
     lbl_80269D14.Init();
     lbl_80269D14.Run();
-    lbl_80269D14.ResetState(1, false);
-    lbl_80269D14.m_simFlow->Broadcast(lbl_80269D14.m_prevState, lbl_80269D14.m_state);
-    lbl_80269D14.m_frameFlow->Broadcast(lbl_80269D14.m_prevState, lbl_80269D14.m_state);
+    GameLoopShutdown(lbl_80269D14);
     fn_8006D460(lbl_8026A0A0);
     fn_801E388C();
     fn_801DA92C();

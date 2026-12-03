@@ -108,12 +108,12 @@ public:
     rmt::Vector m_position;   // 0x14
 };
 class TriggerLocator : public Locator {};
-class PickupLocator : public TriggerLocator {
+class TimedTriggerLocator : public TriggerLocator {};
+class PickupLocator : public TimedTriggerLocator {
 public:
     unsigned char m_pad20[0x78];
     void* m_unk98;            // 0x98 the passenger waiting here
 };
-class TimedTriggerLocator : public TriggerLocator {};
 // end TODO(header)
 
 // TODO(header): the passenger's voice dialog (passengerDialog behind IVoiceDialog; only the slots

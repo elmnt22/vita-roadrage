@@ -178,11 +178,10 @@ public:
     virtual void* GetMemImage() { return m_buffer->m_vertexData; }
     virtual int GetMemImageLength() { return m_buffer->m_vertexDataSize; }
     // Allocates the mem image and turns the descriptors' offsets into pointers.
-    // NONMATCHING (0x8019632C): GC backend, the target's frame is 8 bytes larger (0x20)
     virtual void SetMemImageParam(int length) {
         m_buffer->m_vertexDataSize = length;
         m_buffer->m_vertexData = new char[m_buffer->m_vertexDataSize];
-        char* base = m_buffer->m_vertexData;
+        char* base = (char*)gcPrimBufferStream::GetMemImage();
         for (int i = 0; i < m_buffer->m_arrayCount; i++) {
             gcVertexArray* array = &m_buffer->m_arrays[i];
             if (array->type != 1 && array->data != lbl_80258618 && array->data != lbl_80259218) {

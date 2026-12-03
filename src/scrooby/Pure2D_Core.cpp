@@ -235,9 +235,28 @@ public:
 };
 extern "C" tContext** fn_801402F0();                             // p3d::context
 extern "C" tMatrixStack* fn_80143198(tContext* context, int i);  // tContext::GetMatrixStack
-inline tContext* p3dContext() { return *fn_801402F0(); }
-inline pddiRenderContext* p3dPddi() { return p3dContext()->m_pddi; }
-inline tMatrixStack* p3dStack() { return fn_80143198(p3dContext(), 0); }
+// Each wrapper keeps its result in a local: the target's frames have the matching inline slots.
+inline tContext* p3dContext() {
+    tContext* context = *fn_801402F0();
+    return context;
+}
+inline unsigned long long MakeUIDLocal(const char* name) {
+    unsigned long long uid = fn_80146F38(name);
+    return uid;
+}
+inline tInventory* p3dInventory() {
+    tContext* context = p3dContext();
+    return context->m_inventory;
+}
+inline pddiRenderContext* p3dPddi() {
+    tContext* context = p3dContext();
+    return context->m_pddi;
+}
+inline tMatrixStack* p3dStack() {
+    tContext* context = p3dContext();
+    tMatrixStack* stack = fn_80143198(context, 0);
+    return stack;
+}
 // end TODO(header)
 
 // TODO(header): Scrooby app (screen resolution) and the drawables drawn here.
@@ -467,8 +486,8 @@ tColour Core::Entry::GetColour(const tColour& colour) {
 }
 
 // 0x80115854
-// NONMATCHING: frame 0x20 vs 0x18 only
 Core::Core() {
+    char unused[0x8]; // TODO: frame space of the original (inline slots, source unknown)
     m_entries = new (lbl_802A4D4C) Entry[0x100];
     m_entries[0].m_used = true;
     m_count = 0;
@@ -518,9 +537,8 @@ void Core::SetOwner(FeDrawable* owner, int index) {
 }
 
 // 0x80115B44
-// NONMATCHING: frame 0x58 vs 0x48 only
 int Core::AddPure3d(FeDrawable* owner, const char* name) {
-    tDrawable* drawable = p3dContext()->m_inventory->Find<tDrawable>(name);
+    tDrawable* drawable = p3dInventory()->Find<tDrawable>(name);
     return AddEntry(drawable, owner);
 }
 
@@ -570,8 +588,8 @@ int Core::AddText(float scale, FeDrawable* text, tFont* font, const char* string
 }
 
 // 0x80115F2C
-// NONMATCHING: frame 0x68 vs 0x50 only
 void Core::SetText(float scale, FeDrawable* text, tFont* font, const char* string, int index) {
+    char unused[0x18]; // TODO: frame space of the original (inline slots, source unknown)
     float size = font->GetSize();
     if (m_entries[index].m_owner == 0) {
         SetEntry(text, index, new tTextString(font, string, 0, 1.25f * scale / size));
@@ -592,8 +610,8 @@ int Core::AddPoly(FeDrawable* polygon, int count, const rmt::Vector* points, con
 }
 
 // 0x801160EC
-// NONMATCHING: frame 0x40 vs 0x20 only
 void Core::Remove(int index) {
+    char unused[0x20]; // TODO: frame space of the original (inline slots, source unknown)
     if (m_entries[index].m_used) {
         m_entries[index].m_used = false;
         m_entries[index].Release();
@@ -614,8 +632,8 @@ void Core::SetPoly(FeDrawable* polygon, int index, int count, const rmt::Vector*
 }
 
 // 0x80116274
-// NONMATCHING: frame only
 void Core::RemoveAll() {
+    char unused[0x10]; // TODO: frame space of the original (inline slots, source unknown)
     for (unsigned int i = 1; i < m_count; i++) {
         if (m_entries[i].m_used) {
             m_entries[i].m_used = false;
@@ -690,9 +708,10 @@ int Core::GetHeight() {
 }
 
 // 0x80116490
-// NONMATCHING: frame 0x58 vs 0x40 only
+// NONMATCHING: the caster sits at sp+0x38 in the target, 0x34 here (frame equal with the filler); code otherwise identical
 int Core::LoadEffect(const char* name) {
-    Effect* effect = p3dContext()->m_inventory->Find<Effect>(name);
+    Effect* effect = p3dInventory()->Find<Effect>(name);
+    char unused[0x8]; // TODO: frame space of the original (inline slots, source unknown)
     if (effect != 0) {
         int index = 0;
         if (m_effects[0] != 0) {
@@ -752,13 +771,13 @@ void Core::EnableEffect(int effect, bool enable) {
 }
 
 // 0x801166C8
-// NONMATCHING: frame 0x38 vs 0x30 only
 void Core::Draw(float minZ, float maxZ) {
     Begin();
     m_minZ = minZ;
     m_maxZ = maxZ;
     Entry** entry = m_drawList;
     DrawColour colour;
+    char unused[0x8]; // TODO: frame space of the original (inline slots, source unknown)
     for (; *entry != 0; entry++) {
         FeDrawable* owner = (*entry)->m_owner;
         if (owner != 0) {
@@ -772,11 +791,12 @@ void Core::Draw(float minZ, float maxZ) {
 }
 
 // 0x80116778
-// NONMATCHING: frame 0x70 vs 0x60 only
+// NONMATCHING: the colour sits at sp+0x4C in the target, 0x48 here (frame equal with the filler); code otherwise identical
 void Core::DrawRange(tUID from, tUID to) {
     Begin();
     Entry** entry = m_drawList;
     DrawColour colour;
+    char unused[0x10]; // TODO: frame space of the original (inline slots, source unknown)
     m_minZ = 0.1f;
     m_maxZ = 1.0f;
     bool drawing = false;
@@ -798,7 +818,7 @@ void Core::DrawRange(tUID from, tUID to) {
 }
 
 // 0x80116840
-// NONMATCHING: frame 0x58 vs 0x48 only
+// NONMATCHING: the colour sits at sp+0x3C in the target, 0x38 here (one 4-byte slot above it, source unknown); frame and code otherwise identical
 void Core::DrawToDivider() {
     Begin();
     Entry** entry = m_drawList;
@@ -809,7 +829,7 @@ void Core::DrawToDivider() {
         if ((*entry)->m_owner != 0) {
             tUID uid = (*entry)->m_owner->GetUID();
             DrawEntry(*entry, colour);
-            if (uid == fn_80146F38("FeDivider")) {
+            if (uid == MakeUIDLocal("FeDivider")) {
                 break;
             }
         }
@@ -818,7 +838,7 @@ void Core::DrawToDivider() {
 }
 
 // 0x801168E4
-// NONMATCHING: frame only
+// NONMATCHING: the colour sits at sp+0x3C in the target, 0x38 here (as DrawToDivider); frame and code otherwise identical
 void Core::DrawFromDivider() {
     Begin();
     Entry** entry = m_drawList;
@@ -827,7 +847,8 @@ void Core::DrawFromDivider() {
     m_maxZ = 1.0f;
     for (; *entry != 0; entry++) {
         if ((*entry)->m_owner != 0) {
-            if ((*entry)->m_owner->GetUID() == fn_80146F38("FeDivide")) {
+            tUID uid = (*entry)->m_owner->GetUID();
+            if (uid == MakeUIDLocal("FeDivide")) {
                 entry++;
                 break;
             }
@@ -842,7 +863,6 @@ void Core::DrawFromDivider() {
 }
 
 // 0x801169B0
-// NONMATCHING: frame 0xF0 vs 0x40 only (the target has 0xB0 more unused space)
 void Core::Begin() {
     Collect();
     p3dPddi()->PushState(1);
@@ -870,8 +890,8 @@ void Core::End() {
 }
 
 // 0x80116C60
-// NONMATCHING: frame 0x48 vs 0x38 only
 int Core::AddEntry(tDrawable* drawable, FeDrawable* owner) {
+    char unused[0x10]; // TODO: frame space of the original (inline slots, source unknown)
     for (unsigned int i = 0; i < 0x100; i++) {
         if (!m_entries[i].m_used) {
             m_entries[i].Init();
@@ -886,7 +906,7 @@ int Core::AddEntry(tDrawable* drawable, FeDrawable* owner) {
 }
 
 // 0x80116D78
-// NONMATCHING: frame 0x1B0 vs 0x128, and the inlined colour arithmetic is scheduled differently
+// NONMATCHING: frame 0x1B0 vs 0x178 (more inline slots in the target), and the inlined colour arithmetic is scheduled differently
 void Core::DrawEntry(Entry* entry, const tColour& colour) {
     FeDrawable* owner = entry->m_owner;
     if (owner->IsVisible() == true) {

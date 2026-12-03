@@ -126,12 +126,12 @@ void radSoundStreamPlayer::RegisterEventCallback(radSoundStreamPlayerCallback ca
 }
 
 // 0x801F348C
-// NONMATCHING: stack frame / ref local slots differ (number of inline ref temporaries)
+// NONMATCHING: frame right; xWrapper at 0x2c vs 0x28 (a 4-byte inline slot sits below it in ours, above it in the target), same as RegisterEventCallback
 void radSoundStreamPlayer::UnregisterEventCallback(radSoundStreamPlayerCallback callback,
                                                    void* userData) {
     ref<IRadWeakCallbackWrapper> xWrapper;
-    for (unsigned int i = 0; i < m_xCallbacks.Get()->GetSize(); i++) {
-        xWrapper = (IRadWeakCallbackWrapper*)m_xCallbacks.Get()->GetAt(i);
+    for (unsigned int i = 0; i < m_xCallbacks->GetSize(); i++) {
+        xWrapper = (IRadWeakCallbackWrapper*)m_xCallbacks->GetAt(i);
         if (xWrapper.Get()->GetWeakCallback() == (void*)callback &&
             xWrapper.Get()->GetUserData() == userData) {
             m_xCallbacks.Get()->RemoveObject(xWrapper);
@@ -142,7 +142,6 @@ void radSoundStreamPlayer::UnregisterEventCallback(radSoundStreamPlayerCallback 
 }
 
 // 0x801F3634
-// NONMATCHING: stack frame / ref local slots differ (number of inline ref temporaries)
 void radSoundStreamPlayer::SetState(radSoundStreamPlayerState state) {
     if (state != m_state) {
         m_state = state;
@@ -150,8 +149,8 @@ void radSoundStreamPlayer::SetState(radSoundStreamPlayerState state) {
         ref<IRadWeakCallbackWrapper> xWrapper;
         for (unsigned int i = 0; i < m_xCallbacks.Get()->GetSize(); i++) {
             xWrapper = (IRadWeakCallbackWrapper*)m_xCallbacks.Get()->GetAt(i);
-            ((radSoundStreamPlayerCallback)xWrapper.Get()->GetWeakCallback())(
-                xWrapper.Get()->GetUserData(), state);
+            ((radSoundStreamPlayerCallback)xWrapper->GetWeakCallback())(
+                xWrapper->GetUserData(), state);
         }
         Release();
     }
@@ -192,7 +191,7 @@ const char* radSoundStreamPlayer::GetFileName() {
 }
 
 // 0x801F38F0
-// NONMATCHING: stack frame 0x70 vs 0x78 (one temporary slot short)
+// NONMATCHING: stack frame 0x50 vs 0x78: the inlined SetState needs more slots here than the out-of-line SetState (which matches) has
 void radSoundStreamPlayer::SetDataSource(IRadFile* file) {
     StopVoice();
     m_xVoice->SetPlaybackPosition(0);
@@ -462,10 +461,11 @@ float radSoundStreamPlayer::GetTrim() {
 }
 
 // 0x801F4C94
-// NONMATCHING: this / half register swap (r30/r31)
+// NONMATCHING: reloc names only (fn_800FB278 = __cvt_fp2unsigned, float constants unnamed)
 unsigned int radSoundStreamPlayer::GetPlaybackTime() {
     if (m_xVoice.Get()->GetBuffer() != 0) {
-        int half = m_xVoice.Get()->GetBuffer()->GetNumberOfFrames() / 2;
+        unsigned int numFrames = m_xVoice.Get()->GetBuffer()->GetNumberOfFrames();
+        int half = numFrames / 2;
         int frames = m_playbackPosition % half;
         frames = m_sourceFrame + frames - m_xVoice.Get()->GetBuffer()->GetNumberOfFrames();
         if (m_state == radSoundStreamPlayerState_PlayingEnd) {
@@ -476,8 +476,8 @@ unsigned int radSoundStreamPlayer::GetPlaybackTime() {
                 frames += half;
             }
         }
-        unsigned int rate = m_xVoice.Get()->GetBuffer()->GetFormat()->m_pData->m_sampleRate;
-        return (unsigned int)(1000.0f * ((float)frames / (float)rate));
+        radSoundHeader* format = m_xVoice.Get()->GetBuffer()->GetFormat();
+        return (unsigned int)(1000.0f * ((float)frames / (float)format->GetSampleRate()));
     }
     return 0;
 }

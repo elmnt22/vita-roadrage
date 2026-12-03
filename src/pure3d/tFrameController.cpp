@@ -150,12 +150,11 @@ float tSimpleFrameController::GetFrame() {
 }
 
 // 0x80164FAC
-// NONMATCHING: float register allocation of the frame-step expression (the target keeps every
-// intermediate in f1; same instructions otherwise)
 void tSimpleFrameController::Advance(float deltaTime, bool update) {
     if (m_animation) {
         float pad[2]; // frame filler
-        SetFrame(m_frame + m_speed * (0.001f * deltaTime * m_animation->m_frameRate));
+        deltaTime = m_speed * (0.001f * deltaTime * m_animation->m_frameRate);
+        SetFrame(m_frame + deltaTime);
         if (update) {
             Update();
         }

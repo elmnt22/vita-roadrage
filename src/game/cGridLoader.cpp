@@ -3,7 +3,9 @@
 // dtor), is the provisional unit game/cGridCell.cpp. This file covers 0x80054B5C-0x8005879C:
 // cGridCellLoader, cGrid, cGridLoader, the __sinit, then the weak functions (inline virtuals,
 // tSafeEntityCaster<T>::Cast, and the std::string / std::map<u64, std::string> instantiations
-// 0x80057D1C-0x8005879C, not reproduced yet: include/msl has no <string>).
+// 0x800576F8-0x8005879C from msl/string and msl/map; the pair<const u64, string> copy ctor
+// 0x800576FC still differs: the target calls the rep ctors / rep::data / allocator<__rep>::allocate
+// out of line there (inline depth), so those four weak functions are not emitted here).
 // 0x8005879C-0x80059F20 is a second TU, not decompiled yet (tIntersectMesh dtor, the triangle
 // intersection callbacks, tIntersectCache, tIntersectMeshLoader; .data from 0x8020D110, its own
 // __sinit at 0x80059A2C, then its std::map / std::string weak tail 0x80059A68-0x80059F20). It
@@ -12,6 +14,8 @@
 #include "msl/math.h" // MSL float math (fn_801034A4 sinf & co.)
 #include "pure3d/tChunkFile.h"
 #include "game/GameLoopInfo.h"
+#include "msl/map"
+#include "msl/string"
 
 // TODO(header): MSL C library
 extern "C" unsigned long strlen(const char* str);
@@ -19,6 +23,9 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" double fn_80102C0C(double x, double y); // pow
 // end TODO(header)
+
+// The section names of the dynamic data (game/DynamicDataObj.h)
+extern std::map<unsigned long long, std::string> lbl_8027CDD0;
 
 #include "radmath/radmath.hpp"
 // TODO(header): radmath helpers still called by address
@@ -357,7 +364,7 @@ bool cGridCellLoader::CheckChunkID(unsigned int id) {
 }
 
 // 0x80054B6C
-// NONMATCHING: missing `lbl_8027CDD0[dataUID] = dataName;` (the global std::map<u64, std::string> of DynamicDataObj; include/msl has no <string> yet, so the inlined map operator[] / string assign are not reproduced), hence frame 0x978 vs 0x9b8 and register allocation drift
+// NONMATCHING: frame size now matches (0x9b8) with the inlined map operator[]; the stack slots of the operator[] temporaries (string/pair/insert result) sit 0x24 lower and every other spill slot 4 bytes higher than in the target, plus r27/r28 swapped for `this`
 void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cell, unsigned int* flags,
                            std::list<tEntity*>* physics, cGrid* grid) {
     int i = file->GetLong();
@@ -372,7 +379,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
         char dataName[256];
         file->GetPString(dataName);
         unsigned long long dataUID = fn_80146F38(dataName);
-        // lbl_8027CDD0[dataUID] = dataName; (std::map<u64, std::string>, needs msl <string>)
+        lbl_8027CDD0[dataUID] = dataName;
         int n = file->GetLong();
         rmt::Matrix matrix;
         matrix.m[0][0] = file->GetFloat();
@@ -1023,3 +1030,22 @@ cGridLoader::~cGridLoader() {
 // @rename 0x800396F4 clear__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>Fv
 // @rename 0x8003976C insert__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FQ33std38__list_imp<PCv,Q23std14allocator<PCv>>8iteratorRCPCv
 // @rename 0x80039838 __ct__Q23std38__list_imp<PCv,Q23std14allocator<PCv>>FRCQ23std14allocator<PCv>
+
+// Weak std::string / std::map<u64, std::string> instances (msl/string, msl/map):
+// @rename 0x80056290 __dt__Q23std77pair<CUx,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>>Fv
+// @rename 0x800576F8 __ct__Q23std12allocator<c>FRCQ23std12allocator<c>
+// @rename 0x800576FC __ct__Q23std77pair<CUx,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>>FRCQ23std77pair<CUx,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>>
+// @rename 0x80057D1C assign__Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>FPCcUl
+// @rename 0x80057D80 __dt__Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>Fv
+// @rename 0x80057E30 __ct__Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>FRCQ23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>UlUl
+// @rename 0x80057FA4 __ct__Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>FRCQ23std12allocator<c>
+// @rename 0x80058064 __init<PCc>__Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>FPCcPCcRCQ23std12allocator<c>Q23std20forward_iterator_tag
+// @rename 0x8005814C __reserve_unique__Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>FUlb
+// @rename 0x800583C4 data__Q33std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>5__repFv
+// @rename 0x800583CC __ct__Q33std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>5__repFRCQ23std12allocator<c>Ul
+// @rename 0x80058450 get_allocator__Q33std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>5__repCFv
+// @rename 0x80058458 __ct__Q33std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>5__repFRCQ33std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>5__rep
+// @rename 0x80058508 allocate__Q23std12allocator<c>FUlPCv
+// @rename 0x80058560 allocate__Q23std84allocator<Q33std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>5__rep>FUlPCv
+// @rename 0x800585B8 insert__Q23std208__tree<Q23std77pair<CUx,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>>,Q33std91map<Ux,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>,Q23std8less<Ux>>13value_compare>FRCQ23std77pair<CUx,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>>
+// @rename 0x8005869C create_node__Q23std208__tree<Q23std77pair<CUx,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>>,Q33std91map<Ux,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>,Q23std8less<Ux>>13value_compare>FPQ23std16__tree_node_basebbRCQ23std77pair<CUx,Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>>

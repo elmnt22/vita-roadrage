@@ -109,7 +109,7 @@ struct tSequencerTransition : public tSequencerTransitionBase {
 
 // Ref-counted pointer assignment (pure3d's tRefCounted::Assign pattern).
 template <class T>
-inline void p3dAssign(T*& dst, T* src) {
+inline void p3dAssign(T*& dst, T* const& src) {
     if (src) {
         src->AddRef();
     }
@@ -127,7 +127,15 @@ struct tSequencerTrack {
 
     void SetState(tSequencerState* state, float speed, float frame, float blend); // 0x80174334
     tSequencerTransition* Update(float deltaTime);
-    void SetController(tBlendFrameController* c) { p3dAssign(controller, c); }
+    void SetController(tBlendFrameController* const& c) {
+        if (c) {
+            c->AddRef();
+        }
+        if (controller) {
+            controller->Release();
+        }
+        controller = c;
+    }
     void SetEvents(tEventController* c) { p3dAssign(events, c); }
     void Stop();
 
@@ -215,6 +223,8 @@ public:
     void SetController(tFrameController* controller, bool clone);  // 0x80174A20
     void SetRecipient(tEventRecipient* recipient);                 // 0x80174B3C
     tSequencerState* FindState(tUID uid);                          // 0x80174BD8
+    tEventRecipient* GetRecipient() { return m_recipient; }
+    tFrameController* GetController() { return m_controller; }
     void ApplyTransition(tSequencerTransitionBase* transition, tSequencerTrack* track); // 0x80174C30
 
     int m_numStates;                 // 0x10

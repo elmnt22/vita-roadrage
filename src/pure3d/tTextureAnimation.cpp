@@ -91,8 +91,7 @@ void tTextureAnimationController::Update() {
 tTextureAnimationLoader::tTextureAnimationLoader() : tSimpleChunkHandler(0x3520) {}
 
 // 0x80179768
-// NONMATCHING: the material field is tested through r0 and reloaded for Release (same unsolved shape
-// as tExpressionGroupLoader::LoadObject), and the caster / float temporaries sit 4 bytes lower
+// NONMATCHING: stack layout only (the caster / float temporaries sit 4 bytes lower)
 tEntity* tTextureAnimationLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
     file->GetPString(name);

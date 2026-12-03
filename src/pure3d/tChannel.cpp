@@ -332,7 +332,7 @@ void tEulerChannel1DOF::GetMatrix(float frame, rmt::Matrix* out) {
 }
 
 // 0x80168B30
-// NONMATCHING: stack frame and scheduling of the packed-angle unpacking
+// NONMATCHING: stack frame 0x58 vs 0x78 (four unexplained inline-temp slots, as in 3DOF), code otherwise identical
 void tEulerChannel1DOF::Evaluate(float frame, rmt::Vector* out) {
     int index = m_times->FindIndex((int)frame, m_numFrames);
     float key = m_times->m_frames[index];
@@ -345,9 +345,9 @@ void tEulerChannel1DOF::Evaluate(float frame, rmt::Vector* out) {
         ((float*)out)[m_component] = 0.0000958738f * m_values[index];
     } else {
         float t = m_times->GetDelta(frame, index);
-        ((float*)out)[m_component] =
-            0.0000958738f *
-            ((short)m_values[index] + t * (short)(m_values[index + 1] - m_values[index]));
+        unsigned int a = m_values[index] << 16;
+        unsigned int b = m_values[index + 1] << 16;
+        ((float*)out)[m_component] = 0.0000958738f * (((int)a >> 16) + t * ((int)(b - a) >> 16));
     }
 }
 
@@ -387,6 +387,7 @@ void tStaticEulerChannel::GetMatrix(float frame, rmt::Matrix* out) {
     out->FillRotateYZX(m_value.x, m_value.y, m_value.z);
 }
 
+#pragma auto_inline off
 // 0x80168DC0
 // NONMATCHING: one instruction scheduling difference
 tColourChannel::tColourChannel(int numFrames, bool temp) {
@@ -402,6 +403,7 @@ tColourChannel::tColourChannel(int numFrames, bool temp) {
     m_times->m_frames[m_numFrames] = 0xFFFF;
     m_values[m_numFrames] = tColour(0xFFFFFFFF);
 }
+#pragma auto_inline reset
 
 // 0x80168EF4
 // NONMATCHING: one instruction scheduling difference
@@ -619,7 +621,7 @@ tRotationChannel* tRotationChannelLoader::LoadChannel(tChunkFile* file) {
 }
 
 // 0x80169EDC
-// NONMATCHING: structure not found (28%)
+// NONMATCHING: frame 0x38 vs 0x30; target keeps the channel in the new-expression register (r29), we copy it to r30 (98%)
 tColourChannel* tColourChannelLoader::Load(tChunkFile* file, bool temp) {
     if (file->GetCurrentID() != 0x4216) {
         return 0;

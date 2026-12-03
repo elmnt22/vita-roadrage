@@ -43,7 +43,7 @@ public:
     pddiPrimBuffer* m_buffer; // 0x14
 };
 
-// A tVertexList (+ optional index list) streamed to the pipe on every Display. size 0x24
+// A tVertexList (+ optional index list) streamed to the pipe on every Display. size 0x34
 class tPrimGroupStreamed : public tPrimGroup {
 public:
     tPrimGroupStreamed(unsigned int format, int numVertices, int numIndices); // inline, in the TU
@@ -59,6 +59,10 @@ public:
     int m_numIndices;          // 0x18
     unsigned short* m_indices; // 0x1C
     tVertexList* m_vertices;   // 0x20
+    int m_unk24;               // 0x24 never touched in tPrimGroup.cpp (new allocates 0x34)
+    int m_unk28;               // 0x28
+    int m_unk2C;               // 0x2C
+    int m_unk30;               // 0x30
 };
 
 // vtable { dtor, Display, GetPositions, SetPositions, FreePositions, HasMatrixGroups,
@@ -88,7 +92,7 @@ public:
     virtual void DisplayInstance(int instance) = 0;       // 0x20
     MatrixGroup* GetMatrixGroup(int i); // 0x801561B8
 
-    int m_numVertices;        // 0x14
+    unsigned int m_numVertices; // 0x14
     int m_unk18;              // 0x18
     int m_instanceStride;     // 0x1C vertices per instance
     unsigned int m_numGroups; // 0x20

@@ -123,17 +123,6 @@ inline pddiRenderContext* p3dPddi() {
 #endif
 // end TODO(header)
 
-template <class T>
-inline void AssignRef(T*& object, T*& value) {
-    if (value) {
-        value->AddRef();
-    }
-    if (object != 0) {
-        object->Release();
-    }
-    object = value;
-}
-
 // Header statics every pure3d/game TU constructs (see game/VehicleDB.cpp).
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}
@@ -174,7 +163,6 @@ tEffectController* tParticleSystem::CreateController(const char* name) {
 }
 
 // 0x801850EC
-// NONMATCHING: the display-hook swap tests the old hook through r0 then reloads r3 for Release (same unsolved AssignRef shape as tTextureAnimation.cpp)
 tParticleSystem* tParticleSystem::Clone(const char* name) {
     tParticleSystem* system = new tParticleSystem;
     if (name) {
@@ -189,7 +177,15 @@ tParticleSystem* tParticleSystem::Clone(const char* name) {
     system->m_startFrame = m_startFrame;
     system->m_cycle = m_cycle;
     system->m_sortEmitters = m_sortEmitters;
-    AssignRef(system->m_displayHook, m_displayHook);
+    // The original tests the old hook, then reloads it for the out-of-line Release call; the
+    // inline tRefCounted::Release() wrapper (tRefCounted.h) reuses the tested value instead.
+    if (m_displayHook) {
+        m_displayHook->AddRef();
+    }
+    if (system->m_displayHook != 0) {
+        fn_8015A4C0((tRefCounted*)system->m_displayHook);
+    }
+    system->m_displayHook = m_displayHook;
     if (m_numEmitters > 0) {
         system->m_emitters = new tEmitter*[m_numEmitters];
         for (int i = 0; i < m_numEmitters; i++) {

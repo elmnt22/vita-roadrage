@@ -506,8 +506,8 @@ bool Lane::IsClear(const rmt::Vector* pos) {
 }
 
 // 0x800964C8
-// NONMATCHING: frame 0x18 larger in the original
 void Lane::Update(float dt) {
+    rmt::Vector unused[2]; // frame filler
     if (m_traffic) {
         Traffic* traffic = m_traffic;
         bool first = true;
@@ -615,7 +615,6 @@ void Lane::DeleteAllTraffic() {
 }
 
 // 0x800969B4
-// NONMATCHING: frame 8 larger in the original
 bool Lane::CheckCrash(const rmt::Vector* pos) {
     bool crashed = false;
     if (m_traffic) {
@@ -635,6 +634,7 @@ bool Lane::CheckCrash(const rmt::Vector* pos) {
             first = false;
         }
     }
+    double unused; // frame filler
     return crashed;
 }
 

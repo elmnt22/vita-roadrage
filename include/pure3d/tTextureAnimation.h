@@ -26,8 +26,10 @@ public:
         if (material) {
             material->AddRef();
         }
+        // the out-of-line Release call reloads the field it tested (the inline
+        // tRefCounted::Release() wrapper would reuse the tested value)
         if (m_material) {
-            m_material->Release();
+            fn_8015A4C0((tRefCounted*)m_material);
         }
         m_material = material;
     }

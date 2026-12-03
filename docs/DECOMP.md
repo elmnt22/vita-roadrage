@@ -244,3 +244,25 @@ A unit whose functions all match **and** whose data split is exact is flipped to
 - CW appends a derived class's new virtuals after the IRefCount group of the primary vtable, before the dtor; MI thunks
   are @renamed `@4@__dt__...`.
 - Windows is case-insensitive: renaming radFoo.cpp -> radfoo.cpp must go via a temp name (deleting the old name deletes the new).
+
+### Round 22 (polish) lessons
+- Frame fillers: when the code is identical and only the frame is short, an unused local (`int unused;`, `rmt::Vector unused;`, `char unused[N];`) at the right declaration point reproduces the slot (CW keeps unused locals that are loaded from memory or are arrays). Last resort only; always comment it `// frame filler`. Prefer a plausible real temporary first.
+- Frame N*8 too small in radcore code calling through ref<T>: some call sites were `x.Get()->`; choose per call site (an inlined helper carries its choice into every caller). Generate the ->/.Get()-> combinations per call; the fewest-.Get() passing variant usually equals the missing slot count.
+- pure3d ref-swap setters (AddRef new / Release old / store) with a missing 8-byte slot: the assign template takes `T* const& src` (tRefAssign in scenegraph.h, p3dAssign). Hand-written body or `T* src` drops the slot.
+- "Tests field via r0 then reloads it for Release" = direct call of out-of-line fn_8015A4C0 (tRefCounted::Release), not the inline Release() wrapper.
+- dynamic_cast whose target uses __RTTI__7tEntity as the source type: cast the operand to (tEntity*) explicitly.
+- Target calls an earlier-defined function/ctor out of line while other inlines stay inlined: wrap that definition in `#pragma auto_inline off` / `#pragma dont_inline on` ... reset. dont_inline on the caller also blocks wanted inlines.
+- Packed signed-short deltas in unsigned short: `unsigned a=v0<<16, b=v1<<16; ((int)a>>16) + t*((int)(b-a)>>16)` -> slwi/subf/srawi.
+- Inline operator[]/GetSize() in a loop condition or second && operand adds a frame slot; m_data[i]/m_size directly does not (Scrooby rVector).
+- Value-returning inline accessors / inlines with a named result local (`T r = ...; return r;`) each cost a frame slot; rmt::Sqr costs none, `float r=f*f; return r;` costs one. Pointer-returning accessors cost 4 bytes each.
+- Declare named Vector locals in order of use to reproduce slot order. Hoisting a call argument into a named local can move a stack-buffer addi to the end of argument setup.
+- `rmt::Sqr(a)+rmt::Sqr(b)` loads b first; `a*a+b*b` loads a first.
+- Load a compared limit into a local before the test to reproduce compare-register reuse. Reusing a variable (`over = -c`) reproduces fneg register reuse; reassigning a float param in place keeps intermediates in f1.
+- fabs overwriting its own arg slot: `inline float f(float x){ *(int*)&x &= 0x7FFFFFFF; return x; }`.
+- `delete p[i]` with a virtual dtor emits one null test; an explicit `if (p[i])` adds a duplicate beq.
+- Several loops sharing one function-scope `int i` explain `addi rX, rI, 0` offset init and index register order.
+- `0.0f < x ? x : 0.0f` -> fcmpo; bge. `0.0f >= x ? 0.0f : x` -> cror.
+- `v = p->m_velocity; v.y -= k; p->SetVelocity(v.x,v.y,v.z)` keeps all three loads/stores.
+- .data offset drift of +0x14/+0x2C per class = a class missing from a stand-in's RTTI base chain; compare auto_*_data.s type_info lists.
+- Replacing `extern "C" fn_X(obj, ...)` calls with real member calls fixes reloc names and sometimes codegen.
+- Don't run several match.py sweeps on the same source file in parallel.

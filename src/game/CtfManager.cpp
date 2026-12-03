@@ -139,11 +139,6 @@ inline unsigned long long EntityUID(tEntity* entity) {
     return uid;
 }
 
-// TODO(header): DrawPassenger needs an inline DrawPassenger(Passenger* p) ctor that stores p at
-// 0x4 (CtfManager::LoadPassengers calls `new DrawPassenger(passenger)`); without it the
-// store moves out of new's null check.
-// end TODO(header)
-
 // TODO(header): Passenger field 0xD9 (shown in the CTF game)
 inline bool& PassengerD9(Passenger* passenger) { return *((bool*)passenger + 0xD9); }
 // end TODO(header)
@@ -221,15 +216,8 @@ float s_maxDropoffDistance = 1500.0f;
 float s_toleranceStep = 0.1f;
 
 // 0x8009AD20
-// NONMATCHING: vtable store register order (r3/r0) in the ctor prologue
-CtfManager::CtfManager() {
-    m_pickup = 0;
-    m_dropoff = 0;
-    m_passenger = 0;
-    m_prevPassenger = 0;
-    m_stealTimer = 0;
-    m_elapsed = 0;
-}
+CtfManager::CtfManager()
+    : m_pickup(0), m_dropoff(0), m_passenger(0), m_prevPassenger(0), m_stealTimer(0), m_elapsed(0) {}
 
 // 0x8009ADB8
 CtfManager::~CtfManager() {}
@@ -702,10 +690,9 @@ void CtfManager::OnPickup(int player) {
 }
 
 // 0x8009C2A0
-// NONMATCHING: frame 0x30 vs 0x20
 void CtfManager::OnDropoff() {
     m_scores[m_carrier]++;
-    TL(m_dropoff)->m_flags &= ~1;
+    ((TriggerLocatorData*)m_dropoff)->m_flags &= ~1;
     m_dropoff = 0;
     fn_80080514(m_passenger, 0x15, m_passenger, 0, 0);
     if (m_prevPassenger) {
@@ -725,7 +712,6 @@ void CtfManager::OnDropoff() {
 }
 
 // 0x8009C3A8
-// NONMATCHING: needs an inline DrawPassenger(Passenger*) ctor in the DrawPassenger header (not owned)
 void CtfManager::LoadPassengers() {
     int characters[29] = {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
@@ -740,11 +726,8 @@ void CtfManager::LoadPassengers() {
             PassengerD9(passenger) = false;
             PassengerEntry entry(passenger);
             for (int j = 0; j < lbl_80269DA4.fn_8001825C(); j++) {
-                // NOTE: the original constructs it with an inline DrawPassenger(Passenger*) that
-                // stores the passenger inside new's null check (see the TODO(header) above).
+                DrawPassenger* draw = new DrawPassenger(passenger);
                 cViewDisplay* view = lbl_8026A700.m_playerViews[j];
-                DrawPassenger* draw = new DrawPassenger;
-                draw->m_vehicle = (Vehicle*)passenger;
                 entry.m_draw[j] = view->Add(draw, 0xC, 0x13F0);
             }
             m_passengers.push_back(entry);

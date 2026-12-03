@@ -85,10 +85,6 @@ inline bool IsMin(float a, float b, float c) {
     return a < b && a < c;
 }
 
-inline bool IsNeither(int a, int b, int value) {
-    return a != value && b != value;
-}
-
 inline int NextAxis(int axis) {
     return axis >= 2 ? 0 : axis + 1;
 }
@@ -218,18 +214,17 @@ void PhCollDetectSub::fn_80125620(PhOBBox* a, PhOBBox* b) {
 }
 
 // 0x80125A58
-// NONMATCHING: register allocation / scheduling in the separating-axis loop (92.8% under 1.2.5n)
 bool PhCollDetectSub::fn_80125A58(PhOBBox* a, PhOBBox* b) {
     rmt::Vector cross;
     int i;
 
     for (i = 0; i < 3; i++) {
-        float r = b->ProjectedRadius(a->m_axes[i]);
-        if (rmt::Abs(m_delta.DotProduct(a->m_axes[i])) > m_tolerance + (a->m_halfExtents[i] + r)) {
+        float r = a->m_halfExtents[i] + b->ProjectedRadius(a->m_axes[i]);
+        if (rmt::Abs(m_delta.DotProduct(a->m_axes[i])) > m_tolerance + r) {
             return true;
         }
-        r = a->ProjectedRadius(b->m_axes[i]);
-        if (rmt::Abs(m_delta.DotProduct(b->m_axes[i])) > m_tolerance + (b->m_halfExtents[i] + r)) {
+        r = b->m_halfExtents[i] + a->ProjectedRadius(b->m_axes[i]);
+        if (rmt::Abs(m_delta.DotProduct(b->m_axes[i])) > m_tolerance + r) {
             return true;
         }
     }
@@ -240,8 +235,9 @@ bool PhCollDetectSub::fn_80125A58(PhOBBox* a, PhOBBox* b) {
                 cross.Normalize();
             }
             float rb = b->ProjectedRadius(cross, j);
-            float ra = a->ProjectedRadius(cross, i);
-            if (rmt::Abs(m_delta.DotProduct(cross)) > m_tolerance + (ra + rb)) {
+            float r = a->ProjectedRadius(cross, i);
+            r += rb;
+            if (rmt::Abs(m_delta.DotProduct(cross)) > m_tolerance + r) {
                 return true;
             }
         }
@@ -357,7 +353,6 @@ bool PhCollDetectSub::fn_80126074(PhOBBox* box, rmt::Vector* point, float* depth
 }
 
 // 0x801264C0
-// NONMATCHING: branch layout of the compare chain (96.0%)
 void PhCollDetectSub::fn_801264C0(float a, float b, float c, int* order) {
     if (a == b && a == c) {
         order[0] = 0;
@@ -367,7 +362,7 @@ void PhCollDetectSub::fn_801264C0(float a, float b, float c, int* order) {
     }
     order[0] = IsMax(a, b, c) ? 0 : (IsMax(b, c, a) ? 1 : 2);
     order[2] = IsMin(a, b, c) ? 0 : (IsMin(b, c, a) ? 1 : 2);
-    order[1] = IsNeither(order[0], order[2], 0) ? 0 : (IsNeither(order[0], order[2], 1) ? 1 : 2);
+    order[1] = (order[0] != 0 && order[2] != 0) ? 0 : ((order[0] != 1 && order[2] != 1) ? 1 : 2);
 }
 
 // 0x80126614
@@ -554,7 +549,6 @@ bool PhCollDetectSub::fn_80126F84(PhOBBox* box, PhCyl* cyl) {
 }
 
 // 0x801272D0
-// NONMATCHING: only .sdata2 constant label names differ (100% code under 1.2.5n)
 void PhCollDetectSub::fn_801272D0(PhOBBox* box, PhCollEl* sphere, rmt::Vector* centre,
                                   float radius) {
     rmt::Vector p(*centre);
@@ -563,19 +557,17 @@ void PhCollDetectSub::fn_801272D0(PhOBBox* box, PhCollEl* sphere, rmt::Vector* c
     if (fn_80126074(box, &p, &depth, true, radius)) {
         rmt::Vector n;
         n.Sub(p, *centre);
+        rmt::Vector q;
         float len = Normalize(n);
         depth = len - radius;
-        rmt::Vector q;
         ScaleAdd(q, *centre, radius, n);
         fn_80127E10(m_data->fn_8012830C(box, &p, sphere, &q, &n, depth));
     }
 }
 
 // 0x80127468
-// NONMATCHING: stack-slot layout only: Abs temps 4 bytes lower, frame 8 bytes larger in target (99.8% under 1.2.5n)
+// NONMATCHING: stack-slot layout only: the four Abs temps sit 4 bytes lower in target (one 4-byte slot is below them, ours above); frame and code identical
 bool PhCollDetectSub::fn_80127468(PhCyl* a, PhCyl* b) {
-    rmt::Vector cross;
-
     if (fn_801276CC(a, b, true, false)) {
         return false;
     }
@@ -583,7 +575,7 @@ bool PhCollDetectSub::fn_80127468(PhCyl* a, PhCyl* b) {
         return false;
     }
     float c = rmt::Abs(a->m_axis.DotProduct(b->m_axis));
-    float s = sqrtf(1.0f - c * c);
+    float s = rmt::Sqrt(1.0f - c * c);
     float d = m_delta.DotProduct(a->m_axis);
     float r = a->m_halfLength + (c * b->m_halfLength + s * b->m_cylRadius);
     if (rmt::Abs(d) > m_tolerance + r) {
@@ -594,6 +586,7 @@ bool PhCollDetectSub::fn_80127468(PhCyl* a, PhCyl* b) {
     if (rmt::Abs(d) > m_tolerance + r) {
         return true;
     }
+    rmt::Vector cross;
     cross.CrossProduct(a->m_axis, b->m_axis);
     float len = cross.Magnitude();
     d = m_delta.DotProduct(cross);
@@ -734,7 +727,7 @@ PhCollData::PhCollData() : m_list4(2), m_list18(2) {}
 // @rename 0x80127FC8 __dt__15PhCollisionListFv
 
 // 0x8012802C
-// NONMATCHING: frame 0x60 vs 0x70 (code otherwise identical; accessor inlines change the frame)
+// NONMATCHING: frame 0x60 vs 0x70 (four 4-byte slots missing; Get(i)/operator[] swaps change code, not the frame); code otherwise identical
 PhCollData::~PhCollData() {
     if (m_list18.GetCount() > 0) {
         for (int i = 0; i < m_list18.GetCount(); i++) {
@@ -781,10 +774,10 @@ void PhCollData::fn_801282C4() {
 }
 
 // 0x8012830C
-// NONMATCHING: frame 0x48 vs 0x78 (code otherwise identical)
 PhContact* PhCollData::fn_8012830C(PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1,
                                    rmt::Vector* point1, rmt::Vector* normal, float depth) {
     PhContact* contact;
+    rmt::Vector unused[4]; // never touched; the original frame has these 0x30 bytes (see DECOMP.md: unused arrays stay in the frame)
     if (s_freeContacts == 0) {
         s_freeContacts = new PhCollisionList(10);
     }

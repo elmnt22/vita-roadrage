@@ -320,16 +320,22 @@ tPrimGroup::~tPrimGroup() {
     }
 }
 
+// TODO(header): pure3d tRefCounted::Assign (the `T* const&` source parameter costs the 8-byte
+// frame slot the target has; same shape as tRefAssign in pure3d/scenegraph.h)
+template <class T> inline void PrimGroupAssign(T*& dst, T* const& src) {
+    if (src) {
+        src->AddRef();
+    }
+    if (dst) {
+        dst->Release();
+    }
+    dst = src;
+}
+// end TODO(header)
+
 // 0x80155DB8
-// NONMATCHING: frame 0x18 vs 0x20 (target reserves one extra 8-byte slot; code identical)
 void tPrimGroup::SetShader(tShader* shader) {
-    if (shader) {
-        shader->AddRef();
-    }
-    if (m_shader) {
-        m_shader->Release();
-    }
-    m_shader = shader;
+    PrimGroupAssign(m_shader, shader);
 }
 
 inline tPrimGroupOptimised::tPrimGroupOptimised(pddiPrimBuffer* buffer) {
@@ -623,7 +629,7 @@ void tPrimGroupSkinnedOptimised::FreePositions() {
 // tPrimGroupStreamed vertex writers
 
 // 0x801572FC
-// NONMATCHING: 82% (register allocation / scheduling of the per-index vertex emission)
+// NONMATCHING: frame 0xd0 vs 0xb0 (target colour temps 0x20 higher) and register assignment (stream r30 vs r26, indices r24 vs r30) (98%)
 void tPrimGroupStreamed::StreamIndexed(gcPrimStream* stream) {
     tVertexList* vertices = m_vertices;
     int count = m_numIndices;
@@ -640,72 +646,63 @@ void tPrimGroupStreamed::StreamIndexed(gcPrimStream* stream) {
     switch (vertices->m_format) {
     case 0x20:
         for (i = 0; i < count; i++) {
-            tColour c = colours[indices[i]];
-            stream->m_verts[stream->m_current].position = coords[indices[i]];
-            stream->Colour(c);
-            stream->Next();
+            stream->Vertex(coords[*indices], colours[*indices]);
+            indices++;
         }
         break;
     case 0x10:
         for (i = 0; i < count; i++) {
-            stream->m_verts[stream->m_current].position = coords[indices[i]];
-            stream->m_verts[stream->m_current].normal = normals[indices[i]];
-            stream->Next();
+            stream->Vertex(coords[*indices], normals[*indices]);
+            indices++;
         }
         break;
     case 0x1:
         for (i = 0; i < count; i++) {
-            stream->m_verts[stream->m_current].position = coords[indices[i]];
-            stream->m_verts[stream->m_current].uv[0] = uv0[indices[i]];
-            stream->Next();
+            stream->Vertex(coords[*indices], uv0[*indices]);
+            indices++;
         }
         break;
     case 0x21:
         for (i = 0; i < count; i++) {
-            tColour c = colours[indices[i]];
-            pddiVector2* uv = &uv0[indices[i]];
-            stream->m_verts[stream->m_current].position = coords[indices[i]];
-            stream->Colour(c);
-            stream->m_verts[stream->m_current].uv[0] = *uv;
-            stream->Next();
+            stream->Vertex(coords[*indices], colours[*indices], uv0[*indices]);
+            indices++;
         }
         break;
     case 0x11:
         for (i = 0; i < count; i++) {
-            stream->m_verts[stream->m_current].position = coords[indices[i]];
-            stream->m_verts[stream->m_current].normal = normals[indices[i]];
-            stream->m_verts[stream->m_current].uv[0] = uv0[indices[i]];
-            stream->Next();
+            stream->Vertex(coords[*indices], normals[*indices], uv0[*indices]);
+            indices++;
         }
         break;
     default:
         for (i = 0; i < count; i++) {
             if (normals) {
-                rmt::Vector& n = normals[indices[i]];
+                rmt::Vector& n = normals[*indices];
                 stream->Normal(n.x, n.y, n.z);
             }
             if (colours) {
-                stream->Colour(colours[indices[i]]);
+                stream->Colour(colours[*indices]);
             }
             if (uv0) {
-                pddiVector2& uv = uv0[indices[i]];
+                pddiVector2& uv = uv0[*indices];
                 stream->UV(uv.u, uv.v, 0);
             }
             if (uv1) {
-                pddiVector2& uv = uv1[indices[i]];
+                pddiVector2& uv = uv1[*indices];
                 stream->UV(uv.u, uv.v, 1);
             }
             if (uv2) {
-                pddiVector2& uv = uv2[indices[i]];
+                pddiVector2& uv = uv2[*indices];
                 stream->UV(uv.u, uv.v, 2);
             }
             if (uv3) {
-                pddiVector2& uv = uv3[indices[i]];
+                pddiVector2& uv = uv3[*indices];
                 stream->UV(uv.u, uv.v, 3);
             }
-            rmt::Vector& p = coords[indices[i]];
+            rmt::Vector& p = coords[*indices];
             stream->Coord(p.x, p.y, p.z);
             stream->Next();
+            indices++;
         }
         break;
     }
@@ -747,7 +744,8 @@ inline bool tPrimGroupLoader::ReadHeader(tChunkFile* file, tEntityStore* store) 
 }
 
 // 0x801578E8
-// NONMATCHING: 92% (register allocation / stack layout)
+// NONMATCHING: frame 0x1a0 vs 0x178 (inlined ReadHeader temps 0x28 lower) and format/numVertices
+// registers swapped (r28/r27) (97%)
 tPrimGroup* tPrimGroupLoader::LoadStreamed(tChunkFile* file, tEntityStore* store) {
     if (!ReadHeader(file, store)) {
         return 0;
@@ -801,6 +799,8 @@ tPrimGroup* tPrimGroupLoader::LoadStreamed(tChunkFile* file, tEntityStore* store
             }
             break;
         }
+        case 0x10014:
+            break;
         }
         file->EndChunk();
     }
@@ -808,7 +808,7 @@ tPrimGroup* tPrimGroupLoader::LoadStreamed(tChunkFile* file, tEntityStore* store
 }
 
 // 0x80157E08
-// NONMATCHING: register allocation
+// NONMATCHING: frame/stack offsets (inlined ReadHeader temps) and loop counter registers (97%)
 tPrimGroup* tPrimGroupLoader::LoadSkinnedStreamed(tChunkFile* file, tEntityStore* store,
                                                   rmt::Matrix* matrices) {
     if (!ReadHeader(file, store)) {
@@ -845,9 +845,10 @@ tPrimGroup* tPrimGroupLoader::LoadSkinnedStreamed(tChunkFile* file, tEntityStore
             for (i = 0; i < count; i++) {
                 rmt::Vector p;
                 file->GetData(&p, 3, 4);
-                group->m_skinVertices[i].m_position.x = p.x;
-                group->m_skinVertices[i].m_position.y = p.y;
-                group->m_skinVertices[i].m_position.z = p.z;
+                rmt::Vector& dst = group->m_skinVertices[i].m_position;
+                dst.x = p.x;
+                dst.y = p.y;
+                dst.z = p.z;
                 stream->Coord(p.x, p.y, p.z);
             }
             break;
@@ -858,9 +859,10 @@ tPrimGroup* tPrimGroupLoader::LoadSkinnedStreamed(tChunkFile* file, tEntityStore
                 for (i = 0; i < count; i++) {
                     rmt::Vector n;
                     file->GetData(&n, 3, 4);
-                    group->m_skinVertices[i].m_normal.x = n.x;
-                    group->m_skinVertices[i].m_normal.y = n.y;
-                    group->m_skinVertices[i].m_normal.z = n.z;
+                    rmt::Vector& dst = group->m_skinVertices[i].m_normal;
+                    dst.x = n.x;
+                    dst.y = n.y;
+                    dst.z = n.z;
                     stream->Normal(n.x, n.y, n.z);
                     stream->Next();
                 }
@@ -958,6 +960,8 @@ tPrimGroup* tPrimGroupLoader::LoadSkinnedStreamed(tChunkFile* file, tEntityStore
             group->m_numGroups++;
             break;
         }
+        case 0x10013:
+            break;
         }
         buffer->CloseStream(stream);
         file->EndChunk();

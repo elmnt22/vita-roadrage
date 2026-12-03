@@ -26,37 +26,42 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int fn_800653D8(const char* a, const char* b); // stricmp
 extern "C" void fn_801DA94C();                            // services the file system while waiting
 
-// TODO(header): pure3d tEntityTable (TU pure3d/tFile.cpp, ctor 0x801472E4, size 0x30) and its
-// iterators.
+// TODO(header): pure3d tEntityTable and its two iterators, copied from the class in
+// src/pure3d/tEntityTable.cpp (no header yet; the tail fields are padding here).
 class tEntityTable : public tEntity {
 public:
+    class RawIterator {
+    public:
+        RawIterator(tEntityTable* table); // 0x80146FA4
+        ~RawIterator();                   // 0x80146FD0
+        tEntity* First(tUID uid);         // 0x80147024
+        tEntity* Next();                  // 0x80147128
+
+        tEntityTable* m_table; // 0x0
+        tUID m_uid;            // 0x8
+        int m_index;           // 0x10
+        int m_step;            // 0x14
+        int m_probes;          // 0x18
+    };
+    class Iterator {
+    public:
+        Iterator(tEntityTable* table); // 0x801471C8
+        ~Iterator();                   // 0x801471E8
+        tEntity* First();              // 0x8014723C
+        tEntity* Next();               // 0x80147264
+
+        tEntityTable* m_table; // 0x0
+        int m_index;           // 0x4
+    };
+
     tEntityTable(); // 0x801472E4
-    unsigned char m_pad10[0x20];
+    virtual ~tEntityTable();
+    void RemoveAll();               // 0x80147414
+    void Store(tEntity* entity);    // 0x80147868
+    unsigned char m_pad10[0x1C];
 };
-extern "C" void fn_80147868(tEntityTable* table, tEntity* entity); // store
-extern "C" void fn_80147414(tEntityTable* table);                  // remove all
-
-struct tEntityTableIterator {
-    unsigned char m_data[0x1C];
-};
-extern "C" void fn_80146FA4(tEntityTableIterator* it, tEntityTable* table);
-extern "C" void fn_80146FD0(tEntityTableIterator* it, int flags);
-extern "C" tEntity* fn_80147024(tEntityTableIterator* it, unsigned long long uid);
-extern "C" tEntity* fn_80147128(tEntityTableIterator* it);
-
-struct tEntityTableRawIterator {
-    unsigned char m_data[0x8];
-};
-extern "C" void fn_801471C8(tEntityTableRawIterator* it, tEntityTable* table);
-extern "C" void fn_801471E8(tEntityTableRawIterator* it, int flags);
-extern "C" tEntity* fn_8014723C(tEntityTableRawIterator* it); // first
-extern "C" tEntity* fn_80147264(tEntityTableRawIterator* it); // next
 // end TODO(header)
 
-// TODO(header): tInventory section selection (pure3d/tEntityStore.h, TU of 0x8014FD2C)
-extern "C" unsigned long long fn_80150778(tInventory* inventory);       // current section UID
-extern "C" int fn_801505F4(tInventory* inventory, unsigned long long uid); // select section
-// end TODO(header)
 
 // TODO(header): the p3d:: accessors (p3d::platform, p3d::context, p3d::inventory,
 // p3d::loadManager). Each is an inline with a named local, which is what gives the callers their
@@ -310,9 +315,9 @@ unsigned int tLoadManager::AsyncLoad(tFile* file, const char* section, AsyncDone
     task->m_queue[task->m_head].m_id = s_nextID++;
     unsigned long long uid;
     if (section) {
-        uid = fn_80146F38(section);
+        uid = tName::MakeUID(section);
     } else {
-        uid = fn_80146F38("default");
+        uid = tName::MakeUID("default");
     }
     task->m_queue[task->m_head].m_section = uid;
     task->m_queue[task->m_head].m_unk18 = unk;
@@ -328,7 +333,8 @@ int tLoadManager::WaitAsync() {
 }
 
 // 0x80152870
-// NONMATCHING: register allocation and the target keeps two dead branches from its loop shape.
+// NONMATCHING: register allocation (i in r3, task in r5 in the original) and the target keeps two
+// dead branches (b end; b loop-test) after its final return false (93%).
 bool tLoadManager::CancelAsync(unsigned int id, bool skipCurrent) {
     LoadTask* task = m_task;
     int i;
@@ -342,10 +348,9 @@ bool tLoadManager::CancelAsync(unsigned int id, bool skipCurrent) {
     }
     while (i != task->m_head) {
         if (task->m_queue[i].m_id == id) {
-            tFile*& file = task->m_queue[i].m_file;
-            if (file) {
-                file->Release();
-                file = 0;
+            if (task->m_queue[i].m_file) {
+                task->m_queue[i].m_file->Release();
+                task->m_queue[i].m_file = 0;
             }
             return true;
         }
@@ -437,26 +442,22 @@ tBufferStore::~tBufferStore() {
 }
 
 // 0x80152D5C
-// NONMATCHING: stack layout only (the iterator sits 4 bytes higher in the target).
+// NONMATCHING: stack layout only (frame 0x68 vs 0x60; the 8-aligned iterator sits at 0x38 vs 0x30).
 void* tBufferStore::Find(tSafeEntityCasterBase* caster, unsigned long long uid) {
-    tEntityTableIterator it;
-    fn_80146FA4(&it, m_table);
-    tEntity* entity = fn_80147024(&it, uid);
+    tEntityTable::RawIterator it(m_table);
+    tEntity* entity = it.First(uid);
     while (entity) {
         if (caster->Cast(entity)) {
-            fn_80146FD0(&it, -1);
             return entity;
         }
-        entity = fn_80147128(&it);
+        entity = it.Next();
     }
-    void* result = P3DInventoryViaPlatform()->Find(caster, uid);
-    fn_80146FD0(&it, -1);
-    return result;
+    return P3DInventoryViaPlatform()->Find(caster, uid);
 }
 
 // 0x80152E4C
 void tBufferStore::Store(tEntity* entity) {
-    fn_80147868(m_table, entity);
+    m_table->Store(entity);
 }
 
 // 0x80152E70
@@ -482,21 +483,21 @@ void tLoadManager::LoadTask::Run() {
             }
             int status = m_manager->LoadNow(m_queue[m_tail].m_file, m_store);
             if (!m_queue[m_tail].m_file) {
-                fn_80147414(m_store->m_table);
+                m_store->m_table->RemoveAll();
             } else {
-                unsigned long long section = fn_80150778(P3DInventory());
-                fn_801505F4(P3DInventory(), m_queue[m_tail].m_section);
+                unsigned long long section = P3DInventory()->GetCurrentSectionUID();
+                P3DInventory()->SelectSection(m_queue[m_tail].m_section);
                 tBufferStore* store = m_store;
-                tEntityTableRawIterator it;
-                fn_801471C8(&it, store->m_table);
-                tEntity* entity = fn_8014723C(&it);
-                while (entity) {
-                    P3DInventory()->Store(entity);
-                    entity = fn_80147264(&it);
+                {
+                    tEntityTable::Iterator it(store->m_table);
+                    tEntity* entity = it.First();
+                    while (entity) {
+                        P3DInventory()->Store(entity);
+                        entity = it.Next();
+                    }
+                    store->m_table->RemoveAll();
                 }
-                fn_80147414(store->m_table);
-                fn_801471E8(&it, -1);
-                fn_801505F4(P3DInventory(), section);
+                P3DInventory()->SelectSection(section);
                 if (m_queue[m_tail].m_callback) {
                     m_done[m_numDone].m_status = status;
                     m_done[m_numDone].m_id = m_queue[m_tail].m_id;

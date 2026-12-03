@@ -46,9 +46,9 @@ PhSTreeObj::PhSTreeObj(float mass, float scale, PhSubSTreeObj* nodes, int count)
 // @rename 0x80139914 __dt__8iPhSpeedFv
 
 // 0x80139978
-// NONMATCHING: register allocation and stack frame size
 PhSTreeObj::~PhSTreeObj() {
-    for (int i = 1; i < m_count; i++) {
+    int i;
+    for (i = 1; i < m_count; i++) {
         m_nodes[i].SetParent(0);
     }
     delete[] m_nodes;
@@ -57,11 +57,8 @@ PhSTreeObj::~PhSTreeObj() {
         m_env->Release();
     }
     if (m_pairs != 0) {
-        for (int i = 0; i < m_pairs->m_count; i++) {
-            PhPairEl* pair = (PhPairEl*)m_pairs->m_data[i];
-            if (pair != 0) {
-                delete pair;
-            }
+        for (i = 0; i < m_pairs->GetCount(); i++) {
+            delete m_pairs->GetPair(i);
         }
         delete m_pairs;
     }
@@ -158,8 +155,8 @@ PhBasicObj* PhSTreeObj::Clone() {
     CopyTo(clone);
     if (m_pairs != 0) {
         clone->m_pairs = new PhPairElList(2);
-        for (i = 0; i < m_pairs->m_count; i++) {
-            PhPairEl* pair = (PhPairEl*)m_pairs->m_data[i];
+        for (i = 0; i < m_pairs->GetCount(); i++) {
+            PhPairEl* pair = m_pairs->GetPair(i);
             PhCollEl* a = MapCollEl(m_nodes, nodes, pair->m_a);
             PhCollEl* b = MapCollEl(m_nodes, nodes, pair->m_b);
             clone->m_pairs->Add(new PhPairEl(a, b));
@@ -184,14 +181,10 @@ void PhSTreeObj::SetParam(iPhBasicObjParam* param) {
 }
 
 // 0x8013A364
-// NONMATCHING: register allocation
 void PhSTreeObj::SetPairs(PhPairElList* pairs) {
     if (m_pairs != 0) {
-        for (int i = 0; i < m_pairs->m_count; i++) {
-            PhPairEl* pair = (PhPairEl*)m_pairs->m_data[i];
-            if (pair != 0) {
-                delete pair;
-            }
+        for (int i = 0; i < m_pairs->GetCount(); i++) {
+            delete m_pairs->GetPair(i);
         }
         delete m_pairs;
     }
@@ -269,22 +262,26 @@ void PhSTreeObj::Update(float dt) {
     Step(dt);
 }
 
-// 0x8013A938
-// NONMATCHING: loop index/offset register swap
-void PhSTreeObj::Step(float dt) {
-    m_dt = dt;
-    m_time += dt;
-    if (m_dt > 0.0f && (GetType() & 8)) {
-        m_sleepTime += m_dt;
-        UpdatePose();
-        Damp();
+// Step's body; RestoreState inlines it too.
+inline void PhSTreeStep(PhSTreeObj* t, float dt) {
+    t->m_dt = dt;
+    t->m_time += dt;
+    if (t->m_dt > 0.0f && (t->GetType() & 8)) {
+        t->m_sleepTime += t->m_dt;
+        t->UpdatePose();
+        t->Damp();
     } else {
-        m_dt = 0.0f;
-        for (int i = 0; i < m_count; i++) {
-            m_nodes[i].Reset();
+        t->m_dt = 0.0f;
+        for (int i = 0; i < t->m_count; i++) {
+            t->m_nodes[i].Reset();
         }
-        UpdatePose();
+        t->UpdatePose();
     }
+}
+
+// 0x8013A938
+void PhSTreeObj::Step(float dt) {
+    PhSTreeStep(this, dt);
 }
 
 // 0x8013AA0C
@@ -390,12 +387,11 @@ void PhSTreeObj::fn_8012C104(unsigned char flag) {
 }
 
 // 0x8013AECC
-// NONMATCHING: store scheduling
 void PhSTreeObj::ClearImpulse() {
     m_marked = true;
-    m_impulse.x = m_impulse.y = m_impulse.z = 0.0f;
-    m_impulseAng.x = m_impulseAng.y = m_impulseAng.z = 0.0f;
-    m_angImpulse.x = m_angImpulse.y = m_angImpulse.z = 0.0f;
+    m_impulse.Set(0.0f, 0.0f, 0.0f);
+    m_impulseAng.Set(0.0f, 0.0f, 0.0f);
+    m_angImpulse.Set(0.0f, 0.0f, 0.0f);
 }
 
 // 0x8013AF00
@@ -487,15 +483,15 @@ void PhSTreeObj::SetEnv(AccessCounter* env) {
 #pragma auto_inline reset
 
 static inline float ClampLow(float x) {
-    return 0.0f >= x ? 0.0f : x;
+    return 0.0f < x ? x : 0.0f;
 }
 
 // 0x8013B260
-// NONMATCHING: float register allocation and stack layout
 void PhSTreeObj::Damp() {
     float a;
     float b;
-    if (GetType() == 0x1C) {
+    switch (GetType()) {
+    case 0x1C: {
         float dt = m_dt * s_dampScale;
         a = ClampLow(1.0f - m_damp1B0 * dt);
         b = ClampLow(1.0f - m_damp1B4 * dt);
@@ -506,17 +502,21 @@ void PhSTreeObj::Damp() {
         m_angVelocity.x *= c;
         m_angVelocity.y *= c;
         m_angVelocity.z *= c;
-    } else {
+        break;
+    }
+    default:
         a = ClampLow(1.0f - m_dt * m_damp1B0);
         b = ClampLow(1.0f - m_dt * m_damp1B4);
+        break;
     }
     for (int i = 1; i < m_count; i++) {
         m_nodes[i].UpdateDOF(a, b);
     }
 }
 
+inline int PhMinInt(int a, int b) { return a < b ? a : b; }
+
 // 0x8013B41C
-// NONMATCHING: register allocation
 bool PhSTreeObj::Grab(PhSubSTreeObj* node, PhBasicObj* other) {
     if (m_grabbed == 0) {
         m_grabbed = node;
@@ -529,9 +529,9 @@ bool PhSTreeObj::Grab(PhSubSTreeObj* node, PhBasicObj* other) {
                     m_hasCommon = true;
                 }
             } else if (other->m_class == 0x70) {
-                PhSubSTreeObj* link = (PhSubSTreeObj*)((PhLRgdBody*)other)->m_link0;
-                if (link != 0 && node->m_tree == link->m_tree) {
-                    FindCommon(node, link);
+                other = ((PhLRgdBody*)other)->m_link0;
+                if (other != 0 && node->m_tree == ((PhSubSTreeObj*)other)->m_tree) {
+                    FindCommon(node, (PhSubSTreeObj*)other);
                     m_hasCommon = true;
                 }
             }
@@ -545,9 +545,8 @@ bool PhSTreeObj::Grab(PhSubSTreeObj* node, PhBasicObj* other) {
 }
 
 // 0x8013B504
-// NONMATCHING: register allocation
 void PhSTreeObj::FindCommon(PhSubSTreeObj* a, PhSubSTreeObj* b) {
-    int i = a->m_index >= b->m_index ? b->m_index : a->m_index;
+    int i = PhMinInt(a->m_index, b->m_index);
     do {
         if (m_nodes[i].IsAncestorOf(a) && m_nodes[i].IsAncestorOf(b)) {
             m_common = &m_nodes[i];
@@ -565,46 +564,31 @@ void PhSTreeObj::Release(PhSubSTreeObj* node) {
 }
 
 // 0x8013B5C8
-// NONMATCHING: the target inlines Step here (CW would not); hand-expanded copy differs in register allocation
 void PhSTreeObj::RestoreState(PhBasicObjState* state) {
+    PhRgdBody::RestoreState(state);
     PhSTreeState* s = (PhSTreeState*)state;
-    PhRgdBody::RestoreState(s);
     m_dt = s->m_dt;
     m_time = 0.0f;
     m_updated = false;
     m_sleepTime = m_sleepDelay;
-    for (int i = 0; i < m_count; i++) {
+    int i;
+    for (i = 0; i < m_count; i++) {
         m_nodes[i].RestoreState(s->m_states[i]);
     }
     m_centre.x = m_position.x;
     m_centre.y = m_position.y;
     m_centre.z = m_position.z;
-    // Step(0.0f), written out
-    float dt = 0.0f;
-    m_dt = dt;
-    m_time += dt;
-    if (m_dt > 0.0f && (GetType() & 8)) {
-        m_sleepTime += m_dt;
-        UpdatePose();
-        Damp();
-    } else {
-        m_dt = 0.0f;
-        for (int i = 0; i < m_count; i++) {
-            m_nodes[i].Reset();
-        }
-        UpdatePose();
-    }
-    for (int i = 0; i < m_count; i++) {
+    PhSTreeStep(this, 0.0f);
+    for (i = 0; i < m_count; i++) {
         m_nodes[i].m_matrix.Rotate(m_nodes[i].m_localCenter, &m_nodes[i].m_center);
     }
     UpdateInertia();
 }
 
 // 0x8013B754
-// NONMATCHING: register allocation
 void PhSTreeObj::SaveState(PhBasicObjState* state) {
+    PhRgdBody::SaveState(state);
     PhSTreeState* s = (PhSTreeState*)state;
-    PhRgdBody::SaveState(s);
     s->m_dt = m_dt;
     s->m_count = m_count;
     s->m_states = new PhBasicObjState*[m_count];
@@ -613,21 +597,24 @@ void PhSTreeObj::SaveState(PhBasicObjState* state) {
     }
 }
 
+inline rmt::Vector* PhElPos(PhCollEl* e) { return &e->m_pos; }
+
 // 0x8013B7EC
-// NONMATCHING: register allocation / branch layout
+// NONMATCHING: frame 0x48 vs 0x60 only (target has 0x18 more inline slots below the colour temp)
 void PhSTreeObj::DebugDraw(int mode) {
     float zero = 0.0f;
-    for (int i = m_first; i < m_count; i++) {
+    int i;
+    for (i = m_first; i < m_count; i++) {
         PhSubSTreeObj* node = &m_nodes[i];
         if (node->m_mass > zero) {
             node->DebugDraw(mode);
         }
     }
     if (mode == 3 && m_pairs != 0) {
-        for (int i = 0; i < m_pairs->m_count; i++) {
+        for (i = 0; i < m_pairs->m_count; i++) {
             pddiColour colour(0xFFFF0000);
-            PhPairEl* pair = (PhPairEl*)m_pairs->m_data[i];
-            fn_8013E848(pair->m_a->m_pos, pair->m_b->m_pos, colour, colour);
+            PhCollEl* b = m_pairs->GetPair(i)->m_b;
+            fn_8013E848(m_pairs->GetPair(i)->m_a->m_pos, b->m_pos, colour, colour);
         }
     }
     PhRgdBody::DebugDraw(mode);
@@ -647,27 +634,23 @@ PhSTreeState::PhSTreeState(short type) : PhRgdBodyState(type) {
 }
 
 // 0x8013B9A0
-// NONMATCHING: register allocation in the state array delete loop
 PhSTreeState::~PhSTreeState() {
     if (m_states != 0) {
         for (int i = 0; i < m_count; i++) {
-            if (m_states[i] != 0) {
-                delete m_states[i];
-            }
+            delete m_states[i];
         }
         delete m_states;
     }
 }
 
 // 0x8013BAA0
-// NONMATCHING: float register allocation
 void ParallelAxis(PhSymMat* m, const rmt::Vector* r, float mass) {
-    m->m_xx = r->y * r->y + r->z * r->z;
+    m->m_xx = rmt::Sqr(r->y) + rmt::Sqr(r->z);
     m->m_xy = -r->x * r->y;
     m->m_xz = -r->x * r->z;
-    m->m_yy = r->x * r->x + r->z * r->z;
+    m->m_yy = rmt::Sqr(r->x) + rmt::Sqr(r->z);
     m->m_yz = -r->y * r->z;
-    m->m_zz = r->x * r->x + r->y * r->y;
+    m->m_zz = rmt::Sqr(r->x) + rmt::Sqr(r->y);
     m->Scale(mass);
 }
 

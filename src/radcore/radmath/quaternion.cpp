@@ -12,6 +12,7 @@ void Quaternion::Identity() {
 }
 
 // 0x801A2E24
+// NONMATCHING: scheduling only: q.x is loaded before w in the target
 void Quaternion::Mult(const Quaternion& q) {
     float r[4];
     r[0] = w * q.w - x * q.x - y * q.y - z * q.z;
@@ -58,6 +59,7 @@ Quaternion& Quaternion::BuildFromAngleXYZ(float ax, float ay, float az) {
 }
 
 // 0x801A3084
+// NONMATCHING: the target frame is 0x10 bigger (0x28) and the products are scheduled in a different order (yy/zz/wz first, wx/yz last); same values stored
 Matrix* Quaternion::ConvertToMatrix(Matrix* m) const {
     float wx, wy, wz, xx, yy, yz, xy, xz, zz, x2, y2, z2;
     x2 = x + x;
@@ -85,6 +87,7 @@ Matrix* Quaternion::ConvertToMatrix(Matrix* m) const {
 }
 
 // 0x801A3134
+// NONMATCHING: frame 0xC bigger in the target and float register/scheduling differences around the 0.5f * (1/sqrt) blocks
 Quaternion& Quaternion::BuildFromMatrix(const Matrix& m) {
     float q[4];
     float s;
@@ -126,6 +129,7 @@ Quaternion& Quaternion::BuildFromMatrix(const Matrix& m) {
 }
 
 // 0x801A3374
+// NONMATCHING: float scheduling/register allocation only (same subtracts, squares and compare)
 void Quaternion::MakeClosest(const Quaternion& q) {
     float nw = -w;
     float nx = -x;

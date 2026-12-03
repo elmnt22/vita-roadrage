@@ -68,7 +68,7 @@ void tImage8::SetIndex(int x, int y, int index) {
 }
 
 // 0x8014BC68
-unsigned char tImage8::GetIndex(int x, int y) {
+unsigned int tImage8::GetIndex(int x, int y) {
     unsigned char* data = (unsigned char*)m_data;
     return data[x + m_width * y];
 }
@@ -462,7 +462,7 @@ tEntity* tImageLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     return LoadImage(file, m_bpp);
 }
 
-// NONMATCHING: one instruction differs (99.9%)
+// NONMATCHING: stack layout only (frame 0x1e8 vs 0x1e0; both name buffers sit 0x10 higher in the target)
 // 0x8014CABC
 tImage* tImageLoader::LoadImage(tChunkFile* file, int bpp) {
     tImage* image = 0;

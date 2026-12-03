@@ -701,3 +701,15 @@ Follow-ups:
 - IRadMovieScreenPlayer slot 0x54 still vf54.
 - Stale "provisional unit" TU-range comments in radsound/movie headers (radsoundbuffergcn.h, radsoundhallistener.h, radsoundheader.h, radsoundmemoryregion.h, radsoundstreamplayer.h, radsoundutileventsequencer.h, radsoundeffectgcn.h, ragePlayList.h, GlobalSound.h).
 - TriggerVolume.cpp: SphereTriggerVolume ctor lost "matched" to a literal-pool label renumber (@65 vs lbl_802AAB30), code identical; noise.
+
+## Round 22 (polish) follow-ups
+- One shared pure3d ref-assign template `template<class T> void Assign(T*& dst, T* const& src)` (tRefCounted.h): copies in tSequencer.h p3dAssign, scenegraph.h tRefAssign, local TODO copies in tPrimGroup, tTypeFace, tExpression, tWorldObject.cpp.
+- msl/stack: top() must return a reference (Container::reference) for vector containers; then tAIMoveableObject m_states (0x9C) / m_anims (0xC8) become std::stack<T, std::vector<T> > (ctor/dtor -> 100%).
+- msl/map/tree: EventManager::RemoveAll inlines leftmost() via map::begin() (we call it out of line); AddListener/RemoveListener frame diffs inside inlined tree code.
+- msl/list: CGuiScreenCredits FadeIn/FadeOut need list const_iterator; end() out of line (0x800396E0) + weak converting copy (0x8003924C).
+- msl/cdeque + deque<Ui> (GameLoopInfo): grow_buf_back, copy ctor, push_back, insert, resize need map-iterator ctor/copy ctor out of line on spare.begin()/end(). deque<T*> begin() local hurts CSoundWrapper; generic deque uses __deque_map::lbegin().
+- msl/string: pair<const u64,string> copy ctor needs out-of-line rep ctors, rep::data, allocator<__rep>::allocate (4 weak fns missing in cGridLoader); __init register order; copy ctor out-of-line empty allocator copy.
+- tWorldObject stand-in: OnCollision(tCollision*, const rmt::Vector*, float) (not void*).
+- PhBasicObjParam.cpp local stand-ins -> real headers: PhWorld::Remove/EnablePair (fn_8013CB04/fn_8013CD4C), PhRgdBody::SetAngularVelocity (fn_80135BB4), DynamicDataObj::GetState.
+- tChunkFile::GetLong with a named local fixes tParticleSystemLoader frame but grows other loaders: needs per-call-site variant.
+- Frame-filler comments from round 22 use two styles (`// frame filler`, `// TODO: frame space of the original`); unify later.

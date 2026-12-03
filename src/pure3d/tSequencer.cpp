@@ -275,7 +275,7 @@ tSequencerTransition* tSequencerState::Update(tSequencerTrack* track, float delt
     return 0;
 }
 
-// NONMATCHING: target stores frame via stfsx base+i*32+0xC and tests blt/bgt without cror (88.6%).
+// NONMATCHING: target stores frame via stfsx base+(i*32+0xC) instead of stfs 0xC(r3) (94.8%).
 // 0x801741A0
 tSequencerTransition* tSequencerState::FindTransition(tSequencerState* to) {
     if (to == 0) {
@@ -288,7 +288,8 @@ tSequencerTransition* tSequencerState::FindTransition(tSequencerState* to) {
                 to->m_transitions[i].frame = to->m_transitions[i].CalcStartFrame(m_frame - t->outFrame);
                 return &to->m_transitions[i];
             }
-            if (!(m_frame < t->outFrame) && !(m_frame > t->outFrame + t->outFrameRange)) {
+            float hi = t->outFrame + t->outFrameRange;
+            if (!(m_frame < t->outFrame) && !(m_frame > hi)) {
                 to->m_transitions[i].frame = to->m_transitions[i].CalcStartFrame(m_frame - t->outFrame);
                 return &to->m_transitions[i];
             }
@@ -441,17 +442,16 @@ void tSequencer::Advance(float deltaTime) {
     }
 }
 
-// NONMATCHING: frame 0x48 vs 0x38 and this/blend/flag register assignment (93.9%).
+// NONMATCHING: frame matches; this/blend/flag register assignment differs (target: this r31, i r25, blend r26) (93.7%).
+inline tBlendFrameController* SeqCastBlend(tEntity* e) {
+    tBlendFrameController* r = dynamic_cast<tBlendFrameController*>(e);
+    return r;
+}
+
 // 0x80174A20
 void tSequencer::SetController(tFrameController* controller, bool clone) {
-    if (controller) {
-        controller->AddRef();
-    }
-    if (m_controller) {
-        m_controller->Release();
-    }
-    m_controller = controller;
-    tBlendFrameController* blend = dynamic_cast<tBlendFrameController*>(m_controller);
+    p3dAssign(m_controller, controller);
+    tBlendFrameController* blend = SeqCastBlend(GetController());
     for (int i = 0; i < m_numTracks; i++) {
         if (clone && blend) {
             m_tracks[i].SetController((tBlendFrameController*)blend->Clone());
@@ -461,7 +461,6 @@ void tSequencer::SetController(tFrameController* controller, bool clone) {
     }
 }
 
-// NONMATCHING: frame 0x28 vs 0x20 (99.8%).
 // 0x80174B3C
 void tSequencer::SetRecipient(tEventRecipient* recipient) {
     if (recipient) {
@@ -472,7 +471,7 @@ void tSequencer::SetRecipient(tEventRecipient* recipient) {
     }
     m_recipient = recipient;
     for (int i = 0; i < m_numTracks; i++) {
-        m_tracks[i].SetRecipient(m_recipient);
+        m_tracks[i].SetRecipient(GetRecipient());
     }
 }
 

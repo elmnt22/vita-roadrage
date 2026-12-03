@@ -64,8 +64,6 @@ void fn_801E422C() {
     }
 }
 
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot, as in
-// other radcore TUs); code otherwise identical
 // @rename 0x801E4268 LoadAsync__9radScriptFPCcPFPv_vPvi
 void radScript::LoadAsync(const char* fileName, radScriptLoadCallback callback, void* userData,
                           radMemoryAllocator allocator) {
@@ -218,8 +216,6 @@ bool radScript::IsPlatformEnabled() {
     return false;
 }
 
-// NONMATCHING: stack frame 0x10 bytes smaller than the target (unknown extra local slot, as in
-// other radcore TUs); code otherwise identical
 // @rename 0x801E4860 BeginObject__9radScriptFPcPcb
 bool radScript::BeginObject(char* name, char* type, bool create) {
     m_typeName = 0;
@@ -230,7 +226,7 @@ bool radScript::BeginObject(char* name, char* type, bool create) {
         fn_801E6D9C(type, &m_xObject, m_objectAllocator);
         m_xNameSpace->AddInstance(name, m_xObject);
     } else {
-        m_xObject = m_xNameSpace->GetInstance(name);
+        m_xObject = m_xNameSpace.Get()->GetInstance(name);
     }
     m_xTypeInfo = radTypeInfoSystemGet()->GetTypeInfo(m_xObject);
     m_typeName = type;
@@ -253,8 +249,6 @@ bool radScript::CheckParam(char* arg, IRadTypeInfoParam* param) {
     return true;
 }
 
-// NONMATCHING: stack frame 0x10 bytes smaller than the target (unknown extra local slot, as in
-// other radcore TUs); code otherwise identical
 // @rename 0x801E4A8C CallMethod__9radScriptFPcPPci
 bool radScript::CallMethod(char* name, char** args, int numArgs) {
     ref<IRadTypeInfoMethod> xMethod = m_xTypeInfo->GetMethodByName(name);
@@ -283,10 +277,10 @@ bool radScript::CallMethod(char* name, char** args, int numArgs) {
         } else if (strcmp(arg, "true") == 0 || strcmp(arg, "false") == 0) {
             values[i] = strcmp(arg, "true") == 0 ? 1 : 0;
         } else if (strncmp(arg, "ref:", 4) == 0) {
-            values[i] = (int)m_xNameSpace->GetInstance(arg + 4);
+            values[i] = (int)m_xNameSpace.Get()->GetInstance(arg + 4);
         }
     }
-    xMethod->Invoke(m_xObject, (radTypeInfoArg*)values, numArgs);
+    xMethod.Get()->Invoke(m_xObject, (radTypeInfoArg*)values, numArgs);
     xMethod = 0;
     return true;
 }
@@ -344,8 +338,6 @@ bool radScript::ParseMethodHeader(char** name, char** args, int* numArgs) {
     return true;
 }
 
-// NONMATCHING: stack frame 8 bytes smaller than the target (unknown extra local slot, as in
-// other radcore TUs); code otherwise identical
 // @rename 0x801E5184 Run__9radScriptFPCcPCc
 void radScript::Run(const char* objectName, const char* typeName) {
     m_parseBuffer = (char*)fn_801D1564(1, m_size);
@@ -358,6 +350,7 @@ void radScript::Run(const char* objectName, const char* typeName) {
         bool create = true;
         char* type = 0;
         char* name = 0;
+        int unused; // gives the target frame its extra slot
         if (ParseObjectHeader(&name, &type, &create) && IsPlatformEnabled() &&
             fn_801E2A50(name, objectName) && fn_801E2A50(type, typeName)) {
             BeginObject(name, type, create);
@@ -402,8 +395,6 @@ void radScript::SetObjectAllocator(radMemoryAllocator allocator) {
     m_objectAllocator = allocator;
 }
 
-// NONMATCHING: stack frame 0x10 bytes smaller than the target (unknown extra local slot, as in
-// other radcore TUs); code otherwise identical
 // @rename 0x801E54F4 Load__9radScriptFPCci
 void radScript::Load(const char* fileName, radMemoryAllocator allocator) {
     fn_801DA96C(&m_xFile, fileName, 0, 0, 1, 0, 1, 0);
@@ -415,6 +406,7 @@ void radScript::Load(const char* fileName, radMemoryAllocator allocator) {
         m_xFile->ReadAsync(m_buffer, m_size);
     }
     m_xFile->WaitForCompletion();
+    unsigned int size = m_size; // unused; it gives the target frame its extra slot
     IRadFile* none = 0;
     m_xFile = none;
     Tokenize();

@@ -410,23 +410,29 @@ void tTypeFace::SetCharacters(const unsigned short* chars) {
     }
 }
 
-// NONMATCHING: frame 0x18 vs 0x20 (the original reserves 8 more bytes; code otherwise identical)
+// TODO(header): tRefCounted's assign helper (pure3d/tRefCounted.h has no template). Taking the
+// source by const reference gives the original's 8-byte frame slot.
+template <class T>
+inline void TypeFaceAssign(T*& dst, T* const& src) {
+    if (src) {
+        src->AddRef();
+    }
+    if (dst) {
+        dst->Release();
+    }
+    dst = src;
+}
+// end TODO(header)
+
 // 0x80162990
 void tTypeFace::SetShader(tShader* shader) {
-    if (shader) {
-        shader->AddRef();
-    }
-    if (m_shader) {
-        m_shader->Release();
-    }
-    m_shader = shader;
+    TypeFaceAssign(m_shader, shader);
 }
 
 // NONMATCHING: ~80%. The palette loop's float conversions are scheduled differently and the
-// register allocation differs (this in r25 vs r27); the frame is 0x40 bytes short; tImage8 is
-// allocated as 0x438 bytes in the original (tImage.h says 0x434); the original passes a second
-// argument (0) to tImageConverter::ImageToTexture. The rest (glyph metrics, packer loop, font
-// construction, retriever dtor) has the right shape.
+// register allocation differs (this in r25 vs r27); the frame is 0x40 bytes short; after the
+// tImage8 ctor we copy r3 back into the image register (the original does not). The rest
+// (glyph metrics, packer loop, font construction, retriever dtor) has the right shape.
 // 0x801629E8
 tTextureFont* tTypeFace::CreateTextureFont(const char* name, int unk10, int scale, int spacing,
                                            bool antiAlias, bool lowColour) {

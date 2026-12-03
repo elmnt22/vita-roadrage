@@ -122,8 +122,21 @@ tExpressionMixer::~tExpressionMixer() {
     }
 }
 
+// TODO(header): tRefCounted's assign helper (pure3d/tRefCounted.h has no template). Taking the
+// source by const reference gives the original's 8-byte frame slot.
+template <class T>
+inline void ExprAssign(T*& dst, T* const& src) {
+    if (src) {
+        src->AddRef();
+    }
+    if (dst) {
+        dst->Release();
+    }
+    dst = src;
+}
+// end TODO(header)
+
 // 0x8016D7FC
-// NONMATCHING: stack frame 8 bytes smaller than the target (an inline temp slot); code otherwise identical
 void tExpressionMixer::SetGroup(tExpressionGroup* group) {
     if (m_weights0) {
         delete[] m_weights0;
@@ -133,13 +146,7 @@ void tExpressionMixer::SetGroup(tExpressionGroup* group) {
         delete[] m_weights1;
         m_weights1 = 0;
     }
-    if (group) {
-        group->AddRef();
-    }
-    if (m_group) {
-        m_group->Release();
-    }
-    m_group = group;
+    ExprAssign(m_group, group);
     int count = GetNumStages();
     m_weights0 = new float[count];
     m_weights1 = new float[count];
@@ -289,17 +296,9 @@ void* tExpressionGroupLoader::tExpressionStore::Find(tSafeEntityCasterBase* cast
 }
 
 // 0x8016E160
-// NONMATCHING: stack frame 8 bytes smaller than the target; code otherwise identical
 void tExpressionGroupLoader::tExpressionStore::Store(tEntity* entity) {
     tAnimation* animation = dynamic_cast<tAnimation*>(entity);
-    tAnimation** slot = m_slot;
-    if (animation) {
-        animation->AddRef();
-    }
-    if (*slot) {
-        (*slot)->Release();
-    }
-    *slot = animation;
+    ExprAssign(*m_slot, animation);
 }
 
 // 0x8016E1D4

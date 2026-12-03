@@ -10,40 +10,9 @@ extern "C" void* fn_801D15B8(radMemoryAllocator allocator, unsigned int size, un
 extern "C" void fn_801D1654(radMemoryAllocator allocator, void* p);
 // end TODO(header)
 
-// TODO(header): QueueItem (game/QueueItem.cpp): one queued dialog line
-class QueueItem : public IRefCount, public GlobalSoundCallback {
-public:
-    QueueItem(IVoiceDialog* owner, int id, unsigned int file, unsigned int priority, unsigned int unk,
-              unsigned int volume, radMemoryAllocator allocator, DialogLine* line, unsigned int serial);
-    virtual void AddRef();
-    virtual void Release();
-    virtual void fn_slot0();
-
-    char m_unk08[0xB4]; // 0x08
-};
-extern "C" int fn_80074D2C(QueueItem* item);            // id (0xC)
-extern "C" QueueItem* fn_80074D34(QueueItem* item);     // next (0x30)
-extern "C" QueueItem* fn_80074D3C(QueueItem* item);     // previous (0x40)
-extern "C" unsigned int fn_80074D44(QueueItem* item);   // priority (0x44)
-extern "C" int fn_80074D4C(QueueItem* item);            // state (0x54)
-extern "C" DialogLine* fn_80074D54(QueueItem* item);    // line (0x48)
-extern "C" unsigned int fn_80074D5C(QueueItem* item);   // 0x5C
-extern "C" unsigned int fn_80074D64(QueueItem* item);   // serial (0xAC)
-extern "C" IVoiceDialog* fn_80074D6C(QueueItem* item);  // owner (0x50)
-extern "C" bool fn_80074D74(QueueItem* item);           // state == 4 (playing)
-extern "C" void fn_80074D88(QueueItem* item);           // load
-extern "C" void fn_80075010(QueueItem* item);           // stop
-extern "C" void fn_80075060(QueueItem* item);           // play
-extern "C" void fn_80075150(QueueItem* item);           // cancel the load
-extern "C" void fn_800751A0(QueueItem* item, float x, float y, float z);
-extern "C" void fn_8007520C(QueueItem* item, QueueItem* next);
-extern "C" void fn_80075214(QueueItem* item, float x, float y, float z);
-extern "C" void fn_8007527C(QueueItem* item, QueueItem* prev);
-extern "C" void fn_80075284(QueueItem* item, int state);
-extern "C" void fn_8007528C(QueueItem* item, float x, float y, float z);
-extern "C" void fn_800752F8(QueueItem* item, float x, float y, float z);
-extern "C" void fn_80075360(QueueItem* item);           // pause
-// end TODO(header)
+// DialogQueue.h has the real DialogQueue: skip IVoiceDialog.h's stand-in.
+#define GAME_VOICEDIALOGMANAGER_TODO_DECLARED
+#include "game/QueueItem.h"
 
 DialogQueue* DialogQueue::s_instance;
 
@@ -380,7 +349,7 @@ void DialogQueue::Release() {
 void DialogQueue::Add(IVoiceDialog* owner, int id, unsigned int file, unsigned int priority, unsigned int unk,
                       unsigned int volume, DialogLine* line, unsigned int serial) {
     if (MakeRoom(priority)) {
-        QueueItem* item = new QueueItem(owner, id, file, priority, unk, volume, m_allocator, line, serial);
+        QueueItem* item = new QueueItem(owner, id, (const char*)file, priority, unk, volume, m_allocator, (int)line, serial);
         Append(&m_pending, item);
     }
 }
@@ -388,16 +357,16 @@ void DialogQueue::Add(IVoiceDialog* owner, int id, unsigned int file, unsigned i
 // 0x80071D88
 void DialogQueue::Append(QueueItem** list, QueueItem* item) {
     QueueItem* last = 0;
-    for (QueueItem* p = *list; p != 0; p = fn_80074D34(p)) {
+    for (QueueItem* p = *list; p != 0; p = (QueueItem*)p->fn_80074D34()) {
         last = p;
     }
-    fn_8007520C(item, 0);
+    item->fn_8007520C((int)0);
     if (last == 0 && *list != 0) {
         last = *list;
     }
-    fn_8007527C(item, last);
+    item->fn_8007527C((int)last);
     if (last != 0) {
-        fn_8007520C(last, item);
+        last->fn_8007520C((int)item);
     }
     if (*list == 0) {
         *list = item;
@@ -409,26 +378,26 @@ void DialogQueue::Stop(IVoiceDialog* owner, int id) {
     QueueItem* item;
     QueueItem* next;
     for (item = m_pending; item != 0; item = next) {
-        next = fn_80074D34(item);
-        if (owner == fn_80074D6C(item) && id == fn_80074D2C(item)) {
-            switch (fn_80074D4C(item)) {
+        next = (QueueItem*)item->fn_80074D34();
+        if (owner == item->GetDialog() && id == item->GetEvent()) {
+            switch (item->GetState()) {
             case 0:
             case 2:
                 RemovePending(item);
                 item->Release();
                 break;
             case 1:
-                fn_80075284(item, 6);
+                item->SetState(6);
                 break;
             }
         }
     }
     for (item = m_active; item != 0; item = next) {
-        next = fn_80074D34(item);
-        if (owner == fn_80074D6C(item) && id == fn_80074D2C(item)) {
-            switch (fn_80074D4C(item)) {
+        next = (QueueItem*)item->fn_80074D34();
+        if (owner == item->GetDialog() && id == item->GetEvent()) {
+            switch (item->GetState()) {
             case 4:
-                fn_80075010(item);
+                item->fn_80075010();
                 RemoveActive(item);
                 break;
             case 3:
@@ -444,16 +413,16 @@ void DialogQueue::StopAll(IVoiceDialog* owner) {
     QueueItem* item;
     QueueItem* next;
     for (item = m_pending; item != 0; item = next) {
-        next = fn_80074D34(item);
-        if (fn_80074D6C(item) == owner) {
+        next = (QueueItem*)item->fn_80074D34();
+        if (item->GetDialog() == owner) {
             RemovePending(item);
             item->Release();
         }
     }
     for (item = m_active; item != 0; item = next) {
-        next = fn_80074D34(item);
-        if (fn_80074D6C(item) == owner) {
-            fn_80075010(item);
+        next = (QueueItem*)item->fn_80074D34();
+        if (item->GetDialog() == owner) {
+            item->fn_80075010();
             RemoveActive(item);
         }
     }
@@ -464,14 +433,14 @@ void DialogQueue::Clear() {
     QueueItem* item;
     QueueItem* next;
     for (item = m_pending; item != 0; item = next) {
-        next = fn_80074D34(item);
+        next = (QueueItem*)item->fn_80074D34();
         item->Release();
     }
     m_pending = 0;
     for (item = m_active; item != 0; item = next) {
-        next = fn_80074D34(item);
-        if (fn_80074D74(item)) {
-            fn_80075010(item);
+        next = (QueueItem*)item->fn_80074D34();
+        if (item->IsPlaying()) {
+            item->fn_80075010();
         }
         item->Release();
     }
@@ -517,11 +486,11 @@ QueueItem* DialogQueue::FindNext(IVoiceDialog* owner, QueueItem* after) {
     {
         QueueItem* item = m_pending;
         if (after != 0) {
-            item = fn_80074D34(after);
+            item = (QueueItem*)after->fn_80074D34();
         }
         while (item != 0) {
-            QueueItem* next = fn_80074D34(item);
-            if (owner == fn_80074D6C(item)) {
+            QueueItem* next = (QueueItem*)item->fn_80074D34();
+            if (owner == item->GetDialog()) {
                 return item;
             }
             item = next;
@@ -530,11 +499,11 @@ QueueItem* DialogQueue::FindNext(IVoiceDialog* owner, QueueItem* after) {
     {
         QueueItem* item = m_active;
         if (after != 0) {
-            item = fn_80074D34(after);
+            item = (QueueItem*)after->fn_80074D34();
         }
         while (item != 0) {
-            QueueItem* next = fn_80074D34(item);
-            if (owner == fn_80074D6C(item)) {
+            QueueItem* next = (QueueItem*)item->fn_80074D34();
+            if (owner == item->GetDialog()) {
                 return item;
             }
             item = next;
@@ -547,23 +516,23 @@ QueueItem* DialogQueue::FindNext(IVoiceDialog* owner, QueueItem* after) {
 QueueItem* DialogQueue::fn_80072310(unsigned int priority, unsigned int serial) {
     for (unsigned int i = 1; i < 5; i++) {
         QueueItem* item;
-        for (item = m_pending; item != 0; item = fn_80074D34(item)) {
-            if (priority == fn_80074D44(item)) {
-                unsigned int order = fn_80074D5C(item);
+        for (item = m_pending; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+            if (priority == (unsigned int)item->fn_80074D44()) {
+                unsigned int order = item->GetIndex();
                 if (order == i) {
-                    unsigned int id = fn_80074D64(item);
+                    unsigned int id = item->GetId();
                     if (id == serial) {
                         return 0;
                     }
                 }
             }
         }
-        for (item = m_active; item != 0; item = fn_80074D34(item)) {
-            if (priority == fn_80074D44(item)) {
-                unsigned int order = fn_80074D5C(item);
+        for (item = m_active; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+            if (priority == (unsigned int)item->fn_80074D44()) {
+                unsigned int order = item->GetIndex();
                 if (order == i) {
-                    unsigned int id = fn_80074D64(item);
-                    if (id == serial && fn_80074D4C(item) == 3) {
+                    unsigned int id = item->GetId();
+                    if (id == serial && item->GetState() == 3) {
                         return item;
                     }
                 }
@@ -577,11 +546,11 @@ QueueItem* DialogQueue::fn_80072310(unsigned int priority, unsigned int serial) 
 // 0x8007240C
 QueueItem* DialogQueue::fn_8007240C(unsigned int priority, unsigned int serial) {
     for (unsigned int i = 1; i < 5; i++) {
-        for (QueueItem* item = m_pending; item != 0; item = fn_80074D34(item)) {
-            if (priority == fn_80074D44(item)) {
-                unsigned int order = fn_80074D5C(item);
+        for (QueueItem* item = m_pending; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+            if (priority == (unsigned int)item->fn_80074D44()) {
+                unsigned int order = item->GetIndex();
                 if (order == i) {
-                    unsigned int id = fn_80074D64(item);
+                    unsigned int id = item->GetId();
                     if (id == serial) {
                         return item;
                     }
@@ -619,8 +588,8 @@ QueueItem* DialogQueue::Find(IVoiceDialog* owner) {
 
 // 0x800725D0
 QueueItem* DialogQueue::FindIn(QueueItem* list, IVoiceDialog* owner) {
-    for (QueueItem* item = list; item != 0; item = fn_80074D34(item)) {
-        if (fn_80074D6C(item) == owner) {
+    for (QueueItem* item = list; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if (item->GetDialog() == owner) {
             return item;
         }
     }
@@ -628,8 +597,8 @@ QueueItem* DialogQueue::FindIn(QueueItem* list, IVoiceDialog* owner) {
 }
 
 inline bool DialogQueue::HasActive(IVoiceDialog* owner) {
-    for (QueueItem* item = m_active; item != 0; item = fn_80074D34(item)) {
-        if (fn_80074D6C(item) == owner && fn_80074D4C(item) != 6) {
+    for (QueueItem* item = m_active; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if (item->GetDialog() == owner && item->GetState() != 6) {
             return true;
         }
     }
@@ -637,8 +606,8 @@ inline bool DialogQueue::HasActive(IVoiceDialog* owner) {
 }
 
 inline bool DialogQueue::IsLoading(IVoiceDialog* owner) {
-    for (QueueItem* item = m_pending; item != 0; item = fn_80074D34(item)) {
-        if (fn_80074D6C(item) == owner && fn_80074D4C(item) == 1) {
+    for (QueueItem* item = m_pending; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if (item->GetDialog() == owner && item->GetState() == 1) {
             return true;
         }
     }
@@ -651,12 +620,12 @@ void DialogQueue::LoadPending() {
         return;
     }
     for (unsigned int priority = 1; priority <= 7; priority++) {
-        for (QueueItem* item = m_pending; item != 0; item = fn_80074D34(item)) {
-            if (fn_80074D4C(item) == 0) {
-                IVoiceDialog* owner = fn_80074D6C(item);
+        for (QueueItem* item = m_pending; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+            if (item->GetState() == 0) {
+                IVoiceDialog* owner = item->GetDialog();
                 if (!HasActive(owner) && !IsLoading(owner)) {
-                    if (fn_8007240C(priority, fn_80074D64(item)) == item) {
-                        fn_80074D88(item);
+                    if (fn_8007240C(priority, item->GetId()) == item) {
+                        item->Prepare();
                         if (priority > 2) {
                             return;
                         }
@@ -672,21 +641,21 @@ void DialogQueue::fn_80072784() {
     QueueItem* item;
     QueueItem* next;
     for (item = m_active; item != 0; item = next) {
-        next = fn_80074D34(item);
-        if (fn_80074D4C(item) == 6) {
+        next = (QueueItem*)item->fn_80074D34();
+        if (item->GetState() == 6) {
             RemoveActive(item);
         }
     }
     for (item = m_pending; item != 0; item = next) {
-        next = fn_80074D34(item);
-        IVoiceDialog* owner = fn_80074D6C(item);
+        next = (QueueItem*)item->fn_80074D34();
+        IVoiceDialog* owner = item->GetDialog();
         if (FindIn(m_active, owner) == 0 && FindIn(m_pending, owner) == item) {
-            switch (fn_80074D4C(item)) {
+            switch (item->GetState()) {
             case 0:
-                fn_80074D88(item);
+                item->Prepare();
                 break;
             case 2:
-                OnLoaded(owner, fn_80074D2C(item));
+                OnLoaded(owner, item->GetEvent());
                 break;
             case 6:
                 Remove(&m_pending, item);
@@ -711,24 +680,24 @@ void DialogQueue::fn_slot0() {
 
 // 0x80072940
 void DialogQueue::PauseActive() {
-    for (QueueItem* item = m_active; item != 0; item = fn_80074D34(item)) {
-        if (fn_80074D74(item)) {
-            fn_80075284(item, 5);
-            fn_80075360(item);
+    for (QueueItem* item = m_active; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if (item->IsPlaying()) {
+            item->SetState(5);
+            item->Stop();
         }
     }
 }
 
 inline bool DialogQueue::CanPlay(QueueItem* item) {
-    if (m_pauseCount != 0 && fn_80074D2C(item) == 8) {
+    if (m_pauseCount != 0 && item->GetEvent() == 8) {
         return false;
     }
     return true;
 }
 
 inline bool DialogQueue::IsPlayingPriority2() {
-    for (QueueItem* item = m_active; item != 0; item = fn_80074D34(item)) {
-        if (fn_80074D44(item) == 2 && fn_80074D4C(item) == 4) {
+    for (QueueItem* item = m_active; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if ((unsigned int)item->fn_80074D44() == 2 && item->GetState() == 4) {
             return true;
         }
     }
@@ -736,7 +705,7 @@ inline bool DialogQueue::IsPlayingPriority2() {
 }
 
 inline void DialogQueue::RemoveIfActive(QueueItem* item) {
-    for (QueueItem* p = m_active; p != 0; p = fn_80074D34(p)) {
+    for (QueueItem* p = m_active; p != 0; p = (QueueItem*)p->fn_80074D34()) {
         if (p == item) {
             RemoveActive(p);
             return;
@@ -752,32 +721,32 @@ void DialogQueue::Update() {
     for (unsigned int priority = 1; priority <= 7; priority++) {
         QueueItem* next;
         for (QueueItem* item = m_active; item != 0; item = next) {
-            next = fn_80074D34(item);
-            switch (fn_80074D4C(item)) {
+            next = (QueueItem*)item->fn_80074D34();
+            switch (item->GetState()) {
             case 4:
                 return;
             case 3:
-                unsigned int itemPriority = fn_80074D44(item);
+                unsigned int itemPriority = (unsigned int)item->fn_80074D44();
                 if (itemPriority == priority && CanPlay(item)) {
                     if (priority == 2) {
                         if (IsPlayingPriority2()) {
                             return;
                         }
-                        QueueItem* first = fn_80072310(2, fn_80074D64(item));
+                        QueueItem* first = fn_80072310(2, item->GetId());
                         if (first != 0 && first == item) {
-                            if (fn_80074D54(item) == m_lastLine) {
+                            if ((DialogLine*)item->fn_80074D54() == m_lastLine) {
                                 RemoveIfActive(item);
                             } else {
-                                m_lastLine = fn_80074D54(item);
-                                fn_80075060(item);
+                                m_lastLine = (DialogLine*)item->fn_80074D54();
+                                item->Play();
                             }
                         }
                     } else {
-                        if (fn_80074D54(item) == m_lastLine) {
+                        if ((DialogLine*)item->fn_80074D54() == m_lastLine) {
                             RemoveIfActive(item);
                         } else {
-                            m_lastLine = fn_80074D54(item);
-                            fn_80075060(item);
+                            m_lastLine = (DialogLine*)item->fn_80074D54();
+                            item->Play();
                             return;
                         }
                     }
@@ -787,8 +756,8 @@ void DialogQueue::Update() {
         }
     }
     unsigned int count = 0;
-    for (QueueItem* item = m_active; item != 0; item = fn_80074D34(item)) {
-        if (fn_80074D4C(item) == 3) {
+    for (QueueItem* item = m_active; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if (item->GetState() == 3) {
             count++;
         }
     }
@@ -829,14 +798,14 @@ void DialogQueue::Remove(QueueItem** list, QueueItem* item) {
     QueueItem* p = *list;
     while (p != 0) {
         QueueItem* cur = p;
-        p = fn_80074D34(p);
+        p = (QueueItem*)p->fn_80074D34();
         if (cur == item) {
-            QueueItem* prev = fn_80074D3C(item);
+            QueueItem* prev = (QueueItem*)item->fn_80074D3C();
             if (prev != 0) {
-                fn_8007520C(prev, p);
+                prev->fn_8007520C((int)p);
             }
             if (p != 0) {
-                fn_8007527C(p, prev);
+                p->fn_8007527C((int)prev);
             }
             if (*list == item) {
                 *list = p;
@@ -864,7 +833,7 @@ void DialogQueue::fn_80072E40(IVoiceDialog* owner, float x, float y, float z) {
     do {
         item = FindNext(owner, item);
         if (item != 0) {
-            fn_800751A0(item, x, y, z);
+            item->SetPosition(x, y, z);
         }
     } while (item != 0);
 }
@@ -875,7 +844,7 @@ void DialogQueue::fn_80072ED8(IVoiceDialog* owner, float x, float y, float z) {
     do {
         item = FindNext(owner, item);
         if (item != 0) {
-            fn_80075214(item, x, y, z);
+            item->SetVelocity(x, y, z);
         }
     } while (item != 0);
 }
@@ -886,7 +855,7 @@ void DialogQueue::fn_80072F70(IVoiceDialog* owner, float x, float y, float z) {
     do {
         item = FindNext(owner, item);
         if (item != 0) {
-            fn_8007528C(item, x, y, z);
+            item->SetOrientation(x, y, z);
         }
     } while (item != 0);
 }
@@ -897,7 +866,7 @@ void DialogQueue::fn_80073008(IVoiceDialog* owner, float x, float y, float z) {
     do {
         item = FindNext(owner, item);
         if (item != 0) {
-            fn_800752F8(item, x, y, z);
+            item->SetUp(x, y, z);
         }
     } while (item != 0);
 }
@@ -911,14 +880,14 @@ bool DialogQueue::MakeRoom(unsigned int priority) {
         return true;
     }
     QueueItem* item;
-    for (item = m_pending; item != 0; item = fn_80074D34(item)) {
-        if (priority < fn_80074D44(item)) {
-            StopAll(fn_80074D6C(item));
+    for (item = m_pending; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if (priority < (unsigned int)item->fn_80074D44()) {
+            StopAll(item->GetDialog());
             return true;
         }
     }
-    for (item = m_active; item != 0; item = fn_80074D34(item)) {
-        if (priority < fn_80074D44(item) && fn_80074D4C(item) == 3) {
+    for (item = m_active; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if (priority < (unsigned int)item->fn_80074D44() && item->GetState() == 3) {
             RemoveActive(item);
             return true;
         }
@@ -928,9 +897,9 @@ bool DialogQueue::MakeRoom(unsigned int priority) {
 
 // 0x800731C0
 void DialogQueue::ResumeActive() {
-    for (QueueItem* item = m_active; item != 0; item = fn_80074D34(item)) {
-        if (fn_80074D4C(item) == 5 && CanPlay(item)) {
-            fn_80075060(item);
+    for (QueueItem* item = m_active; item != 0; item = (QueueItem*)item->fn_80074D34()) {
+        if (item->GetState() == 5 && CanPlay(item)) {
+            item->Play();
         }
     }
 }
@@ -949,17 +918,17 @@ void DialogQueue::RemoveDuckCallback(DuckVolumeCallback* callback) {
 void DialogQueue::OnLoaded(IVoiceDialog* owner, int id) {
     QueueItem* next;
     for (QueueItem* item = m_pending; item != 0; item = next) {
-        next = fn_80074D34(item);
-        if (owner == fn_80074D6C(item) && id == fn_80074D2C(item)) {
-            switch (fn_80074D4C(item)) {
+        next = (QueueItem*)item->fn_80074D34();
+        if (owner == item->GetDialog() && id == item->GetEvent()) {
+            switch (item->GetState()) {
             case 0:
             case 1:
-                fn_80075150(item);
+                item->fn_80075150();
                 break;
             case 2:
                 RemovePending(item);
                 Append(&m_active, item);
-                fn_80075284(item, 3);
+                item->SetState(3);
                 break;
             }
         }
