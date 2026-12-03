@@ -101,7 +101,8 @@ bool tVertexOffsetExpressionMixer::ValidTarget(tEntity* entity) {
     return true;
 }
 
-// tPolySkin has no prim group accessor in its header yet. TODO(header): tPolySkin::GetPrimGroup
+// A free inline, not tPolySkin::GetPrimGroup: the member accessor (one more inline level) moves the
+// loaded group through r3 and costs SetTarget its match.
 inline tPrimGroupSkinned* GetSkinPrimGroup(tPolySkin* skin, int i) {
     return (tPrimGroupSkinned*)skin->m_primGroups[i];
 }

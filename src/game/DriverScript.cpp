@@ -71,7 +71,7 @@ inline T* find(const char* name) {
 extern "C" float sqrtf(float x);
 extern "C" void fn_801A2764(rmt::Matrix* m);                    // Invert
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                    // Transpose
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);    // Rotate
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A3EA0(rmt::Vector* v);                    // Normalize
 extern "C" void fn_801A3830(float* r, float* theta, float x, float y); // CartesianToPolar
 extern "C" float fn_80102EF4(float x);                          // acosf
@@ -725,7 +725,7 @@ void DriveToDestination::Update(float dt, DriverAi* driver) {
         return;
     }
     fn_801A1FE4(&inverse);
-    fn_801A3BC4(&force, &inverse);
+    force.Transform(inverse);
     force.y = 0.0f;
     float speed = fn_800B4EA0(driver->m_vehicle);
     if (speed < 30.0f && rmt::Abs(force.x / force.z) > 1.0f) {
@@ -825,7 +825,7 @@ void ChasePlayer::Update(float dt, DriverAi* driver) {
     }
     force.y = 0.0f;
     fn_801A1FE4(&inverse);
-    fn_801A3BC4(&force, &inverse);
+    force.Transform(inverse);
     float speed = fn_800B4EA0(driver->m_vehicle);
     if (speed > 50.0f) {
         if (rmt::Abs(force.x) > 2.0f) {

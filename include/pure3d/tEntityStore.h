@@ -38,14 +38,21 @@ public:
     }
     template <class T>
     T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
+#ifdef PURE3D_TENTITY_UID2_TODO
+        return FindUID<T>(tName::MakeUID(name));
+#else
+        return FindUID<T>(fn_80146F38(name)); // an older tEntity stand-in without tName came first
+#endif
     }
 };
 
 class tInventory;
 extern "C" void fn_80150090(tInventory* inventory, const char* name); // select/add a section
 
-// size >= 0x58
+class tEntityTable;
+
+// The entity store a tContext owns: up to 256 named sections (tEntityTables), one of them current.
+// size 0x458
 class tInventory : public tEntityStore {
 public:
     tInventory();
@@ -54,23 +61,24 @@ public:
     virtual void Store(tEntity* entity);                                       // 0x10
     virtual void fn_80150060();                                                // 0x14
 
-    void* m_sections;         // 0x8
-    void* m_currentSection;   // 0xC
-    bool m_unk10;             // 0x10
-    void* m_sectionStack[16]; // 0x14
-    int m_stackTop;           // 0x54
+    int SelectSection(unsigned long long uid); // 0x801505F4: makes it current; its index, or -1
+    unsigned long long GetCurrentSectionUID(); // 0x80150778
+
+    tEntityTable* GetSection(int i) {
+        tEntityTable* table = m_sections[i];
+        return table;
+    }
+
+    int m_count;                   // 0x8 number of sections
+    int m_current;                 // 0xC current section index
+    bool m_unk10;                  // 0x10 (set: Find looks only in the current section)
+    int m_stack[16];               // 0x14 pushed section indices
+    int m_stackTop;                // 0x54
+    tEntityTable* m_sections[256]; // 0x58
 };
 #endif
 
-// tPlatform::Get (0x801402F0); pure3d/tPlatform.h has the full (unguarded) declaration.
-#if !defined(PURE3D_TPLATFORM_H) && !defined(PURE3D_TPLATFORM_GET_TODO)
-#define PURE3D_TPLATFORM_GET_TODO
-class tPlatform {
-public:
-    static tPlatform* Get();
-    tContext* m_context; // 0x0
-};
-#endif
+#include "pure3d/tPlatform.h"
 inline tContext* p3dContext() { return tPlatform::Get()->m_context; }
 
 #endif

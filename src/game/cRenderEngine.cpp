@@ -16,6 +16,8 @@ extern "C" char* strcpy(char* dst, const char* src);
 // TODO(header): rmt::Vector (radmath)
 #include "radmath/radmath.hpp"
 // end TODO(header)
+#include "pure3d/tContext.h"
+#include "pure3d/tPlatform.h"
 
 // TODO(header): pure3d context, load manager, pddi render context (only the slots used here)
 class pddiColour {
@@ -120,33 +122,44 @@ public:
     virtual void vf178();
     virtual void vf17C(); // +0x17C
 };
-struct tLoadManager;
-struct tP3DFileHandler;
+class tP3DFileHandler;
 class tFileHandler;
 class tChunkHandler;
-extern "C" void fn_801529BC(tLoadManager* manager, tFileHandler* handler);    // AddHandler
-extern "C" tP3DFileHandler* fn_80152B44(tLoadManager* manager);              // P3D handler
-extern "C" void fn_80151FF8(tP3DFileHandler* handler, tChunkHandler* loader); // AddHandler
-struct tLoadManager {
+class pddiDisplay {
+public:
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void SwapBuffers(bool wait); // +0x3C
+};
+extern "C" void fn_801529BC(tLoadManager* manager, tFileHandler* handler);    // tLoadManager::AddHandler
+extern "C" tP3DFileHandler* fn_80152B44(tLoadManager* manager);              // tLoadManager::GetP3DHandler
+extern "C" void fn_80151FF8(tP3DFileHandler* handler, tChunkHandler* loader); // tP3DFileHandler::AddHandler
+// (the inline wrappers' extra stack slots are needed: InstallLoaders' frame depends on them)
+class tLoadManager {
+public:
     void AddHandler(tFileHandler* handler) { fn_801529BC(this, handler); }
     tP3DFileHandler* GetP3DHandler() {
         tP3DFileHandler* h = fn_80152B44(this);
         return h;
     }
 };
-struct tP3DFileHandler {
+class tP3DFileHandler {
+public:
     void AddHandler(tChunkHandler* loader) { fn_80151FF8(this, loader); }
 };
-struct tContext {
-    void* m_inventory;               // 0x0
-    tLoadManager* m_loadManager;     // 0x4
-    unsigned char m_pad8[0xE4];
-    pddiRenderContext* m_pddi;       // 0xEC
-    pddiRenderContext* m_unkF0;      // 0xF0
-};
-extern "C" tContext** fn_801402F0(); // p3d::context
 inline tContext* p3dContext() {
-    tContext* context = *fn_801402F0();
+    tContext* context = tPlatform::Get()->m_context;
     return context;
 }
 inline tLoadManager* LoadManager() {
@@ -314,34 +327,17 @@ extern "C" void fn_8005EAAC(cViewDisplay* view, int handle);
 extern "C" void fn_80164624(void* viewport, float left, float top, float right, float bottom);
 // end TODO(header)
 
-// TODO(header): pure3d platform / context creation
-struct tContextInitData {
-    int m_xsize;        // 0x0
-    int m_ysize;        // 0x4
-    int m_bpp;          // 0x8
-    int m_unkC;         // 0xC
-    int m_displayMode;  // 0x10
-};
-struct tPlatform {
-    void* m_activeContext; // 0x0
-};
-extern "C" tPlatform* fn_801400F4();                                       // tPlatform::Create
-extern "C" void fn_801400C0(tContextInitData* data);                       // tContextInitData ctor
-extern "C" void* fn_8014020C(tPlatform* platform, tContextInitData* data); // CreateContext
-extern "C" void fn_80142F54(void* context);                                // BeginFrame
-extern "C" void fn_801430DC(void* context, int unk);                       // EndFrame
 inline tPlatform* CreatePlatform() {
-    tPlatform* platform = fn_801400F4();
+    tPlatform* platform = tPlatform::Create();
     return platform;
 }
-inline void* CreateContext(tPlatform* platform, tContextInitData* data) {
-    return fn_8014020C(platform, data);
+inline tContext* CreateContext(tPlatform* platform, tContextInitData* data) {
+    return platform->CreateContext(data);
 }
 inline pddiRenderContext* GetPddi() {
-    pddiRenderContext* pddi = p3dContext()->m_pddi;
+    pddiRenderContext* pddi = p3dContext()->m_renderContext;
     return pddi;
 }
-// end TODO(header)
 
 // TODO(header): game globals used by the render engine
 extern "C" GameLoop lbl_80269D14;
@@ -386,9 +382,9 @@ inline int GetNumPlayers() {
     int numPlayers = GetGameSettings()->fn_8001825C();
     return numPlayers;
 }
-inline pddiRenderContext* GetUnkF0() {
-    pddiRenderContext* r = p3dContext()->m_unkF0;
-    return r;
+inline pddiDisplay* GetDisplay() {
+    pddiDisplay* d = p3dContext()->m_display;
+    return d;
 }
 inline GameLoop* GetGameLoop() {
     GameLoop* loop = &lbl_80269D14;
@@ -502,15 +498,14 @@ void cRenderEngine::Init() {
 
 // 0x8005A19C
 void cRenderEngine::InitPure3D() {
-    tContextInitData init;
     m_platform = CreatePlatform();
-    fn_801400C0(&init);
-    init.m_displayMode = 3;
-    init.m_xsize = 640;
-    init.m_ysize = 528;
-    init.m_bpp = 32;
+    tContextInitData init;
+    init.m_unk10 = 3;
+    init.xres = 640;
+    init.yres = 528;
+    init.bpp = 32;
     m_context = CreateContext((tPlatform*)m_platform, &init);
-    ((tPlatform*)m_platform)->m_activeContext = m_context;
+    ((tPlatform*)m_platform)->m_context = (tContext*)m_context;
     GetPddi()->vfE0(1);
 }
 
@@ -767,7 +762,7 @@ void cRenderEngine::OnLeave(FlowServer* server, int id, unsigned int oldState,
     if ((oldState & 0x13F0) && !(newState & 0x13F0)) {
         m_fogEnabled = false;
         ApplyFog(fog);
-        p3dContext()->m_pddi->vf17C();
+        p3dContext()->m_renderContext->vf17C();
         fn_8005CE3C(lbl_8026A92C);
         int numPlayers = GetNumPlayers();
         for (int i = 0; i < numPlayers; i++) {
@@ -847,7 +842,7 @@ void cRenderEngine::DestroyView8() {
 // NONMATCHING: the GameLoop pointer returned through an inline local is copied via r0
 // (addi r0 / mr r30) instead of a direct addi r30; frame and everything else match
 void cRenderEngine::Render() {
-    fn_80142F54(m_context);
+    ((tContext*)m_context)->BeginFrame();
     GetPddi()->SetClearColour(pddiColour(lbl_802A8FFC, lbl_802A9000, lbl_802A9004));
     GetPddi()->Clear(7);
     GameLoop* loop = GetGameLoop();
@@ -856,10 +851,10 @@ void cRenderEngine::Render() {
     if (GetNumPlayers() == 1 && (loop->GetState() & 0x3B0)) {
         fn_800BCD88();
     }
-    fn_801430DC(m_context, 0);
+    ((tContext*)m_context)->EndFrame(false);
     GetPddi()->vfD8(1, 1, 1, 1);
     GetPddi()->SetClearColour(pddiColour(lbl_802A8FFC, lbl_802A9000, lbl_802A9004));
-    GetUnkF0()->vf3C(0);
+    GetDisplay()->SwapBuffers(false);
     GetPddi()->SetClearColour(pddiColour(0, 0, 0, 0));
     GetPddi()->vfD8(1, 1, 1, 0);
 }

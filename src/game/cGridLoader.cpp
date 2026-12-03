@@ -9,6 +9,7 @@
 // __sinit at 0x80059A2C, then its std::map / std::string weak tail 0x80059A68-0x80059F20). It
 // needs its own unit (e.g. game/tIntersectMesh.cpp, 0x8005879C-0x80059F20).
 #include "game/cGridLoader.h"
+#include "pure3d/tChunkFile.h"
 #include "game/GameLoopInfo.h"
 
 // TODO(header): MSL C library
@@ -93,47 +94,6 @@ inline tInventory* p3dSectionInventory() {
     return inventory;
 }
 
-class tFileStream {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char GetUChar();                              // 0x20
-    virtual void vf24();
-    virtual long GetLong();                                        // 0x28
-    virtual void vf2C();
-    virtual void GetData(void* buf, unsigned int count, int size); // 0x30
-};
-
-extern "C" bool fn_80142984(tChunkFile* file); // ChunksRemaining
-extern "C" int fn_80142A00(tChunkFile* file);  // BeginChunk
-extern "C" void fn_80142C04(tChunkFile* file); // EndChunk
-
-class tChunkFile {
-public:
-    bool ChunksRemaining() { return fn_80142984(this); }
-    int BeginChunk() { return fn_80142A00(this); }
-    void EndChunk() { fn_80142C04(this); }
-    unsigned char GetUChar() { return m_stream->GetUChar(); }
-    long GetLong() { return m_stream->GetLong(); }
-    float GetFloat() {
-        long value = GetLong();
-        return *(float*)&value;
-    }
-    void GetData(void* buf, unsigned int count, int size) { m_stream->GetData(buf, count, size); }
-    char* GetPString(char* buf) {
-        unsigned char len = GetUChar();
-        GetData(buf, len, 1);
-        buf[len] = 0;
-        return buf;
-    }
-
-    unsigned char m_pad0[0x204];
-    tFileStream* m_stream; // 0x204
-};
 // end TODO(header)
 
 // TODO(header): the camera of the current view (only the slots used here)
@@ -454,9 +414,9 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                     object = new tWorldObject();
                 }
                 if (id == 0x1012) {
-                    fn_80146EEC(object, name);
+                    object->SetName(name);
                 } else {
-                    fn_80146EEC(object, instName);
+                    object->SetName(instName);
                 }
                 object->SetTransform(matrix);
                 store->Store(object);
@@ -471,7 +431,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 fn_801A1FE4(&rot);
                 physCopy->SetTransform(&pos, &rot);
                 object->SetPhysics(physCopy);
-                fn_80146EEC(object, instName);
+                object->SetName(instName);
                 object->SetTransform(matrix);
                 store->Store(object);
                 phys->m_owner = object;
@@ -504,7 +464,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 controller->GetState()->m_cycle = true;
                 tex = new AnimatingTex();
                 fn_800BE974(tex, controller);
-                fn_80146EEC(tex, name);
+                tex->SetName(name);
                 store->Store(tex);
             }
             flag = 0x400000;
@@ -520,7 +480,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 anim = new AnimatingObject();
                 fn_800BEAD0(anim, controller);
                 fn_800BEB28(anim, drawable);
-                fn_80146EEC(anim, name);
+                anim->SetName(name);
                 store->Store(anim);
             }
             flag = 0x800000;
@@ -539,7 +499,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 created->m_pos.z = z;
                 created->m_dataUID = dataUID;
                 created->m_uid2 = fn_80146F38(name);
-                fn_80146EEC(obj, instName);
+                obj->SetName(instName);
                 created->m_matrix = matrix;
                 store->Store(obj);
             }
@@ -553,7 +513,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 LoadableStaticPhObj* created = new LoadableStaticPhObj();
                 created->m_dataUID = dataUID;
                 obj = created;
-                fn_80146EEC(obj, name);
+                obj->SetName(name);
                 created->m_matrix = matrix;
                 store->Store(obj);
             }
@@ -566,7 +526,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
             if (obj == 0) {
                 obj = new LoadableIntersectMesh();
                 obj->m_dataUID = dataUID;
-                fn_80146EEC(obj, name);
+                obj->SetName(name);
                 store->Store(obj);
             }
             flag = 0x88000000;
@@ -583,7 +543,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 obj->m_pos.x = x;
                 obj->m_pos.y = 0.0f;
                 obj->m_pos.z = z;
-                fn_80146EEC(obj, name);
+                obj->SetName(name);
                 store->Store(obj);
             } else {
                 obj->m_pos.x = (obj->m_pos.x + x) * 0.5f;
@@ -611,7 +571,7 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
             if (particle == 0) {
                 particle = new GridParticle();
                 tParticleSystemInstance* system = store->Find<tParticleSystemInstance>(name);
-                fn_80146EEC(particle, name);
+                particle->SetName(name);
                 store->Store(particle);
                 particle->SetSystem(system);
             }
@@ -989,7 +949,7 @@ cGrid* cGridLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     box.high.y = file->GetFloat();
     box.high.z = file->GetFloat();
     cGrid* grid = new cGrid(numX, numZ, box);
-    fn_80146EEC(grid, name);
+    grid->SetName(name);
     if (strcmp(name, "ever_world") == 0) {
         grid->m_world = 0;
     } else if (strcmp(name, "moes_world") == 0) {

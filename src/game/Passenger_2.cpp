@@ -2,6 +2,8 @@
 // 0x800868E4-0x8008696C), .data 0x80211160-0x80211960, .sbss 0x802A9148-0x802A91C0, .sdata2
 // 0x802AA618-0x802AA6C0. The tMoveableObject TU before it is game/tMoveableObject.cpp; the
 // Pedestrian TU after it is game/Pedestrian.cpp.
+#include "pure3d/tEvent.h" // first: the real tEntity / tFrameController win over the game stand-ins
+#include "pure3d/tCamera.h"
 #include "game/Passenger.h"
 #include "game/CellObject.h"
 #include "game/CGameSettings.h"
@@ -126,31 +128,21 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): animation event recipients (pure3d)
-class tEvent {
-public:
-    virtual void vf08();
-    virtual unsigned long long GetUID(); // 0xC
-};
-extern "C" unsigned int fn_8016CB88(tEvent* event); // GetType
-extern "C" float* fn_8016CB98(tEvent* event); // GetValue
-class tEventRecipient : public tEntity {
-public:
-    virtual void HandleEvent(tEvent* event) = 0;
-};
+// TODO(header): animation event recipients (game side)
 class animEventRecipient : public tEventRecipient {
 public:
     animEventRecipient(void* owner) : m_owner(owner) {}
     void* m_owner; // 0x10
+    unsigned int m_unk14; // 0x14 (never set here; the objects are newed with size 0x18)
 };
 // end TODO(header)
 
-// Forwards the animation events of a passenger's model to it. vtable 0x80211510, size 0x14
+// Forwards the animation events of a passenger's model to it. vtable 0x80211510, size 0x18
 class PassengerEventRecipient : public animEventRecipient {
 public:
     PassengerEventRecipient(Passenger* passenger) : animEventRecipient(passenger) {}
     virtual ~PassengerEventRecipient();
-    virtual void HandleEvent(tEvent* event);
+    virtual void HandleEvent(tEvent* event, void* userData);
 };
 
 // TODO(header): grid cell object / player car / misc
@@ -198,28 +190,8 @@ extern "C" void fn_800B3E44(tPlayerCar* car); // flip the car back onto its whee
 extern "C" void fn_800B2A80(tPlayerCar* car, rmt::Vector* out); // left door
 extern "C" void fn_800B2AF8(tPlayerCar* car, rmt::Vector* out); // right door
 extern "C" void fn_800B2A08(tPlayerCar* car, rmt::Vector* out); // GetPosition
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);   // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_800B29B4(tPlayerCar* car, rmt::Vector* out); // GetPosition
-class tCamera {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void SetFar(float f);                  // 0x1C
-    virtual float GetFar();                        // 0x20
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual bool IsVisible(rmt::Vector* pos);      // 0x44
-    virtual bool IsSphereVisible(rmt::Vector* center, float radius); // 0x48
-};
 class cScaledVolume;
 struct tView {
     unsigned char m_pad0[0x8];
@@ -582,10 +554,10 @@ void Passenger::Update(unsigned int ms) {
                 visible = true;
             } else {
                 tCamera* camera = fn_800A302C(info->m_view);
-                float far = camera->GetFar();
-                camera->SetFar(250.0f);
-                visible = camera->IsVisible(GetPosition());
-                camera->SetFar(far);
+                float far = camera->GetFarPlane();
+                camera->SetFarPlane(250.0f);
+                visible = camera->WorldPointVisible(*GetPosition());
+                camera->SetFarPlane(far);
             }
         }
         if (visible || m_unk168 || m_unk152) {
@@ -747,15 +719,15 @@ bool Passenger::HandleMessage(unsigned int state, AIMessage* message, int unk) {
             s_car->m_drawable->GetTransform(&carTransform);
             rmt::Matrix inverse = carTransform;
             fn_801A2764(&inverse);
-            fn_801A3BC4(&pos, &inverse);
+            pos.Transform(inverse);
             fn_801A1FE4(&inverse);
-            fn_801A3BC4(&vel, &inverse);
+            vel.Transform(inverse);
             vel.y += vel.Magnitude() * 0.5f;
             pos.y += 5.0f;
-            fn_801A3BC4(&pos, &carTransform);
+            pos.Transform(carTransform);
             SetPosition(&pos);
             fn_801A1FE4(&carTransform);
-            fn_801A3BC4(&vel, &carTransform);
+            vel.Transform(carTransform);
             m_physics->m_velocity.x = vel.x;
             m_physics->m_velocity.y = vel.y;
             m_physics->m_velocity.z = vel.z;
@@ -799,21 +771,21 @@ bool Passenger::HandleMessage(unsigned int state, AIMessage* message, int unk) {
             center.x = sphere.m_center.x;
             center.y = sphere.m_center.y;
             center.z = sphere.m_center.z;
-            fn_801A3BC4(&center, fn_8008B434(this));
-            float far = camera->GetFar();
-            camera->SetFar(300.0f);
+            center.Transform(*fn_8008B434(this));
+            float far = camera->GetFarPlane();
+            camera->SetFarPlane(300.0f);
             Locator* pickup = GetPickup();
             rmt::Vector pickupPos;
             pickupPos.x = pickup->m_position.x;
             pickupPos.y = pickup->m_position.y;
             pickupPos.z = pickup->m_position.z;
-            if (!camera->IsSphereVisible(&center, sphere.m_radius) &&
-                !camera->IsSphereVisible(&pickupPos, sphere.m_radius)) {
-                camera->SetFar(far);
+            if (!camera->WorldSphereVisible(center, sphere.m_radius) &&
+                !camera->WorldSphereVisible(pickupPos, sphere.m_radius)) {
+                camera->SetFarPlane(far);
                 m_physics->SetMode(2);
                 fn_800804B8(this, 1, true);
             } else {
-                camera->SetFar(far);
+                camera->SetFarPlane(far);
             }
             if (m_physics->GetType() == 2) {
                 rmt::Matrix identity;
@@ -1016,7 +988,7 @@ bool Passenger::HandleMessage(unsigned int state, AIMessage* message, int unk) {
             cScaledVolume* volume = (cScaledVolume*)lbl_8026AA48.m_view->m_camera;
             tSphere sphere;
             ((tPassengerDrawable*)m_drawable)->GetBoundingSphere(&sphere);
-            fn_801A3BC4(&sphere.m_center, fn_8008B434(this));
+            sphere.m_center.Transform(*fn_8008B434(this));
             if (!fn_8005B904(volume, (const float*)&sphere, 300.0f)) {
                 Passenger* passenger = this;
                 lbl_80269D84.TriggerEvent(0x1E, &passenger);
@@ -1456,7 +1428,7 @@ bool Passenger::fn_80085ABC(rmt::Vector* out) {
     out->x += s_9188;
     rmt::Matrix transform;
     s_car->m_drawable->GetTransform(&transform);
-    fn_801A3BC4(out, &transform);
+    out->Transform(transform);
     float height = 0.0f;
     rmt::Vector normal;
     bool hit = lbl_8026A92C.GetHeight(this, &height, &normal, 0, out->x, out->z);
@@ -1568,7 +1540,7 @@ bool Passenger::fn_80086000() {
     m_unk130.y = 0.0f;
     m_unk130.z = 0.0f;
     m_unk130.x += 2.702491f;
-    fn_801A3BC4(&m_unk130, &transform);
+    m_unk130.Transform(transform);
     fn_800B2A08(s_car, &m_unk124);
     m_unk130.x += m_unk124.x;
     m_unk130.y += m_unk124.y;
@@ -1585,7 +1557,7 @@ float Passenger::fn_80086150() {
 
 // 0x80086168
 // NONMATCHING: frame 0x28 vs 0x30 (8 bytes of unused stack in the target); code identical
-void PassengerEventRecipient::HandleEvent(tEvent* event) {
+void PassengerEventRecipient::HandleEvent(tEvent* event, void* userData) {
     unsigned long long uid = event->GetUID();
     if (uid == fn_80146F38("dive_roll_end")) {
         fn_80080514((Passenger*)m_owner, 0xD, (Passenger*)m_owner, 0, 0);
@@ -1602,13 +1574,13 @@ void PassengerEventRecipient::HandleEvent(tEvent* event) {
     } else if (uid == fn_80146F38("roll_into_car_end")) {
         fn_80080514((Passenger*)m_owner, 0x12, (Passenger*)m_owner, 0, 0);
     } else if (uid == fn_80146F38("run_start")) {
-        if (fn_8016CB88(event) == 4) {
-            s_9198 = -*fn_8016CB98(event);
+        if (((tGenericEvent*)event)->GetType() == 4) {
+            s_9198 = -*(float*)((tGenericEvent*)event)->GetData();
         }
     } else if (uid == fn_80146F38("compress")) {
         fn_80080514((Passenger*)m_owner, 0x16, (Passenger*)m_owner, 0, 0);
     } else if (uid == fn_80146F38("ai_control")) {
-        s_91A4 = *fn_8016CB98(event);
+        s_91A4 = *(float*)((tGenericEvent*)event)->GetData();
         s_91A4 /= 30.0f;
         fn_80080514((Passenger*)m_owner, 0x17, (Passenger*)m_owner, 0, 0);
     } else if (uid == fn_80146F38("anim_control")) {

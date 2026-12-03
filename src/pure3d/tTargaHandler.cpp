@@ -7,24 +7,8 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 // end TODO(header)
 
-// TODO(header): tColour. Its default ctor is out of line here (weak 0x8010C29C), so palettes are
-// built with __construct_array.
-#ifndef P3D_TCOLOUR_TODO
-#define P3D_TCOLOUR_TODO
-class tColour {
-public:
-    tColour();
-    tColour(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
-    void Set(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
-    unsigned int c;
-};
-#endif
-// end TODO(header)
+#include "pure3d/tColour.h"
 
-// TODO(header): pure3d temp allocator
-extern "C" void* fn_801634D8(unsigned long size); // allocate
-extern "C" void fn_80163500(void* p);             // free
-// end TODO(header)
 
 // 0x8015E2F0
 static void LoadColourMapped(tTargaHeader* header, tFile* file, tImageHandler::Builder* builder) {

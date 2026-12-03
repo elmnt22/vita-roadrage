@@ -5,18 +5,14 @@
 // tBasicMatrixStack / tPddiMatrixStack (one TU, .text 0x801537EC-0x801545B4, src/pure3d/
 // tMatrixStack.cpp).
 //
-// The real interface (PURE3D_TMATRIXSTACK_REAL): vtable = dtor + 17 slots (0x50 bytes; the word
+// vtable = dtor + 17 slots (0x50 bytes; the word
 // after the tContext TU's copy at 0x8024DFBC is padding: both implementations have 18 entries).
 // The dtor is an inline `{}`: the matrix stack TU inlines it into both derived dtors, and its own
 // (stripped) duplicate of the weak vtable is the 0x50 zero bytes at 0x8024F850. The tContext TU
-// emits the out-of-line copy 0x80142E98.
-//
-// Legacy interface (default): what tContext.cpp / tDebugDraw.cpp were matched with (out-of-line
-// dtor annotated in tContext.cpp, placeholder vfNN slots, a TODO(header) tPddiMatrixStack in
-// tContext.cpp overriding them). Switch those to the real interface and drop the legacy block.
+// emits the out-of-line copy 0x80142E98 (from its dead-stripped ~tContext's `delete m_matrixStack`).
+// PURE3D_TMATRIXSTACK_REAL, still defined by some users, no longer selects anything.
 #include "radmath/radmath.hpp"
 
-#ifdef PURE3D_TMATRIXSTACK_REAL
 class pddiRenderContext;
 
 class tMatrixStack {
@@ -94,29 +90,5 @@ public:
     pddiRenderContext* m_context; // 0x4
     int m_type;                   // 0x8 (only Load passes it on)
 };
-#else
-class tMatrixStack {
-public:
-    virtual ~tMatrixStack();
-    virtual void Load(const rmt::Matrix& m) = 0;     // 0xC
-    virtual void LoadIdentity() = 0;                 // 0x10
-    virtual void Push() = 0;                         // 0x14
-    virtual void Pop() = 0;                          // 0x18
-    virtual void Multiply(const rmt::Matrix& m) = 0; // 0x1C
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void vf3C() = 0;
-    virtual void vf40() = 0;
-    virtual void vf44() = 0;
-    virtual rmt::Matrix* Top() = 0; // 0x48
-    virtual void vf4C() = 0;
-    virtual void vf50() = 0;
-};
-#endif
 
 #endif

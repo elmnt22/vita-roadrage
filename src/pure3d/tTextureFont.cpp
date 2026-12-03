@@ -2,7 +2,6 @@
 // tTextureFont::GetColour/GetShader/SetSpacing 0x80161C34-0x80161C50), .data 0x802513B8-0x802515F0,
 // .sdata2 0x802AB900-0x802AB928 (1.0f, int->float, 1.33f, 0.0f, uint->float, 2.0f).
 #define PURE3D_TCHUNKFILE_IMPL
-#define PURE3D_TMATRIXSTACK_REAL
 #define PURE3D_TFONT_INLINE_DTOR
 #include "pure3d/tTextureFont.h"
 #include "pure3d/tTexture.h"
@@ -242,16 +241,6 @@ inline tTexture* ImageToTexture(tImageConverter* converter, tImage* image) {
 // end TODO(header)
 
 // TODO(header): tRefCounted's release-and-clear helper (pure3d/tRefCounted.h has no template)
-#ifndef PURE3D_RELEASEREF_TODO
-#define PURE3D_RELEASEREF_TODO
-template <class T>
-inline void ReleaseRef(T*& object) {
-    if (object) {
-        object->Release();
-        object = 0;
-    }
-}
-#endif
 // end TODO(header)
 
 inline bool IsPow2(int x) {
@@ -322,11 +311,11 @@ tTextureFont::tTextureFont(tTexture** textures, int numTextures, tTextureGlyphAr
 // 0x8015FE58
 tTextureFont::~tTextureFont() {
     for (int i = 0; i < m_numTextures; i++) {
-        ReleaseRef(m_textures[i]);
+        tRefCounted::Release(m_textures[i]);
     }
     delete[] m_textures;
-    ReleaseRef(m_shader);
-    ReleaseRef(m_glyphs);
+    tRefCounted::Release(m_shader);
+    tRefCounted::Release(m_glyphs);
 }
 
 // 0x8015FF40

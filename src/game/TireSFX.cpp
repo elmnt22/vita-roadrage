@@ -28,57 +28,16 @@ inline float sqrtf(float x) {
 }
 // end TODO(header)
 
-// TODO(header): Pure3D stand-ins (tRefCounted, tEntity, tShader, particle systems, inventory,
-// context, matrix stack, pddi render context / prim stream)
-extern "C" void fn_8015A4C0(tRefCounted* obj); // tRefCounted::Release
+#include "pure3d/tParticleSystem.h"
 
-class tRefCounted {
-public:
-    virtual ~tRefCounted();
-    void AddRef() { m_refCount++; }
-    void Release() { fn_8015A4C0(this); }
-
-    int m_refCount; // 0x4
-};
-
-class tEntity : public tRefCounted {
-public:
-    unsigned long long m_uid; // 0x8
-};
-
+// TODO(header): Pure3D stand-ins (tShader, inventory, context, matrix stack, pddi render context /
+// prim stream)
 class pddiShader;
 
 class tShader : public tEntity {
 public:
     pddiShader* m_shader; // 0x10
 };
-
-class tDrawable : public tEntity {
-public:
-    virtual void Display(); // 0xC
-};
-
-class tEffect : public tDrawable {};
-
-class tParticleSystemInstance : public tEffect {
-public:
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void Advance(float deltaTime); // 0x28
-};
-
-class tParticleSystem : public tEntity {
-public:
-    virtual tRefCounted* Clone(int unk); // 0xC
-};
-
-extern "C" tParticleSystemInstance* fn_8017E6AC(tRefCounted* clone); // returns clone->m18
-extern "C" void fn_80185558(tParticleSystemInstance* system, int unk, float value);
-extern "C" void fn_801856F8(tParticleSystemInstance* system);
 
 extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
 
@@ -595,7 +554,7 @@ void TireSFX::Load() {
     m_smoke[0].m_system = 0;
     m_smoke[0].m_instance = p3dFind<tParticleSystemInstance>(s_carSmoke);
     m_smoke[0].m_instance->AddRef();
-    fn_80185558(m_smoke[0].m_instance, 5, 0.0f);
+    m_smoke[0].m_instance->SetParameter(5, 0.0f);
     m_smoke[0].m_transform.Identity();
     for (int i = 1; i < m_numSmoke; i++) {
         m_smoke[i].m_system = 0;
@@ -606,7 +565,7 @@ void TireSFX::Load() {
     m_water[0].m_system = 0;
     m_water[0].m_instance = p3dFind<tParticleSystemInstance>(s_waterSpray);
     m_water[0].m_instance->AddRef();
-    fn_80185558(m_water[0].m_instance, 5, 0.0f);
+    m_water[0].m_instance->SetParameter(5, 0.0f);
     m_water[0].m_transform.Identity();
     for (int i = 1; i < m_numWater; i++) {
         m_water[i].m_system = 0;
@@ -617,7 +576,7 @@ void TireSFX::Load() {
     m_grass[0].m_system = 0;
     m_grass[0].m_instance = p3dFind<tParticleSystemInstance>(s_grassSpray);
     m_grass[0].m_instance->AddRef();
-    fn_80185558(m_grass[0].m_instance, 5, 0.0f);
+    m_grass[0].m_instance->SetParameter(5, 0.0f);
     m_grass[0].m_transform.Identity();
     for (int i = 1; i < m_numGrass; i++) {
         m_grass[i].m_system = 0;
@@ -628,7 +587,7 @@ void TireSFX::Load() {
     m_dirt[0].m_system = 0;
     m_dirt[0].m_instance = p3dFind<tParticleSystemInstance>(s_dirtSpray);
     m_dirt[0].m_instance->AddRef();
-    fn_80185558(m_dirt[0].m_instance, 5, 0.0f);
+    m_dirt[0].m_instance->SetParameter(5, 0.0f);
     m_dirt[0].m_transform.Identity();
     for (int i = 1; i < m_numDirt; i++) {
         m_dirt[i].m_system = 0;
@@ -711,13 +670,13 @@ void TireSFX::UpdateSmoke(const rmt::Matrix& transform, unsigned int index, floa
     if (amount > 0.0f) {
         if (index != 0 && m_smoke[index].m_instance == 0) {
             tParticleSystem* system = p3dFind<tParticleSystem>(s_carSmoke);
-            m_smoke[index].m_system = system->Clone(0);
+            m_smoke[index].m_system = system->CreateController(0);
             m_smoke[index].m_system->AddRef();
-            m_smoke[index].m_instance = fn_8017E6AC(m_smoke[index].m_system);
+            m_smoke[index].m_instance = (tParticleSystemInstance*)m_smoke[index].m_system->GetEffect();
             m_smoke[index].m_instance->AddRef();
             m_smoke[index].m_transform.Identity();
         }
-        fn_80185558(m_smoke[index].m_instance, 5, 1.0f);
+        m_smoke[index].m_instance->SetParameter(5, 1.0f);
         m_smoke[index].m_transform = transform;
     } else if (m_smoke[index].m_instance) {
         if (index != 0) {
@@ -726,8 +685,8 @@ void TireSFX::UpdateSmoke(const rmt::Matrix& transform, unsigned int index, floa
             m_smoke[index].m_instance->Release();
             m_smoke[index].m_instance = 0;
         } else {
-            fn_80185558(m_smoke[index].m_instance, 5, 0.0f);
-            fn_801856F8(m_smoke[index].m_instance);
+            m_smoke[index].m_instance->SetParameter(5, 0.0f);
+            m_smoke[index].m_instance->ResetParticles();
         }
     }
 }
@@ -740,13 +699,13 @@ void TireSFX::UpdateWater(const rmt::Matrix& transform, unsigned int index, floa
           m_lastPos[index].z - 0.5f < transform.m[3][2] && transform.m[3][2] < m_lastPos[index].z + 0.5f)) {
         if (index != 0 && m_water[index].m_instance == 0) {
             tParticleSystem* system = p3dFind<tParticleSystem>(s_waterSpray);
-            m_water[index].m_system = system->Clone(0);
+            m_water[index].m_system = system->CreateController(0);
             m_water[index].m_system->AddRef();
-            m_water[index].m_instance = fn_8017E6AC(m_water[index].m_system);
+            m_water[index].m_instance = (tParticleSystemInstance*)m_water[index].m_system->GetEffect();
             m_water[index].m_instance->AddRef();
             m_water[index].m_transform.Identity();
         }
-        fn_80185558(m_water[index].m_instance, 5, 1.0f);
+        m_water[index].m_instance->SetParameter(5, 1.0f);
         m_water[index].m_transform = transform;
     } else if (m_water[index].m_instance) {
         if (index != 0) {
@@ -755,8 +714,8 @@ void TireSFX::UpdateWater(const rmt::Matrix& transform, unsigned int index, floa
             m_water[index].m_instance->Release();
             m_water[index].m_instance = 0;
         } else {
-            fn_80185558(m_water[index].m_instance, 5, 0.0f);
-            fn_801856F8(m_water[index].m_instance);
+            m_water[index].m_instance->SetParameter(5, 0.0f);
+            m_water[index].m_instance->ResetParticles();
         }
     }
     m_lastPos[index].x = transform.m[3][0];
@@ -769,13 +728,13 @@ void TireSFX::UpdateGrass(const rmt::Matrix& transform, unsigned int index, floa
     if (amount > 0.0f) {
         if (index != 0 && m_grass[index].m_instance == 0) {
             tParticleSystem* system = p3dFind<tParticleSystem>(s_grassSpray);
-            m_grass[index].m_system = system->Clone(0);
+            m_grass[index].m_system = system->CreateController(0);
             m_grass[index].m_system->AddRef();
-            m_grass[index].m_instance = fn_8017E6AC(m_grass[index].m_system);
+            m_grass[index].m_instance = (tParticleSystemInstance*)m_grass[index].m_system->GetEffect();
             m_grass[index].m_instance->AddRef();
             m_grass[index].m_transform.Identity();
         }
-        fn_80185558(m_grass[index].m_instance, 5, 1.0f);
+        m_grass[index].m_instance->SetParameter(5, 1.0f);
         m_grass[index].m_transform = transform;
     } else if (m_grass[index].m_instance) {
         if (index != 0) {
@@ -784,8 +743,8 @@ void TireSFX::UpdateGrass(const rmt::Matrix& transform, unsigned int index, floa
             m_grass[index].m_instance->Release();
             m_grass[index].m_instance = 0;
         } else {
-            fn_80185558(m_grass[index].m_instance, 5, 0.0f);
-            fn_801856F8(m_grass[index].m_instance);
+            m_grass[index].m_instance->SetParameter(5, 0.0f);
+            m_grass[index].m_instance->ResetParticles();
         }
     }
 }
@@ -795,13 +754,13 @@ void TireSFX::UpdateDirt(const rmt::Matrix& transform, unsigned int index, float
     if (amount > 0.0f) {
         if (index != 0 && m_dirt[index].m_instance == 0) {
             tParticleSystem* system = p3dFind<tParticleSystem>(s_dirtSpray);
-            m_dirt[index].m_system = system->Clone(0);
+            m_dirt[index].m_system = system->CreateController(0);
             m_dirt[index].m_system->AddRef();
-            m_dirt[index].m_instance = fn_8017E6AC(m_dirt[index].m_system);
+            m_dirt[index].m_instance = (tParticleSystemInstance*)m_dirt[index].m_system->GetEffect();
             m_dirt[index].m_instance->AddRef();
             m_dirt[index].m_transform.Identity();
         }
-        fn_80185558(m_dirt[index].m_instance, 5, 1.0f);
+        m_dirt[index].m_instance->SetParameter(5, 1.0f);
         m_dirt[index].m_transform = transform;
     } else if (m_dirt[index].m_instance) {
         if (index != 0) {
@@ -810,8 +769,8 @@ void TireSFX::UpdateDirt(const rmt::Matrix& transform, unsigned int index, float
             m_dirt[index].m_instance->Release();
             m_dirt[index].m_instance = 0;
         } else {
-            fn_80185558(m_dirt[index].m_instance, 5, 0.0f);
-            fn_801856F8(m_dirt[index].m_instance);
+            m_dirt[index].m_instance->SetParameter(5, 0.0f);
+            m_dirt[index].m_instance->ResetParticles();
         }
     }
 }

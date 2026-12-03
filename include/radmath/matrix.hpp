@@ -23,7 +23,8 @@ public:
     void FillRotateX(float angle);                               // 0x801A2014
     void FillRotateY(float angle);                               // 0x801A2094
     void FillRotateZ(float angle);                               // 0x801A2114
-    void FillRotateXYZ(float x, float y, float z);               // 0x801A22A4
+    void FillRotateXYZ(float x, float y, float z);               // 0x801A22A4 (Rx * Ry * Rz)
+    void FillRotateYZX(float x, float y, float z);               // 0x801A23BC (Ry * Rz * Rx)
     void FillTranslate(const Vector& v);                         // 0x801A24CC
     void FillScale(float x, float y, float z);                   // 0x801A24E8
     void FillHeadingXZ(const Vector& heading);                   // 0x801A2514 (yaw from x/z)
@@ -34,7 +35,7 @@ public:
     void Invert();                                               // 0x801A2848
     void Transform(const Vector& in, Vector* out) const;         // 0x801A2CC0 (rotate + translate)
     void Rotate(const Vector& in, Vector* out) const;            // 0x801A2D70 (rotate only)
-    void Mult(const Matrix& a, const Matrix& b);                 // 0x801A3D30
+    Matrix& Mult(const Matrix& a, const Matrix& b);              // 0x801A3D30 (*this = a * b; returns *this)
     void Mult(const Matrix& b) {
         Matrix t;
         t.Mult(*this, b);

@@ -5,20 +5,7 @@
 // (__sinit 0x800C07F8, then the weak tSafeEntityCaster<CameraSpline>::Cast).
 #include "game/CameraChain.h"
 
-// TODO(header): pure3d tChunkHandler (vtable 0x8020C8B8: { dtor, Load, CheckChunkID })
-class tChunkFile;
-class tEntityStore;
-#ifndef PURE3D_TCHUNKHANDLER_GRID_TODO
-#define PURE3D_TCHUNKHANDLER_GRID_TODO
-class tChunkHandler : public tEntity {
-public:
-    tChunkHandler() {}
-    virtual ~tChunkHandler() {}
-    virtual int Load(tChunkFile* file, tEntityStore* store) = 0;
-    virtual bool CheckChunkID(unsigned int id) = 0;
-};
-#endif
-// end TODO(header)
+#include "pure3d/tChunkHandler.h"
 
 // Loads camera chain chunks (0x1011) into the "CameraChains" inventory section: the event and
 // car/world masks, a car-relative flag and the links (0x1010 sub-chunks naming a CameraLocator

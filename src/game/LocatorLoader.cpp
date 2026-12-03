@@ -6,6 +6,7 @@
 // game/LocatorLoader.cpp (0x800A5384-0x800A635C) are one TU; game/LocatorLoader.cpp #includes
 // this file.
 #include "game/LocatorLoader.h"
+#include "pure3d/tChunkFile.h"
 #include "game/CGameSettings.h"
 
 // TODO(header): MSL C library
@@ -73,41 +74,6 @@ inline T* p3dFind(const char* name) {
     return p3dInventory()->Find<T>(name);
 }
 
-class tFileStream {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char GetUChar();                              // 0x20
-    virtual void vf24();
-    virtual long GetLong();                                        // 0x28
-    virtual void vf2C();
-    virtual void GetData(void* buf, unsigned int count, int size); // 0x30
-    float GetFloat() {
-        long value = GetLong();
-        return *(float*)&value;
-    }
-};
-
-class tChunkFile {
-public:
-    unsigned char GetUChar() { return m_stream->GetUChar(); }
-    long GetLong() { return m_stream->GetLong(); }
-    float GetFloat() { return m_stream->GetFloat(); }
-    void GetData(void* buf, unsigned int count, int size) { m_stream->GetData(buf, count, size); }
-    char* GetPString(char* buf) {
-        unsigned char len = GetUChar();
-        GetData(buf, len, 1);
-        buf[len] = 0;
-        return buf;
-    }
-
-    unsigned char m_pad0[0x204];
-    tFileStream* m_stream; // 0x204
-};
 // end TODO(header)
 
 // TODO(header): TriggerVolume (game/TriggerVolume.cpp)

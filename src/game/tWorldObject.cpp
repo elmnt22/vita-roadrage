@@ -2,6 +2,7 @@
 // 0x8008C0E0-0x8008C1AC = pure3d/tWorldObject_2.cpp), .data 0x802121E0-0x8021250C, .sdata
 // 0x802A2B68-0x802A2C0C, .sdata2 0x802AA750-0x802AA760, .bss 0x8027C140-0x8027C1A8. It is game
 // code (SFXManager, EventManager, CGameSettings), not Pure3D.
+#include "pure3d/tParticleSystem.h"
 #include "game/tWorldObject.h"
 #include "game/CGameSettings.h"
 #include "game/EventListener.h"
@@ -54,8 +55,6 @@ inline T* p3dFind(const char* name) {
     }
     return result;
 }
-class tParticleSystemInstance : public tEntity {};
-extern "C" void fn_80185558(tParticleSystemInstance* system, int mode, float time);
 // end TODO(header)
 
 // TODO(header): radmath
@@ -260,7 +259,7 @@ tWorldObjectParticleSystemInstance::tWorldObjectParticleSystemInstance(
     const char* name, tParticleSystemInstance* system) {
     m_system = system;
     m_system->AddRef();
-    fn_80185558(m_system, 5, 0.0f);
+    m_system->SetParameter(5, 0.0f);
     char buf[64];
     sprintf(buf, "%s%s", name, "ParticlePlayer");
     m_hash = HashString(buf);

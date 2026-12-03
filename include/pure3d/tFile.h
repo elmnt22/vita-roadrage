@@ -42,6 +42,7 @@ public:
     void SetFilename(const char* name);        // 0x80147BD0
     int Decompress(const void* src, int srcSize, void* dst, int dstSize); // 0x80147CE8 (LZR)
     const char* GetFilename() { return m_filename; }
+    const char* GetName() { return m_name; }
 
     char* m_filename;   // 0x8
     char* m_name;       // 0xC: the part after the last path separator

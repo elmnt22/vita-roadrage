@@ -1,18 +1,7 @@
 // UNIT-NOTE: the tPoseExpressionMixer TU: .text 0x80172EBC-0x801738F8 (ctor .. ComposePose, then the
 // weak GetTarget 0x801738F0), .data 0x802546C8-0x80254870 (RTTI names, vtable 0x80254848),
 // .sdata2 0x802ABA50-0x802ABA58.
-#ifndef RMT_QUATERNION_TODO
-#define RMT_QUATERNION_TODO
-// TODO(header): radmath Quaternion (the real one has an empty inline ctor, emitted weak here)
-namespace rmt {
-class Quaternion {
-public:
-    Quaternion() {}
-    float w, x, y, z;
-};
-} // namespace rmt
-// end TODO(header)
-#endif
+#include "radmath/quaternion.hpp"
 
 #include "pure3d/tPoseExpressionMixer.h"
 #include "pure3d/tPoseAnimation.h"
@@ -21,14 +10,12 @@ public:
 #include "pure3d/tEntityStore.h"
 #include "pure3d/tContext.h"
 
-// TODO(header): radmath (out-of-line code)
-extern "C" void fn_801A2E08(rmt::Quaternion* q);                                  // identity
-extern "C" void fn_801A2E24(rmt::Quaternion* q, const rmt::Quaternion* other);    // multiply
-extern "C" void fn_801A3084(const rmt::Quaternion* q, rmt::Matrix* out);         // to rotation matrix
-extern "C" void fn_801A3374(rmt::Quaternion* q, const rmt::Quaternion* ref);      // same hemisphere as ref
-extern "C" void fn_801A3430(rmt::Quaternion* out, float t, const rmt::Quaternion* a,
-                            const rmt::Quaternion* b);                            // slerp
-// end TODO(header)
+// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// @rename 0x801A2E08 Identity__Q23rmt10QuaternionFv
+// @rename 0x801A2E24 Mult__Q23rmt10QuaternionFRCQ23rmt10Quaternion
+// @rename 0x801A3084 ConvertToMatrix__Q23rmt10QuaternionCFPQ23rmt6Matrix
+// @rename 0x801A3374 MakeClosest__Q23rmt10QuaternionFRCQ23rmt10Quaternion
+// @rename 0x801A3430 Slerp__Q23rmt10QuaternionFRCQ23rmt10QuaternionRCQ23rmt10Quaternionf
 
 template <class T>
 inline T* p3dFindUID(tUID uid) {
@@ -166,9 +153,9 @@ void tPoseExpressionMixer::Apply() {
                         if (total == 0.0f) {
                             total = 1.0f;
                         }
-                        fn_801A3374(&q, &rotations[j]);
+                        q.MakeClosest(rotations[j]);
                         rmt::Quaternion prev = rotations[j];
-                        fn_801A3430(&rotations[j], weight / total, &prev, &q);
+                        rotations[j].Slerp(prev, q, weight / total);
                     } else {
                         rotations[j] = q;
                     }
@@ -196,7 +183,7 @@ void tPoseExpressionMixer::ClearAccumulators() {
             m_counts[i][j] = 0;
             m_weights[i][j] = 0.0f;
             m_translations[i][j].Set(0.0f, 0.0f, 0.0f);
-            fn_801A2E08(&m_rotations[i][j]);
+            m_rotations[i][j].Identity();
         }
     }
 }
@@ -205,11 +192,11 @@ void tPoseExpressionMixer::ClearAccumulators() {
 // 0x80173714
 void tPoseExpressionMixer::ComposePose() {
     rmt::Quaternion identity;
-    fn_801A2E08(&identity);
+    identity.Identity();
     for (int j = 0; j < m_pose->GetNumJoints(); j++) {
         rmt::Vector translation(0.0f, 0.0f, 0.0f);
         rmt::Quaternion rotation;
-        fn_801A2E08(&rotation);
+        rotation.Identity();
         for (int i = 0; i < 2; i++) {
             if (m_counts[i][j] != 0) {
                 float total = m_weights[i][j];
@@ -219,13 +206,13 @@ void tPoseExpressionMixer::ComposePose() {
                 float scale = 1.0f / total;
                 m_translations[i][j].Scale(scale);
                 translation.Add(m_translations[i][j]);
-                fn_801A2E24(&rotation, &m_rotations[i][j]);
+                rotation.Mult(m_rotations[i][j]);
             }
         }
         rmt::Matrix* m = &m_pose->GetJoint(j)->objectMatrix;
         if (rotation.x != identity.x || rotation.y != identity.y || rotation.z != identity.z ||
             rotation.w != identity.w) {
-            fn_801A3084(&rotation, m);
+            rotation.ConvertToMatrix(m);
         }
         if (translation.x != 0.0f || translation.y != 0.0f || translation.z != 0.0f) {
             m->FillTranslate(translation);

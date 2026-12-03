@@ -152,7 +152,7 @@ bool MissionManager::LoadMission(int index) {
     tMissionScriptLoader loader;
     tInventory* inventory = p3dInventory();
     const char* file = "missions.seq";
-    fn_800BC224(&loader, file, inventory);
+    loader.LoadFile(file, inventory);
     return m_mission != 0;
 }
 

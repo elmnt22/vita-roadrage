@@ -7,6 +7,7 @@
 // tSafeEntityCaster<CameraLocator> (vtable lbl_802154A0, Cast 0x800A6328) is the weak copy kept
 // from the Locator_2 TU.
 #include "game/CameraChainLoader.h"
+#include "pure3d/tChunkFile.h"
 
 // TODO(header): pure3d entity store, inventory, context, chunk file
 extern "C" void fn_80146EEC(tEntity* entity, const char* name);   // tEntity::SetName
@@ -54,50 +55,6 @@ inline tContext* p3dContext() {
     return context;
 }
 
-class tFileStream {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char GetUChar();                              // 0x20
-    virtual void vf24();
-    virtual long GetLong();                                        // 0x28
-    virtual void vf2C();
-    virtual void GetData(void* buf, unsigned int count, int size); // 0x30
-    float GetFloat() {
-        long value = GetLong();
-        return *(float*)&value;
-    }
-};
-
-extern "C" bool fn_80142984(tChunkFile* file);         // ChunksRemaining
-extern "C" int fn_80142A00(tChunkFile* file);          // BeginChunk
-extern "C" void fn_80142C04(tChunkFile* file);         // EndChunk
-extern "C" unsigned int fn_80142C8C(tChunkFile* file); // GetCurrentID
-
-class tChunkFile {
-public:
-    bool ChunksRemaining() { return fn_80142984(this); }
-    int BeginChunk() { return fn_80142A00(this); }
-    void EndChunk() { fn_80142C04(this); }
-    unsigned int GetCurrentID() { return fn_80142C8C(this); }
-    unsigned char GetUChar() { return m_stream->GetUChar(); }
-    long GetLong() { return m_stream->GetLong(); }
-    float GetFloat() { return m_stream->GetFloat(); }
-    void GetData(void* buf, unsigned int count, int size) { m_stream->GetData(buf, count, size); }
-    char* GetPString(char* buf) {
-        unsigned char len = GetUChar();
-        GetData(buf, len, 1);
-        buf[len] = 0;
-        return buf;
-    }
-
-    unsigned char m_pad0[0x204];
-    tFileStream* m_stream; // 0x204
-};
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).

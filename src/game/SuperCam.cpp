@@ -35,7 +35,7 @@ extern "C" cGridManager lbl_8026A92C;
 extern "C" void fn_801A2014(rmt::Matrix* m, float angle);         // FillRotateX
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);         // FillRotateY
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading); // FillHeading
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);      // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" bool fn_801A3AF8(rmt::Vector* a, rmt::Vector* b, float epsilon); // Equals
 extern "C" void fn_801A3830(float* r, float* theta, float x, float y);       // CartesianToPolar
 extern "C" void fn_801A38D4(float* r, float* theta, float* phi, float x, float y, float z);
@@ -421,7 +421,7 @@ void SuperCam::Init(Vehicle* vehicle, int car, int player, rmt::Vector offset) {
     VCopy(m_unk30, VCopy(m_desiredPos, m_position));
     VCopy(m_posVel, VCopy(m_targetVel, s_offset));
     rmt::Vector target = m_def->m_unk0;
-    fn_801A3BC4(&target, &s_carTransform);
+    target.Transform(s_carTransform);
     VCopy(m_target, VCopy(m_targetVel, VCopy(m_desiredTarget, target)));
     SetPositionTarget(m_position, m_target, 0);
     VCopy(m_carPos, MatrixRow(s_carTransform, 3));
@@ -570,19 +570,19 @@ void SuperCam::fn_800A072C(PhObj* obj, bool snap, float ms) {
             VCopy(s_temp, MatrixRow(s_carTransform, 2));
             s_rotation.Identity();
             fn_801A2514(&s_rotation, &s_temp);
-            fn_801A3BC4(&gSuperCamPosition, &s_rotation);
+            gSuperCamPosition.Transform(s_rotation);
             VAdd(gSuperCamPosition, MatrixRow(s_carTransform, 3));
         } else {
             VAdd(gSuperCamPosition, MatrixRow(s_carTransform, 3));
         }
     } else {
-        fn_801A3BC4(&gSuperCamPosition, &s_carTransform);
+        gSuperCamPosition.Transform(s_carTransform);
     }
     VCopy(gSuperCamTarget, m_def->m_unk0);
     if (!snap) {
         VAdd(gSuperCamTarget, MatrixRow(s_carTransform, 3));
     } else {
-        fn_801A3BC4(&gSuperCamTarget, &s_carTransform);
+        gSuperCamTarget.Transform(s_carTransform);
     }
     if (lbl_80269DA4.fn_80017A8C(0x400) && !snap) {
         VCopy(m_desiredPos, gSuperCamPosition);
@@ -678,7 +678,7 @@ void SuperCam::fn_800A0A58(float ms) {
             phi -= 1.5707964f;
             s_rotation.Identity();
             fn_801A2014(&s_rotation, phi);
-            fn_801A3BC4(&s_offset, &s_rotation);
+            s_offset.Transform(s_rotation);
         }
         VCopy(s_temp, MatrixRow(s_carTransform, 2));
         if (m_unkE4 > 0.0f) {
@@ -707,7 +707,7 @@ void SuperCam::fn_800A0A58(float ms) {
         m_heading *= -1.0f;
         s_rotation.Identity();
         fn_801A2094(&s_rotation, m_heading);
-        fn_801A3BC4(&s_offset, &s_rotation);
+        s_offset.Transform(s_rotation);
     }
     if (m_unkE1) {
         s_offset.x = -s_offset.x;
@@ -816,9 +816,9 @@ void SuperCam::fn_800A1B28() {
     VCopy(gSuperCamPosition, m_position);
     s_rotation.Identity();
     fn_801A2014(&s_rotation, m_unk94);
-    fn_801A3BC4(&s_offset, &s_rotation);
+    s_offset.Transform(s_rotation);
     fn_801A2094(&s_rotation, m_unk98);
-    fn_801A3BC4(&s_offset, &s_rotation);
+    s_offset.Transform(s_rotation);
     VAdd(s_offset, gSuperCamPosition);
     VCopy(m_target, s_offset);
     fn_80155844(m_camera, &m_target);

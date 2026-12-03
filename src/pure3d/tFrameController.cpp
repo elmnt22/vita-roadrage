@@ -12,6 +12,9 @@
 #include "pure3d/tPolySkin.h"
 #include "pure3d/tCompoundMesh.h"
 #include "pure3d/tCompositeDrawable.h"
+#include "pure3d/tEffect.h"
+#include "pure3d/tTextureAnimation.h"
+#include "pure3d/tVisibilityAnimation.h"
 
 #pragma fp_contract off
 
@@ -22,77 +25,11 @@ extern "C" long long fn_800FB8A4(double x); // double -> long long
 extern "C" float fn_800FB7F0(long long x);  // long long -> float
 // end TODO(header)
 
-// TODO(header): the controller types created by tFrameControllerLoader::Create that have no
-// shared header yet (class names from the RTTI strings of their casters; controller class and
-// method names guessed from use)
-class tEffect : public tDrawable {}; // vtable 0x8025602C
-class tTextureAnimation : public tAnimation {
-public:
-    unsigned int m_unk1C;
-    unsigned int m_unk20;
-    void* m_material; // 0x24
-};
-class tVisibilityAnimation : public tAnimation {
-public:
-    unsigned long long GetSceneGraphUID(); // 0x8017B180
-};
+// TODO(header): Scenegraph (round 17+ Scenegraph units; pure3d/tVisibilityAnimation.h only
+// forward-declares it)
 namespace Scenegraph {
 class Scenegraph : public tDrawable {};
 }
-// size 0x30
-class tSceneGraphVisibilityController : public tFrameController {
-public:
-    tSceneGraphVisibilityController(); // 0x8017B218
-    virtual void Advance(float deltaTime, bool update);
-    virtual void SetRelativeSpeed(float speed);
-    virtual float GetRelativeSpeed();
-    virtual void SetFrame(float frame);
-    virtual float GetFrame();
-    virtual tFrameController* Clone();
-    virtual void Update();
-    void SetSceneGraph(Scenegraph::Scenegraph* sg); // 0x8017B260
-    void SetAnimation(tVisibilityAnimation* anim);  // 0x8017B374
-    unsigned int m_unk10[8];
-};
-// size 0x30
-class tCompositeDrawableVisibilityController : public tFrameController {
-public:
-    tCompositeDrawableVisibilityController(); // 0x8017B618
-    virtual void Advance(float deltaTime, bool update);
-    virtual void SetRelativeSpeed(float speed);
-    virtual float GetRelativeSpeed();
-    virtual void SetFrame(float frame);
-    virtual float GetFrame();
-    virtual tFrameController* Clone();
-    virtual void Update();
-    void SetDrawable(tCompositeDrawable* drawable); // 0x8017B71C
-    void SetAnimation(tVisibilityAnimation* anim);  // 0x8017B774
-    unsigned int m_unk10[8];
-};
-// size 0x30
-class tTextureAnimationController : public tSimpleFrameController {
-public:
-    tTextureAnimationController(); // 0x8017944C
-    virtual tFrameController* Clone();
-    virtual void Update();
-    virtual bool ValidAnimation(tAnimation* anim);
-    void SetMaterial(void* material); // 0x801795C8
-    unsigned int m_unk24[3];
-};
-// size 0x28
-class tEffectController : public tFrameController {
-public:
-    tEffectController(); // 0x8017E4A8
-    virtual void Advance(float deltaTime, bool update);
-    virtual void SetRelativeSpeed(float speed);
-    virtual float GetRelativeSpeed();
-    virtual void SetFrame(float frame);
-    virtual float GetFrame();
-    virtual tFrameController* Clone();
-    virtual void Update();
-    void SetEffect(tEffect* effect); // 0x8017E654
-    unsigned int m_unk10[6];
-};
 // end TODO(header)
 
 // Header statics every pure3d/game TU constructs (see game/VehicleDB.cpp).
@@ -149,13 +86,6 @@ template <class T> inline void tRefAssign(T*& dst, T* src) {
     dst = src;
 }
 
-template <class T> inline void tRefRelease(T*& object) {
-    if (object) {
-        object->Release();
-        object = 0;
-    }
-}
-
 // 0x80164BB8
 float tAnimation::RelativeFrame(float frame, float start, float end) {
     if (start < 0.0f || end < 0.0f) {
@@ -179,7 +109,7 @@ tSimpleFrameController::tSimpleFrameController() {
 
 // 0x80164D34
 tSimpleFrameController::~tSimpleFrameController() {
-    tRefRelease(m_animation);
+    tRefCounted::Release(m_animation);
 }
 
 // 0x80164DD4
@@ -239,7 +169,7 @@ void tSimpleFrameController::Advance(float deltaTime, bool update) {
 
 // 0x8016503C
 void tSimpleFrameController::Reset() {
-    tRefRelease(m_animation);
+    tRefCounted::Release(m_animation);
     m_speed = 1.0f;
     m_frame = 0.0f;
     m_rangeStart = -1.0f;
@@ -426,7 +356,7 @@ tBlendFrameController::Layer::Layer() {
 
 // 0x80165BC0
 tBlendFrameController::Layer::~Layer() {
-    tRefRelease(anim);
+    tRefCounted::Release(anim);
 }
 
 // 0x80165C24
@@ -484,7 +414,7 @@ tFrameControllerLoader::tFrameControllerLoader() : tSimpleChunkHandler(0x4520) {
 // 0x80165E60
 tFrameControllerLoader::~tFrameControllerLoader() {
     for (int i = 0; i < 4; i++) {
-        tRefRelease(m_handlers[i]);
+        tRefCounted::Release(m_handlers[i]);
     }
     delete[] m_handlers;
 }
@@ -632,7 +562,7 @@ tFrameController* tFrameControllerLoader::Create(const char* name, int version, 
     }
     case SCENEGRAPH_VISIBILITY: {
         tVisibilityAnimation* anim = store->Find<tVisibilityAnimation>(animName);
-        tSceneGraphVisibilityController* c = new tSceneGraphVisibilityController;
+        tVisibilityAnimationController* c = new tVisibilityAnimationController;
         c->SetName(name);
         if (anim) {
             Scenegraph::Scenegraph* sg =
@@ -647,7 +577,7 @@ tFrameController* tFrameControllerLoader::Create(const char* name, int version, 
     }
     case COMPOSITEDRAWABLE_VISIBILITY: {
         tVisibilityAnimation* anim = store->Find<tVisibilityAnimation>(animName);
-        tCompositeDrawableVisibilityController* c = new tCompositeDrawableVisibilityController;
+        tCompDrawVisibilityAnimationController* c = new tCompDrawVisibilityAnimationController;
         c->SetName(name);
         if (anim) {
             tCompositeDrawable* drawable =
@@ -666,7 +596,7 @@ tFrameController* tFrameControllerLoader::Create(const char* name, int version, 
         c->SetName(name);
         if (anim) {
             c->SetAnimation(anim);
-            void* material = anim->m_material;
+            tShader* material = anim->m_material;
             c->SetMaterial(material);
         }
         controller = c;

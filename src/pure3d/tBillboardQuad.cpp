@@ -2,6 +2,7 @@
 // GC/1.2.5. It calls p3d::context (tPlatform::Get, 0x801402F0) out of line.
 #include "pure3d/tPlatform.h"
 #include "radmath/matrix.hpp"
+#include "pddi/pddiRenderContext.h"
 // ---------------------------------------------------------------------------------------------
 // TU 4: tBillboardQuad (.text 0x8014057C-0x80140F64)
 
@@ -22,23 +23,13 @@ public:
     virtual void Display() = 0;
 };
 
-class pddiShader;
 class tShader : public tEntity {
 public:
     pddiShader* m_shader; // 0x10
 };
 
-class pddiColour {
-public:
-    pddiColour() {}
-    pddiColour(unsigned int colour) : c(colour) {}
-    int Red() const { int v = (c >> 16) & 0xFF; return v; }
-    int Green() const { int v = (c >> 8) & 0xFF; return v; }
-    int Blue() const { int v = c & 0xFF; return v; }
-    int Alpha() const { int v = (c >> 24) & 0xFF; return v; }
-    unsigned int c;
-};
-
+// gcPrimStream with the writers taking a pddiColour (pddi/pddiPrimStream.h's take a tColour; this
+// TU has no tColour). TODO(header): switch once pure3d has a shared tColour (= pddiColour).
 class gcPrimStream {
 public:
     struct Vert {
@@ -71,92 +62,6 @@ public:
     Vert m_verts[4]; // 0x18
 };
 
-class pddiRenderContext {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual gcPrimStream* BeginPrims(pddiShader* shader, int type, int vertexType, int count); // 0x74
-    virtual void EndPrims(gcPrimStream* stream); // 0x78
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void SetUnkE0(bool value); // 0xE0
-    virtual bool GetUnkE4(); // 0xE4
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void SetUnkF0(bool value); // 0xF0
-    virtual bool GetUnkF4(); // 0xF4
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void SetZWrite(bool enable); // 0x148
-    virtual bool GetZWrite(); // 0x14C
-};
-
 class tMatrixStack {
 public:
     virtual void vf08();
@@ -185,9 +90,8 @@ public:
 };
 extern "C" tView* fn_8014315C(tContext* context); // tContext::GetView
 
-// tPlatform::Get, out of line here: this is a separate TU from tPlatform's
-extern "C" tPlatform* fn_801402F0();
-inline tContext* p3dContext() { return fn_801402F0()->m_context; }
+// p3d::context: tPlatform::Get (0x801402F0) is called out of line from this TU
+inline tContext* p3dContext() { return tPlatform::Get()->m_context; }
 
 class tSafeEntityCasterBase {
 public:
@@ -278,9 +182,9 @@ public:
     tBillboardQuad() : m_shader(0), m_colour(0xFFFFFFFF) {
         m_halfWidth = 1.0f;
         m_halfHeight = 1.0f;
-        m_unk20 = false;
-        m_unk21 = false;
-        m_zWrite = true;
+        m_zBuffer = false;
+        m_zWrite = false;
+        m_fog = true;
     }
     virtual ~tBillboardQuad(); // 0x8014057C
     virtual void Display();    // 0x8014060C
@@ -298,9 +202,9 @@ public:
     pddiColour m_colour; // 0x14
     float m_halfWidth;   // 0x18
     float m_halfHeight;  // 0x1C
-    bool m_unk20;        // 0x20
-    bool m_unk21;        // 0x21
-    bool m_zWrite;       // 0x22
+    bool m_zBuffer;      // 0x20 z-buffer test while drawing
+    bool m_zWrite;       // 0x21 z write while drawing
+    bool m_fog;          // 0x22 fog while drawing (ANDed with the current state)
 };
 
 // Loads chunk 0x17000. vtable __vt__20tBillboardQuadLoader
@@ -335,12 +239,12 @@ void tBillboardQuad::Display() {
     float vy = v.y;
     float vz = v.z;
 
+    bool fog = p3dContext()->m_renderContext->IsFogEnabled();
+    p3dContext()->m_renderContext->EnableFog(m_fog & fog);
     bool zWrite = p3dContext()->m_renderContext->GetZWrite();
-    p3dContext()->m_renderContext->SetZWrite(m_zWrite & zWrite);
-    bool unkF4 = p3dContext()->m_renderContext->GetUnkF4();
-    p3dContext()->m_renderContext->SetUnkF0(m_unk21);
-    bool unkE4 = p3dContext()->m_renderContext->GetUnkE4();
-    p3dContext()->m_renderContext->SetUnkE0(m_unk20);
+    p3dContext()->m_renderContext->SetZWrite(m_zWrite);
+    bool zBuffer = p3dContext()->m_renderContext->IsZBufferEnabled();
+    p3dContext()->m_renderContext->EnableZBuffer(m_zBuffer);
 
     fn_80143198(p3dContext(), 0)->Push();
     fn_80143198(p3dContext(), 0)->LoadIdentity();
@@ -366,9 +270,9 @@ void tBillboardQuad::Display() {
     p3dContext()->m_renderContext->EndPrims(stream);
 
     fn_80143198(p3dContext(), 0)->Pop();
-    p3dContext()->m_renderContext->SetUnkE0(unkE4);
-    p3dContext()->m_renderContext->SetUnkF0(unkF4);
+    p3dContext()->m_renderContext->EnableZBuffer(zBuffer);
     p3dContext()->m_renderContext->SetZWrite(zWrite);
+    p3dContext()->m_renderContext->EnableFog(fog);
 }
 
 // 0x80140BC8
@@ -392,9 +296,9 @@ tEntity* tBillboardQuadLoader::LoadObject(tChunkFile* file, tEntityStore* store)
     quad->m_colour = pddiColour(file->GetLong());
     quad->m_halfWidth = 0.5f * file->GetFloat();
     quad->m_halfHeight = 0.5f * file->GetFloat();
-    quad->m_unk20 = file->GetLong() != 0;
-    quad->m_unk21 = file->GetLong() != 0;
+    quad->m_zBuffer = file->GetLong() != 0;
     quad->m_zWrite = file->GetLong() != 0;
+    quad->m_fog = file->GetLong() != 0;
     return quad;
 }
 

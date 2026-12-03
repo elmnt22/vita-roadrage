@@ -14,7 +14,7 @@ extern "C" int fn_800FF94C();                   // rand
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading); // FillHeading
 extern "C" void fn_801A2664(rmt::Matrix* m, const rmt::Vector* heading,
                             const rmt::Vector* up); // FillHeading with up
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m); // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 // end TODO(header)
 
 // TODO(header): tWorldObject methods (pure3d/tWorldObject.cpp; game/tMoveableObject.h still
@@ -318,7 +318,7 @@ void Traffic::Drive(float dt) {
             step.z -= m_segmentPos - m_segmentLength;
             wrapped = true;
         }
-        fn_801A3BC4(&step, GetTransform());
+        step.Transform(*GetTransform());
         step.x += start.x;
         step.y += start.y;
         step.z += start.z;
@@ -377,7 +377,7 @@ void Traffic::AvoidPlayers() {
         ahead.x = 0.0f;
         float d = m_speed * time;
         ahead.z = d;
-        fn_801A3BC4(&ahead, GetTransform());
+        ahead.Transform(*GetTransform());
         VAdd(ahead, *GetPosition());
         vel.x *= time;
         vel.y *= time;
@@ -444,7 +444,7 @@ void Traffic::SetTarget(rmt::Vector target, const rmt::Vector* from) {
     rmt::Vector up(0.0f, 1.0f, 0.0f);
     fn_801A2664(&m, &dir, &up);
     rmt::Vector offset(m_lane->GetOffset(), 0.0f, 0.0f);
-    fn_801A3BC4(&offset, &m);
+    offset.Transform(m);
     m_from.x = target.x;
     m_from.y = target.y;
     m_from.z = target.z;
@@ -459,7 +459,7 @@ void Traffic::SetTarget(rmt::Vector target, const rmt::Vector* from) {
     dir.y = m_target.y - py;
     dir.z = m_target.z - pz;
     rmt::Vector forward(0.0f, 0.0f, 1.0f);
-    fn_801A3BC4(&forward, &m);
+    forward.Transform(m);
     m_segmentLength = dir.Magnitude();
     m_segmentPos = 0.0f;
 }
@@ -580,7 +580,7 @@ bool Traffic::Place() {
     ahead.y = pos.y;
     ahead.z = pos.z;
     rmt::Vector offset(m_lane->GetOffset(), 0.0f, 0.0f);
-    fn_801A3BC4(&offset, GetTransform());
+    offset.Transform(*GetTransform());
     ahead.x += offset.x;
     ahead.y += offset.y;
     ahead.z += offset.z;

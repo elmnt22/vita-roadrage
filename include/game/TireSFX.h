@@ -7,7 +7,7 @@
 
 // TODO(header): rmt::Matrix (radmath)
 #include "radmath/radmath.hpp"
-class tRefCounted;
+class tEffectController;
 class tParticleSystemInstance;
 // end TODO(header)
 
@@ -18,7 +18,7 @@ public:
     // size 0x48
     struct Effect {
         rmt::Matrix m_transform;              // 0x0
-        tRefCounted* m_system;                // 0x40 (a clone of the shared system)
+        tEffectController* m_system;          // 0x40 controller of a new instance of the shared system
         tParticleSystemInstance* m_instance;  // 0x44
     };
 

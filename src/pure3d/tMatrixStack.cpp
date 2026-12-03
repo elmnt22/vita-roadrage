@@ -4,7 +4,6 @@
 // vtables 0x8024F790 tPddiMatrixStack, 0x8024F800 tBasicMatrixStack, then 0x50 zero bytes = the
 // stripped duplicate of the weak tMatrixStack vtable); .bss 0x8029B948-0x8029B9E0 (the four
 // scratch statics below; the __sinit "constructs" them with their empty inline ctors).
-#define PURE3D_TMATRIXSTACK_REAL
 #include "pure3d/tMatrixStack.h"
 
 // TODO(header): pddiRenderContext (only the matrix slots)
@@ -35,8 +34,8 @@ public:
 #endif
 // end TODO(header)
 
-// rmt::Matrix fill between FillRotateXYZ and FillScale (not in radmath/matrix.hpp yet).
-extern "C" void fn_801A23BC(rmt::Matrix* m, float x, float y, float z);
+// radmath (out of line, another TU)
+// @rename 0x801A23BC FillRotateYZX__Q23rmt6MatrixFfff
 
 static rmt::Matrix sBasicMatrix;
 static rmt::Vector sBasicVector;
@@ -106,7 +105,7 @@ void tBasicMatrixStack::RotateXYZ(float x, float y, float z) {
 // 0x80153C98
 void tBasicMatrixStack::RotateXYZ2(float x, float y, float z) {
     sBasicMatrix.Identity();
-    fn_801A23BC(&sBasicMatrix, x, y, z);
+    sBasicMatrix.FillRotateYZX(x, y, z);
     Multiply(sBasicMatrix);
 }
 
@@ -220,7 +219,7 @@ void tPddiMatrixStack::RotateXYZ(float x, float y, float z) {
 // 0x801542D8
 void tPddiMatrixStack::RotateXYZ2(float x, float y, float z) {
     sPddiMatrix.Identity();
-    fn_801A23BC(&sPddiMatrix, x, y, z);
+    sPddiMatrix.FillRotateYZX(x, y, z);
     Multiply(sPddiMatrix);
 }
 

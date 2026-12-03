@@ -4,23 +4,6 @@
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
-// TODO(header): tFile slots 0x10 / 0x14 return the stream size / position (tFile.h declares them
-// as void vf10/vf14). Stand-in with the same vtable layout, used through a cast.
-class tIPUFile {
-public:
-    virtual ~tIPUFile();
-    virtual void vf0C();
-    virtual int GetSize();                                         // 0x10
-    virtual int GetPosition();                                     // 0x14
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned char GetUChar();                              // 0x20
-    virtual unsigned short GetUWord();                             // 0x24
-    virtual long GetLong();                                        // 0x28
-    virtual void vf2C();
-    virtual void GetData(void* buf, unsigned int count, int size); // 0x30
-};
-// end TODO(header)
 
 // The 16-byte IPU file header (copied in front of the payload).
 struct IPUHeader {
@@ -32,7 +15,7 @@ struct IPUHeader {
 };
 
 // 0x8015099C
-static bool LoadIPU(tIPUFile* file, tImageHandler::Builder* builder, int size) {
+static bool LoadIPU(tFile* file, tImageHandler::Builder* builder, int size) {
     file->GetPosition();
     IPUHeader header;
     header.m_magic = file->GetLong();
@@ -40,7 +23,7 @@ static bool LoadIPU(tIPUFile* file, tImageHandler::Builder* builder, int size) {
     header.m_width = file->GetUWord();
     header.m_height = file->GetUWord();
     header.m_frames = file->GetLong();
-    builder->vf08(header.m_width, header.m_height, 32, 0, 0);
+    builder->BeginImage(header.m_width, header.m_height, 32, 0, 0);
     int length = file->GetSize() - file->GetPosition();
     if (size != -1) {
         length = size;
@@ -52,7 +35,7 @@ static bool LoadIPU(tIPUFile* file, tImageHandler::Builder* builder, int size) {
     memcpy(data, &header, sizeof(header));
     file->GetData(data + sizeof(header), length - sizeof(header), 1);
     builder->vf20(0, data, length);
-    builder->vf30();
+    builder->EndImage();
     return true;
 }
 
@@ -70,11 +53,11 @@ bool tIPUHandler::CheckFormat(int format) {
 }
 
 // 0x80150BA4
-bool tIPUHandler::LoadImage(tFile* file, Builder* builder) {
-    builder->vf2C(9);
-    int size = builder->vf28();
-    builder->vf24(-1);
-    return LoadIPU((tIPUFile*)file, builder, size);
+void tIPUHandler::LoadImage(tFile* file, Builder* builder) {
+    builder->SetType(9);
+    int size = builder->GetSize();
+    builder->SetSize(-1);
+    LoadIPU(file, builder, size);
 }
 
 // 0x80150C3C
@@ -82,6 +65,7 @@ int tIPUHandler::vf28() {
     return 0;
 }
 
+// @rename 0x8015099C LoadIPU__FP5tFilePQ213tImageHandler7Builderi
 // @rename 0x80150C44 __dt__11tIPUHandlerFv
 // @rename 0x80150CC8 GetExtension__11tIPUHandlerFv
 // @rename 0x80150CD0 vf18__11tIPUHandlerFv

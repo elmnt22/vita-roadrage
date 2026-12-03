@@ -8,66 +8,8 @@
 #include "pure3d/tContext.h"
 #include "radmath/radmath.hpp"
 
-// TODO(header): pddi (only what is used here)
-#ifndef PDDI_SHADER_C_TODO
-#define PDDI_SHADER_C_TODO
-class pddiTexture;
-struct pddiColour {
-    pddiColour() {}
-    pddiColour(unsigned int v) : c(v) {}
-    unsigned int c;
-};
-class pddiShader {
-public:
-    virtual void AddRef();                                                   // 0x08
-    virtual void Release();                                                  // 0x0C
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void SetTexture(unsigned int param, pddiTexture* texture);       // 0x1C
-    virtual void SetInt(unsigned int param, int value);                      // 0x20
-    virtual void SetFloat(unsigned int param, float value);                  // 0x24
-    virtual void SetColour(unsigned int param, pddiColour colour);           // 0x28
-    virtual void SetVector(unsigned int param, const rmt::Vector& value);    // 0x2C
-    virtual void SetMatrix(unsigned int param, const rmt::Matrix& value);    // 0x30
-};
-class pddiDevice {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual pddiShader* NewShader(pddiRenderContext* context, const char* type,
-                                  const char* param);                        // 0x2C
-    virtual void AddShaderDefinition(const char* name, const char* source);  // 0x30
-};
-#endif
-// end TODO(header)
-
-
-inline void tShader::SetTexture(unsigned int param, tTexture* texture) {
-    m_shader->SetTexture(param, texture ? texture->m_pddi : 0);
-}
-inline void tShader::SetInt(unsigned int param, int value) {
-    m_shader->SetInt(param, value);
-}
-inline void tShader::SetFloat(unsigned int param, float value) {
-    m_shader->SetFloat(param, value);
-}
-inline void tShader::SetColour(unsigned int param, pddiColour colour) {
-    m_shader->SetColour(param, colour);
-}
-inline void tShader::SetVector(unsigned int param, const rmt::Vector& value) {
-    m_shader->SetVector(param, value);
-}
-inline void tShader::SetMatrix(unsigned int param, const rmt::Matrix& value) {
-    m_shader->SetMatrix(param, value);
-}
+#include "pddi/pddiShader.h"
+#include "pddi/pddiDevice.h"
 
 // TODO(header): pure3d temp allocator
 extern "C" void* fn_801634D8(unsigned long size); // allocate

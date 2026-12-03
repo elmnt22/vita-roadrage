@@ -50,7 +50,7 @@ public:
 class tGenericEvent : public tBaseEvent {
 public:
     virtual ~tGenericEvent();                  // 0x8016CAEC
-    int GetType();                             // 0x8016CB88
+    unsigned int GetType();                    // 0x8016CB88
     void SetType(int type);                    // 0x8016CB90
     void* GetData();                           // 0x8016CB98
     void SetData(void* data, bool owned);      // 0x8016CBA0 owned data is delete[]d by the dtor
@@ -68,7 +68,7 @@ public:
     virtual void HandleEvent(tEvent* event, void* userData) = 0; // 0x0C
 };
 
-// vtable 0x802533F8, size 0x2C
+// vtable 0x802533F8, size 0x30 (tSequencerLoader::ParseEventAnim news 0x30)
 class tEventAnimation : public tAnimation {
 public:
     tEventAnimation(int count);  // 0x8016CBAC
@@ -79,6 +79,7 @@ public:
     int m_count;        // 0x20
     float* m_times;     // 0x24 frame of each event
     tEvent** m_events;  // 0x28 ref-counted
+    unsigned int m_unk2C; // 0x2C never set in the tEventAnimation TU
 };
 
 // vtable 0x802533B8, size 0x38

@@ -21,17 +21,9 @@ public:
 #include "radmath/radmath.hpp"
 // end TODO(header)
 
-// TODO(header): Pure3D tEntity (ctor 0x80146E40, dtor 0x80146E88), particle system instance,
-// world object
-#ifndef PURE3D_TENTITY_PE_TODO
-#define PURE3D_TENTITY_PE_TODO
-class tEntity : public tRefCounted {
-public:
-    tEntity();
-    virtual ~tEntity();
-    unsigned long long m_uid; // 0x8
-};
-#endif
+#include "pure3d/tEntity.h"
+
+// TODO(header): world object
 class tParticleSystemInstance;
 struct tWorldObjectInfo {
     bool HasSystem() { return m_system != 0; }

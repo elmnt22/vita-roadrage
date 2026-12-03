@@ -9,35 +9,7 @@
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tEntityStore.h"
 
-// TODO(header): pddi (only what is used here; same block as src/pure3d/tShader.cpp)
-#ifndef PDDI_SHADER_C_TODO
-#define PDDI_SHADER_C_TODO
-class pddiTexture;
-struct pddiColour {
-    pddiColour() {}
-    pddiColour(unsigned int v) : c(v) {}
-    unsigned int c;
-};
-class pddiShader {
-public:
-    virtual void AddRef();                                                // 0x08
-    virtual void Release();                                               // 0x0C
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void SetTexture(unsigned int param, pddiTexture* texture);    // 0x1C
-    virtual void SetInt(unsigned int param, int value);                   // 0x20
-    virtual void SetFloat(unsigned int param, float value);               // 0x24
-    virtual void SetColour(unsigned int param, pddiColour colour);        // 0x28
-    virtual void SetVector(unsigned int param, const rmt::Vector& value); // 0x2C
-    virtual void SetMatrix(unsigned int param, const rmt::Matrix& value); // 0x30
-};
-#endif
-// end TODO(header)
-
-inline void tShader::SetTexture(unsigned int param, tTexture* texture) {
-    m_shader->SetTexture(param, texture ? texture->m_pddi : 0);
-}
+#include "pddi/pddiShader.h"
 
 inline tShader* FindShaderUID(tEntityStore* store, tUID uid) {
     return store->FindUID<tShader>(uid);

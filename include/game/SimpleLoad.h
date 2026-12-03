@@ -3,6 +3,11 @@
 
 #include "game/Task.h"
 #include "game/DBLoader.h"
+#include "pure3d/tFileFTT.h"
+#include "pure3d/tLoadManager.h"
+#include "pure3d/tImageHandler.h"
+#include "pure3d/tSequencer.h"
+#include "pure3d/tDriverScriptLoader.h"
 
 // TODO(header): IRadCementLibrary (radcore)
 #ifndef RAD_CEMENT_LIBRARY_TODO
@@ -20,67 +25,7 @@ public:
 };
 #endif
 
-// TODO(header): tFile (pure3d, size 0x74)
-// (constructed by fn_801482F0(this, name, sync))
-class tFile {
-public:
-    tFile(const char* name, bool sync);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void Release(); // 0x58
-    unsigned char m_pad4[0x70]; // 0x4
-};
-
-// TODO(header): tFileHandler (pure3d); the three accessors are the weak inlines at
-// 0x8000E47C/0x8000E484/0x8000E48C (tImageHandler).
-class tFileHandler {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void SetFormat(int format) = 0;  // 0x2C
-    virtual int GetFormat() = 0;             // 0x30
-    virtual void SetFlag(bool flag) = 0;     // 0x34
-};
-
-// TODO(header): tInventory (pure3d); methods are called through extern "C" fn_ names (see
-// SimpleLoad.cpp)
-class tInventory;
-
-// TODO(header): tLoadManager (pure3d)
-class tLoadManager {
-public:
-    class AsyncDone {
-    public:
-        virtual void Done() = 0;
-    };
-};
-
-// TODO(header): object at tContext+0xEC
+// TODO(header): pddiRenderContext (tContext+0xEC; slot 0x17C) - no shared pddi header yet
 class tContextUnkEC {
 public:
     virtual void vf08();
@@ -179,42 +124,6 @@ public:
     virtual void fn_0x17C() = 0;
 };
 
-// TODO(header): tContext (pure3d)
-class tContext {
-public:
-    tInventory* m_inventory;       // 0x0
-    tLoadManager* m_loadManager;   // 0x4
-    unsigned char m_pad8[0xE4];    // 0x8
-    tContextUnkEC* m_unkEC;        // 0xEC
-};
-extern "C" tContext** fn_801402F0();
-
-// TODO(header): tScriptLoader / tDriverScriptLoader (pure3d / game)
-class tScriptLoader {
-public:
-    tScriptLoader();                                  // fn_800BC160
-    virtual ~tScriptLoader();                         // fn_800BC1A8
-    // fn_800BC2B4(this, file, inventory) loads a script
-    unsigned char m_pad4[0xC];
-};
-class tDriverScriptLoader : public tScriptLoader {
-public:
-    tDriverScriptLoader() {}
-    virtual ~tDriverScriptLoader() {}
-};
-
-// TODO(header): sequence file object loaded by SequenceLoader (size 0x18)
-class tSequenceFile {
-public:
-    tSequenceFile();
-    // constructed by fn_80174EF0(this); fn_80174FE4(this, file, inventory) loads it and
-    // fn_8015A4C0(this) releases it.
-    void AddRef() { m_refCount++; }
-    void* m_vtable;   // 0x0
-    int m_refCount;   // 0x4
-    unsigned char m_pad8[0x10];
-};
-
 // size 1: loads the .seq files
 class SequenceLoader {
 public:
@@ -232,7 +141,7 @@ public:
     virtual void OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned int y, unsigned int a, unsigned int b, int userData) {}
     virtual void OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual bool OnInput(FlowServer* server, int id, unsigned int newState, unsigned int oldState, int userData);
-    virtual void Done();
+    virtual void Done(int status, unsigned int id, void* user);
     virtual void OnLeave(FlowServer* server, int id, unsigned int newState, unsigned int oldState, int userData);
     virtual const char* GetName() { return "Simple Load Task"; }
 

@@ -29,7 +29,8 @@ public:
     virtual ~tShader();                           // 0x8015A658
 
     pddiShader* GetShader() { return m_shader; }
-    // inline setters forwarding to the pddiShader (defined where pddi is declared)
+    // inline setters forwarding to the pddiShader (defined at the end of this header once
+    // pddi/pddiShader.h is included)
     void SetTexture(unsigned int param, tTexture* texture);
     void SetInt(unsigned int param, int value);
     void SetFloat(unsigned int param, float value);
@@ -37,7 +38,7 @@ public:
     void SetVector(unsigned int param, const rmt::Vector& value);
     void SetMatrix(unsigned int param, const rmt::Matrix& value);
 
-    pddiShader* m_shader; // 0x10
+    pddiShader* m_shader; // 0x10 (the pddi shader)
     int m_unk14;          // 0x14
 };
 
@@ -62,4 +63,32 @@ public:
     virtual tEntity* LoadObject(tChunkFile* file, tEntityStore* store);
 };
 
+#endif
+
+// tShader's inline setters. They need pddi/pddiShader.h: this block is outside the include guard
+// and is compiled by whichever of the two headers comes second (pddi/pddiShader.h re-includes this
+// file when tShader is already declared). Some TUs still declare their own pddiShader stand-in
+// and so never include pddi/pddiShader.h.
+#if defined(PDDI_PDDISHADER_H) && !defined(PURE3D_TSHADER_INLINES)
+#define PURE3D_TSHADER_INLINES
+#include "pure3d/tTexture.h"
+
+inline void tShader::SetTexture(unsigned int param, tTexture* texture) {
+    m_shader->SetTexture(param, texture ? texture->m_pddi : 0);
+}
+inline void tShader::SetInt(unsigned int param, int value) {
+    m_shader->SetInt(param, value);
+}
+inline void tShader::SetFloat(unsigned int param, float value) {
+    m_shader->SetFloat(param, value);
+}
+inline void tShader::SetColour(unsigned int param, pddiColour colour) {
+    m_shader->SetColour(param, colour);
+}
+inline void tShader::SetVector(unsigned int param, const rmt::Vector& value) {
+    m_shader->SetVector(param, value);
+}
+inline void tShader::SetMatrix(unsigned int param, const rmt::Matrix& value) {
+    m_shader->SetMatrix(param, value);
+}
 #endif

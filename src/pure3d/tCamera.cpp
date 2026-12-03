@@ -4,6 +4,8 @@
 #include "pure3d/tCameraLoader.h"
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tContext.h"
+#include "pure3d/tPlatform.h"
+#include "pure3d/tVectorCamera.h"
 
 // TODO(header): msl math (float versions; no names in symbols.txt yet)
 extern "C" float fn_8010328C(float x); // tanf
@@ -18,20 +20,6 @@ inline void SinCos(float a, float* s, float* c) {
     *s = Sin(a);
     *c = Cos(a);
 }
-// end TODO(header)
-
-// TODO(header): tPlatform (pure3d/tPlatform.h carries unguarded tRefCounted/tContext stand-ins)
-#ifndef PURE3D_TPLATFORM_A_TODO
-#define PURE3D_TPLATFORM_A_TODO
-class tPlatform {
-public:
-    static tPlatform* Get(); // 0x801402F0
-    void Yield();            // 0x80140468
-    tContext* GetContext() { return m_context; }
-
-    tContext* m_context; // 0x0
-};
-#endif
 // end TODO(header)
 
 // TODO(header): pddiRenderContext (only the slots used here)
@@ -65,18 +53,6 @@ public:
     virtual void SetProjection(float nearPlane, float farPlane, float fov, float aspect); // 0x64
 };
 #endif
-// end TODO(header)
-
-// TODO(header): tVectorCamera (pure3d/tVectorCamera.cpp, 0x80163530-)
-class tVectorCamera : public tCamera {
-public:
-    tVectorCamera(); // 0x80163530
-    unsigned char m_padEC[0x118 - 0xEC];
-};
-// @rename 0x80163530 __ct__13tVectorCameraFv
-extern "C" void fn_80163644(tVectorCamera* camera, const rmt::Vector* v); // SetPosition
-extern "C" void fn_801635FC(tVectorCamera* camera, const rmt::Vector* v); // SetDirection
-extern "C" void fn_80163620(tVectorCamera* camera, const rmt::Vector* v); // SetUp
 // end TODO(header)
 
 // 0x80141AF4
@@ -309,7 +285,7 @@ tEntity* tCameraLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
     file->GetPString(name);
     tVectorCamera* camera = new tVectorCamera;
-    fn_80146EEC(camera, name);
+    camera->SetName(name);
     version = file->GetLong();
     float fov = file->GetFloat();
     float aspect = file->GetFloat();
@@ -330,9 +306,9 @@ tEntity* tCameraLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     camera->SetFOV(fov, aspect);
     camera->SetNearPlane(nearPlane);
     camera->SetFarPlane(farPlane);
-    fn_80163644(camera, &position);
-    fn_801635FC(camera, &direction);
-    fn_80163620(camera, &up);
+    camera->SetPosition(position);
+    camera->SetDirection(direction);
+    camera->SetVUp(up);
     return camera;
 }
 

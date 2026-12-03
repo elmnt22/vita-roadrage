@@ -31,7 +31,7 @@ public:
         rmt::Matrix inverseWorldMatrix;  // 0x90
         int mirrorJoint;                 // 0xD0 -1 / own index = mirrors itself (loader default: own index)
         rmt::Vector mirrorScale;         // 0xD4 loader default (1,1,1); one axis is -1
-        rmt::Vector mirrorOffset;        // 0xE0 loader default: euler angles of restPose (fn_801A3C6C)
+        rmt::Vector mirrorOffset;        // 0xE0 loader default: euler angles of restPose (rmt::Vector::ExtractEulerYZX)
         bool fixedTranslation;           // 0xEC translation always from the rest pose
     };
 

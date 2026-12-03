@@ -4,25 +4,16 @@
 // No .data.
 #include "pure3d/tEmitter.h"
 #include "radmath/radmath.hpp"
+#include "radmath/random.hpp"
 
 #pragma fp_contract off
 
-// TODO(header): radmath random generator (8 bytes; library block near 0x801A35A8)
-namespace rmt {
-class Randomizer {
-public:
-    Randomizer(unsigned int seed = 0); // 0x801A35A8
-    ~Randomizer();                     // 0x801A35D8
-    unsigned int Int(unsigned int n);  // 0x801A363C random in [0, n)
-    float FloatSigned();               // 0x801A36F0 random in [-1, 1]
-
-    unsigned int m_unk0; // 0x0
-    unsigned int m_unk4; // 0x4
-};
-} // namespace rmt
-// end TODO(header)
-
-extern "C" void fn_801A3BC4(rmt::Vector* v, const rmt::Matrix* m); // Vector::Transform
+// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// @rename 0x801A35A8 __ct__Q23rmt10RandomizerFUi
+// @rename 0x801A35D8 __dt__Q23rmt10RandomizerFv
+// @rename 0x801A363C Int__Q23rmt10RandomizerFUi
+// @rename 0x801A36F0 FloatSigned__Q23rmt10RandomizerFv
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 
 // Header statics every pure3d/game TU constructs (see game/VehicleDB.cpp).
 struct UnkHandle {
@@ -91,9 +82,9 @@ void fn_80188760(tColourChannel* channel, tColour* out, int count, float frames,
 // NONMATCHING: frame 0x68 vs target 0x58 and CrossProduct argument load order
 tPlane fn_801888D4(rmt::Matrix m, rmt::Vector a, rmt::Vector b, rmt::Vector c) {
     tPlane plane;
-    fn_801A3BC4(&a, &m);
-    fn_801A3BC4(&b, &m);
-    fn_801A3BC4(&c, &m);
+    a.Transform(m);
+    b.Transform(m);
+    c.Transform(m);
     c.Sub(a);
     b.Sub(a);
     rmt::Vector n;

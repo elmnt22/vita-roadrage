@@ -1,5 +1,32 @@
 // UNIT-NOTE: tPlatform (GameCube) TU: .text 0x801400C0-0x8014057C, .sbss 0x802A9910. GC/1.2.5.
 #include "pure3d/tPlatform.h"
+#include "pure3d/tLoadManager.h"
+
+// TODO(header): pddi device / display (only the slots used here)
+#ifndef PDDI_DEVICE_PLATFORM_TODO
+#define PDDI_DEVICE_PLATFORM_TODO
+class pddiDisplay {
+public:
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual int InitDisplay(int xres, int yres, int bpp); // 0x1C
+};
+class pddiDevice {
+public:
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual pddiDisplay* NewDisplay(int id);                           // 0x1C
+    virtual pddiRenderContext* NewRenderContext(pddiDisplay* display); // 0x20
+};
+#endif
+extern "C" int fn_801963DC(int version, int unk, pddiDevice** device); // pddiCreate
+// end TODO(header)
 
 static tPlatform* s_platform; // 0x802A9910
 
@@ -49,7 +76,7 @@ tContext* tPlatform::CreateContext(tContextInitData* init) {
     pddiRenderContext* renderContext = device->NewRenderContext(display);
     tContext* context = new tContext(device, display, renderContext);
     m_context = context;
-    fn_80142EE4(m_context);
+    m_context->fn_80142EE4();
     return m_context;
 }
 
@@ -59,7 +86,7 @@ tPlatform* tPlatform::Get() {
 }
 
 // 0x801402F8
-void tPlatform::StartThread(tThread* thread) {
+void tPlatform::StartThread(tTask* thread) {
     if (thread != 0) {
         thread->AddRef();
         for (int i = 0; i < 4; i++) {
@@ -79,11 +106,11 @@ void tPlatform::StartThread(tThread* thread) {
 }
 
 // 0x801403CC
-void tPlatform::StopThread(tThread* thread) {
+void tPlatform::StopThread(tTask* thread) {
     if (thread != 0) {
         for (int i = 0; i < 4; i++) {
             if (m_slots[i].m_thread == thread) {
-                fn_8015A4C0(thread);
+                thread->Release();
                 m_slots[i].m_thread = 0;
                 m_slots[i].m_used = false;
                 delete[] m_slots[i].m_stack;
@@ -104,7 +131,7 @@ void tPlatform::Yield() {
 
 // 0x801404A4
 static void* ThreadMain(void* arg) {
-    tThread* thread = (tThread*)arg;
+    tTask* thread = (tTask*)arg;
     if (thread != 0) {
         fn_800CFB20(&s_platform->m_mutex);
         thread->Run();

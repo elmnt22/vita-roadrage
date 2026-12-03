@@ -192,7 +192,7 @@ inline tMatrixStack* p3dStack() {
 extern "C" void fn_801A2664(rmt::Matrix* m, const rmt::Vector* heading,
                             const rmt::Vector* up);                             // FillHeading
 extern "C" void fn_801A24CC(rmt::Matrix* m, const rmt::Vector* pos);            // FillTranslate
-extern "C" void fn_801A3BC4(rmt::Vector* v, const rmt::Matrix* m);              // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 // end TODO(header)
 
 
@@ -260,7 +260,7 @@ void CNavArrow::Update() {
     fn_801A2664(&m_transform, &heading, &up);
     rmt::Matrix* cameraToWorld = camera->GetCameraToWorld();
     rmt::Vector offset(lbl_802A9098, lbl_802A909C, lbl_802A90A0);
-    fn_801A3BC4(&offset, cameraToWorld);
+    offset.Transform(*cameraToWorld);
     fn_801A24CC(&m_transform, &offset);
 }
 

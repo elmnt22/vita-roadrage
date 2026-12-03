@@ -22,157 +22,25 @@ extern "C" void fn_80163500(void* p);              // its free
 struct tColour {
     tColour() {}
     tColour(unsigned int v) : c(v) {}
+    int Red() const { return (c >> 16) & 0xFF; }
+    int Green() const { return (c >> 8) & 0xFF; }
+    int Blue() const { return c & 0xFF; }
+    int Alpha() const { return c >> 24; }
     unsigned int c; // 0x0
 };
 #endif
 
-// TODO(header): pddi (no pddi headers yet; only what this TU uses)
-struct pddiVector2 {
-    float u, v;
-};
-
-class pddiPrimBufferStream {
-public:
-    virtual void Coord(float x, float y, float z) = 0;                         // 0x08
-    virtual void Normal(float x, float y, float z) = 0;                        // 0x0C
-    virtual void Colour(tColour colour) = 0;                                   // 0x10
-    virtual void UV(float u, float v, int channel) = 0;                        // 0x14
-    virtual void vf18() = 0;                                                   // 0x18
-    virtual void MatrixIndices(int i0, int i1, int i2, int i3) = 0;            // 0x1C
-    virtual void Weights(float w0, float w1, float w2) = 0;                    // 0x20
-    virtual void vf24() = 0;                                                   // 0x24
-    virtual void Vertex(const rmt::Vector* position, const rmt::Vector* normal) = 0; // 0x28
-    virtual void vf2C() = 0;                                                   // 0x2C
-    virtual void vf30() = 0;                                                   // 0x30
-    virtual void vf34() = 0;                                                   // 0x34
-    virtual void Next() = 0;                                                   // 0x38
-    virtual void vf3C() = 0;                                                   // 0x3C
-    virtual void* GetMemImage() = 0;                                           // 0x40
-    virtual void vf44() = 0;                                                   // 0x44
-    virtual void SetMemImageParam(int param) {}                                // 0x48 (weak 0x80159608)
-};
-
-class pddiPrimBuffer {
-public:
-    virtual void AddRef();                                                     // 0x08
-    virtual void Release();                                                    // 0x0C
-    virtual void vf10();                                                       // 0x10
-    virtual void vf14();                                                       // 0x14
-    virtual void Create(int primType, unsigned int format, int unk, int numVertices,
-                        int numIndices) = 0;                                   // 0x18
-    virtual void SetMemImage(int size, void* data) = 0;                        // 0x1C
-    virtual void SetIndexImageSize(int size) = 0;                              // 0x20
-    virtual pddiPrimBufferStream* GetStream() = 0;                             // 0x24
-    virtual void CloseStream(pddiPrimBufferStream* stream) = 0;                // 0x28
-    virtual void* GetIndexImage() = 0;                                         // 0x2C
-    virtual void SetIndexCount(int count) = 0;                                 // 0x30
-    virtual void SetIndices(unsigned short* indices, int count) = 0;           // 0x34
-    virtual void vf38();                                                       // 0x38
-    virtual void vf3C();                                                       // 0x3C
-    virtual void vf40();                                                       // 0x40
-    virtual void SetOffset(int offset) {}                                      // 0x44 (weak 0x80156B70)
-};
-
-// The pddi device: 0x28 makes an (uninitialised) prim buffer for a render context.
-class pddiDevice {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual pddiPrimBuffer* NewPrimBuffer(pddiRenderContext* context); // 0x28
-};
+#include "pddi/pddiRenderContext.h"
+#include "pddi/pddiDevice.h"
+#include "pddi/pddiPrimBuffer.h"
+#include "pddi/pddiPrimStream.h"
 
 // What tContext::GetDefaultShader() (0x8014358C, returns tContext+0xF4) hands back is used here as
 // the pddi hardware-skinning extension, not as a shader.
-class pddiExtHardwareSkinning {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual pddiPrimBuffer* NewPrimBuffer(unsigned int format, bool memImage); // 0x18
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void SetMatrix(int index, rmt::Matrix* matrix);                 // 0x28
-    virtual void DrawPrimBuffer(pddiShader* shader, pddiPrimBuffer* buffer); // 0x2C
-};
 inline pddiExtHardwareSkinning* p3dSkinExt() {
     pddiExtHardwareSkinning* ext = (pddiExtHardwareSkinning*)p3dContext()->GetDefaultShader();
     return ext;
 }
-
-class pddiRenderContext {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual gcPrimStream* BeginPrims(pddiShader* shader, int primType, unsigned int format,
-                                     int count);                              // 0x74
-    virtual void EndPrims(gcPrimStream* stream);                             // 0x78
-    virtual void DrawPrimBuffer(pddiShader* shader, pddiPrimBuffer* buffer); // 0x7C
-};
-
-// The GameCube pddi immediate-mode stream (tVertexList writes straight into it).
-class gcPrimStream {
-public:
-    struct Vert {
-        rmt::Vector position; // 0x0
-        rmt::Vector normal;   // 0xC
-        pddiVector2 uv[4];    // 0x18
-        unsigned int colour;  // 0x38 stored RGBA
-    };
-
-    void Next(); // 0x800527D0
-    void Coord(float x, float y, float z) {
-        m_verts[m_current].position.x = x;
-        m_verts[m_current].position.y = y;
-        m_verts[m_current].position.z = z;
-    }
-    void Normal(float x, float y, float z) {
-        m_verts[m_current].normal.x = x;
-        m_verts[m_current].normal.y = y;
-        m_verts[m_current].normal.z = z;
-    }
-    void UV(float u, float v, int channel) {
-        m_verts[m_current].uv[channel].u = u;
-        m_verts[m_current].uv[channel].v = v;
-    }
-    void Colour(tColour c) { m_verts[m_current].colour = (c.c << 8) | (c.c >> 24); }
-
-    unsigned char m_pad0[0x14];
-    int m_current;   // 0x14
-    Vert m_verts[1]; // 0x18
-};
 
 inline pddiRenderContext* p3dPddi() {
     pddiRenderContext* pddi = p3dContext()->GetRenderContext();
@@ -181,16 +49,6 @@ inline pddiRenderContext* p3dPddi() {
 inline pddiDevice* p3dDevice() {
     return p3dContext()->m_device;
 }
-// TODO(header): tVertexList accessors (the original calls value-returning inline accessors here)
-inline unsigned int GetVertexFormat(tVertexList* vertices) {
-    unsigned int format = vertices->m_format;
-    return format;
-}
-inline int GetVertexCount(tVertexList* vertices) {
-    int count = vertices->m_count;
-    return count;
-}
-// end TODO(header)
 
 // Unit normals indexed by the compressed-normal chunk (0x10010).
 static float sNormalTable[256][3] = {
@@ -520,7 +378,7 @@ tPrimGroupStreamed::~tPrimGroupStreamed() {
 // 0x80155FD0
 void tPrimGroupStreamed::Display() {
     gcPrimStream* stream = p3dPddi()->BeginPrims(m_shader->GetShader(), m_primType,
-                                                 ::GetVertexFormat(m_vertices), ::GetVertexCount(m_vertices));
+                                                 m_vertices->GetVertexFormat(), m_vertices->GetNumVertices());
     Stream(stream);
     p3dPddi()->EndPrims(stream);
 }

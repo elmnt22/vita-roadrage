@@ -5,58 +5,18 @@
 #include "pure3d/tContext.h"
 #include "pure3d/tMatrixStack.h"
 
-// TODO(header): tPlatform (pure3d/tPlatform.h carries unguarded tRefCounted/tContext stand-ins)
-#ifndef PURE3D_TPLATFORM_A_TODO
-#define PURE3D_TPLATFORM_A_TODO
-#define PURE3D_TPLATFORM_GET_TODO
-class tPlatform {
-public:
-    static tPlatform* Get(); // 0x801402F0
-    void Yield();            // 0x80140468
-    tContext* GetContext() { return m_context; }
-
-    tContext* m_context; // 0x0
-};
-#endif
-// end TODO(header)
-
 #include "pure3d/tEntityStore.h"
-// TODO(header): tLoadManager. pure3d/tLoadManager.h has the real declaration, but its
-// tFileHandler clashes with the unguarded stand-in in pure3d/tBMPHandler.h, which the camera
-// TU included by this file needs. Once the TUs are split, include pure3d/tLoadManager.h instead.
-#ifndef PURE3D_TLOADMANAGER_H
-class tLoadManager : public tRefCounted {
-public:
-    tLoadManager(int maxHandlers);  // 0x80152174
-    virtual ~tLoadManager();
-    void ProcessAsyncCallbacks();   // 0x80152938
-
-    tEntityStore* m_defaultStore; // 0x8
-    unsigned char m_padC[0x14];
-};
-#endif
-// end TODO(header)
-
-// TODO(header): tColour (game/SkidMark.h has a stand-in under the same guard without the ctors)
-#ifndef P3D_TCOLOUR_TODO
-#define P3D_TCOLOUR_TODO
-class tColour {
-public:
-    tColour() {}
-    tColour(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
-    int Alpha() const { return c >> 24; }
-    int Red() const { return (c >> 16) & 0xFF; }
-    int Green() const { return (c >> 8) & 0xFF; }
-    int Blue() const { return c & 0xFF; }
-    unsigned int c;
-};
-#endif
-// end TODO(header)
+#include "pure3d/tLoadManager.h"
+#include "pure3d/tView.h"
+#include "pure3d/tCamera.h"
+#include "pure3d/tShader.h"
 
 // TODO(header): pddi (only the slots used by this file's TUs and by the camera TU)
 #ifndef PDDI_RENDERCONTEXT_A_TODO
 #define PDDI_RENDERCONTEXT_A_TODO
-typedef tColour pddiColour;
+struct pddiColour {
+    unsigned int c;
+};
 struct pddiRect {
     pddiRect(int l, int t, int r, int b) : left(l), top(t), right(r), bottom(b) {}
     int left;   // 0x0
@@ -70,6 +30,10 @@ public:
     virtual void AddRef(); // 0x8
 };
 class pddiDevice {
+public:
+    virtual void AddRef(); // 0x8
+};
+class pddiExtHardwareSkinning {
 public:
     virtual void AddRef(); // 0x8
 };
@@ -188,73 +152,8 @@ public:
 #endif
 // end TODO(header)
 
-// TODO(header): tShader (pure3d/tShader.cpp, ctor 0x8015A510), size 0x18
-#ifndef PURE3D_TSHADER_A2_TODO
-#define PURE3D_TSHADER_A2_TODO
-class tShader : public tEntity {
-public:
-    tShader();
-    pddiShader* GetShader() { return m_pddiShader; }
 
-    pddiShader* m_pddiShader; // 0x10
-    int m_unk14;              // 0x14
-};
-#endif
-// end TODO(header)
-
-// TODO(header): tPddiMatrixStack (pure3d/tMatrixStack.cpp, ctor 0x80153F28), size 0xC
-class tPddiMatrixStack : public tMatrixStack {
-public:
-    tPddiMatrixStack(pddiRenderContext* context, int unk);
-    virtual ~tPddiMatrixStack();
-    virtual void Load(const rmt::Matrix& m);
-    virtual void LoadIdentity();
-    virtual void Push();
-    virtual void Pop();
-    virtual void Multiply(const rmt::Matrix& m);
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual rmt::Matrix* Top();
-    virtual void vf4C();
-    virtual void vf50();
-
-    pddiRenderContext* m_context; // 0x4
-    int m_unk8;                   // 0x8
-};
 // @rename 0x80153F28 __ct__16tPddiMatrixStackFP17pddiRenderContexti
-// end TODO(header)
-
-// TODO(header): tView (only the object at 0x18 is used)
-class tViewUnk18 {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38(); // 0x38
-};
-class tView {
-public:
-    unsigned char m_pad0[0x18];
-    tViewUnk18* m_unk18; // 0x18
-};
-// end TODO(header)
 
 #ifndef P3D_ACCESSORS_A2_TODO
 #define P3D_ACCESSORS_A2_TODO
@@ -274,12 +173,7 @@ inline tPlatform* p3dPlatformA2() {
 }
 #endif
 
-// TODO(header): tInventory (pure3d/tEntityStore.h, owner D): the real size is 0x458 (this ctor
-// news 0x458 bytes); the header's layout ends at 0x58. Until it gets the 0x400 tail, the ctor
-// below differs only in that size.
-
 // 0x80142CA8
-// NONMATCHING: `li r3,0x58` instead of 0x458 until pure3d/tEntityStore.h has tInventory's real size
 tContext::tContext(pddiDevice* device, pddiDisplay* display, pddiRenderContext* renderContext) {
     m_frame = 0;
     m_view = 0;
@@ -301,14 +195,14 @@ tContext::tContext(pddiDevice* device, pddiDisplay* display, pddiRenderContext* 
     unsigned int mask = 0;
     m_clearMask = mask;
     m_clearColour = 0xFF000000;
-    m_inventory = new tInventory; // needs sizeof(tInventory) == 0x458, see TODO(header) above
+    m_inventory = new tInventory;
     m_inventory->AddRef();
     m_loadManager = new tLoadManager(0x40);
     m_loadManager->AddRef();
     m_loadManager->m_defaultStore = m_inventory;
-    m_defaultShader = m_renderContext->vf174(0x102);
-    if (m_defaultShader) {
-        m_defaultShader->AddRef();
+    m_skinning = (pddiExtHardwareSkinning*)m_renderContext->vf174(0x102);
+    if (m_skinning) {
+        m_skinning->AddRef();
     }
     m_unkF8 = m_renderContext->vf174(0x500003);
     if (m_unkF8) {
@@ -316,8 +210,14 @@ tContext::tContext(pddiDevice* device, pddiDisplay* display, pddiRenderContext* 
     }
 }
 
-// 0x80142E98
-tMatrixStack::~tMatrixStack() {}
+// The dtor was dead-stripped; its `delete m_matrixStack` is what makes this TU emit the weak
+// tMatrixStack dtor (0x80142E98) and vtable. The rest of its body is unknown.
+// @stripped
+tContext::~tContext() {
+    delete m_matrixStack;
+}
+
+// @rename 0x80142E98 __dt__12tMatrixStackFv
 
 // 0x80142EE4
 void tContext::fn_80142EE4() {
@@ -413,17 +313,17 @@ void tContext::ViewToWorld(const rmt::Vector& in, rmt::Vector* out) {
 }
 
 // 0x80143544
-void tContext::fn_80143544() {
+void tContext::fn_80143544(const rmt::Vector& in, rmt::Vector* out) {
     tView* view = m_view;
     if (view) {
-        tViewUnk18* unk = view->m_unk18;
-        if (unk) {
-            unk->vf38();
+        tCamera* camera = view->m_camera;
+        if (camera) {
+            camera->WorldToView(in, out);
         }
     }
 }
 
 // 0x8014358C
-pddiShader* tContext::GetDefaultShader() {
-    return m_defaultShader;
+pddiExtHardwareSkinning* tContext::GetDefaultShader() {
+    return m_skinning;
 }

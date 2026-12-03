@@ -2,7 +2,6 @@
 // the tCompositeDrawable ctor and starts the tCompositeDrawable TU), .data 0x80252910-0x80252BC0,
 // .sdata2 0x802AB9B0-0x802AB9C0.
 #define PURE3D_TCHUNKFILE_IMPL
-#define PURE3D_TMATRIXSTACK_REAL
 #include "pure3d/tCompoundMesh.h"
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tEntityStore.h"
@@ -18,14 +17,6 @@ public:
 DebugStream& fn_8013FE4C(int channel);
 // end TODO(header)
 
-template <class T>
-inline void tRefRelease(T*& p) {
-    if (p) {
-        p->Release();
-        p = 0;
-    }
-}
-
 inline tMatrixStack* p3dStack() {
     tMatrixStack* stack = p3dContext()->GetMatrixStack(0);
     return stack;
@@ -34,10 +25,10 @@ inline tMatrixStack* p3dStack() {
 // 0x8016A570
 tCompoundMesh::~tCompoundMesh() {
     for (int i = 0; i < m_count; i++) {
-        tRefRelease(m_elements[i].drawable);
+        tRefCounted::Release(m_elements[i].drawable);
     }
     delete[] m_elements;
-    tRefRelease(m_skeleton);
+    tRefCounted::Release(m_skeleton);
 }
 
 // 0x8016A638

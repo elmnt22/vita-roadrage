@@ -4,23 +4,10 @@
 // __sinit 0x801455CC (.ctors 0x801FC54C). No .data of its own.
 #include "radmath/radmath.hpp"
 #include "pure3d/tContext.h"
+#include "pure3d/tPlatform.h"
 #include "pure3d/tMatrixStack.h"
 #include "pure3d/tEntity.h"
 
-// TODO(header): tPlatform (pure3d/tPlatform.h carries unguarded tRefCounted/tContext stand-ins)
-#ifndef PURE3D_TPLATFORM_A_TODO
-#define PURE3D_TPLATFORM_A_TODO
-#define PURE3D_TPLATFORM_GET_TODO
-class tPlatform {
-public:
-    static tPlatform* Get(); // 0x801402F0
-    void Yield();            // 0x80140468
-    tContext* GetContext() { return m_context; }
-
-    tContext* m_context; // 0x0
-};
-#endif
-// end TODO(header)
 
 // TODO(header): tColour (game/SkidMark.h has a stand-in under the same guard without the ctors)
 #ifndef P3D_TCOLOUR_TODO
@@ -38,92 +25,12 @@ public:
 #endif
 // end TODO(header)
 
-// TODO(header): gcPrimStream (pddi GameCube prim stream)
-#ifndef GCPRIMSTREAM_A2_TODO
-#define GCPRIMSTREAM_A2_TODO
-class gcPrimStream {
-public:
-    struct Vert {
-        rmt::Vector position; // 0x0
-        float normal[3];      // 0xC
-        float uv[4][2];       // 0x18
-        unsigned int colour;  // 0x38, stored RGBA
-    };
-
-    void Next(); // 0x800527D0
-    void Coord(const rmt::Vector& v) { m_verts[m_current].position = v; }
-    void Colour(tColour c) {
-        m_verts[m_current].colour = (c.Red() << 24) | (c.Green() << 16) | (c.Blue() << 8) | c.Alpha();
-    }
-    void Vertex(const rmt::Vector& v, tColour c) {
-        m_verts[m_current].position = v;
-        m_verts[m_current].colour = (c.Red() << 24) | (c.Green() << 16) | (c.Blue() << 8) | c.Alpha();
-        Next();
-    }
-
-
-    unsigned char m_pad0[0x14];
-    int m_current;   // 0x14
-    Vert m_verts[2]; // 0x18
-};
-#endif
-// end TODO(header)
-
-// TODO(header): pddi (only the slots used by this file's TUs and by the camera TU)
-#ifndef PDDI_RENDERCONTEXT_A_TODO
-#define PDDI_RENDERCONTEXT_A_TODO
-class pddiShader;
-class pddiRenderContext {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void SetProjection(float nearPlane, float farPlane, float fov, float aspect); // 0x64
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual gcPrimStream* BeginPrims(pddiShader* shader, int type, int vertexType, int count); // 0x74
-    virtual void EndPrims(gcPrimStream* stream);                                             // 0x78
-};
-#endif
-// end TODO(header)
-
-// TODO(header): tShader (pure3d/tShader.cpp, ctor 0x8015A510), size 0x18
-#ifndef PURE3D_TSHADER_A2_TODO
-#define PURE3D_TSHADER_A2_TODO
-class tShader : public tEntity {
-public:
-    tShader();
-    pddiShader* GetShader() { return m_pddiShader; }
-
-    pddiShader* m_pddiShader; // 0x10
-    int m_unk14;              // 0x14
-};
-#endif
-// end TODO(header)
+#include "pddi/pddiRenderContext.h"
+#include "pddi/pddiPrimStream.h"
+#include "pure3d/tShader.h"
 
 // TODO(header): radmath spherical coordinates (game/pddiObject.cpp library block)
-extern "C" void fn_801A3A50(float r, float theta, float phi, float* x, float* y, float* z);
+// @rename 0x801A3A50 SphericalToCartesian__3rmtFfffPfPfPf
 extern "C" float fn_80103310(float x); // cosf
 extern "C" float fn_801034A4(float x); // sinf
 // end TODO(header)
@@ -353,20 +260,20 @@ extern "C" void fn_80144870(rmt::Vector centre, tShader* shader, tColour colour,
     pddiShader* pddiShader = shader->GetShader();
     gcPrimStream* stream = p3dPddiA2()->BeginPrims(pddiShader, 2, 0x20, 0);
 
-    fn_801A3A50(radius, 0.0f, 0.0f, &p.x, &p.y, &p.z);
+    rmt::SphericalToCartesian(radius, 0.0f, 0.0f, &p.x, &p.y, &p.z);
     for (theta = 0.0f; theta <= 6.2831855f; theta += 3.1415927f / b) {
         for (phi = 0.0f; phi <= 3.1415927f; phi += 3.1415927f / a) {
             CopyVector(prev, p);
-            fn_801A3A50(radius, theta, phi, &p.x, &p.y, &p.z);
+            rmt::SphericalToCartesian(radius, theta, phi, &p.x, &p.y, &p.z);
             stream->Vertex(prev, colour);
             stream->Vertex(p, colour);
         }
     }
-    fn_801A3A50(radius, 0.0f, 0.0f, &p.x, &p.y, &p.z);
+    rmt::SphericalToCartesian(radius, 0.0f, 0.0f, &p.x, &p.y, &p.z);
     for (phi = 0.0f; phi <= 3.1415927f; phi += 3.1415927f / b) {
         for (theta = 0.0f; theta <= 6.2831855f; theta += 3.1415927f / a) {
             CopyVector(prev, p);
-            fn_801A3A50(radius, theta, phi, &p.x, &p.y, &p.z);
+            rmt::SphericalToCartesian(radius, theta, phi, &p.x, &p.y, &p.z);
             stream->Vertex(prev, colour);
             stream->Vertex(p, colour);
         }

@@ -3,6 +3,8 @@
 // 0x8024E06C); .sdata2 0x802AB868-0x802AB870.
 #include "pure3d/tEntity.h"
 #include "radmath/radmath.hpp"
+#include "pure3d/tContext.h"
+#include "pure3d/tPlatform.h"
 
 // TODO(header): tColour
 #ifndef PURE3D_TCOLOUR_P3D_TODO
@@ -17,7 +19,7 @@ struct tColour {
 #endif
 // end TODO(header)
 
-// TODO(header): pddi render context / gcPrimStream / tShader / tPlatform (only what is used)
+// TODO(header): pddi render context / gcPrimStream / tShader (only what is used)
 class pddiShader;
 class gcPrimStream {
 public:
@@ -89,26 +91,14 @@ public:
     virtual void vfAC();
     virtual void SetLightDirection(int handle, const rmt::Vector& dir);     // 0xB0
 };
-class tInventory;
-class tContextP3D {
-public:
-    tInventory* m_inventory; // 0x0
-    unsigned char m_pad4[0xE8];
-    pddiRenderContext* m_pddi; // 0xEC
-};
-class tPlatform {
-public:
-    static tPlatform* Get();
-    tContextP3D* m_context; // 0x0
-};
-inline tContextP3D* p3dContext() {
+inline tContext* p3dContextD() {
     tPlatform* pl = tPlatform::Get();
-    tContextP3D* c = pl->m_context;
+    tContext* c = pl->m_context;
     return c;
 }
 inline pddiRenderContext* p3dPddi() {
-    tContextP3D* c = p3dContext();
-    return c->m_pddi;
+    tContext* c = p3dContextD();
+    return c->m_renderContext;
 }
 // end TODO(header)
 

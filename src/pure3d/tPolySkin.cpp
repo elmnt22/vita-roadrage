@@ -28,17 +28,6 @@ inline pddiSkinExtension* p3dSkinExtension() {
 }
 // end TODO(header)
 
-#ifndef PURE3D_RELEASEREF_TODO
-#define PURE3D_RELEASEREF_TODO
-template <class T>
-inline void ReleaseRef(T*& object) {
-    if (object) {
-        object->Release();
-        object = 0;
-    }
-}
-#endif
-
 // 0x80170C90
 // NONMATCHING: the prim-group loop offset starts as slwi r31,r30,2 in the target (li here)
 tPolySkin::~tPolySkin() {
@@ -48,7 +37,7 @@ tPolySkin::~tPolySkin() {
         m_primGroups[i]->Release();
     }
     delete[] m_primGroups;
-    ReleaseRef(m_skeleton);
+    tRefCounted::Release(m_skeleton);
 }
 
 // 0x80170D64

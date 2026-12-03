@@ -50,6 +50,9 @@ public:
     virtual void Display(tPose* pose);                      // 0x2C 0x80170D64
     virtual void DisplayInstance(tPose* pose, int instance); // 0x3C 0x80170E74 (no Evaluate)
 
+    int GetNumPrimGroups() { return m_numPrimGroups; }
+    tPrimGroup* GetPrimGroup(int i) { return m_primGroups[i]; }
+
     unsigned int m_unk1C;      // 0x1C
     rmt::Matrix* m_matrices;   // 0x20 skinning matrices (numJoints + 1, the last one identity)
     int m_numPrimGroups;       // 0x24

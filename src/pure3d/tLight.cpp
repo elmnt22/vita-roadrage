@@ -3,45 +3,8 @@
 #include "pure3d/tLight.h"
 #include "radmath/vector.hpp"
 
-// TODO(header): pddiRenderContext (only the slot Deactivate uses)
-class pddiRenderContext {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void SetLight(int handle, void* light); // 0x90
-};
+#include "pddi/pddiRenderContext.h"
+
 inline tContext* GetContext() {
     tContext* c = p3dContext();
     return c;
@@ -50,7 +13,6 @@ inline pddiRenderContext* GetRenderContext() {
     pddiRenderContext* rc = GetContext()->m_renderContext;
     return rc;
 }
-// end TODO(header)
 
 // 0x80150CD8
 tLight::tLight() {
@@ -73,7 +35,7 @@ void tLight::Activate(int handle) {
 // 0x80150DCC
 void tLight::Deactivate() {
     if (m_handle != 0xFFFFFFFF) {
-        GetRenderContext()->SetLight(m_handle, 0);
+        GetRenderContext()->EnableLight(m_handle, false);
         m_active = false;
         m_handle = -1;
     }
@@ -169,9 +131,9 @@ tEntity* tNewLightLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         tPointLight* point = new tPointLight;
         fn_80146EEC(point, name);
         point->SetColour(colour);
-        fn_80155B40(point, pos.x, pos.y, pos.z);
+        point->SetPosition(pos.x, pos.y, pos.z);
         point->Enable(enabled);
-        fn_80155B78(point, ax, ay, az);
+        point->SetAttenuation(ax, ay, az);
         light = point;
         break;
     }
@@ -188,12 +150,12 @@ tEntity* tNewLightLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         tSpotLight* spot = new tSpotLight;
         fn_80146EEC(spot, name);
         spot->SetColour(colour);
-        fn_8015B9EC(spot, dir.x, dir.y, dir.z);
-        fn_8015BA24(spot, pos.x, pos.y, pos.z);
-        fn_8015BAC4(spot, cx, cy, cz);
-        fn_8015BA5C(spot, cw);
+        spot->SetDirection(dir.x, dir.y, dir.z);
+        spot->SetPosition(pos.x, pos.y, pos.z);
+        spot->SetCone(cx, cy, cz);
+        spot->SetRange(cw);
         spot->Enable(enabled);
-        fn_8015BA8C(spot, ax, ay, az);
+        spot->SetAttenuation(ax, ay, az);
         light = spot;
         break;
     }
@@ -227,9 +189,9 @@ tEntity* tLightLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         tPointLight* point = new tPointLight;
         fn_80146EEC(point, name);
         point->SetColour(colour);
-        fn_80155B40(point, x, y, z);
+        point->SetPosition(x, y, z);
         point->Enable(enabled);
-        fn_80155B78(point, a, b, c);
+        point->SetAttenuation(a, b, c);
         light = point;
         break;
     }

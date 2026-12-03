@@ -5,21 +5,12 @@
 // The tChunkFile TU is .text 0x80142780-0x80142CA8 (provisional unit pure3d/tCameraLoader.cpp):
 // ctor 0x80142780, weak tFile inlines 0x80142914/0x8014291C, dtor 0x80142920, ChunksRemaining
 // 0x80142984, BeginChunk 0x80142A00, BeginChunk(id) 0x80142B3C, EndChunk 0x80142C04,
-// GetCurrentID 0x80142C8C, GetFile 0x80142C9C, 0x80142CA4. No vtable; size 0x208.
+// GetCurrentID 0x80142C8C, GetFile 0x80142C9C, EndInset 0x80142CA4. No vtable; size 0x208.
 #include "pure3d/tFile.h"
 
 #ifndef PURE3D_TCHUNKFILE_PH_TODO
 #define PURE3D_TCHUNKFILE_PH_TODO
 class tChunkFile;
-// Other units still reference the four most used members by their fn_ names; until the
-// coordinator syncs the real names (see the @renames in src/pure3d/tCameraLoader.cpp) they call
-// them through these inline wrappers. The tChunkFile TU itself defines PURE3D_TCHUNKFILE_IMPL.
-#ifndef PURE3D_TCHUNKFILE_IMPL
-extern "C" bool fn_80142984(tChunkFile* file);         // ChunksRemaining
-extern "C" int fn_80142A00(tChunkFile* file);          // BeginChunk
-extern "C" void fn_80142C04(tChunkFile* file);         // EndChunk
-extern "C" unsigned int fn_80142C8C(tChunkFile* file); // GetCurrentID
-#endif
 
 class tChunkFile {
 public:
@@ -33,23 +24,27 @@ public:
 
     tChunkFile(tFile* file);
     ~tChunkFile();
-#ifdef PURE3D_TCHUNKFILE_IMPL
-    bool ChunksRemaining();
-    unsigned int BeginChunk();
-    void EndChunk();
-    unsigned int GetCurrentID();
-#else
-    bool ChunksRemaining() { return fn_80142984(this); }
-    int BeginChunk() { return fn_80142A00(this); }
-    void EndChunk() { fn_80142C04(this); }
-    unsigned int GetCurrentID() { return fn_80142C8C(this); }
-#endif
+    bool ChunksRemaining();         // 0x80142984
+    unsigned int BeginChunk();      // 0x80142A00
+    void EndChunk();                // 0x80142C04
+    unsigned int GetCurrentID();    // 0x80142C8C
     unsigned int BeginChunk(unsigned int id);
-    tFile* GetFile();
-    void fn_80142CA4();
+    // GetFile / EndInset bracket reading an embedded sub-file (image data) straight from the
+    // stream: GetFile hands out the stream (probably pure3d's BeginInset), EndInset (empty in
+    // release builds) takes it back.
+    tFile* GetFile();               // 0x80142C9C
+    void EndInset(tFile* file);     // 0x80142CA4
 
     unsigned char GetUChar() { return m_stream->GetUChar(); }
+    // TODO(header): the original has GetWord() (short, extsh) and GetUWord() (unsigned short).
+    // GetUWord still returns short because game/PhLoader.cpp (GetCollEl, LoadObject, ReadLink)
+    // relies on the sign extension; switch those calls to GetWord, then make GetUWord unsigned
+    // and drop the (unsigned short) casts in the loaders.
     short GetUWord() {
+        short w = m_stream->GetUWord();
+        return w;
+    }
+    short GetWord() {
         short w = m_stream->GetUWord();
         return w;
     }

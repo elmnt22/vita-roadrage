@@ -8,18 +8,8 @@
 #include "pure3d/tDrawable.h"
 
 #include "pure3d/tPoseExpressionMixer.h"
+#include "pure3d/tVertexOffsetExpression.h"
 
-// TODO(header): tVertexOffsetExpressionMixer (other unit)
-class tVertexOffsetExpressionMixer : public tExpressionMixer {
-public:
-    tVertexOffsetExpressionMixer(); // 0x8017A03C
-    virtual void Apply();
-    virtual void SetTarget(tDrawable* target);
-    virtual tDrawable* GetTarget();
-    virtual bool ValidGroup(tExpressionGroup* group);
-    unsigned char m_pad20[0x18]; // size 0x38
-};
-// end TODO(header)
 
 // 0x8016D2C4
 tExpressionPreset::tExpressionPreset(int numExpressions)

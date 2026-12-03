@@ -2,6 +2,10 @@
 // tImageFactory, then the weak TextureBuilder / tImageHandler::Builder inlines 0x8014F854-
 // 0x8014F88C): .text 0x8014DF40-0x8014F88C, .data 0x8024EC10-0x8024EEE8.
 #include "pure3d/tImageHandler.h"
+#include "pure3d/tPNGHandler.h"
+#include "pure3d/tBMPHandler.h"
+#include "pure3d/tTargaHandler.h"
+#include "pure3d/tRawImageHandler.h"
 #include "pure3d/tEntityStore.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -27,43 +31,7 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): the image handlers' own headers (vtables elsewhere)
-class tPNGHandler : public tImageHandler {
-public:
-    virtual ~tPNGHandler();
-    virtual int vf14();
-    virtual int vf18();
-    virtual const char* GetExtension();
-    virtual bool CheckFormat(int format);
-    virtual void LoadImage(tFile* file, Builder* builder);
-};
-class tBMPHandler : public tImageHandler {
-public:
-    virtual ~tBMPHandler();
-    virtual int vf14();
-    virtual int vf18();
-    virtual const char* GetExtension();
-    virtual bool CheckFormat(int format);
-    virtual void LoadImage(tFile* file, Builder* builder);
-};
-class tTargaHandler : public tImageHandler {
-public:
-    virtual ~tTargaHandler();
-    virtual int vf14();
-    virtual int vf18();
-    virtual const char* GetExtension();
-    virtual bool CheckFormat(int format);
-    virtual void LoadImage(tFile* file, Builder* builder);
-};
-class tRawImageHandler : public tImageHandler {
-public:
-    virtual ~tRawImageHandler();
-    virtual int vf14();
-    virtual int vf18();
-    virtual const char* GetExtension();
-    virtual bool CheckFormat(int format);
-    virtual void LoadImage(tFile* file, Builder* builder);
-};
+// TODO(header): tDXTNHandler (pure3d/tDXTNHandler.cpp; no header yet)
 class tDXTNHandler : public tImageHandler {
 public:
     virtual ~tDXTNHandler();
@@ -75,9 +43,6 @@ public:
 };
 // end TODO(header)
 
-// TODO(header): tFile::GetName() (the file name without its path); pure3d/tFile.h is owned elsewhere
-inline const char* FileGetName(tFile* file) { return file->m_name; }
-// end TODO(header)
 
 // Load callbacks (.sbss), called with the entity name.
 extern "C" void (*lbl_802A9928)(const char* name);
@@ -100,10 +65,10 @@ inline tInventory* p3dInventory() { tContext* c = xContext(); tInventory* i = c-
 void ImageBuilder::BeginImage(int width, int height, int bpp, int flip, unsigned int* palette) {
     int bytes = 1;
     if (m_depth > 8 || bpp > 8) {
-        m_image = new (0) tImage32;
+        m_image = new tImage32;
         bytes = 4;
     } else {
-        m_image = new (0) tImage8;
+        m_image = new tImage8;
         int n = 1 << bpp;
         ((tImage8*)m_image)->SetPalette(palette, n);
         ((tImage8*)m_image)->SetNumColours(n);
@@ -297,7 +262,7 @@ void TextureBuilder::SetData(void* data, int size) {
 }
 
 // 0x8014EB68
-void TextureBuilder::vf20() {}
+void TextureBuilder::vf20(int unk, void* data, int size) {}
 
 // 0x8014EB6C
 void* TextureBuilder::GetData() {
@@ -305,8 +270,8 @@ void* TextureBuilder::GetData() {
 }
 
 // 0x8014EB74
-int TextureBuilder::GetDataSize() {
-    return m_lock->m_unk54;
+void* TextureBuilder::GetPalette() {
+    return m_lock->palette;
 }
 
 // 0x8014EB80
@@ -324,12 +289,12 @@ bool tImageHandler::CheckExtension(const char* filename) {
 }
 
 // 0x8014EC14
-int tImageHandler::LoadObject(tFile* file, tEntityStore* store) {
+int tImageHandler::Load(tFile* file, tEntityStore* store) {
     char name[256];
     if (m_fullPath) {
         strcpy(name, file->GetFilename());
     } else {
-        strcpy(name, FileGetName(file));
+        strcpy(name, file->GetName());
         int len = strlen(name);
         for (int i = len - 1; i > 0; i--) {
             if (name[i] == '.') {
@@ -347,7 +312,7 @@ int tImageHandler::LoadObject(tFile* file, tEntityStore* store) {
         LoadImage(file, &builder);
         tTexture* texture = builder.m_texture;
         if (texture) {
-            fn_80146EEC(texture, name);
+            texture->SetName(name);
             store->Store(texture);
             result = 0;
         }
@@ -356,7 +321,7 @@ int tImageHandler::LoadObject(tFile* file, tEntityStore* store) {
         LoadImage(file, &builder);
         tImage* image = builder.m_image;
         if (image) {
-            fn_80146EEC(image, name);
+            image->SetName(name);
             store->Store(image);
             result = 0;
         }
@@ -366,7 +331,7 @@ int tImageHandler::LoadObject(tFile* file, tEntityStore* store) {
         tImage* image = builder.m_image;
         if (image) {
             tEntity* sprite = new fn_8015BCD8_Sprite(image, 0, 1, m_width, m_height, 0);
-            fn_80146EEC(sprite, name);
+            sprite->SetName(name);
             store->Store(sprite);
             image->Release();
             result = 0;
@@ -417,9 +382,9 @@ tImage* tImageFactory::fn_8014F0DC(const char* filename, const char* name) {
     tImage* image = builder.GetImage();
     if (image) {
         if (name) {
-            fn_80146EEC(image, name);
+            image->SetName(name);
         } else {
-            fn_80146EEC(image, FileGetName(file));
+            image->SetName(file->GetName());
         }
         if (m_addToInventory) {
             p3dInventory()->Store(image);
@@ -440,9 +405,9 @@ tImage* tImageFactory::fn_8014F204(tFile* file, const char* name, int format) {
     tImage* image = builder.GetImage();
     if (image) {
         if (name) {
-            fn_80146EEC(image, name);
+            image->SetName(name);
         } else {
-            fn_80146EEC(image, FileGetName(file));
+            image->SetName(file->GetName());
         }
         if (m_addToInventory) {
             p3dInventory()->Store(image);
@@ -469,9 +434,9 @@ tTexture* tImageFactory::fn_8014F318(const char* filename, const char* name) {
     tTexture* texture = builder.GetTexture();
     if (texture) {
         if (name) {
-            fn_80146EEC(texture, name);
+            texture->SetName(name);
         } else {
-            fn_80146EEC(texture, FileGetName(file));
+            texture->SetName(file->GetName());
         }
         if (m_addToInventory) {
             p3dInventory()->Store(texture);
@@ -500,9 +465,9 @@ tTexture* tImageFactory::fn_8014F450(tFile* file, const char* name, int size, in
     tTexture* texture = builder.GetTexture();
     if (texture) {
         if (name) {
-            fn_80146EEC(texture, name);
+            texture->SetName(name);
         } else {
-            fn_80146EEC(texture, FileGetName(file));
+            texture->SetName(file->GetName());
         }
         if (m_addToInventory) {
             p3dInventory()->Store(texture);
@@ -601,16 +566,16 @@ tImageHandler::tImageHandler() {
 // @rename 0x8014E8A8 AddRow8__14TextureBuilderFPv
 // @rename 0x8014EAB4 EndImage__14TextureBuilderFv
 // @rename 0x8014EAF4 SetData__14TextureBuilderFPvi
-// @rename 0x8014EB68 vf20__14TextureBuilderFv
+// @rename 0x8014EB68 vf20__14TextureBuilderFiPvi
 // @rename 0x8014EB6C GetData__14TextureBuilderFv
-// @rename 0x8014EB74 GetDataSize__14TextureBuilderFv
+// @rename 0x8014EB74 GetPalette__14TextureBuilderFv
 // @rename 0x8014EB80 CheckExtension__13tImageHandlerFPCc
-// @rename 0x8014EC14 LoadObject__13tImageHandlerFP5tFileP12tEntityStore
+// @rename 0x8014EC14 Load__13tImageHandlerFP5tFileP12tEntityStore
 // @rename 0x8014F854 SetType__14TextureBuilderFi
 // @rename 0x8014F85C GetSize__14TextureBuilderFv
 // @rename 0x8014F864 SetSize__14TextureBuilderFi
 // @rename 0x8014F86C GetData__Q213tImageHandler7BuilderFv
-// @rename 0x8014F874 GetDataSize__Q213tImageHandler7BuilderFv
-// @rename 0x8014F87C vf20__Q213tImageHandler7BuilderFv
+// @rename 0x8014F874 GetPalette__Q213tImageHandler7BuilderFv
+// @rename 0x8014F87C vf20__Q213tImageHandler7BuilderFiPvi
 // @rename 0x8014F880 SetSize__Q213tImageHandler7BuilderFi
 // @rename 0x8014F884 GetSize__Q213tImageHandler7BuilderFv

@@ -22,13 +22,21 @@ public:
     tColour();
     tColour(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
     void Set(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
+    int Red() const { return (c >> 16) & 0xFF; }
+    int Green() const { return (c >> 8) & 0xFF; }
+    int Blue() const { return c & 0xFF; }
+    int Alpha() const { return c >> 24; }
     unsigned int c;
 };
 #endif
 // end TODO(header)
 
-// TODO(header): pddi (only what is used here). pure3d/tImageConverter.h declares pddiTexture with
-// slots 0x24/0x28 unnamed (void vf24/vf28); they are GetWidth/GetHeight. Called through this view.
+#include "pddi/pddiRenderContext.h"
+#include "pddi/pddiShader.h"
+#include "pddi/pddiPrimStream.h"
+// TODO(header): pddiTexture. pure3d/tImageConverter.h (included through tImageHandler.h) has its own
+// pddiTexture copy with slots 0x24/0x28 unnamed, so pddi/pddiTexture.h can't be included here; they
+// are GetWidth/GetHeight, called through this view.
 class pddiTextureS {
 public:
     virtual void vf08();
@@ -41,137 +49,6 @@ public:
     virtual int GetWidth();  // 0x24
     virtual int GetHeight(); // 0x28
 };
-class pddiShaderS {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void SetTexture(unsigned int param, pddiTexture* texture); // 0x1C
-    virtual void SetInt(unsigned int param, int value);                // 0x20
-};
-// The GameCube prim stream pddiRenderContext::BeginPrims returns (written directly).
-class gcPrimStream {
-public:
-    struct Vert {
-        tSpriteVertex::Position position; // 0x0
-        float normal[3];                  // 0xC
-        tSpriteVertex::UV uv[4];          // 0x18
-        unsigned int colour;              // 0x38, stored RGBA
-    };
-
-    void Next();
-    void Colour(tColour c) {
-        unsigned int v = c.c;
-        m_verts[m_current].colour = (((v >> 8) & 0xFF) << 16) | (((v >> 16) & 0xFF) << 24) |
-                                    ((v & 0xFF) << 8) | (v >> 24);
-    }
-    void Coord(const tSpriteVertex::Position& p) { m_verts[m_current].position = p; }
-    void UV(const tSpriteVertex::UV& uv) { m_verts[m_current].uv[0] = uv; }
-    void Vertex(const tSpriteVertex::Position& p, tColour c, const tSpriteVertex::UV& uv) {
-        Coord(p);
-        unsigned int v = c.c;
-        m_verts[m_current].colour = (((v >> 16) & 0xFF) << 24) | (((v >> 8) & 0xFF) << 16) |
-                                    ((v & 0xFF) << 8) | (v >> 24);
-        UV(uv);
-        Next();
-    }
-
-    unsigned char m_pad0[0x14];
-    int m_current;   // 0x14
-    Vert m_verts[4]; // 0x18
-};
-class pddiRenderContext {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual gcPrimStream* BeginPrims(pddiShaderS* shader, int type, int vertexType, int count); // 0x74
-    virtual void EndPrims(gcPrimStream* stream);                                              // 0x78
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14C();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual int GetMaxTextureSize(); // 0x160
-};
 inline pddiTextureS* PddiTexture(tTexture* texture) {
     return (pddiTextureS*)texture->m_pddi;
 }
@@ -180,8 +57,8 @@ template <class T>
 inline T* FindNamed(tEntityStore* store, const char* name) {
     return store->FindUID<T>(tName::MakeUID(name));
 }
-inline pddiShaderS* PddiShader(tShader* shader) {
-    return (pddiShaderS*)shader->m_shader;
+inline pddiShader* PddiShader(tShader* shader) {
+    return (pddiShader*)shader->m_shader;
 }
 // p3d::context / p3d::pddi stand-ins (their inline nesting sets the frame sizes)
 inline tContext* CtxL() {
@@ -324,7 +201,7 @@ tSprite::~tSprite() {
 // 0x8015C438
 void tSprite::SetBorder(int border) {
     m_border = border >= 0 ? border : m_border;
-    m_maxTileSize = p3dPddi()->GetMaxTextureSize() - m_border * 2;
+    m_maxTileSize = p3dPddi()->GetMaxTextureDimension() - m_border * 2;
     m_minTileSize = 32 - m_border * 2;
 }
 

@@ -16,7 +16,7 @@ extern "C" void fn_80163500(void* p);      // its free
 class tImage : public tEntity {
 public:
     // The allocator choice is stored in the object itself (m_newArray) before construction.
-    static void* operator new(size_t size, int alloc); // 0x8014BA54
+    static void* operator new(size_t size, int alloc = 0); // 0x8014BA54
     static void operator delete(void* p);              // 0x8014BA9C
 
     tImage() {
@@ -81,7 +81,7 @@ public:
     virtual void SetPalette(unsigned int* colours, int n);     // 0x38
     virtual unsigned int GetPaletteEntry(int i);               // 0x3C
     virtual unsigned int* GetPalette();                        // 0x40
-    virtual void SetIndex(int x, int y, unsigned char index);  // 0x44
+    virtual void SetIndex(int x, int y, int index);            // 0x44
     virtual unsigned char GetIndex(int x, int y);              // 0x48
 
     unsigned int m_palette[256]; // 0x30
@@ -104,21 +104,7 @@ public:
     virtual void Blit(tImage* src, int sx, int sy, int w, int h, int dx, int dy);
 };
 
-// TODO(header): the image builder that tImageLoader owns (game/ImageBuilder_2.cpp: ctor
-// 0x8014EEB0, dtor 0x8014F020, size 0xA4; its class name is unknown).
-class tImageLoaderBuilder {
-public:
-    tImageLoaderBuilder();
-    ~tImageLoaderBuilder();
-
-    unsigned char m_pad0[0x8C];
-    int m_unk8C; // 0x8C
-    unsigned char m_pad90[0x14];
-};
-extern "C" tImage* fn_8014F204(tImageLoaderBuilder* builder, int size, const char* name,
-                               int format);
-extern "C" tImage* fn_8014F0DC(tImageLoaderBuilder* builder, const char* file, const char* name);
-// end TODO(header)
+class tImageFactory; // pure3d/tImageHandler.h
 
 // vtable 0x8024E960, size 0x20
 class tImageLoader : public tSimpleChunkHandler {
@@ -129,7 +115,7 @@ public:
 
     tImage* LoadImage(tChunkFile* file, int bpp); // 0x8014CABC
 
-    tImageLoaderBuilder* m_builder; // 0x18
+    tImageFactory* m_builder;       // 0x18
     int m_bpp;                      // 0x1C
 };
 

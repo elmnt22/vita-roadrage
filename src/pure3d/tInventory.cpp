@@ -6,10 +6,10 @@
 
 // 0x8014FD2C
 tInventory::tInventory() {
-    m_sections = 0;
-    m_currentSection = 0;
+    m_count = 0;
+    m_current = 0;
     m_stackTop = 0;
-    m_sectionStack[m_stackTop] = m_currentSection;
+    m_stack[m_stackTop] = m_current;
     m_unk10 = false;
     fn_80150090(this, "default");
 }
@@ -71,24 +71,6 @@ extern "C" tEntity* fn_80147024(tEntityTableIterator* it, unsigned long long uid
 extern "C" tEntity* fn_80147128(tEntityTableIterator* it);
 // end TODO(header)
 
-// TODO(header): the real tInventory layout (tEntityStore.h declares 0x8 / 0xC as pointers and
-// stops at 0x58): 0x8 section count, 0xC current section index, 0x14 section stack, 0x58 sections.
-struct tInventoryView {
-    void* m_vtable;              // 0x0
-    int m_refCount;              // 0x4
-    int m_count;                 // 0x8
-    int m_current;               // 0xC
-    bool m_unk10;                // 0x10
-    int m_stack[16];             // 0x14
-    int m_stackTop;              // 0x54
-    tEntityTable* m_tables[256]; // 0x58
-
-    tEntityTable* GetSection(int i) {
-        tEntityTable* table = m_tables[i];
-        return table;
-    }
-};
-// end TODO(header)
 
 extern "C" int fn_80150794(tInventory* inventory, unsigned long long uid);
 extern "C" void* fn_801507E0(tInventory* inventory, int section, tSafeEntityCasterBase* caster,
@@ -113,16 +95,15 @@ extern "C" void fn_80150534(const char* fmt, ...);
 // 0x8014FE14
 tInventory::~tInventory() {
     fn_801508A4(this);
-    ((tInventoryView*)this)->m_tables[0]->Release();
+    m_sections[0]->Release();
 }
 
 // 0x8014FE9C
 void* tInventory::Find(tSafeEntityCasterBase* caster, unsigned long long uid) {
-    tInventoryView* self = (tInventoryView*)this;
-    void* result = fn_801507E0(this, self->m_current, caster, uid);
-    if (!result && !self->m_unk10) {
-        for (int i = 0; i < self->m_count; i++) {
-            if (i != self->m_current) {
+    void* result = fn_801507E0(this, m_current, caster, uid);
+    if (!result && !m_unk10) {
+        for (int i = 0; i < m_count; i++) {
+            if (i != m_current) {
                 result = fn_801507E0(this, i, caster, uid);
                 if (result) {
                     return result;
@@ -135,20 +116,19 @@ void* tInventory::Find(tSafeEntityCasterBase* caster, unsigned long long uid) {
 
 // 0x8014FF40
 void tInventory::Store(tEntity* entity) {
-    tInventoryView* self = (tInventoryView*)this;
     tSafeCasterObj caster(entity);
-    void* found = fn_801507E0(this, self->m_current, &caster, GetUID(entity));
+    void* found = fn_801507E0(this, m_current, &caster, GetUID(entity));
     if (found) {
         if (found != entity) {
             entity->Release();
         }
         return;
     }
-    for (int i = 0; i < self->m_count; i++) {
-        if (i != self->m_current) {
+    for (int i = 0; i < m_count; i++) {
+        if (i != m_current) {
             found = fn_801507E0(this, i, &caster, GetUID(entity));
             if (found) {
-                i = self->m_count;
+                i = m_count;
             }
         }
     }
@@ -156,101 +136,94 @@ void tInventory::Store(tEntity* entity) {
         if (found != entity) {
             entity->Release();
         } else {
-            fn_80147868(self->m_tables[self->m_current], entity);
+            fn_80147868(m_sections[m_current], entity);
         }
     } else {
-        fn_80147868(self->m_tables[self->m_current], entity);
+        fn_80147868(m_sections[m_current], entity);
     }
 }
 
 // 0x80150060
 void tInventory::fn_80150060() {
-    tInventoryView* self = (tInventoryView*)this;
-    fn_80147954(self->m_tables[self->m_current]);
+    fn_80147954(m_sections[m_current]);
 }
 
 // 0x80150090
 extern "C" void fn_80150090(tInventory* inventory, const char* name) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    if (fn_80150794(inventory, fn_80146F38(name)) == -1) {
-        self->m_tables[self->m_count] = new tEntityTable;
-        self->m_tables[self->m_count]->AddRef();
-        fn_80146EEC(self->m_tables[self->m_count], name);
-        self->m_count++;
+    if (fn_80150794(inventory, tName::MakeUID(name)) == -1) {
+        inventory->m_sections[inventory->m_count] = new tEntityTable;
+        inventory->m_sections[inventory->m_count]->AddRef();
+        inventory->m_sections[inventory->m_count]->SetName(name);
+        inventory->m_count++;
     }
 }
 
 // 0x80150154
 extern "C" void fn_80150154(tInventory* inventory, const char* name) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    int index = fn_80150794(inventory, fn_80146F38(name));
+    int index = fn_80150794(inventory, tName::MakeUID(name));
     if (index > 0) {
-        self->m_tables[index]->Release();
-        self->m_tables[index] = 0;
-        if (index == self->m_current) {
-            self->m_current = 0;
+        inventory->m_sections[index]->Release();
+        inventory->m_sections[index] = 0;
+        if (index == inventory->m_current) {
+            inventory->m_current = 0;
         }
         for (int i = index; i < 255; i++) {
-            self->m_tables[i] = self->m_tables[i + 1];
+            inventory->m_sections[i] = inventory->m_sections[i + 1];
         }
-        if (self->m_current > index) {
-            self->m_current--;
+        if (inventory->m_current > index) {
+            inventory->m_current--;
         }
-        self->m_tables[self->m_count + 1] = 0;
-        self->m_count--;
+        inventory->m_sections[inventory->m_count + 1] = 0;
+        inventory->m_count--;
     }
 }
 
 // 0x80150290
 extern "C" void fn_80150290(tInventory* inventory, unsigned long long uid) {
-    tInventoryView* self = (tInventoryView*)inventory;
     int index = fn_80150794(inventory, uid);
     if (index > 0) {
-        self->m_tables[index]->Release();
-        self->m_tables[index] = 0;
-        if (index == self->m_current) {
-            self->m_current = 0;
+        inventory->m_sections[index]->Release();
+        inventory->m_sections[index] = 0;
+        if (index == inventory->m_current) {
+            inventory->m_current = 0;
         }
         for (int i = index; i < 255; i++) {
-            self->m_tables[i] = self->m_tables[i + 1];
+            inventory->m_sections[i] = inventory->m_sections[i + 1];
         }
-        if (self->m_current > index) {
-            self->m_current--;
+        if (inventory->m_current > index) {
+            inventory->m_current--;
         }
-        self->m_tables[self->m_count + 1] = 0;
-        self->m_count--;
+        inventory->m_sections[inventory->m_count + 1] = 0;
+        inventory->m_count--;
     }
 }
 
 // 0x801503B8
 extern "C" void fn_801503B8(tInventory* inventory, const char* name) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    int index = fn_80150794(inventory, fn_80146F38(name));
+    int index = fn_80150794(inventory, tName::MakeUID(name));
     if (index > 0) {
-        fn_80147414(self->m_tables[index]);
+        fn_80147414(inventory->m_sections[index]);
     }
 }
 
 // 0x80150410
 extern "C" int fn_80150410(tInventory* inventory, unsigned long long uid, int unk) {
-    tInventoryView* self = (tInventoryView*)inventory;
     int index = fn_80150794(inventory, uid);
     int result = 0;
     if (index > 0) {
-        result = fn_801474C0(self->m_tables[index], unk);
+        result = fn_801474C0(inventory->m_sections[index], unk);
     }
     return result;
 }
 
 // 0x80150470
 extern "C" int fn_80150470(tInventory* inventory, const char* name) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    if (self->m_current > -1 && GetUID(self->m_tables[self->m_current]) == fn_80146F38(name)) {
-        return self->m_current;
+    if (inventory->m_current > -1 && GetUID(inventory->m_sections[inventory->m_current]) == tName::MakeUID(name)) {
+        return inventory->m_current;
     }
-    int index = fn_80150794(inventory, fn_80146F38(name));
+    int index = fn_80150794(inventory, tName::MakeUID(name));
     if (index >= 0) {
-        self->m_current = index;
+        inventory->m_current = index;
         return index;
     }
     fn_80150534("Selected invalid section : %s\n", name);
@@ -268,14 +241,13 @@ extern "C" void fn_80150534(const char* fmt, ...) {
 }
 
 // 0x801505F4
-extern "C" int fn_801505F4(tInventory* inventory, unsigned long long uid) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    if (GetUID(self->m_tables[self->m_current]) == uid) {
-        return self->m_current;
+int tInventory::SelectSection(unsigned long long uid) {
+    if (GetUID(m_sections[m_current]) == uid) {
+        return m_current;
     }
-    int index = fn_80150794(inventory, uid);
+    int index = fn_80150794(this, uid);
     if (index >= 0) {
-        self->m_current = index;
+        m_current = index;
         return index;
     }
     fn_80150534("Selected invalid section : <unknown>\n");
@@ -284,30 +256,26 @@ extern "C" int fn_801505F4(tInventory* inventory, unsigned long long uid) {
 
 // 0x80150674
 extern "C" void fn_80150674(tInventory* inventory, const char* name) {
-    tInventoryView* self = (tInventoryView*)inventory;
     int section = fn_80150470(inventory, name);
-    self->m_stackTop++;
-    self->m_stack[self->m_stackTop] = section;
+    inventory->m_stackTop++;
+    inventory->m_stack[inventory->m_stackTop] = section;
 }
 
 // 0x80150754
 extern "C" void fn_80150754(tInventory* inventory) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    self->m_stackTop--;
-    self->m_current = self->m_stack[self->m_stackTop];
+    inventory->m_stackTop--;
+    inventory->m_current = inventory->m_stack[inventory->m_stackTop];
 }
 
 // 0x80150778
-extern "C" unsigned long long fn_80150778(tInventory* inventory) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    return GetUID(self->m_tables[self->m_current]);
+unsigned long long tInventory::GetCurrentSectionUID() {
+    return GetUID(m_sections[m_current]);
 }
 
 // 0x80150794
 extern "C" int fn_80150794(tInventory* inventory, unsigned long long uid) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    for (int i = 0; i < self->m_count; i++) {
-        if (GetUID(self->m_tables[i]) == uid) {
+    for (int i = 0; i < inventory->m_count; i++) {
+        if (GetUID(inventory->m_sections[i]) == uid) {
             return i;
         }
     }
@@ -317,9 +285,8 @@ extern "C" int fn_80150794(tInventory* inventory, unsigned long long uid) {
 // 0x801507E0
 extern "C" void* fn_801507E0(tInventory* inventory, int section, tSafeEntityCasterBase* caster,
                              unsigned long long uid) {
-    tInventoryView* self = (tInventoryView*)inventory;
     tEntityTableIterator it;
-    fn_80146FA4(&it, self->GetSection(section));
+    fn_80146FA4(&it, inventory->GetSection(section));
     tEntity* entity = fn_80147024(&it, uid);
     while (entity) {
         if (caster->Cast(entity)) {
@@ -336,13 +303,12 @@ extern "C" void* fn_801507E0(tInventory* inventory, int section, tSafeEntityCast
 // NONMATCHING: the loop start pointer is &m_tables[1] computed at run time (li 1; slwi; add) in the
 // target; CW folds it to addi here.
 extern "C" void fn_801508A4(tInventory* inventory) {
-    tInventoryView* self = (tInventoryView*)inventory;
-    for (int i = 1; i < self->m_count; i++) {
-        self->m_tables[i]->Release();
-        self->m_tables[i] = 0;
+    for (int i = 1; i < inventory->m_count; i++) {
+        inventory->m_sections[i]->Release();
+        inventory->m_sections[i] = 0;
     }
-    self->m_count = 1;
-    self->m_current = 0;
+    inventory->m_count = 1;
+    inventory->m_current = 0;
 }
 
 // 0x80150928

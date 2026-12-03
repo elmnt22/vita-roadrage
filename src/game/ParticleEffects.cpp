@@ -3,22 +3,9 @@
 #include "game/ParticleEffects.h"
 #include "game/GameLoopInfo.h"
 
-// TODO(header): Pure3D stand-ins (particle system instance, context, matrix stack, pddi render
-// context)
-class tParticleSystemInstance : public tEntity {
-public:
-    virtual void Display(); // 0xC
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void Advance(float deltaTime); // 0x28
-};
-extern "C" void fn_80185558(tParticleSystemInstance* system, int unk, float value);
-extern "C" int fn_801855E8(tParticleSystemInstance* system);
+#include "pure3d/tParticleSystem.h"
 
+// TODO(header): Pure3D stand-ins (context, matrix stack, pddi render context)
 extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
 
 class pddiRenderContext {
@@ -202,12 +189,12 @@ ParticleEffects::~ParticleEffects() {
 void ParticleEffects::Update(unsigned int elapsed) {
     for (int i = 0; i < 15; i++) {
         if (m_splashes[i].m_active) {
-            if (fn_801855E8(m_splashes[i].m_system) == 0 && m_splashes[i].m_emission == 0.0f) {
+            if (m_splashes[i].m_system->GetNumParticles() == 0 && m_splashes[i].m_emission == 0.0f) {
                 m_splashes[i].m_active = false;
             }
             m_splashes[i].m_system->Advance((float)elapsed);
             if (m_splashes[i].m_time > 200) {
-                fn_80185558(m_splashes[i].m_system, 5, 0.0f);
+                m_splashes[i].m_system->SetParameter(5, 0.0f);
                 m_splashes[i].m_emission = 0.0f;
             } else {
                 m_splashes[i].m_time += elapsed;
@@ -241,14 +228,14 @@ void ParticleEffects::Spawn(tWorldObject* object, const rmt::Vector& pos) {
             found = true;
             if (m_splashes[i].m_pos.x - 1.0f < pos.x && pos.x < m_splashes[i].m_pos.x + 1.0f &&
                 m_splashes[i].m_pos.z - 1.0f < pos.z && pos.z < m_splashes[i].m_pos.z + 1.0f) {
-                fn_80185558(m_splashes[i].m_system, 5, 0.0f);
+                m_splashes[i].m_system->SetParameter(5, 0.0f);
                 m_splashes[i].m_emission = 0.0f;
             } else {
                 m_splashes[i].m_pos.x = pos.x;
                 m_splashes[i].m_pos.y = pos.y;
                 m_splashes[i].m_pos.z = pos.z;
                 m_splashes[i].m_time = 0;
-                fn_80185558(m_splashes[i].m_system, 5, 1.0f);
+                m_splashes[i].m_system->SetParameter(5, 1.0f);
                 m_splashes[i].m_emission = 1.0f;
             }
             break;
@@ -260,7 +247,7 @@ void ParticleEffects::Spawn(tWorldObject* object, const rmt::Vector& pos) {
                 m_splashes[i].m_active = true;
                 m_splashes[i].m_time = 0;
                 m_splashes[i].m_system = object->m_info->m_system;
-                fn_80185558(m_splashes[i].m_system, 5, 1.0f);
+                m_splashes[i].m_system->SetParameter(5, 1.0f);
                 m_splashes[i].m_emission = 1.0f;
                 m_splashes[i].m_pos.x = pos.x;
                 m_splashes[i].m_pos.y = pos.y;

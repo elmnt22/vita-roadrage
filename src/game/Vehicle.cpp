@@ -23,9 +23,9 @@ inline void FillRotateXYZ(rmt::Matrix* m, float x, float y, float z) {
     fn_801A22A4(m, x, y, z);
 }
 extern "C" void fn_801A2664(rmt::Matrix* m, const rmt::Vector* heading, const rmt::Vector* up);
-extern "C" void fn_801A3BC4(rmt::Vector* v, const rmt::Matrix* m);            // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);                    // FillRotateY
-extern "C" void fn_801A3C6C(rmt::Vector* out, const rmt::Matrix* m);          // euler angles
+// @rename 0x801A3C6C ExtractEulerYZX__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A3EA0(rmt::Vector* v);                                  // Normalize
 inline float Dot(const rmt::Vector& a, const rmt::Vector& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
@@ -1159,7 +1159,7 @@ void Vehicle::GetDoorPosition(rmt::Vector* out) {
     out->z = door.z;
     out->y -= s_doorDrop;
     m_physics->GetTransform(&transform);
-    fn_801A3BC4(out, &transform);
+    out->Transform(transform);
 }
 
 // 0x800B2A80
@@ -1172,7 +1172,7 @@ void Vehicle::GetSeatPosition1(rmt::Vector* out) {
     out->z = seat.z;
     out->x *= 1.15f;
     m_physics->GetTransform(&transform);
-    fn_801A3BC4(out, &transform);
+    out->Transform(transform);
 }
 
 // 0x800B2AF8
@@ -1185,7 +1185,7 @@ void Vehicle::GetSeatPosition2(rmt::Vector* out) {
     out->z = seat.z;
     out->x *= 1.15f;
     m_physics->GetTransform(&transform);
-    fn_801A3BC4(out, &transform);
+    out->Transform(transform);
 }
 
 // 0x800B2B70
@@ -1525,7 +1525,7 @@ void Vehicle::Update(unsigned int mask, float dt) {
     float dist = sqrtf(dx * dx + dy * dy + dz * dz);
     if (dist > 300.0f) {
         rmt::Vector euler;
-        fn_801A3C6C(&euler, &m_transform);
+        euler.ExtractEulerYZX(m_transform);
         float heading = euler.y;
         rmt::Matrix rotation;
         rotation.Identity();

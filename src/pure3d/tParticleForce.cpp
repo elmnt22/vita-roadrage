@@ -273,8 +273,7 @@ tParticlePlaneForce::~tParticlePlaneForce() {
 inline void tParticlePlaneForce::UpdateInfinite(rmt::Matrix* parent) {
     tParticlePointForce::Update(parent);
     rmt::Matrix t;
-    t.Mult(m_transform, m_parent);
-    rmt::Matrix m = t;
+    rmt::Matrix m = t.Mult(m_transform, m_parent);
     rmt::Vector a(-0.5f, 0.0f, -0.5f);
     rmt::Vector b(-0.5f, 0.0f, 0.5f);
     rmt::Vector c(0.5f, 0.0f, -0.5f);
@@ -288,8 +287,7 @@ void tParticlePlaneForce::UpdateBounded(rmt::Matrix* parent) {
     m_width = m_widthCurve->GetValue(m_frame);
     m_height = m_heightCurve->GetValue(m_frame);
     rmt::Matrix t;
-    t.Mult(m_transform, m_parent);
-    rmt::Matrix m = t;
+    rmt::Matrix m = t.Mult(m_transform, m_parent);
     rmt::Vector a, b, c;
 
     a.Set(m_width, 0.0f, -m_height);

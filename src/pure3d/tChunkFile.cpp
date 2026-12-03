@@ -1,5 +1,4 @@
 // UNIT-NOTE: the tChunkFile TU: .text 0x80142780-0x80142CA8 (no .data/.sdata2 of its own).
-#define PURE3D_TCHUNKFILE_IMPL
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tRefCounted.h"
 
@@ -108,4 +107,5 @@ tFile* tChunkFile::GetFile() {
 }
 
 // 0x80142CA4
-void tChunkFile::fn_80142CA4() {}
+// @rename 0x80142CA4 EndInset__10tChunkFileFP5tFile
+void tChunkFile::EndInset(tFile* file) {}

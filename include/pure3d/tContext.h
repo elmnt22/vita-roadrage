@@ -16,6 +16,7 @@ class pddiDevice;
 class pddiDisplay;
 class pddiRenderContext;
 class pddiShader;
+class pddiExtHardwareSkinning;
 
 #ifndef PURE3D_TCONTEXT_A_TODO
 #define PURE3D_TCONTEXT_A_TODO
@@ -35,9 +36,12 @@ public:
     rmt::Matrix* GetWorldViewMatrix();               // 0x80143374
     void WorldToView(const rmt::Vector& in, rmt::Vector* out); // 0x801433C4
     void ViewToWorld(const rmt::Vector& in, rmt::Vector* out); // 0x80143440
-    void fn_80143544();                              // m_view->m_unk18->vf38()
-    pddiShader* GetDefaultShader();                  // 0x8014358C
+    void fn_80143544(const rmt::Vector& in, rmt::Vector* out); // 0x80143544 m_view->m_camera->WorldToView(in, out)
+    // 0x8014358C: returns the hardware-skinning extension (+0xF4). The name is a leftover; rename it
+    // together with its callers (tPolySkin.cpp, tPrimGroup.cpp).
+    pddiExtHardwareSkinning* GetDefaultShader();
 
+    pddiDevice* GetDevice() { return m_device; }
     pddiRenderContext* GetRenderContext() { return m_renderContext; }
     pddiDisplay* GetDisplay() { return m_display; }
     tInventory* GetInventory() { return m_inventory; }
@@ -59,7 +63,10 @@ public:
     pddiDevice* m_device;                   // 0xE8
     pddiRenderContext* m_renderContext;     // 0xEC
     pddiDisplay* m_display;                 // 0xF0
-    pddiShader* m_defaultShader;            // 0xF4
+    // pddi extensions from pddiRenderContext::GetExtension (slot 0x174): 0xF4 = hardware skinning
+    // (id 0x102; slots 0x18 NewPrimBuffer, 0x20 Begin, 0x24 End, 0x28 SetMatrix, 0x2C DrawPrimBuffer),
+    // 0xF8 = id 0x500003 (unknown).
+    pddiExtHardwareSkinning* m_skinning;    // 0xF4
     pddiShader* m_unkF8;                    // 0xF8
 };
 #endif

@@ -11,23 +11,7 @@
 #include "game/cRenderEngine.h"
 #include "game/DestructiveTripMission.h"
 
-// TODO(header): tChunkHandler / tScriptLoader (pure3d; tScriptLoader ctor 0x800BC160, dtor
-// 0x800BC1A8, size 0x10). game/SimpleLoad.h has a smaller stand-in without the virtual slots.
-#ifndef PURE3D_TSCRIPTLOADER_MM_TODO
-#define PURE3D_TSCRIPTLOADER_MM_TODO
-class tChunkHandler : public tEntity {};
-class tScriptLoader : public tChunkHandler {
-public:
-    tScriptLoader();
-    virtual ~tScriptLoader();
-    virtual void vf0C(); // 0x800BC21C
-    virtual void vf10(); // 0x800BC348
-    virtual int Process(ScriptReader* s) = 0;
-};
-class tInventory;
-extern "C" void fn_800BC224(tScriptLoader* loader, const char* file, tInventory* inventory);
-#endif
-// end TODO(header)
+#include "pure3d/tScriptLoader.h"
 
 // Loads the mission named by lbl_8026A538.m_missionUID out of a mission script.
 // vtable 0x80214BF0, size 0x10

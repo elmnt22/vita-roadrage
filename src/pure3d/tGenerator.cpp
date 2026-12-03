@@ -3,7 +3,9 @@
 // 0x801FC564), .data 0x80256750-0x80256890, .sdata2 0x802ABB10-0x802ABB30, .bss 0x8029BA60
 // (0x28), .sbss 0x802A9968.
 #include "pure3d/tGenerator.h"
+#include "pure3d/tEmitterInstance.h"
 #include "radmath/matrix.hpp"
+#include "radmath/random.hpp"
 
 #pragma fp_contract off
 
@@ -14,22 +16,15 @@ extern "C" void* fn_801634D8(int size); // allocate
 extern "C" void fn_80163500(void* p);   // free
 // end TODO(header)
 
-// TODO(header): radmath helpers without names yet
-extern "C" float fn_80188520(float centre, float spread); // random value around centre
-extern "C" void fn_801A3A50(float r, float theta, float phi, float* x, float* y, float* z); // spherical -> cartesian
-extern "C" void fn_801A35A8(void* random, int seed); // random generator ctor
-extern "C" void fn_801A35D8(void* random, int flags); // random generator dtor
-extern "C" float fn_801A3688(void* random);           // random float
-// end TODO(header)
+// pure3d particle utility (pure3d/tParticleUtil.cpp): random value in [centre - spread, centre + spread]
+extern "C" float fn_80188520(float centre, float spread);
 
-// TODO(header): tEmitterInstance (a tParticle; the emitter's matrices follow the particle data)
-class tEmitterInstance : public tParticle {
-public:
-    rmt::Matrix m_unk64; // 0x64
-    rmt::Matrix m_unkA4; // 0xA4
-    rmt::Matrix m_unkE4; // 0xE4
-};
-// end TODO(header)
+// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// @rename 0x801A35A8 __ct__Q23rmt10RandomizerFUi
+// @rename 0x801A35D8 __dt__Q23rmt10RandomizerFv
+// @rename 0x801A3688 Float__Q23rmt10RandomizerFv
+// @rename 0x801A3A50 SphericalToCartesian__3rmtFfffPfPfPf
+
 
 inline float Max(float a, float b) {
     return a >= b ? a : b;
@@ -188,7 +183,7 @@ void tPointGenerator::SetFrame(float frame) {
 void tPointGenerator::GenerateDirection(tEmitterInstance* emitter, tParticle* particle) {
     float theta = fn_80188520(m_theta, m_thetaSpread);
     float phi = fn_80188520(m_phi, m_phiSpread);
-    fn_801A3A50(m_radius, theta, phi, &particle->m_direction.x, &particle->m_direction.y,
+    rmt::SphericalToCartesian(m_radius, theta, phi, &particle->m_direction.x, &particle->m_direction.y,
                 &particle->m_direction.z);
 }
 
@@ -200,19 +195,12 @@ void tPointGenerator::Generate(tEmitterInstance* emitter, tParticle* particle) {
     particle->m_position.Scale(particle->m_direction, distance);
 }
 
-rmt::Matrix& MultMatrix(rmt::Matrix& a, const rmt::Matrix& b);
-
-inline rmt::Matrix GetWorldMatrix(tEmitterInstance* emitter) {
-    rmt::Matrix m;
-    m.Mult(emitter->m_unkE4, emitter->m_unkA4);
-    return MultMatrix(m, emitter->m_unk64);
-}
 
 
 // 0x8017F8B4
 void tPointGenerator::GenerateWorld(tEmitterInstance* emitter, tParticle* particle) {
     GenerateDirection(emitter, particle);
-    rmt::Matrix world = GetWorldMatrix(emitter);
+    rmt::Matrix world = emitter->GetWorldMatrix();
     particle->m_direction.Rotate(world);
     particle->m_direction.Normalize();
     float distance = Max(fn_80188520(0.0f, m_distance), 0.0f);
@@ -236,11 +224,7 @@ tPlaneGenerator::tPlaneGenerator()
       m_thetaSpreadCurve(0), m_phiSpreadCurve(0), m_distanceCurve(0) {
     float x = 0.0f, z = 0.0f;
     rmt::CartesianToSpherical(x, 1.0f, z, &m_radius, &m_theta, &m_phi);
-    void* random = operator new(8);
-    if (random) {
-        fn_801A35A8(random, 0);
-    }
-    m_random = random;
+    m_random = new rmt::Randomizer;
 }
 
 // 0x8017FBB4
@@ -250,7 +234,7 @@ tPlaneGenerator::~tPlaneGenerator() {
     delete m_thetaSpreadCurve;
     delete m_phiSpreadCurve;
     delete m_distanceCurve;
-    fn_801A35D8(m_random, 1);
+    delete m_random;
 }
 
 // 0x8017FC74
@@ -268,15 +252,15 @@ void tPlaneGenerator::SetFrame(float frame) {
 // 0x8017FD48
 void tPlaneGenerator::GenerateDirection(tEmitterInstance* emitter, tParticle* particle) {
     rmt::Vector a;
-    a.Scale(m_axisU, fn_801A3688(m_random));
+    a.Scale(m_axisU, m_random->Float());
     rmt::Vector b;
-    b.Scale(m_axisV, fn_801A3688(m_random));
+    b.Scale(m_axisV, m_random->Float());
     particle->m_position.Add(a, b);
     rmt::Vector unused; // never touched; the target frame has room for one more Vector (0x60 vs 0x50)
     particle->m_position.Add(m_offset);
     float theta = fn_80188520(m_theta, m_thetaSpread);
     float phi = fn_80188520(m_phi, m_phiSpread);
-    fn_801A3A50(m_radius, theta, phi, &particle->m_direction.x, &particle->m_direction.y,
+    rmt::SphericalToCartesian(m_radius, theta, phi, &particle->m_direction.x, &particle->m_direction.y,
                 &particle->m_direction.z);
 }
 
@@ -291,7 +275,7 @@ void tPlaneGenerator::Generate(tEmitterInstance* emitter, tParticle* particle) {
 // 0x8017FF08
 void tPlaneGenerator::GenerateWorld(tEmitterInstance* emitter, tParticle* particle) {
     GenerateDirection(emitter, particle);
-    rmt::Matrix world = GetWorldMatrix(emitter);
+    rmt::Matrix world = emitter->GetWorldMatrix();
     particle->m_direction.Rotate(world);
     particle->m_direction.Normalize();
     rmt::Vector pos;
@@ -325,7 +309,7 @@ void tSphereGenerator::SetFrame(float frame) {
 void tSphereGenerator::GenerateDirection(tEmitterInstance* emitter, tParticle* particle) {
     float theta = fn_80188520(0.0f, 3.1415927f);
     float phi = fn_80188520(0.0f, 3.1415927f);
-    fn_801A3A50(m_radius, theta, phi, &particle->m_position.x, &particle->m_position.y,
+    rmt::SphericalToCartesian(m_radius, theta, phi, &particle->m_position.x, &particle->m_position.y,
                 &particle->m_position.z);
     particle->m_direction.x = particle->m_position.x;
     particle->m_direction.y = particle->m_position.y;
@@ -343,7 +327,7 @@ void tSphereGenerator::Generate(tEmitterInstance* emitter, tParticle* particle) 
 // 0x80180380
 void tSphereGenerator::GenerateWorld(tEmitterInstance* emitter, tParticle* particle) {
     GenerateDirection(emitter, particle);
-    rmt::Matrix world = GetWorldMatrix(emitter);
+    rmt::Matrix world = emitter->GetWorldMatrix();
     float distance = Max(fn_80188520(0.0f, m_distance), 0.0f);
     particle->m_position.x += world.m[3][0] + particle->m_direction.x * distance;
     particle->m_position.y += world.m[3][1] + particle->m_direction.y * distance;

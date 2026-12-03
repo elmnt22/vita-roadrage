@@ -3,22 +3,6 @@
 // 0x8018A5EC; __sinit 0x8018E174, .ctors 0x801FC57C), .data 0x80257478-0x80257780 (the colour
 // clamp table, then the vtables; C put the start at 0x80257498), .bss 0x8029BB68 (0x28),
 // .sbss 0x802A99B0.
-// TODO(header): tPlatform (pure3d/tPlatform.h carries unguarded tRefCounted/tContext stand-ins)
-#ifndef PURE3D_TPLATFORM_A_TODO
-#define PURE3D_TPLATFORM_A_TODO
-#define PURE3D_TPLATFORM_GET_TODO
-class tContext;
-class tPlatform {
-public:
-    static tPlatform* Get(); // 0x801402F0
-    void Yield();            // 0x80140468
-    tContext* GetContext() { return m_context; }
-
-    tContext* m_context; // 0x0
-};
-#endif
-// end TODO(header)
-
 #include "pure3d/tChannel.h"
 #include "pure3d/tEmitter.h"
 #include "pure3d/tEmitterInstance.h"
@@ -26,6 +10,7 @@ public:
 #include "pure3d/tParticlePlaneCollision.h"
 #include "pure3d/tShader.h"
 #include "pure3d/tContext.h"
+#include "pure3d/tPlatform.h"
 #include "pure3d/tView.h"
 #include "pure3d/tCamera.h"
 #include "pure3d/tMatrixStack.h"
@@ -47,11 +32,6 @@ extern "C" float fn_801A3770(float x, float y);
 
 // TODO(header): particle system global (pools are allocated on demand when set)
 extern "C" bool lbl_802A997C;
-// end TODO(header)
-
-// TODO(header): tContext::fn_80143544 is really WorldToView-through-the-camera
-// (const rmt::Vector& in, rmt::Vector* out); tContext.h declares it without parameters.
-extern "C" void fn_80143544__8tContextFv(tContext* context, const rmt::Vector* in, rmt::Vector* out);
 // end TODO(header)
 
 // TODO(header): pddi render context / GameCube prim stream (only what is used here)
@@ -190,22 +170,6 @@ inline void tRefAssign(T*& dst, T* const& src) {
     }
     dst = src;
 }
-template <class T>
-inline void tRefRelease(T*& p) {
-    if (p) {
-        p->Release();
-        p = 0;
-    }
-}
-
-// pure3d's release-and-clear helper (takes the pointer by reference).
-template <class T> inline void tRefCountedRelease(T*& p) {
-    if (p) {
-        p->Release();
-        p = 0;
-    }
-}
-
 // 0x80188A28
 tPointEmitterBlendData::tPointEmitterBlendData()
     : m_unk4(0), m_unk8(0), m_unkC(0), m_unk10(0), m_unk14(0), m_unk18(0), m_unk1C(0), m_unk20(0),
@@ -297,10 +261,10 @@ tEmitter::tEmitter(tParticleSystem* system, const char* name, tEmitter* src)
 tEmitter::~tEmitter() {
     int i;
     for (i = 0; i < m_numForces; i++) {
-        tRefCountedRelease(m_forces[i]);
+        tRefCounted::Release(m_forces[i]);
     }
     for (i = 0; i < m_numCollisions; i++) {
-        tRefCountedRelease(m_collisions[i]);
+        tRefCounted::Release(m_collisions[i]);
     }
     for (i = 0; i < m_numBlendData; i++) {
         delete m_blendData[i];
@@ -348,7 +312,7 @@ void tEmitter::SetNumForces(int count) {
     }
     if (count == 0) {
         for (int j = 0; j < m_numForces; j++) {
-            tRefRelease(m_forces[j]);
+            tRefCounted::Release(m_forces[j]);
         }
         delete[] m_forces;
         m_forces = 0;
@@ -369,7 +333,7 @@ void tEmitter::SetNumForces(int count) {
             forces[i] = m_forces[i];
         }
         for (; i < m_numForces; i++) {
-            tRefRelease(m_forces[i]);
+            tRefCounted::Release(m_forces[i]);
         }
     }
     delete[] m_forces;
@@ -391,7 +355,7 @@ void tEmitter::SetNumCollisions(int count) {
     }
     if (count == 0) {
         for (int j = 0; j < m_numCollisions; j++) {
-            tRefRelease(m_collisions[j]);
+            tRefCounted::Release(m_collisions[j]);
         }
         delete[] m_collisions;
         m_collisions = 0;
@@ -412,7 +376,7 @@ void tEmitter::SetNumCollisions(int count) {
             collisions[i] = m_collisions[i];
         }
         for (; i < m_numCollisions; i++) {
-            tRefRelease(m_collisions[i]);
+            tRefCounted::Release(m_collisions[i]);
         }
     }
     delete[] m_collisions;
@@ -468,8 +432,8 @@ tPointEmitter::~tPointEmitter() {
     delete m_unk4C;
     delete m_unk50;
     delete m_unk54;
-    tRefRelease(m_shader);
-    tRefRelease(m_generator);
+    tRefCounted::Release(m_shader);
+    tRefCounted::Release(m_generator);
 }
 
 // 0x80189FB8
@@ -560,8 +524,8 @@ tEmitterInstance::tEmitterInstance(tEmitter* emitter, int unk)
 
 // 0x8018A6C8
 tEmitterInstance::~tEmitterInstance() {
-    tRefRelease(m_emitter);
-    tRefRelease(m_particles);
+    tRefCounted::Release(m_emitter);
+    tRefCounted::Release(m_particles);
 }
 
 // 0x8018A764
@@ -1215,8 +1179,8 @@ void tSpriteEmitterInstance::DisplayParticles() {
             for (int i = 0; i < n; i++) {
                 tSpriteParticle* p = (tSpriteParticle*)m_particles->m_alive[i];
                 rmt::Vector a, b;
-                fn_80143544__8tContextFv(tPlatform::Get()->GetContext(), &p->m_position, &a);
-                fn_80143544__8tContextFv(tPlatform::Get()->GetContext(), &p->m_unk4C, &b);
+                tPlatform::Get()->GetContext()->fn_80143544(p->m_position, &a);
+                tPlatform::Get()->GetContext()->fn_80143544(p->m_unk4C, &b);
                 float dx = a.x - b.x;
                 float dy = a.y - b.y;
                 float dz = a.z - b.z;

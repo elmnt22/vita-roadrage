@@ -8,36 +8,13 @@
 
 #include "msl/list"
 
-// TODO(header): pure3d tEntity (ctor 0x80146E40, dtor 0x80146E88)
-#if !defined(PURE3D_TENTITY_PE_TODO) && !defined(PURE3D_TCHUNKHANDLER_SGEO_TODO)
-#define PURE3D_TENTITY_PE_TODO
-class tEntity : public tRefCounted {
-public:
-    tEntity();
-    virtual ~tEntity();
-    unsigned long long m_uid; // 0x8
-};
-#endif
-// end TODO(header)
+#include "pure3d/tEntity.h"
 
 // TODO(header): rmt::Vector (radmath)
 #include "radmath/radmath.hpp"
 // end TODO(header)
 
-// TODO(header): pure3d tChunkHandler (vtable 0x8020C8B8: { dtor, Load, CheckChunkID })
-class tChunkFile;
-class tEntityStore;
-#ifndef PURE3D_TCHUNKHANDLER_GRID_TODO
-#define PURE3D_TCHUNKHANDLER_GRID_TODO
-class tChunkHandler : public tEntity {
-public:
-    tChunkHandler() {}
-    virtual ~tChunkHandler() {}
-    virtual int Load(tChunkFile* file, tEntityStore* store) = 0;
-    virtual bool CheckChunkID(unsigned int id) = 0;
-};
-#endif
-// end TODO(header)
+#include "pure3d/tChunkHandler.h"
 
 // TODO(header): pure3d tBox3D
 #ifndef PURE3D_TBOX3D_GRID_TODO

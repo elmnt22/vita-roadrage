@@ -123,17 +123,6 @@ inline pddiRenderContext* p3dPddi() {
 #endif
 // end TODO(header)
 
-#ifndef PURE3D_RELEASEREF_TODO
-#define PURE3D_RELEASEREF_TODO
-template <class T>
-inline void ReleaseRef(T*& object) {
-    if (object) {
-        object->Release();
-        object = 0;
-    }
-}
-#endif
-
 template <class T>
 inline void AssignRef(T*& object, T*& value) {
     if (value) {
@@ -165,10 +154,10 @@ tParticleSystem::tParticleSystem()
 // 0x80184F7C
 tParticleSystem::~tParticleSystem() {
     for (int i = 0; i < m_numEmitters; i++) {
-        ReleaseRef(m_emitters[i]);
+        tRefCounted::Release(m_emitters[i]);
     }
     delete[] m_emitters;
-    ReleaseRef(m_displayHook);
+    tRefCounted::Release(m_displayHook);
 }
 
 // 0x80185038
@@ -237,7 +226,7 @@ tParticleSystemInstance::tParticleSystemInstance(tParticleSystem* system, const 
 
 // 0x80185454
 tParticleSystemInstance::~tParticleSystemInstance() {
-    ReleaseRef(m_system);
+    tRefCounted::Release(m_system);
     for (int i = 0; i < m_numEmitters; i++) {
         delete m_emitters[i];
     }

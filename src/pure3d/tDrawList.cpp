@@ -4,45 +4,19 @@
 #include "pure3d/tRefCounted.h"
 #include "pure3d/tFile.h"
 #include "radmath/radmath.hpp"
+#include "pure3d/tContext.h"
+#include "pure3d/tMatrixStack.h"
+#include "pure3d/tPlatform.h"
 
 extern "C" void* fn_801634D8(unsigned long size); // pure3d malloc
 extern "C" void fn_80163500(void* p);             // its free
 extern "C" void fn_800FF7DC(void* base, unsigned long n, unsigned long size,
                             int (*cmp)(const void*, const void*)); // qsort
 
-// TODO(header): tPlatform / tContext matrix stack accessors (see game/CNis.h)
-class tMatrixStack {
-public:
-    virtual void vf08();
-    virtual void Load(const rmt::Matrix& m);     // 0x0C
-    virtual void LoadIdentity();                 // 0x10
-    virtual void Push();                         // 0x14
-    virtual void Pop();                          // 0x18
-    virtual void Multiply(const rmt::Matrix& m); // 0x1C
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual rmt::Matrix* Top();                  // 0x48
-};
-struct tContextB;
-extern "C" tMatrixStack* fn_80143198(tContextB* context, int i);
-class tPlatform {
-public:
-    static tPlatform* Get();
-    tContextB* m_context; // 0x0
-};
 inline tMatrixStack* p3dStack() {
-    tMatrixStack* stack = fn_80143198(tPlatform::Get()->m_context, 0);
+    tMatrixStack* stack = tPlatform::Get()->m_context->GetMatrixStack(0);
     return stack;
 }
-// end TODO(header)
 
 // TODO(header): tDrawable (implemented in pure3d/tDirectionalLight.cpp), rmt::Sphere
 namespace rmt {

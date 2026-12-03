@@ -3,24 +3,14 @@
 // the DisplayListDrawable ctor, the loader dtor, the DrawableEffectElement dtor/Display, the
 // DrawablePropElement / DrawablePoseElement GetMatrix and tCompositeDrawable's bounding getters.
 #define PURE3D_TCHUNKFILE_IMPL
-#define PURE3D_TMATRIXSTACK_REAL
 #include "pure3d/tCompositeDrawable.h"
 #include "pure3d/tChunkFile.h"
 #include "pure3d/tEntityStore.h"
 #include "pure3d/tMatrixStack.h"
 #include "pure3d/tPose.h"
+#include "pure3d/tEffect.h"
 
 
-// TODO(header): tEffect (vtable 0x8025602C)
-class tEffect : public tDrawable {
-public:
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void SetVisible(bool visible); // 0x30
-};
-// end TODO(header)
 
 inline const rmt::Matrix* tCompositeDrawable::DrawablePropElement::GetMatrix() {
     return &m_pose->m_joints[m_joint].worldMatrix;

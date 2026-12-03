@@ -3,14 +3,10 @@
 // 0x8024E890-0x8024EA60.
 #include "pure3d/tImage.h"
 #include "pure3d/tChunkFile.h"
+#include "pure3d/tImageHandler.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 extern "C" void* memset(void* dst, int c, size_t n);
-
-// TODO(header): tChunkFile (A owns pure3d/tChunkFile.h)
-extern "C" int fn_80142C9C(tChunkFile* file);           // data size of the current chunk
-extern "C" void fn_80142CA4(tChunkFile* file, int size); // (empty)
-// end TODO(header)
 
 // 0x8014B9E4
 tImage::~tImage() {
@@ -66,7 +62,7 @@ int tImage8::GetNumColours() {
 tImage8::~tImage8() {}
 
 // 0x8014BC50
-void tImage8::SetIndex(int x, int y, unsigned char index) {
+void tImage8::SetIndex(int x, int y, int index) {
     unsigned char* data = (unsigned char*)m_data;
     data[x + m_width * y] = index;
 }
@@ -453,7 +449,7 @@ static void fn_8014C83C(tImage* src, unsigned int* dst, int x, int y, int w, int
 // 0x8014C97C
 tImageLoader::tImageLoader() : tSimpleChunkHandler(0x3510) {
     m_bpp = 32;
-    m_builder = new tImageLoaderBuilder;
+    m_builder = new tImageFactory;
 }
 
 // 0x8014CA04
@@ -480,19 +476,19 @@ tImage* tImageLoader::LoadImage(tChunkFile* file, int bpp) {
     file->GetLong();
     bool alpha = file->GetLong() == 1;
     int format = file->GetLong();
-    m_builder->m_unk8C = unk;
+    m_builder->m_bpp = unk;
     while (file->ChunksRemaining()) {
         switch (file->BeginChunk()) {
         case 0x3511: {
             file->GetLong();
-            int size = fn_80142C9C(file);
-            image = fn_8014F204(m_builder, size, name, format);
-            fn_80142CA4(file, size);
+            tFile* stream = file->GetFile();
+            image = m_builder->fn_8014F204(stream, name, format);
+            file->EndInset(stream);
             break;
         }
         case 0x3512:
             file->GetPString(fileName);
-            image = fn_8014F0DC(m_builder, fileName, name);
+            image = m_builder->fn_8014F0DC(fileName, name);
             break;
         }
         file->EndChunk();
@@ -505,7 +501,7 @@ tImage* tImageLoader::LoadImage(tChunkFile* file, int bpp) {
 
 // @rename 0x8014BBA0 GetNumColours__7tImage8Fv
 // @rename 0x8014BBA8 __dt__7tImage8Fv
-// @rename 0x8014BC50 SetIndex__7tImage8FiiUc
+// @rename 0x8014BC50 SetIndex__7tImage8Fiii
 // @rename 0x8014BC68 GetIndex__7tImage8Fii
 // @rename 0x8014BC80 Create__7tImage8FiiPv
 // @rename 0x8014BCEC Create__7tImage8Fii

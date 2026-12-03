@@ -3,20 +3,7 @@
 
 #include "game/CameraSpline.h"
 
-// TODO(header): pure3d tChunkHandler (vtable 0x8020C8B8: { dtor, Load, CheckChunkID })
-class tChunkFile;
-class tEntityStore;
-#ifndef PURE3D_TCHUNKHANDLER_GRID_TODO
-#define PURE3D_TCHUNKHANDLER_GRID_TODO
-class tChunkHandler : public tEntity {
-public:
-    tChunkHandler() {}
-    virtual ~tChunkHandler() {}
-    virtual int Load(tChunkFile* file, tEntityStore* store) = 0;
-    virtual bool CheckChunkID(unsigned int id) = 0;
-};
-#endif
-// end TODO(header)
+#include "pure3d/tChunkHandler.h"
 
 // Loads the SuperCam definition chunk (0x1014): a name, a player/definition id and a flag
 // selecting the mode-4 (or non-mode-4) game type, followed by up to four 0x1013 sub-chunks of

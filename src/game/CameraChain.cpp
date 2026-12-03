@@ -12,7 +12,7 @@ extern "C" float sqrtf(float x);
 #include "radmath/radmath.hpp"
 // TODO(header): radmath functions called by address
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                 // clear the translation
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m); // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -119,7 +119,7 @@ inline void AddCarOffset(rmt::Vector* v, int player) {
     rmt::Matrix m;
     lbl_8026AA48[player].m_vehicle->m_physics->GetTransform(&m);
     fn_801A1FE4(&m);
-    fn_801A3BC4(v, &m);
+    v->Transform(m);
     rmt::Vector carPos;
     lbl_8026AA48[player].m_vehicle->m_physics->GetPosition(&carPos);
     *v += carPos;

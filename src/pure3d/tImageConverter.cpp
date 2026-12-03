@@ -51,7 +51,8 @@ tImageConverter::tImageConverter() {}
 tImageConverter::~tImageConverter() {}
 
 // 0x8014CD3C
-tTexture* tImageConverter::ImageToTexture(tImage* image) {
+// @rename 0x8014CD3C ImageToTexture__15tImageConverterFP6tImagei
+tTexture* tImageConverter::ImageToTexture(tImage* image, int noTiling) {
     tTexture* texture = new tTexture;
     tTexture* result = texture;
     fn_80146F24(result, image);
@@ -257,9 +258,8 @@ tImage* tImageConverter::Screenshot() {
 
 // 0x8014D9A8
 tImage* tImageConverter::SurfaceToImage(pddiSurface* surface) {
-    tImage* image = new (0) tImage32;
-    int height = surface->GetHeight();
-    image->Create(surface->GetWidth(), height);
+    tImage* image = new tImage32;
+    image->Create(surface->GetWidth(), surface->GetHeight());
     CopyLockToImage(surface->Lock(2), image);
     surface->Unlock();
     return image;
@@ -267,7 +267,7 @@ tImage* tImageConverter::SurfaceToImage(pddiSurface* surface) {
 
 // 0x8014DA9C
 tImage* tImageConverter::LockToImage(pddiLockInfo* info) {
-    tImage* image = new (0) tImage32;
+    tImage* image = new tImage32;
     image->Create(info->width, info->height);
     CopyLockToImage(info, image);
     return image;

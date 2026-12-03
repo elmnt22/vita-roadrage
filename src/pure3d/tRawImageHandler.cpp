@@ -37,8 +37,7 @@ void tRawImageHandler::LoadImage(tFile* file, Builder* builder) {
     }
     builder->BeginImage(header.width, header.height, header.bpp, 0, 0);
     if (header.palSize) {
-        // TODO(header): tImageHandler::Builder slot 0x1C hands back the palette buffer here
-        void* palette = (void*)builder->GetDataSize();
+        void* palette = builder->GetPalette();
         if (palette) {
             file->GetData(palette, header.palSize, 1);
         }

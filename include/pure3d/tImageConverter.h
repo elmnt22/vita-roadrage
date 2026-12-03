@@ -32,7 +32,7 @@ struct pddiLockInfo {
     int pitch;           // 0x48 (bytes)
     int m_unk4C;         // 0x4C
     void* bits;          // 0x50
-    int m_unk54;         // 0x54
+    void* palette;       // 0x54
 
     // pddiColour (A8R8G8B8) -> this buffer's pixel format.
     unsigned int MakePixel(unsigned int c) {
@@ -123,7 +123,8 @@ class tImageConverter {
 public:
     tImageConverter();
     virtual ~tImageConverter();
-    virtual tTexture* ImageToTexture(tImage* image);                          // 0xC
+    // The second argument is unused here (tSprite passes its m_noTiling, others 0).
+    virtual tTexture* ImageToTexture(tImage* image, int noTiling = 0);        // 0xC
     virtual void* fn_8014CF88();                                              // 0x10
     virtual void* fn_8014CF80();                                              // 0x14
     virtual pddiSurface* ImageToSurface(tImage* image);                       // 0x18

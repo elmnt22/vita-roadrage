@@ -18,6 +18,10 @@
 struct tColour {
     tColour() {}
     tColour(unsigned int v) : c(v) {}
+    int Red() const { return (c >> 16) & 0xFF; }
+    int Green() const { return (c >> 8) & 0xFF; }
+    int Blue() const { return c & 0xFF; }
+    int Alpha() const { return c >> 24; }
     unsigned int c; // 0x0
 };
 #endif
@@ -39,7 +43,8 @@ public:
     bool m_enabled;   // 0x19
 };
 
-// TODO(header): pure3d tDirectionalLight / tSpotLight (other units)
+// The other light classes (tDirectionalLight is still a TODO(header) view: its TU is
+// pure3d/tDirectionalLight.cpp, 0x80145608).
 // tPointLight: TU pure3d/tPointLight.cpp, .text 0x80155ADC-0x80155D3C. size 0x40.
 class tPointLight : public tLight {
 public:
@@ -56,8 +61,6 @@ public:
     float m_range;           // 0x38
     unsigned int m_unk3C;    // 0x3C
 };
-extern "C" void fn_80155B40(tPointLight* light, float x, float y, float z); // SetPosition
-extern "C" void fn_80155B78(tPointLight* light, float a, float b, float c); // SetAttenuation
 
 class tDirectionalLight : public tLight {
 public:
@@ -69,17 +72,27 @@ public:
 };
 extern "C" void fn_80145658(tDirectionalLight* light, float x, float y, float z); // direction
 
+// tSpotLight: TU pure3d/tSpotLight.cpp, .text 0x8015B94C-0x8015BCD8, .data 0x80250D98-0x80250E08.
+// size 0x58.
 class tSpotLight : public tLight {
 public:
     tSpotLight(); // 0x8015B94C
-    virtual void vf14();
-    unsigned char m_pad1C[0x3C]; // size 0x58
+    virtual void vf14(); // 0x8015BAFC
+
+    void SetDirection(float x, float y, float z);        // 0x8015B9EC
+    void SetPosition(float x, float y, float z);         // 0x8015BA24
+    void SetRange(float range);                          // 0x8015BA5C
+    void SetAttenuation(float c, float l, float q);      // 0x8015BA8C
+    void SetCone(float phi, float theta, float falloff); // 0x8015BAC4
+
+    unsigned int m_unk1C;    // 0x1C
+    rmt::Vector m_direction; // 0x20
+    rmt::Vector m_position;  // 0x2C
+    float m_attenuation[3];  // 0x38 constant, linear, quadratic
+    float m_range;           // 0x44
+    float m_cone[3];         // 0x48 phi (PI/2), theta (PI/4), falloff
+    unsigned int m_unk54;    // 0x54
 };
-extern "C" void fn_8015B9EC(tSpotLight* light, float x, float y, float z);
-extern "C" void fn_8015BA24(tSpotLight* light, float x, float y, float z);
-extern "C" void fn_8015BA5C(tSpotLight* light, float v);
-extern "C" void fn_8015BA8C(tSpotLight* light, float a, float b, float c);
-extern "C" void fn_8015BAC4(tSpotLight* light, float a, float b, float c);
 // end TODO(header)
 
 // TODO(header): the view the light group is applied to (0x801646D8 / 0x80164644)

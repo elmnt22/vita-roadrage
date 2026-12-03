@@ -3,7 +3,10 @@
 
 #include "game/SimpsonGeometryLoader.h"
 
-// TODO(header): pure3d tDrawable / tPrimGroup / tGeometry (only what SimpsonGeometry needs)
+// TODO(header): pure3d tDrawable / tPrimGroup / tGeometry (only what SimpsonGeometry needs).
+// Replace with #include "pure3d/tGeometry.h" once game/SimpsonGeometryLoader.h drops its own
+// tEntity / tChunkHandler / tSimpleChunkHandler stand-ins (guard PURE3D_TCHUNKHANDLER_SGEO_TODO),
+// which clash with pure3d/tChunkHandler.h.
 #ifndef PURE3D_TGEOMETRY_SGEO_TODO
 #define PURE3D_TGEOMETRY_SGEO_TODO
 class tDrawable : public tEntity {

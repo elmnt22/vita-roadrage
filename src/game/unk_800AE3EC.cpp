@@ -16,7 +16,7 @@ extern "C" float sqrtf(float x);
 // TODO(header): radmath helpers
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                                 // Matrix::Invert?
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);                    // Matrix::FillRotateY
-extern "C" void fn_801A3BC4(rmt::Vector* v, const rmt::Matrix* m);            // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A3EA0(rmt::Vector* v);                                 // Vector::Normalize
 inline float Abs(float x) {
     int i = *(int*)&x & 0x7FFFFFFF;
@@ -294,7 +294,7 @@ void Vehicle::fn_800AE480(float a, float b, float c, float d, float e) {
             p.x *= m_wheelScaleX[0];
             p.y *= m_wheelScaleY[0];
             p.z *= m_wheelScaleZ[0];
-            fn_801A3BC4(&p, &m_transform);
+            p.Transform(m_transform);
             m_physics->GetPointVelocity(&p, &v);
             Normalize(v);
             if (Abs(Dot(m_forward, v)) > 0.9962f) {
@@ -370,7 +370,7 @@ void Vehicle::fn_800AEB08(float dt) {
         p.x *= m_wheelScaleX[i];
         p.y *= m_wheelScaleY[i];
         p.z *= m_wheelScaleZ[i];
-        fn_801A3BC4(&p, &m_transform);
+        p.Transform(m_transform);
         m_physics->AddForceAt(&m_wheelNormals[i], &p);
     }
     if (onGround) {
@@ -456,15 +456,15 @@ void Vehicle::fn_800AED98(float a, float b, float c) {
         rmt::Vector p = m_wheelOffsets[i];
         if (Dot(m_unk3C0, m_up) < 0.93969f) {
             m_physics->GetCM(&p);
-            fn_801A3BC4(&p, &m_transform);
+            p.Transform(m_transform);
         } else if (m_wheels[i]->m_unk4) {
             p.x *= m_wheelScaleX[i];
             p.y *= m_wheelScaleY[i];
             p.z *= m_wheelScaleZ[i];
-            fn_801A3BC4(&p, &m_transform);
+            p.Transform(m_transform);
         } else {
             m_physics->GetCM(&p);
-            fn_801A3BC4(&p, &m_transform);
+            p.Transform(m_transform);
         }
         rmt::Vector f = m_forward;
         Scale(f, force[i]);
@@ -485,7 +485,7 @@ void Vehicle::fn_800AED98(float a, float b, float c) {
     for (i = 0; i < 2; i++) {
         rmt::Vector v;
         rmt::Vector p = m_wheelOffsets[i];
-        fn_801A3BC4(&p, &m_transform);
+        p.Transform(m_transform);
         m_physics->GetPointVelocity(&p, &v);
         m_sound->m_wheelSpeed[i] = Dot(m_forward, v) * grip[i];
     }
@@ -508,7 +508,7 @@ void Vehicle::fn_800AF4F0(float a, float b, float c, bool d) {
             float load = m_unkC0[i];
             rmt::Vector v;
             rmt::Vector q = m_wheelOffsets[i];
-            fn_801A3BC4(&q, &m_transform);
+            q.Transform(m_transform);
             m_physics->GetPointVelocity(&q, &v);
             float lat = Dot(m_right, v);
             if (Abs(lat) > m_unk344) {
@@ -545,7 +545,7 @@ void Vehicle::fn_800AF4F0(float a, float b, float c, bool d) {
         p.x *= m_wheelScaleX[i];
         p.y *= m_wheelScaleY[i];
         p.z *= m_wheelScaleZ[i];
-        fn_801A3BC4(&p, &m_transform);
+        p.Transform(m_transform);
         points[i].x = p.x;
         points[i].y = p.y;
         points[i].z = p.z;
@@ -556,13 +556,13 @@ void Vehicle::fn_800AF4F0(float a, float b, float c, bool d) {
     rmt::Matrix rot;
     rot.Identity();
     fn_801A2094(&rot, -a);
-    fn_801A3BC4(&side, &rot);
-    fn_801A3BC4(&ahead, &rot);
+    side.Transform(rot);
+    ahead.Transform(rot);
     rmt::Matrix inv = m_transform;
     fn_801A1FE4(&inv);
-    fn_801A3BC4(&side, &inv);
+    side.Transform(inv);
     fn_801A3EA0(&side);
-    fn_801A3BC4(&ahead, &inv);
+    ahead.Transform(inv);
     fn_801A3EA0(&ahead);
     float drift = Dot(m_velocity, ahead);
     float hiScale = 0.55f;
@@ -576,7 +576,7 @@ void Vehicle::fn_800AF4F0(float a, float b, float c, bool d) {
             float load = m_unkC0[i];
             rmt::Vector v;
             rmt::Vector q = m_wheelOffsets[i];
-            fn_801A3BC4(&q, &m_transform);
+            q.Transform(m_transform);
             m_physics->GetPointVelocity(&q, &v);
             float speed = Magnitude(v);
             if (0.0f != a) {
@@ -651,7 +651,7 @@ void Vehicle::fn_800AF4F0(float a, float b, float c, bool d) {
         p.x *= m_wheelScaleX[i];
         p.y *= m_wheelScaleY[i];
         p.z *= m_wheelScaleZ[i];
-        fn_801A3BC4(&p, &m_transform);
+        p.Transform(m_transform);
         points[i].x = p.x;
         points[i].y = p.y;
         points[i].z = p.z;
@@ -684,7 +684,7 @@ void Vehicle::fn_800AFD60(float a, float b, float c, float d) {
                 p.x *= m_wheelScaleX[i];
                 p.y *= m_wheelScaleY[i];
                 p.z *= m_wheelScaleZ[i];
-                fn_801A3BC4(&p, &m_transform);
+                p.Transform(m_transform);
                 m_physics->GetPointVelocity(&p, &v);
                 float speed = Magnitude(v);
                 float t = speed / top;
@@ -800,7 +800,7 @@ void Vehicle::fn_800AFD60(float a, float b, float c, float d) {
                 p.x *= m_wheelScaleX[i];
                 p.y *= m_wheelScaleY[i];
                 p.z *= m_wheelScaleZ[i];
-                fn_801A3BC4(&p, &m_transform);
+                p.Transform(m_transform);
                 m_physics->GetPointVelocity(&p, &v);
                 float speed = Magnitude(v);
                 float r = speed / top;
@@ -887,7 +887,7 @@ void Vehicle::fn_800B0668(float a, float b, float c) {
                 p.x *= m_wheelScaleX[i];
                 p.y *= m_wheelScaleY[i];
                 p.z *= m_wheelScaleZ[i];
-                fn_801A3BC4(&p, &m_transform);
+                p.Transform(m_transform);
                 m_physics->GetPointVelocity(&p, &v);
                 float speed = Magnitude(v);
                 float brake = m_brake * (m_unk280 * (load * speed));

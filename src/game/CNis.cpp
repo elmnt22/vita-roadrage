@@ -18,23 +18,15 @@ CNis::CNis(tMultiController* controller, tDrawable* drawable, tFrameController* 
     }
 }
 
-template <class T>
-inline void ReleaseRef(T*& obj) {
-    if (obj) {
-        obj->Release();
-        obj = 0;
-    }
-}
-
 // 0x8004C774
 CNis::~CNis() {
     m_transform.Identity();
-    ReleaseRef(m_drawable);
-    ReleaseRef(m_controller);
-    ReleaseRef(m_eventController);
-    ReleaseRef(m_camera);
-    ReleaseRef(m_cameraController);
-    ReleaseRef(m_lights);
+    tRefCounted::Release(m_drawable);
+    tRefCounted::Release(m_controller);
+    tRefCounted::Release(m_eventController);
+    tRefCounted::Release(m_camera);
+    tRefCounted::Release(m_cameraController);
+    tRefCounted::Release(m_lights);
 }
 
 // 0x8004C880

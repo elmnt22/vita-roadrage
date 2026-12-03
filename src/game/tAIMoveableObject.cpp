@@ -232,7 +232,7 @@ public:
 // end TODO(header)
 
 // TODO(header): radmath out-of-line helpers
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m); // Vector::Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);    // Matrix::FillRotateY
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                 // Matrix::IdentityTranslation
 extern "C" rmt::Matrix lbl_8027C164;                         // tWorldObject's scratch matrix
@@ -399,7 +399,7 @@ void tAIMoveableObject::MoveToTarget(float dt) {
         }
         rmt::Vector step(0.0f, 0.0f, m_speed * dt);
         m_distance -= step.Magnitude();
-        fn_801A3BC4(&step, GetTransform());
+        step.Transform(*GetTransform());
         const rmt::Vector* pos = GetPosition();
         step.x += pos->x;
         step.y += pos->y;

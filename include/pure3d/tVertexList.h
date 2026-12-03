@@ -19,6 +19,10 @@ public:
     tVertexList(int count, unsigned int format); // 0x80163758
     virtual ~tVertexList();                      // 0x801638C4
 
+    // value-returning accessors (called through a pointer they add a frame slot, as in the target)
+    unsigned int GetVertexFormat() { return m_format; }
+    int GetNumVertices() { return m_count; }
+
     void fn_8016397C(gcPrimStream* stream, int start, int count);   // writes straight into the GC stream
     void fn_80163EE4(pddiPrimStream* stream, int start, int count); // through the pddi interface
 

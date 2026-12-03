@@ -75,7 +75,7 @@ extern "C" GameLoop lbl_80269D14;
 extern "C" EventManager lbl_80269D84;
 extern "C" cGridManager lbl_8026A92C;
 
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m); // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 
 // CSoundWrapper_2 helpers (radSoundVector is three floats)
 extern "C" void fn_8006F370(const char* name);                       // PlayPlayer
@@ -222,10 +222,10 @@ void TriggerVolumeTracker::UpdateWorldBox() {
     m_worldBox1 = m_localBox1;
     m_worldBox2 = m_localBox2;
     m_worldBox3 = m_localBox3;
-    fn_801A3BC4(&m_worldBox0, &m);
-    fn_801A3BC4(&m_worldBox1, &m);
-    fn_801A3BC4(&m_worldBox2, &m);
-    fn_801A3BC4(&m_worldBox3, &m);
+    m_worldBox0.Transform(m);
+    m_worldBox1.Transform(m);
+    m_worldBox2.Transform(m);
+    m_worldBox3.Transform(m);
 }
 
 // 0x800A92DC

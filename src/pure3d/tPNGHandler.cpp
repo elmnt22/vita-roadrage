@@ -6,23 +6,7 @@
 extern "C" void* memset(void* dst, int c, unsigned long n);
 // end TODO(header)
 
-// TODO(header): tColour (game/SkidMark.h and pure3d/tBMPHandler.cpp use the same guard)
-#ifndef P3D_TCOLOUR_TODO
-#define P3D_TCOLOUR_TODO
-class tColour {
-public:
-    tColour() {}
-    tColour(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
-    int Alpha() const { return c >> 24; }
-    int Red() const { return (c >> 16) & 0xFF; }
-    int Green() const { return (c >> 8) & 0xFF; }
-    int Blue() const { return c & 0xFF; }
-    void Set(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
-    void SetAlpha(int a) { c = (c & 0xFFFFFF) | (a << 24); }
-    unsigned int c;
-};
-#endif
-// end TODO(header)
+#include "pure3d/tColour.h"
 
 // fn_801634D8 / fn_80163500 (temp allocator) come from pure3d/tImage.h via tImageHandler.h.
 

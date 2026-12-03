@@ -12,15 +12,7 @@
 #include "radmath/radmath.hpp"
 #include "msl/mslconfig"
 
-#ifndef RMT_QUATERNION_TODO
-#define RMT_QUATERNION_TODO
-namespace rmt {
-class Quaternion {
-public:
-    float w, x, y, z;
-};
-} // namespace rmt
-#endif
+#include "radmath/quaternion.hpp"
 
 // tColour: the default ctor is out of line (weak 0x8010C29C); same shape as the TODO(header)
 // copy in src/pure3d/tSprite.cpp (guard P3D_TCOLOUR_TODO).
@@ -172,7 +164,7 @@ class tQuaternionChannel : public tDynamicRotationChannel {
 public:
     tQuaternionChannel(int numFrames) : tDynamicRotationChannel(numFrames) {
         m_values = 0;
-        m_values = new rmt::Quaternion[m_numFrames + 1];
+        m_values = (rmt::Quaternion*)new char[(m_numFrames + 1) * sizeof(rmt::Quaternion)];
     }
     virtual ~tQuaternionChannel();                                 // 0x80168258
     virtual void GetEuler(float frame, rmt::Vector* out);          // 0x80168310

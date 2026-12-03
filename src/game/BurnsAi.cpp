@@ -3,6 +3,8 @@
 // game/BurnsAi_2.cpp), __vt__7BurnsAi 0x802125E4, __vt__19BurnsEventRecipient 0x80212708, .sdata
 // 0x802A2C10.. ("burns", "Cars", "sit"), .sbss 0x802A91E0-0x802A91E8, .sdata2
 // 0x802AA760-0x802AA788, .bss 0x8027C1A8-0x8027C1D8.
+#include "pure3d/tEvent.h" // first: the real tEntity / tFrameController win over the game stand-ins
+#include "pure3d/tCamera.h"
 #include "game/BurnsAi.h"
 
 extern "C" EventManager lbl_80269D84;
@@ -51,25 +53,6 @@ struct tSphere {
     rmt::Vector centre; // 0x0
     float radius;       // 0xC
 };
-class tCamera : public tEntity {
-public:
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void SetFarPlane(float farPlane);                            // 0x1C
-    virtual float GetFarPlane();                                         // 0x20
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual bool SphereVisible(const rmt::Vector* centre, float radius); // 0x48
-};
 extern "C" void fn_801558CC(tCamera* camera, rmt::Vector* out); // GetWorldPosition
 class tDrawable : public tEntity {
 public:
@@ -98,7 +81,7 @@ public:
 extern "C" void fn_80081448(tAIMoveableObject* object);
 extern "C" rmt::Matrix* fn_8008B434(tWorldObject* object);  // GetTransform
 extern "C" void fn_801A24CC(rmt::Matrix* m, rmt::Vector* v); // FillTranslate
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m); // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 inline void SetTransformV(tAIMoveableObject* o, rmt::Matrix m) { ((tWorldObjectTransform*)o)->SetTransformByValue(m); }
 inline float Distance(const rmt::Vector& a, const rmt::Vector& b) {
     rmt::Vector d;
@@ -107,16 +90,12 @@ inline float Distance(const rmt::Vector& a, const rmt::Vector& b) {
 }
 // end TODO(header)
 
-// TODO(header): animation event recipients (pure3d)
-class tEvent;
-class tEventRecipient : public tEntity {
-public:
-    virtual void HandleEvent(tEvent* event) = 0;
-};
+// TODO(header): animation event recipients (game side)
 class animEventRecipient : public tEventRecipient {
 public:
     animEventRecipient(void* owner) : m_owner(owner) {}
     void* m_owner; // 0x10
+    unsigned int m_unk14; // 0x14 (never set here; the objects are newed with size 0x18)
 };
 // end TODO(header)
 
@@ -139,12 +118,12 @@ unsigned int BurnsAi::s_waitTime;
 // where Burns sits in his car
 static rmt::Vector s_seatOffset(4.3f, 1.4f, -9.08f);
 
-// Forwards the animation events of Burns' model. vtable 0x80212708, size 0x14
+// Forwards the animation events of Burns' model. vtable 0x80212708, size 0x18
 class BurnsEventRecipient : public animEventRecipient {
 public:
     BurnsEventRecipient(BurnsAi* burns) : animEventRecipient(burns) {}
     virtual ~BurnsEventRecipient();
-    virtual void HandleEvent(tEvent* event);
+    virtual void HandleEvent(tEvent* event, void* userData);
 };
 
 // 0x8008C1AC
@@ -178,7 +157,7 @@ void BurnsAi::Init() {
 }
 
 // 0x8008C468
-void BurnsEventRecipient::HandleEvent(tEvent* event) {}
+void BurnsEventRecipient::HandleEvent(tEvent* event, void* userData) {}
 
 // 0x8008C46C
 bool BurnsAi::HandleMessage(unsigned int state, AIMessage* message, int unk) {
@@ -357,8 +336,8 @@ void BurnsAi::Display() {
     rmt::Matrix transform = *fn_8008B434(this);
     rmt::Vector position = *GetPosition();
     fn_801A24CC(&transform, &position);
-    fn_801A3BC4(&centre, &transform);
-    if (camera->SphereVisible(&centre, sphere.radius)) {
+    centre.Transform(transform);
+    if (camera->WorldSphereVisible(centre, sphere.radius)) {
         p3dStack()->Push();
         rmt::Vector offset(0.0f, -0.5f, 0.0f);
         rmt::Matrix seat;

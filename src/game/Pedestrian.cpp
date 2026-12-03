@@ -4,6 +4,7 @@
 // (the "Passengers" / "passenger" / "goofball" / "%s_VisAnim" string block),
 // __vt__24PedestrianEventRecipient 0x80211A3C, __vt__10Pedestrian 0x80211BDC, .sdata
 // 0x802A2A10-0x802A2A48, .sdata2 0x802AA6BC-0x802AA6F0, .sbss 0x802A91C0-0x802A91C8.
+#include "pure3d/tEvent.h" // first: the real tEntity / tFrameController win over the game stand-ins
 #include "game/Pedestrian.h"
 #include "game/CGameSettings.h"
 
@@ -54,16 +55,12 @@ class tCompDrawVisibilityAnimationController : public tEntity {};
 class tDrawable : public tEntity {};
 // end TODO(header)
 
-// TODO(header): animation event recipients (pure3d)
-class tEvent;
-class tEventRecipient : public tEntity {
-public:
-    virtual void HandleEvent(tEvent* event) = 0;
-};
+// TODO(header): animation event recipients (game side)
 class animEventRecipient : public tEventRecipient {
 public:
     animEventRecipient(void* owner) : m_owner(owner) {}
     void* m_owner; // 0x10
+    unsigned int m_unk14; // 0x14 (never set here; the objects are newed with size 0x18)
 };
 // end TODO(header)
 
@@ -115,7 +112,7 @@ extern "C" rmt::Matrix* fn_8008B434(tWorldObject* object);              // GetTr
 extern "C" bool fn_8009FB68(tPlayerInfo* players, rmt::Vector* pos);     // is inside a car
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                             // clear the translation
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);                // FillRotateY
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);             // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A3830(float* r, float* theta, float x, float y);   // CartesianToPolar
 extern "C" int fn_800FF94C();                                            // rand
 struct tCollisionOwner {
@@ -204,12 +201,12 @@ inline bool IsBetween(float v, float lo, float hi) {
 // the heading the pedestrian runs away in
 static float s_heading;
 
-// Forwards the animation events of a pedestrian's model to it. vtable 0x80211A3C, size 0x14
+// Forwards the animation events of a pedestrian's model to it. vtable 0x80211A3C, size 0x18
 class PedestrianEventRecipient : public animEventRecipient {
 public:
     PedestrianEventRecipient(Pedestrian* pedestrian) : animEventRecipient(pedestrian) {}
     virtual ~PedestrianEventRecipient();
-    virtual void HandleEvent(tEvent* event);
+    virtual void HandleEvent(tEvent* event, void* userData);
 };
 
 // 0x8008696C
@@ -428,7 +425,7 @@ bool Pedestrian::HandleMessage(unsigned int state, AIMessage* message, int unk) 
             rmt::Matrix rotation;
             fn_801A2094(&rotation, m_unkE0);
             fn_801A1FE4(&rotation);
-            fn_801A3BC4(&target, &rotation);
+            target.Transform(rotation);
             rmt::Vector* p = GetPosition();
             target.x += p->x;
             target.y += p->y;
@@ -543,7 +540,7 @@ void Pedestrian::fn_800874CC() {
 }
 
 // 0x800878B0
-void PedestrianEventRecipient::HandleEvent(tEvent* event) {}
+void PedestrianEventRecipient::HandleEvent(tEvent* event, void* userData) {}
 
 // 0x800878B4
 // NONMATCHING: the two Fabs temporaries sit at 0x28/0x2C instead of 0x2C/0x30; code otherwise identical

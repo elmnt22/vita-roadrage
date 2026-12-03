@@ -7,36 +7,7 @@
 typedef unsigned long size_t;
 extern "C" void* memset(void* dst, int c, size_t n);
 
-// TODO(header): pure3d prim group / vertex list loaders (pure3d/tPrimGroupLoader*.cpp,
-// pure3d/tVertexList*.cpp). Called directly on stack objects, so the vtables only get stored.
-class tPrimGroupLoader {
-public:
-    tPrimGroupLoader();  // 0x80157884
-    ~tPrimGroupLoader(); // 0x8015789C
-    unsigned char m_pad0[0x1C];
-    int m_unk1C; // 0x1C
-};
-extern "C" tPrimGroup* fn_8015960C(tPrimGroupLoader* loader, tChunkFile* file, tEntityStore* store);
-extern "C" tPrimGroup* fn_801578E8(tPrimGroupLoader* loader, tChunkFile* file, tEntityStore* store);
-
-class tVertexList : public tRefCounted {};
-
-// vtable 0x80251814
-class tVertexListLoader {
-public:
-    tVertexListLoader() {}
-    virtual tVertexList* Load(tChunkFile* file, int format); // 0x80164298
-};
-
-// vtable 0x802507C4
-class tPrimGroupLoaderV13 {
-public:
-    tPrimGroupLoaderV13() {}
-    virtual tPrimGroup* Load(tChunkFile* file, tEntityStore* store, tVertexList* vertexList,
-                             bool owned); // 0x80159F54
-    unsigned char m_pad4[0x14];
-};
-// end TODO(header)
+#include "pure3d/tVertexList.h"
 
 // ---------------------------------------------------------------------------------------------
 // tGeometry
@@ -139,11 +110,12 @@ tGeometry* tGeometryLoader::CreateGeometry(int numPrimGroups) {
 // 0x8014B20C
 tEntity* tGeometryLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
+    int pad; // frame filler: the original frame has one more stack slot (an inline temporary)
     file->GetPString(name);
     bool oldVersion = file->GetLong() != 1;
     int numPrimGroups = file->GetLong();
     tGeometry* geometry = CreateGeometry(numPrimGroups);
-    fn_80146EEC(geometry, name);
+    geometry->SetName(name);
 
     int i = 0;
     while (file->ChunksRemaining()) {
@@ -152,12 +124,12 @@ tEntity* tGeometryLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         switch (id) {
         case 0x10002: {
             tPrimGroupLoader loader;
-            loader.m_unk1C = m_unk1C;
+            loader.m_formatMask = m_unk1C;
             tPrimGroup* primGroup;
             if (m_unk19 && oldVersion) {
-                primGroup = fn_8015960C(&loader, file, store);
+                primGroup = loader.Load(file, store);
             } else {
-                primGroup = fn_801578E8(&loader, file, store);
+                primGroup = loader.LoadStreamed(file, store);
             }
             primGroup->AddRef();
             geometry->m_primGroups[i++] = primGroup;
@@ -200,11 +172,12 @@ tGeometry* tGeometryLoaderV13::CreateGeometry(int numPrimGroups) {
 // 0x8014B5A0
 tEntity* tGeometryLoaderV13::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
+    int pad[6]; // frame filler: the original frame has more stack slots (inline temporaries)
     file->GetPString(name);
     file->GetLong();
     int numPrimGroups = file->GetLong();
     tGeometry* geometry = CreateGeometry(numPrimGroups);
-    fn_80146EEC(geometry, name);
+    geometry->SetName(name);
 
     int i = 0;
     tVertexList* vertexList = 0;
@@ -214,7 +187,7 @@ tEntity* tGeometryLoaderV13::LoadObject(tChunkFile* file, tEntityStore* store) {
         switch (id) {
         case 0x3101: {
             tVertexListLoader loader;
-            vertexList = loader.Load(file, m_unk1C);
+            vertexList = loader.LoadObject(file, m_unk1C);
             vertexList->AddRef();
             break;
         }

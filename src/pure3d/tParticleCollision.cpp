@@ -9,11 +9,6 @@
 
 #pragma fp_contract off
 
-// TODO(header): radmath Matrix::Mult(a, b) returns *this (callers use r3); matrix.hpp declares it
-// void. Stand-in with the same symbol until the header changes.
-extern "C" rmt::Matrix& Mult__Q23rmt6MatrixFRCQ23rmt6MatrixRCQ23rmt6Matrix(rmt::Matrix* m, const rmt::Matrix& a,
-                                                                          const rmt::Matrix& b);
-
 // Header statics every pure3d/game TU constructs (see game/VehicleDB.cpp).
 struct UnkHandle {
     UnkHandle() : m_id(-1) {}
@@ -89,14 +84,14 @@ void tParticlePlaneCollision::UpdateBounded(rmt::Matrix* parent) {
     tParticleCollision::Update(parent);
     {
         rmt::Matrix t;
-        rmt::Matrix m = Mult__Q23rmt6MatrixFRCQ23rmt6MatrixRCQ23rmt6Matrix(&t, m_transform, m_parent);
+        rmt::Matrix m = t.Mult(m_transform, m_parent);
         rmt::Vector a(-0.5f, 0.0f, -0.5f);
         rmt::Vector b(-0.5f, 0.0f, 0.5f);
         rmt::Vector c(0.5f, 0.0f, -0.5f);
         m_plane = fn_801888D4(m, a, b, c);
     }
     rmt::Matrix t;
-    rmt::Matrix m = Mult__Q23rmt6MatrixFRCQ23rmt6MatrixRCQ23rmt6Matrix(&t, m_transform, m_parent);
+    rmt::Matrix m = t.Mult(m_transform, m_parent);
     rmt::Vector a, b, c;
 
     a.Set(m_width, 0.0f, -m_height);
@@ -126,7 +121,7 @@ void tParticlePlaneCollision::Update(rmt::Matrix* parent) {
     if (m_infinite) {
         tParticleCollision::Update(parent);
         rmt::Matrix t;
-        rmt::Matrix m = Mult__Q23rmt6MatrixFRCQ23rmt6MatrixRCQ23rmt6Matrix(&t, m_transform, m_parent);
+        rmt::Matrix m = t.Mult(m_transform, m_parent);
         rmt::Vector a(-0.5f, 0.0f, -0.5f);
         rmt::Vector b(-0.5f, 0.0f, 0.5f);
         rmt::Vector c(0.5f, 0.0f, -0.5f);

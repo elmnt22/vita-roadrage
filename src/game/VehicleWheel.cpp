@@ -15,7 +15,7 @@ extern "C" void fn_80075830(char* str);        // delete[]s it
 
 // TODO(header): radmath
 extern "C" void fn_801A2CC0(rmt::Matrix* m, const rmt::Vector* in, rmt::Vector* out);  // Transform
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);                            // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A3EA0(rmt::Vector* v);                                            // Normalize
 // end TODO(header)
 
@@ -370,7 +370,7 @@ void Wheel::Reset() {
     m_position.x = m_localPosition.x;
     m_position.y = m_localPosition.y;
     m_position.z = m_localPosition.z;
-    fn_801A3BC4(&m_position, &transform);
+    m_position.Transform(transform);
     m_physics->SetTransform(&m_position, &m_transform);
     ClearContacts();
     rmt::Vector zero(0.0f, 0.0f, 0.0f);

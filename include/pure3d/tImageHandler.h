@@ -8,21 +8,11 @@
 // game/ImageBuilder_2.cpp, head of game/TextureBuilder_2.cpp), .data 0x8024EC10-0x8024EEE8
 // (texture error strings, RTTI lists, vtables tImageHandler 0x8024ED4C, TextureBuilder 0x8024EDBC,
 // ImageBuilder 0x8024EE0C, tImageHandler::Builder 0x8024EE40).
-//
-// pure3d/tBMPHandler.h and pure3d/tIPUHandler.h still carry their own stand-ins of tFileHandler /
-// tImageHandler (guard PURE3D_TIMAGEHANDLER_A_TODO); do not include them together with this file.
 #include "pure3d/tImageConverter.h"
 #include "pure3d/tFile.h"
+#include "pure3d/tFileHandler.h"
 
 class tEntityStore;
-
-// vtable { dtor, CheckExtension, LoadObject }
-class tFileHandler : public tRefCounted {
-public:
-    virtual ~tFileHandler() {}
-    virtual bool CheckExtension(const char* filename) = 0;                   // 0x0C
-    virtual int LoadObject(tFile* file, tEntityStore* store) = 0;            // 0x10
-};
 
 // vtable 0x8024ED4C, size 0x18
 class tImageHandler : public tFileHandler {
@@ -35,9 +25,9 @@ public:
         virtual void AddRow32(void* row) = 0;                      // 0x0C 32-bit pixels
         virtual void AddRow8(void* row) = 0;                       // 0x10 palette indices
         virtual void SetData(void* data, int size) {}             // 0x14 (weak 0x80146D04)
-        virtual void* GetData() { return 0; }                      // 0x18 (weak 0x8014F86C)
-        virtual int GetDataSize() { return 0; }                    // 0x1C (weak 0x8014F874)
-        virtual void vf20() {}                                     // 0x20 (weak 0x8014F87C)
+        virtual void* GetData() { return 0; }                      // 0x18 (weak 0x8014F86C) image data buffer
+        virtual void* GetPalette() { return 0; }                   // 0x1C (weak 0x8014F874) palette buffer
+        virtual void vf20(int unk, void* data, int size) {}        // 0x20 (weak 0x8014F87C) (tIPUHandler: 0, data, size)
         virtual void SetSize(int size) {}                          // 0x24 (weak 0x8014F880)
         virtual int GetSize() { return -1; }                       // 0x28 (weak 0x8014F884)
         virtual void SetType(int type) {}                          // 0x2C (weak 0x80146D08)
@@ -47,7 +37,7 @@ public:
     tImageHandler(); // 0x8014F7B8
     virtual ~tImageHandler() {}                                         // weak 0x8005AEA8
     virtual bool CheckExtension(const char* filename);                  // 0x0C 0x8014EB80
-    virtual int LoadObject(tFile* file, tEntityStore* store);           // 0x10 0x8014EC14
+    virtual int Load(tFile* file, tEntityStore* store);                 // 0x10 0x8014EC14
     virtual int vf14() = 0;                                             // 0x14
     virtual int vf18() = 0;                                             // 0x18
     virtual const char* GetExtension() = 0;                             // 0x1C
@@ -93,8 +83,8 @@ public:
     virtual void AddRow8(void* row);
     virtual void SetData(void* data, int size);
     virtual void* GetData();
-    virtual int GetDataSize();
-    virtual void vf20();
+    virtual void* GetPalette();
+    virtual void vf20(int unk, void* data, int size);
     virtual void SetSize(int size) { m_size = size; } // weak 0x8014F864
     virtual int GetSize() { return m_size; }          // weak 0x8014F85C
     virtual void SetType(int type) { m_type = type; } // weak 0x8014F854

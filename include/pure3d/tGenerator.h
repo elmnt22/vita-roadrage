@@ -10,6 +10,7 @@
 // The (spherical) direction is r/theta/phi with a random spread around theta and phi.
 #include "pure3d/tEntity.h"
 #include "pure3d/tParticleArray.h"
+#include "radmath/random.hpp"
 
 class tEmitterInstance;
 
@@ -97,7 +98,7 @@ public:
     tGeneratorCurve* m_thetaSpreadCurve; // 0x5C
     tGeneratorCurve* m_phiSpreadCurve;   // 0x60
     tGeneratorCurve* m_distanceCurve;    // 0x64
-    void* m_random;            // 0x68 8-byte random generator (ctor 0x801A35A8, dtor 0x801A35D8)
+    rmt::Randomizer* m_random; // 0x68
     int m_unk6C;               // 0x6C not set by the ctor (loader news 0x70)
 };
 

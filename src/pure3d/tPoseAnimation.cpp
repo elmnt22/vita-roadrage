@@ -4,6 +4,7 @@
 // .data 0x80254270-0x802546C8 (RTTI names, the loader warning, the tSafeEntityCaster<tSkeleton>
 // names, vtables), .sdata2 0x802ABA40-0x802ABA50 (30, 1, -1, 0).
 #pragma fp_contract off
+#include "radmath/quaternion.hpp"
 #include "pure3d/tPoseAnimation.h"
 #include "pure3d/tPose.h"
 #include "pure3d/tChunkFile.h"
@@ -11,14 +12,12 @@
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
-// TODO(header): radmath quaternion / euler helpers (see src/pure3d/tChannel.cpp)
-extern "C" void fn_801A23BC(rmt::Matrix* m, float x, float y, float z);       // rotation from euler
-extern "C" void fn_801A2F74(rmt::Quaternion* q, float x, float y, float z);   // quaternion from euler
-extern "C" void fn_801A3084(const rmt::Quaternion* q, rmt::Matrix* out);      // to rotation matrix
-extern "C" void fn_801A3134(rmt::Quaternion* q, const rmt::Matrix* m);        // from rotation matrix
-extern "C" void fn_801A3430(rmt::Quaternion* out, float t, const rmt::Quaternion* a,
-                            const rmt::Quaternion* b);                        // slerp
-// end TODO(header)
+// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// @rename 0x801A23BC FillRotateYZX__Q23rmt6MatrixFfff
+// @rename 0x801A2F74 BuildFromAngleXYZ__Q23rmt10QuaternionFfff
+// @rename 0x801A3084 ConvertToMatrix__Q23rmt10QuaternionCFPQ23rmt6Matrix
+// @rename 0x801A3134 BuildFromMatrix__Q23rmt10QuaternionFRCQ23rmt6Matrix
+// @rename 0x801A3430 Slerp__Q23rmt10QuaternionFRCQ23rmt10QuaternionRCQ23rmt10Quaternionf
 
 // TODO(header): DebugStream (game/DebugStream.cpp)
 class DebugStream {
@@ -151,7 +150,7 @@ void tPoseAnimationMirrored::GetQuaternion(int joint, float frame, rmt::Quaterni
     if (m_source->m_rotations[joint]) {
         rmt::Vector euler;
         GetEuler(joint, frame, &euler);
-        fn_801A2F74(out, euler.x, euler.y, euler.z);
+        out->BuildFromAngleXYZ(euler.x, euler.y, euler.z);
     }
 }
 
@@ -160,7 +159,7 @@ void tPoseAnimationMirrored::GetMatrix(int joint, float frame, rmt::Matrix* out)
     if (m_source->m_rotations[joint]) {
         rmt::Vector euler;
         GetEuler(joint, frame, &euler);
-        fn_801A23BC(out, euler.x, euler.y, euler.z);
+        out->FillRotateYZX(euler.x, euler.y, euler.z);
     }
 }
 
@@ -299,7 +298,7 @@ void tPoseAnimationController::UpdateBlended() {
                                                     m_layers[0].rangeEnd),
                                 &q);
         } else {
-            fn_801A3134(&q, &m_pose->GetSkeleton()->GetJoint(i)->restPose);
+            q.BuildFromMatrix(m_pose->GetSkeleton()->GetJoint(i)->restPose);
         }
         for (int l = 1; l < m_numLayers; l++) {
             anim = (tPoseAnimation*)m_layers[l].anim;
@@ -310,10 +309,10 @@ void tPoseAnimationController::UpdateBlended() {
                                                         m_layers[l].rangeEnd),
                                     &r);
                 rmt::Quaternion from = q;
-                fn_801A3430(&q, m_layers[l].weight, &from, &r);
+                q.Slerp(from, r, m_layers[l].weight);
             }
         }
-        fn_801A3084(&q, &m_pose->GetJoint(i)->objectMatrix);
+        q.ConvertToMatrix(&m_pose->GetJoint(i)->objectMatrix);
     }
     m_pose->m_evaluated = false;
 }

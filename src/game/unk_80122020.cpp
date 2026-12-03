@@ -4,17 +4,7 @@
 // Callers: PhOneDOFData, PhParticle, PhSubSTreeObj, PhRgdBody, tWorldObject.
 #include "radmath/radmath.hpp"
 
-// TODO(header): rmt::Quaternion (radmath; w first)
-#ifndef RMT_QUATERNION_TODO
-#define RMT_QUATERNION_TODO
-namespace rmt {
-class Quaternion {
-public:
-    float w, x, y, z;
-};
-} // namespace rmt
-#endif
-// end TODO(header)
+#include "radmath/quaternion.hpp"
 
 // TODO(header): radmath out-of-line helpers (game/pddiObject.cpp)
 extern "C" void fn_801A2BE0(rmt::Matrix* m); // re-orthonormalise the rotation rows

@@ -11,6 +11,13 @@
 
 #include "game/PhCollEl.h"
 
+// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// @rename 0x801A2E08 Identity__Q23rmt10QuaternionFv
+// @rename 0x801A2E24 Mult__Q23rmt10QuaternionFRCQ23rmt10Quaternion
+// @rename 0x801A2EE0 Normalize__Q23rmt10QuaternionFv
+// @rename 0x801A3084 ConvertToMatrix__Q23rmt10QuaternionCFPQ23rmt6Matrix
+// @rename 0x801A3134 BuildFromMatrix__Q23rmt10QuaternionFRCQ23rmt6Matrix
+
 // TODO(header): physics maths helpers (game/unk_80122020.cpp)
 bool fn_80122340(const rmt::Vector* w, rmt::Quaternion* q); // rotation vector -> quaternion
 void fn_801224B4(float x);                                   // finite check (result unused)
@@ -53,7 +60,7 @@ PhRgdBody::PhRgdBody(const rmt::Vector& centre, const PhSymMat& inertia, float a
     m_hasOffset = NonZero(m_centre);
     m_inertia.Scale(inertia, m_dynParam->GetDensity() / b);
     fn_80135674();
-    fn_801A2E08(&m_orientation);
+    m_orientation.Identity();
     if (s_damping == 0.0f) {
         s_damping = 1.0f / PhTime(10.0f).Get();
     }
@@ -68,7 +75,7 @@ PhRgdBody::PhRgdBody(float a, float b) : PhParticle(a, b) {
     m_inertia.Scale(m_mass);
     m_hasOffset = false;
     fn_80135674();
-    fn_801A2E08(&m_orientation);
+    m_orientation.Identity();
 }
 
 // 0x80134B40
@@ -188,7 +195,7 @@ void PhRgdBody::Move(const rmt::Vector* d, const rmt::Matrix* rot) {
     m_position.z += d->z;
     UpdateCentre();
     UpdateInertia();
-    fn_801A3134(&m_orientation, &m_transform);
+    m_orientation.BuildFromMatrix(m_transform);
 }
 
 // 0x8013551C
@@ -200,7 +207,7 @@ void PhRgdBody::SetTransform(const rmt::Vector* pos, const rmt::Matrix* m) {
     UpdateCentre();
     ClearForce();
     UpdateInertia();
-    fn_801A3134(&m_orientation, &m_transform);
+    m_orientation.BuildFromMatrix(m_transform);
 }
 
 // 0x80135674
@@ -365,10 +372,10 @@ void PhRgdBody::Integrate(float dt) {
     rot.z *= half;
     rmt::Quaternion q;
     if (fn_80122340(&rot, &q)) {
-        fn_801A2E24(&q, &m_orientation);
+        q.Mult(m_orientation);
         m_orientation = q;
-        fn_801A2EE0(&m_orientation);
-        fn_801A3084(&m_orientation, &m_transform);
+        m_orientation.Normalize();
+        m_orientation.ConvertToMatrix(&m_transform);
     }
     UpdateInertia();
     if (0.0f == m_torque.x && 0.0f == m_torque.y && 0.0f == m_torque.z) {

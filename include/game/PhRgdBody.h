@@ -16,22 +16,7 @@
 #include "game/PhUnits.h"
 #include "game/iPhDynObjParam.h"
 
-// TODO(header): rmt::Quaternion (radmath; w first; out-of-line code in game/pddiObject.cpp)
-#ifndef RMT_QUATERNION_TODO
-#define RMT_QUATERNION_TODO
-namespace rmt {
-class Quaternion {
-public:
-    float w, x, y, z;
-};
-} // namespace rmt
-#endif
-extern "C" void fn_801A2E08(rmt::Quaternion* q);                          // identity
-extern "C" void fn_801A2E24(rmt::Quaternion* q, rmt::Quaternion* other);  // q = q * other
-extern "C" void fn_801A2EE0(rmt::Quaternion* q);                          // normalise
-extern "C" void fn_801A3084(rmt::Quaternion* q, rmt::Matrix* out);        // to rotation matrix
-extern "C" void fn_801A3134(rmt::Quaternion* q, rmt::Matrix* m);          // from rotation matrix
-// end TODO(header)
+#include "radmath/quaternion.hpp"
 
 // size 0x188, vtable 0x8024CD7C. m_class 0x50.
 class PhRgdBody : public PhParticle {

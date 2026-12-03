@@ -47,21 +47,14 @@ extern "C" void fn_801503B8(tInventory* inventory, const char* section); // remo
 extern "C" void fn_80150470(tInventory* inventory, const char* section); // select section
 extern "C" void fn_80150674(tInventory* inventory, const char* section); // push section
 extern "C" void fn_80150754(tInventory* inventory);                      // pop section
-extern "C" int fn_80152598(tLoadManager* manager, tFile* file, tFileHandler* handler);
-extern "C" void fn_80152708(tLoadManager* manager, tFile* file, const char* section,
-                            tLoadManager::AsyncDone* done, int, int);
-extern "C" tFileHandler* fn_80152A20(tLoadManager* manager, const char* extension);
-extern "C" void fn_800BC2B4(tScriptLoader* loader, tFile* file, tInventory* inventory);
-extern "C" void fn_80174FE4(tSequenceFile* seq, tFile* file, tInventory* inventory);
-extern "C" void fn_8015A4C0(tSequenceFile* seq);
 
 extern "C" void fn_801DA9AC(IRadCementLibrary** lib, const char* file, int, int, int);
 
 // @stripped
 void SimpleLoad::LoadFile(const char* name) {
     char buf[128];
-    tFile* file = new tFile(name, true);
-    if (fn_80152598((*fn_801402F0())->m_loadManager, file, 0) != 0) {
+    tFileFTT* file = new tFileFTT(name, true);
+    if (tPlatform::Get()->m_context->m_loadManager->Load(file, 0) != 0) {
         sprintf(buf, "WARNING - could not load pure3d file: %s\n", name);
     } else {
         sprintf(buf, "loaded pure3d file: %s\n", name);
@@ -71,11 +64,11 @@ void SimpleLoad::LoadFile(const char* name) {
 // @stripped
 void SimpleLoad::LoadFileAsync(const char* name, const char* section) {
     char buf[128];
-    fn_80150090((*fn_801402F0())->m_inventory, section);
+    fn_80150090(tPlatform::Get()->m_context->m_inventory, section);
     sprintf(buf, "async loading pure3d file: %s\n", name);
     m_waiting = 1;
-    tFile* file = new tFile(name, false);
-    fn_80152708((*fn_801402F0())->m_loadManager, file, section, this, 0, 0);
+    tFileFTT* file = new tFileFTT(name, false);
+    tPlatform::Get()->m_context->m_loadManager->AsyncLoad(file, section, this, 0, 0);
 }
 
 // 0x8000C5CC
@@ -115,13 +108,13 @@ bool SimpleLoad::OnInput(FlowServer*, int, unsigned int newState, unsigned int o
         switch (m_state) {
         default:
         case 0: {
-            fn_80150090((*fn_801402F0())->m_inventory, "Grids");
-            fn_80150090((*fn_801402F0())->m_inventory, "TriggerVolumes");
-            fn_80150090((*fn_801402F0())->m_inventory, "Locators");
-            fn_80150090((*fn_801402F0())->m_inventory, "Splines");
-            fn_80150090((*fn_801402F0())->m_inventory, "NAV");
-            fn_80150090((*fn_801402F0())->m_inventory, "CameraSplines");
-            fn_80150090((*fn_801402F0())->m_inventory, "CameraChains");
+            fn_80150090(tPlatform::Get()->m_context->m_inventory, "Grids");
+            fn_80150090(tPlatform::Get()->m_context->m_inventory, "TriggerVolumes");
+            fn_80150090(tPlatform::Get()->m_context->m_inventory, "Locators");
+            fn_80150090(tPlatform::Get()->m_context->m_inventory, "Splines");
+            fn_80150090(tPlatform::Get()->m_context->m_inventory, "NAV");
+            fn_80150090(tPlatform::Get()->m_context->m_inventory, "CameraSplines");
+            fn_80150090(tPlatform::Get()->m_context->m_inventory, "CameraChains");
             UnkLoadHelper* helper = (UnkLoadHelper*)operator new(1);
             if (helper != 0) {
                 fn_800A6DF4(helper);
@@ -139,10 +132,11 @@ bool SimpleLoad::OnInput(FlowServer*, int, unsigned int newState, unsigned int o
 
             PushSection("HUD_BITS");
             LoadFile("hud.p3d");
-            tFileHandler* handler = fn_80152A20((*fn_801402F0())->m_loadManager, "png");
-            int format = handler->GetFormat();
-            handler->SetFormat(2);
-            handler->SetFlag(true);
+            tImageHandler* handler =
+                (tImageHandler*)tPlatform::Get()->m_context->m_loadManager->GetHandler("png");
+            int format = handler->GetLoadType();
+            handler->SetLoadType(2);
+            handler->SetFullPath(true);
             LoadFile("navmap.png");
             LoadFile("mapfill.png");
             LoadFile("caricon.png");
@@ -150,7 +144,7 @@ bool SimpleLoad::OnInput(FlowServer*, int, unsigned int newState, unsigned int o
             LoadFile("pickicon.png");
             LoadFile("dropicon.png");
             LoadFile("wayicon.png");
-            handler->SetFormat(format);
+            handler->SetLoadType(format);
             PopSection();
 
             PushSection("Cars");
@@ -232,9 +226,9 @@ bool SimpleLoad::OnInput(FlowServer*, int, unsigned int newState, unsigned int o
 
             PushSection("DriverAi");
             tDriverScriptLoader loader;
-            tInventory* inventory = (*fn_801402F0())->m_inventory;
-            tFile* file = new tFile("ai.seq", true);
-            fn_800BC2B4(&loader, file, inventory);
+            tInventory* inventory = tPlatform::Get()->m_context->m_inventory;
+            tFileFTT* file = new tFileFTT("ai.seq", true);
+            loader.LoadStream(file, inventory);
             file->Release();
             PopSection();
 
@@ -298,21 +292,21 @@ bool SimpleLoad::OnInput(FlowServer*, int, unsigned int newState, unsigned int o
 }
 
 // 0x8000D9CC
-void SimpleLoad::Done() {
+void SimpleLoad::Done(int status, unsigned int id, void* user) {
     m_state++;
     m_waiting = 0;
 }
 
 static inline void DeleteSection(const char* name) {
-    fn_801503B8((*fn_801402F0())->m_inventory, name);
-    fn_80150154((*fn_801402F0())->m_inventory, name);
+    fn_801503B8(tPlatform::Get()->m_context->m_inventory, name);
+    fn_80150154(tPlatform::Get()->m_context->m_inventory, name);
 }
 
 // 0x8000D9E4
 void SimpleLoad::OnLeave(FlowServer*, int, unsigned int newState, unsigned int oldState, int) {
     char buf[664]; // unused: reproduces the original frame size (0x2C0)
     if ((newState & 0x13F0) && !(oldState & 0x13F0)) {
-        (*fn_801402F0())->m_unkEC->fn_0x17C();
+        ((tContextUnkEC*)tPlatform::Get()->m_context->m_renderContext)->fn_0x17C();
         if (m_levelLib != 0) {
             m_levelLib->Release();
             m_levelLib = 0;
@@ -341,7 +335,7 @@ void SimpleLoad::OnLeave(FlowServer*, int, unsigned int newState, unsigned int o
             m_libs[5]->Release();
             m_libs[5] = 0;
         }
-        fn_80150470((*fn_801402F0())->m_inventory, "default");
+        fn_80150470(tPlatform::Get()->m_context->m_inventory, "default");
         DeleteSection("HUD_BITS");
         DeleteSection("Cars");
         DeleteSection("Passengers");
@@ -352,7 +346,7 @@ void SimpleLoad::OnLeave(FlowServer*, int, unsigned int newState, unsigned int o
         DeleteSection("Level");
         DeleteSection("CameraSplines");
         DeleteSection("Grids");
-        fn_801503B8((*fn_801402F0())->m_inventory, "Lanes");
+        fn_801503B8(tPlatform::Get()->m_context->m_inventory, "Lanes");
         DeleteSection("Locators");
         DeleteSection("NAV");
         DeleteSection("Splines");
@@ -365,13 +359,13 @@ void SimpleLoad::OnLeave(FlowServer*, int, unsigned int newState, unsigned int o
 // 0x8000DDD0
 void SimpleLoad::PushSection(const char* name) {
     char buf[40]; // unused: reproduces the original frame size (0x40)
-    fn_80150090((*fn_801402F0())->m_inventory, name);
-    fn_80150674((*fn_801402F0())->m_inventory, name);
+    fn_80150090(tPlatform::Get()->m_context->m_inventory, name);
+    fn_80150674(tPlatform::Get()->m_context->m_inventory, name);
 }
 
 // 0x8000DE20
 void SimpleLoad::PopSection() {
-    fn_80150754((*fn_801402F0())->m_inventory);
+    fn_80150754(tPlatform::Get()->m_context->m_inventory);
 }
 
 // 0x8000DE4C
@@ -380,17 +374,17 @@ SequenceLoader::SequenceLoader() {}
 // 0x8000DE50
 bool SequenceLoader::Load(const char* name) {
     long result = 1; // `long` keeps CW from folding `result == 0` (matches li/cntlzw/srwi)
-    tSequenceFile* seq = new tSequenceFile;
+    tSequencerLoader* seq = new tSequencerLoader;
     if (seq != 0) {
         char buf[100];
         char unused[28]; // unused: reproduces the original frame layout
         sprintf(buf, "Loading: %s \n", name);
         seq->AddRef();
-        tInventory* inventory = (*fn_801402F0())->m_inventory;
-        tFile* file = new tFile(name, true);
-        fn_80174FE4(seq, file, inventory);
+        tInventory* inventory = tPlatform::Get()->m_context->m_inventory;
+        tFileFTT* file = new tFileFTT(name, true);
+        seq->LoadFile(file, inventory);
         file->Release();
-        fn_8015A4C0(seq);
+        seq->Release();
     }
     return result == 0;
 }
@@ -438,7 +432,7 @@ void SimpleLoad::LoadCharacters() {
 // (merged from game/SimpleLoad_2.cpp)
 // @rename 0x8000E3B4 __sinit_SimpleLoad_cpp
 // (merged from game/SimpleLoad_3.cpp)
-// @rename 0x8000E3F0 @4@Done__10SimpleLoadFv
+// @rename 0x8000E3F0 @4@Done__10SimpleLoadFiUiPv
 // (merged from game/SimpleLoad_4.cpp)
 // @rename 0x8000E418 __dt__19tDriverScriptLoaderFv
 // @rename 0x8000E494 OnUpdate__10SimpleLoadFP10FlowServeriUiUiUii

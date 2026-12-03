@@ -44,9 +44,9 @@ public:
     float m_frame;          // 0x30
     float m_frameTime;      // 0x34 milliseconds per frame
     float m_elapsed;        // 0x38 frames advanced since the last Display
-    bool m_unk3C;           // 0x3C pddi state 0xE0 while drawing
-    bool m_unk3D;           // 0x3D pddi state 0xF0 while drawing
-    bool m_zWrite;          // 0x3E
+    bool m_zBuffer;         // 0x3C z-buffer test while drawing (pddi EnableZBuffer)
+    bool m_zWrite;          // 0x3D z write while drawing
+    bool m_fog;             // 0x3E fog while drawing (ANDed with the current fog state)
 };
 
 #endif

@@ -65,7 +65,7 @@ tGenericEvent::~tGenericEvent() {
 }
 
 // 0x8016CB88
-int tGenericEvent::GetType() {
+unsigned int tGenericEvent::GetType() {
     return m_type;
 }
 

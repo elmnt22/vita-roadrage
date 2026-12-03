@@ -5,42 +5,14 @@
 #include "pure3d/tFont.h"
 #include "pure3d/tGlyphArray.h"
 #include "pure3d/tImage.h"
+#include "pure3d/tContext.h"
+#include "pure3d/tMatrixStack.h"
+#include "pure3d/tPlatform.h"
 
-// TODO(header): tPlatform / tContext / tLoadManager / tMatrixStack (see pure3d/tContext.h and
-// pure3d/tLoadManager.h; pure3d/tPlatform.h clashes with pure3d/tRefCounted.h)
-class tMatrixStack {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void Push();                               // 0x14
-    virtual void Pop();                                // 0x18
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void Translate(float x, float y, float z); // 0x38
-};
-class tLoadManagerF;
-struct tContextF {
-    void* m_unk0;                 // 0x0
-    tLoadManagerF* m_loadManager; // 0x4
-};
-extern "C" tMatrixStack* fn_80143198(tContextF* context, int i);
-extern "C" void fn_801524F8(tLoadManagerF* loadManager); // tLoadManager::Service
-class tPlatform {
-public:
-    static tPlatform* Get();
-    tContextF* m_context; // 0x0
-};
 inline tMatrixStack* p3dStack() {
-    tMatrixStack* stack = fn_80143198(tPlatform::Get()->m_context, 0);
+    tMatrixStack* stack = tPlatform::Get()->m_context->GetMatrixStack(0);
     return stack;
 }
-// end TODO(header)
 
 // TODO(header): pure3d string helpers
 extern "C" void fn_801633F0(const char* src, unsigned short* dst, int max); // to UCS-2

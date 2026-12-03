@@ -9,6 +9,8 @@
 // tSpriteLoader 0x80250F04, tSprite 0x80250FD8), .sbss 0x802A9938-0x802A9940.
 #include "pure3d/tDrawable.h"
 #include "pure3d/tChunkHandler.h"
+#include "pddi/pddiTypes.h"
+#include "radmath/vector.hpp"
 
 class tImage;
 class tShader;
@@ -22,17 +24,8 @@ class tEntityStore;
 // One quad corner. size 0x18
 struct tSpriteVertex {
     tSpriteVertex() {} // weak 0x8015C364 (new[] runs it)
-    struct Position {
-        void Set(float px, float py, float pz) {
-            x = px;
-            y = py;
-            z = pz;
-        }
-        float x, y, z;
-    };
-    struct UV {
-        float u, v;
-    };
+    typedef rmt::Vector Position; // pddi vertex position
+    typedef pddiVector2 UV;
     Position position;   // 0x0
     unsigned int colour; // 0xC (tColour)
     UV uv;               // 0x10

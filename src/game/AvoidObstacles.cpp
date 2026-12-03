@@ -11,7 +11,7 @@ extern "C" cGridManager lbl_8026A92C;
 
 // TODO(header): radmath
 extern "C" rmt::Vector* fn_801A3EA0(rmt::Vector* v);            // Vector::Normalize
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);    // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A2764(rmt::Matrix* m);                    // Invert
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                    // clear the translation
 inline float Distance(const rmt::Vector& a, const rmt::Vector& b) {
@@ -199,7 +199,7 @@ bool AvoidObstacles::Intersect(void* object, rmt::Matrix* toLocal, float* distan
     rmt::Vector axis;
     fn_8012A7B0(volume, &axis, 0);
     float slope = rmt::Abs(axis.x / axis.z);
-    fn_801A3BC4(&sphere.centre, toLocal);
+    sphere.centre.Transform(*toLocal);
     if (sphere.centre.z < 0.0f) {
         return false;
     }
@@ -272,7 +272,7 @@ rmt::Vector AvoidObstacles::Apply(BehaviourTarget* target, tBehaviourCar* car) {
     rmt::Vector force(steer, 0.0f, 0.0f);
     if (steer) {
         fn_801A1FE4(&transform);
-        fn_801A3BC4(&force, &transform);
+        force.Transform(transform);
     }
     return force;
 }

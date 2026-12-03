@@ -7,26 +7,8 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 // end TODO(header)
 
-// TODO(header): tColour (game/SkidMark.h has a stand-in under the same guard without the ctors)
-#ifndef P3D_TCOLOUR_TODO
-#define P3D_TCOLOUR_TODO
-class tColour {
-public:
-    tColour() {}
-    tColour(int r, int g, int b, int a = 255) { c = b | (g << 8) | (r << 16) | (a << 24); }
-    int Alpha() const { return c >> 24; }
-    int Red() const { return (c >> 16) & 0xFF; }
-    int Green() const { return (c >> 8) & 0xFF; }
-    int Blue() const { return c & 0xFF; }
-    unsigned int c;
-};
-#endif
-// end TODO(header)
+#include "pure3d/tColour.h"
 
-// TODO(header): pure3d temp allocator
-extern "C" void* fn_801634D8(int size); // allocate
-extern "C" void fn_80163500(void* p);   // free
-// end TODO(header)
 
 // BITMAPFILEHEADER (after the magic) + BITMAPINFOHEADER. size 0x34
 struct tBMPHeader {
@@ -114,7 +96,7 @@ static void Load4(tFile* file, tBMPHeader* header, tImageHandler::Builder* build
     for (int i = 0; i < count; i++) {
         palette[i] = SwapColour(palette[i]);
     }
-    builder->BeginImage(header->width, header->height, 4, 1, palette);
+    builder->BeginImage(header->width, header->height, 4, 1, (unsigned int*)palette);
     file->Advance(header->dataOffset - file->GetPosition());
 
     int width = header->width;
@@ -155,7 +137,7 @@ static void Load8(tFile* file, tBMPHeader* header, tImageHandler::Builder* build
     for (int i = 0; i < count; i++) {
         palette[i] = SwapColour(palette[i]);
     }
-    builder->BeginImage(header->width, header->height, 8, 1, palette);
+    builder->BeginImage(header->width, header->height, 8, 1, (unsigned int*)palette);
     file->Advance(header->dataOffset - file->GetPosition());
 
     int rowBytes = header->width;
@@ -226,4 +208,4 @@ tBMPHandler::~tBMPHandler() {}
 // @rename 0x80141AD4 GetExtension__11tBMPHandlerFv
 // @rename 0x80141ADC vf14__11tBMPHandlerFv
 // @rename 0x80141AE4 vf18__11tBMPHandlerFv
-// @rename 0x80141AEC GetFlag__13tImageHandlerFv
+// @rename 0x80141AEC GetFullPath__13tImageHandlerFv

@@ -3,17 +3,6 @@
 // function (0x8017198C, the weak tPoseAnimation dtor) starts the tPoseAnimation TU.
 #include "pure3d/tPose.h"
 
-#ifndef PURE3D_RELEASEREF_TODO
-#define PURE3D_RELEASEREF_TODO
-template <class T>
-inline void ReleaseRef(T*& object) {
-    if (object) {
-        object->Release();
-        object = 0;
-    }
-}
-#endif
-
 // 0x8017159C
 tPose::tPose(tSkeleton* skeleton) {
     m_skeleton = skeleton;
@@ -29,7 +18,7 @@ tPose::Joint::Joint() {}
 
 // 0x8017164C
 tPose::~tPose() {
-    ReleaseRef(m_skeleton);
+    tRefCounted::Release(m_skeleton);
     delete[] m_joints;
 }
 

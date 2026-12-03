@@ -7,6 +7,10 @@
 // storage is probably .sbss 0x802A9924.
 #include "pure3d/tEntity.h"
 #include "radmath/radmath.hpp"
+#include "pure3d/tContext.h"
+#include "pure3d/tPlatform.h"
+#include "pure3d/tEntityStore.h"
+#include "pure3d/tShader.h"
 
 // TODO(header): tColour
 #ifndef PURE3D_TCOLOUR_P3D_TODO
@@ -21,7 +25,7 @@ struct tColour {
 #endif
 // end TODO(header)
 
-// TODO(header): pddi render context / gcPrimStream / tShader / tPlatform (only what is used)
+// TODO(header): pddi render context / gcPrimStream (only what is used)
 class pddiShader;
 class gcPrimStream {
 public:
@@ -93,65 +97,20 @@ public:
     virtual void vfAC();
     virtual void SetLightDirection(int handle, const rmt::Vector& dir);     // 0xB0
 };
-class tInventory;
-class tContextP3D {
-public:
-    tInventory* m_inventory; // 0x0
-    unsigned char m_pad4[0xE8];
-    pddiRenderContext* m_pddi; // 0xEC
-};
-class tPlatform {
-public:
-    static tPlatform* Get();
-    tContextP3D* m_context; // 0x0
-};
-inline tContextP3D* p3dContext() {
+inline tContext* p3dContextD() {
     tPlatform* pl = tPlatform::Get();
-    tContextP3D* c = pl->m_context;
+    tContext* c = pl->m_context;
     return c;
 }
 inline pddiRenderContext* p3dPddi() {
-    tContextP3D* c = p3dContext();
-    return c->m_pddi;
+    tContext* c = p3dContextD();
+    return c->m_renderContext;
 }
-
-class tShader : public tEntity {
-public:
-    pddiShader* GetShader() { return m_pddiShader; }
-    pddiShader* m_pddiShader; // 0x10
-};
-
-class tSafeEntityCasterBase {
-public:
-    tSafeEntityCasterBase();
-    virtual tEntity* Cast(tEntity* entity) = 0;
-};
-template <class T>
-class tSafeEntityCaster : public tSafeEntityCasterBase {
-public:
-    virtual tEntity* Cast(tEntity* entity) { return dynamic_cast<T*>(entity); }
-};
-extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
-class tInventory {
-public:
-    virtual void vf08();
-    virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
-
-    template <class T>
-    T* FindUID(unsigned long long uid) {
-        tSafeEntityCaster<T> caster;
-        T* t = (T*)Find(&caster, uid);
-        return t;
-    }
-    template <class T>
-    T* Find(const char* name) {
-        return FindUID<T>(fn_80146F38(name));
-    }
-};
 template <class T>
 inline T* p3dFind(const char* name) {
-    tInventory* inventory = p3dContext()->m_inventory;
-    return inventory->Find<T>(name);
+    tEntityStore* inventory = p3dContextD()->m_inventory;
+    T* t = inventory->Find<T>(name);
+    return t;
 }
 // end TODO(header)
 

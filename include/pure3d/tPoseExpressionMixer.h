@@ -10,15 +10,7 @@
 class tPose;
 class tDrawable;
 
-#ifndef RMT_QUATERNION_TODO
-#define RMT_QUATERNION_TODO
-namespace rmt {
-class Quaternion {
-public:
-    float w, x, y, z;
-};
-} // namespace rmt
-#endif
+#include "radmath/quaternion.hpp"
 
 // vtable 0x80254848. size 0x48
 class tPoseExpressionMixer : public tExpressionMixer {

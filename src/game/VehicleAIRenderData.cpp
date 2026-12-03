@@ -40,7 +40,7 @@ extern "C" int strcmp(const char* a, const char* b);
 
 // TODO(header): radmath matrix / vector helpers (called by fn_ name)
 extern "C" void fn_801A24CC(rmt::Matrix* m, const rmt::Vector* v);  // FillTranslate
-extern "C" void fn_801A3BC4(rmt::Vector* v, const rmt::Matrix* m);  // Transform (in place)
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A2014(rmt::Matrix* m, float angle);           // FillRotateX
 extern "C" void fn_801A2094(rmt::Matrix* m, float angle);           // FillRotateY
 extern "C" void fn_801A2114(rmt::Matrix* m, float angle);           // FillRotateZ
@@ -66,7 +66,9 @@ struct Sphere {
 // end TODO(header)
 
 // TODO(header): Pure3D stand-ins (drawables, skeleton, pose animation, particle systems,
-// inventory, context, matrix stack, pddi render context, view / camera)
+// inventory, context, matrix stack, pddi render context, view / camera). The real pure3d headers
+// (tParticleSystem.h, ...) clash with the tFrameController stand-in in game/Passenger.h and the
+// u64-UID tEntity stand-in in game/tMoveableObject.h.
 class tDrawable : public tEntity {
 public:
     virtual void Display(); // 0xC
@@ -134,9 +136,9 @@ public:
     virtual void vf1C();
     virtual void vf20();
     virtual void vf24();
-    virtual void Update(float ms); // 0x28
+    virtual void Advance(float ms); // 0x28
+    void SetParameter(int index, float value); // 0x80185558
 };
-extern "C" void fn_80185558(tParticleSystemInstance* self, int emitter, float rate);
 
 extern "C" void fn_80146EEC(tEntity* entity, const char* name);   // tEntity::SetName
 extern "C" unsigned long long fn_80146F38(const char* name);      // tEntity::MakeUID
@@ -343,7 +345,7 @@ inline void SpringSetup(VehicleAISpring& s, float gravity) {
 inline void SpringReset(VehicleAISpring& s, rmt::Matrix* transform) {
     VectorCopy(s.m_local, s.m_rest);
     VectorCopy(s.m_world, s.m_local);
-    fn_801A3BC4(&s.m_world, transform);
+    s.m_world.Transform(*transform);
     s.m_velocityY = 0.0f;
     s.m_velocityX = 0.0f;
 }
@@ -924,13 +926,13 @@ void VehicleAIRenderData::Update(unsigned int flags, float dt) {
             rate = 0.2f;
         }
         if (m_particleMode == 1) {
-            fn_80185558(m_particles, 0, rate);
-            fn_80185558(m_particles, 5, rate);
+            m_particles->SetParameter(0, rate);
+            m_particles->SetParameter(5, rate);
         } else {
-            fn_80185558(m_particles, 0, 1.0f);
-            fn_80185558(m_particles, 5, 1.0f);
+            m_particles->SetParameter(0, 1.0f);
+            m_particles->SetParameter(5, 1.0f);
         }
-        m_particles->Update(1000.0f * dt);
+        m_particles->Advance(1000.0f * dt);
     }
     if (!m_driver) {
         return;
@@ -1192,7 +1194,7 @@ void VehicleAIRenderData::UpdateHeadSpring(float dt) {
     float upX = m_transform.m[1][0];
     float upY = m_transform.m[1][1];
     float upZ = m_transform.m[1][2];
-    fn_801A3BC4(&rest, &m_transform);
+    rest.Transform(m_transform);
     rmt::Vector d = rest - m_headSpring.m_world;
     float localY = d.x * upX + d.y * upY + d.z * upZ;
     float localX = d.x * rightX + d.y * rightY + d.z * rightZ;
@@ -1230,9 +1232,9 @@ void VehicleAIRenderData::UpdateHeadSpring(float dt) {
     m_headSpring.m_world.x = m_headSpring.m_local.x;
     m_headSpring.m_world.y = m_headSpring.m_local.y;
     m_headSpring.m_world.z = m_headSpring.m_local.z;
-    fn_801A3BC4(&m_headSpring.m_world, &m_transform);
+    m_headSpring.m_world.Transform(m_transform);
     rmt::Vector restWorld = m_headSpring.m_rest;
-    fn_801A3BC4(&restWorld, &m_transform);
+    restWorld.Transform(m_transform);
     rmt::Vector offset = m_headSpring.m_world - restWorld;
     rmt::Vector translation(m_driverTransform.m[3][0], m_driverTransform.m[3][1],
                             m_driverTransform.m[3][2]);
@@ -1252,7 +1254,7 @@ void VehicleAIRenderData::UpdatePassengerSpring(float dt) {
     float upX = m_transform.m[1][0];
     float upY = m_transform.m[1][1];
     float upZ = m_transform.m[1][2];
-    fn_801A3BC4(&rest, &m_transform);
+    rest.Transform(m_transform);
     rmt::Vector d = rest - m_passengerSpring.m_world;
     float localY = d.x * upX + d.y * upY + d.z * upZ;
     float localX = d.x * rightX + d.y * rightY + d.z * rightZ;
@@ -1290,7 +1292,7 @@ void VehicleAIRenderData::UpdatePassengerSpring(float dt) {
     m_passengerSpring.m_world.x = m_passengerSpring.m_local.x;
     m_passengerSpring.m_world.y = m_passengerSpring.m_local.y;
     m_passengerSpring.m_world.z = m_passengerSpring.m_local.z;
-    fn_801A3BC4(&m_passengerSpring.m_world, &m_transform);
+    m_passengerSpring.m_world.Transform(m_transform);
     VectorCopy(m_passengerJoint, m_passengerSpring.m_local);
 }
 

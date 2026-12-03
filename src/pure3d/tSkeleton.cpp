@@ -27,9 +27,8 @@ public:
 DebugStream& fn_8013FE4C(int channel);
 // end TODO(header)
 
-// TODO(header): radmath euler helper (see src/pure3d/tChannel.cpp)
-extern "C" void fn_801A3C6C(rmt::Vector* out, const rmt::Matrix* m); // euler angles from matrix
-// end TODO(header)
+// radmath (out of line, another TU)
+// @rename 0x801A3C6C ExtractEulerYZX__Q23rmt6VectorFRCQ23rmt6Matrix
 
 // TODO(header): radmath rmt::Matrix inline (copy then InvertOrtho); real name unknown
 inline void InvertOrtho(rmt::Matrix* dst, const rmt::Matrix& src) {
@@ -95,7 +94,7 @@ tEntity* tSkeletonLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
             file->GetLong();
             file->GetLong();
             file->GetData(&skeleton->m_joints[i].restPose, 16, 4);
-            fn_801A3C6C(&skeleton->m_joints[i].mirrorOffset, &skeleton->m_joints[i].restPose);
+            skeleton->m_joints[i].mirrorOffset.ExtractEulerYZX(skeleton->m_joints[i].restPose);
             skeleton->m_joints[i].mirrorJoint = i;
             skeleton->m_joints[i].mirrorScale.x = 1.0f;
             skeleton->m_joints[i].mirrorScale.y = 1.0f;

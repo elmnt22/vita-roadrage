@@ -12,14 +12,12 @@
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 // end TODO(header)
 
-// TODO(header): radmath (out-of-line code in game/pddiObject.cpp)
-extern "C" void fn_801A23BC(rmt::Matrix* m, float x, float y, float z);        // rotation from euler
-extern "C" void fn_801A2F74(rmt::Quaternion* q, float x, float y, float z);    // quaternion from euler
-extern "C" void fn_801A3084(const rmt::Quaternion* q, rmt::Matrix* out);       // to rotation matrix
-extern "C" void fn_801A3430(rmt::Quaternion* out, float t, const rmt::Quaternion* a,
-                            const rmt::Quaternion* b);                         // slerp
-extern "C" void fn_801A3C6C(rmt::Vector* out, const rmt::Matrix* m);           // euler from matrix
-// end TODO(header)
+// radmath library functions called here (game/pddiObject.cpp); names from behaviour
+// @rename 0x801A23BC FillRotateYZX__Q23rmt6MatrixFfff
+// @rename 0x801A2F74 BuildFromAngleXYZ__Q23rmt10QuaternionFfff
+// @rename 0x801A3084 ConvertToMatrix__Q23rmt10QuaternionCFPQ23rmt6Matrix
+// @rename 0x801A3430 Slerp__Q23rmt10QuaternionFRCQ23rmt10QuaternionRCQ23rmt10Quaternionf
+// @rename 0x801A3C6C ExtractEulerYZX__Q23rmt6VectorFRCQ23rmt6Matrix
 
 // 1/n for the frame span between two keys (n < 64)
 static float s_reciprocal[64] = {
@@ -196,7 +194,7 @@ tDynamicRotationChannel::~tDynamicRotationChannel() {
 // 0x80168258
 tQuaternionChannel::~tQuaternionChannel() {
     if (m_values) {
-        delete[] m_values;
+        delete[] (char*)m_values;
         m_values = 0;
     }
 }
@@ -206,8 +204,8 @@ void tQuaternionChannel::GetEuler(float frame, rmt::Vector* out) {
     rmt::Quaternion q;
     rmt::Matrix m;
     Evaluate(frame, &q);
-    fn_801A3084(&q, &m);
-    fn_801A3C6C(out, &m);
+    q.ConvertToMatrix(&m);
+    out->ExtractEulerYZX(m);
 }
 
 // 0x80168358
@@ -219,7 +217,7 @@ void tQuaternionChannel::GetQuaternion(float frame, rmt::Quaternion* out) {
 void tQuaternionChannel::GetMatrix(float frame, rmt::Matrix* out) {
     rmt::Quaternion q;
     Evaluate(frame, &q);
-    fn_801A3084(&q, out);
+    q.ConvertToMatrix(out);
 }
 
 // 0x801683B4
@@ -232,7 +230,7 @@ void tQuaternionChannel::Evaluate(float frame, rmt::Quaternion* out) {
         out->y = m_values[index].y;
         out->z = m_values[index].z;
     } else {
-        fn_801A3430(out, m_times->GetDelta(frame, index), &m_values[index], &m_values[index + 1]);
+        out->Slerp(m_values[index], m_values[index + 1], m_times->GetDelta(frame, index));
     }
 }
 
@@ -274,14 +272,14 @@ void tEulerChannel3DOF::GetEuler(float frame, rmt::Vector* out) {
 void tEulerChannel3DOF::GetQuaternion(float frame, rmt::Quaternion* out) {
     rmt::Vector v;
     Evaluate(frame, &v);
-    fn_801A2F74(out, v.x, v.y, v.z);
+    out->BuildFromAngleXYZ(v.x, v.y, v.z);
 }
 
 // 0x80168770
 void tEulerChannel3DOF::GetMatrix(float frame, rmt::Matrix* out) {
     rmt::Vector v;
     Evaluate(frame, &v);
-    fn_801A23BC(out, v.x, v.y, v.z);
+    out->FillRotateYZX(v.x, v.y, v.z);
 }
 
 // 0x801687B4
@@ -323,14 +321,14 @@ void tEulerChannel1DOF::GetEuler(float frame, rmt::Vector* out) {
 void tEulerChannel1DOF::GetQuaternion(float frame, rmt::Quaternion* out) {
     rmt::Vector v;
     Evaluate(frame, &v);
-    fn_801A2F74(out, v.x, v.y, v.z);
+    out->BuildFromAngleXYZ(v.x, v.y, v.z);
 }
 
 // 0x80168AEC
 void tEulerChannel1DOF::GetMatrix(float frame, rmt::Matrix* out) {
     rmt::Vector v;
     Evaluate(frame, &v);
-    fn_801A23BC(out, v.x, v.y, v.z);
+    out->FillRotateYZX(v.x, v.y, v.z);
 }
 
 // 0x80168B30
@@ -356,7 +354,7 @@ void tEulerChannel1DOF::Evaluate(float frame, rmt::Vector* out) {
 // 0x80168CCC
 void tStaticQuaternionChannel::GetEuler(float frame, rmt::Vector* out) {
     rmt::Matrix m;
-    fn_801A3084(&m_value, &m);
+    m_value.ConvertToMatrix(&m);
 }
 
 // 0x80168CF4
@@ -369,7 +367,7 @@ void tStaticQuaternionChannel::GetQuaternion(float frame, rmt::Quaternion* out) 
 
 // 0x80168D18
 void tStaticQuaternionChannel::GetMatrix(float frame, rmt::Matrix* out) {
-    fn_801A3084(&m_value, out);
+    m_value.ConvertToMatrix(out);
 }
 
 // 0x80168D3C
@@ -381,12 +379,12 @@ void tStaticEulerChannel::GetEuler(float frame, rmt::Vector* out) {
 
 // 0x80168D58
 void tStaticEulerChannel::GetQuaternion(float frame, rmt::Quaternion* out) {
-    fn_801A2F74(out, m_value.x, m_value.y, m_value.z);
+    out->BuildFromAngleXYZ(m_value.x, m_value.y, m_value.z);
 }
 
 // 0x80168D8C
 void tStaticEulerChannel::GetMatrix(float frame, rmt::Matrix* out) {
-    fn_801A23BC(out, m_value.x, m_value.y, m_value.z);
+    out->FillRotateYZX(m_value.x, m_value.y, m_value.z);
 }
 
 // 0x80168DC0

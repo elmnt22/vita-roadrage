@@ -17,16 +17,7 @@
 #include "pure3d/tChunkHandler.h"
 #include "pure3d/tEntityStore.h"
 
-#ifndef PURE3D_TFILEHANDLER_TODO
-#define PURE3D_TFILEHANDLER_TODO
-// vtable 0x8020D3D0 (weak dtor 0x8005BA28)
-class tFileHandler : public tRefCounted {
-public:
-    virtual ~tFileHandler() {}
-    virtual bool CheckExtension(const char* filename) = 0;     // 0xC
-    virtual int Load(tFile* file, tEntityStore* store) = 0;   // 0x10
-};
-#endif
+#include "pure3d/tFileHandler.h"
 
 class tP3DFileHandler : public tFileHandler {
 public:

@@ -556,3 +556,47 @@ Left:
   0x40 slot; `case 1: ... case 0: default:` gives `cmpwi 1; beq; bge def; b def`.
 - Tool: match.py counts a `// 0xADDR` line placed before an @rename line as an annotation; "N annotations but N+1
   functions" warning is harmless when the extra one is an @rename'd __sinit.
+
+## Round 18 (header cleanup) results and follow-ups
+Done: radmath Matrix::Mult returns Matrix&; radmath/random.hpp (rmt::Randomizer), radmath/quaternion.hpp (rmt::Quaternion,
+all RMT_QUATERNION_TODO stand-ins gone), Vector::Transform/Rotate/ExtractEulerYZX, Matrix::FillRotateYZX, rmt::SphericalToCartesian
+(all fn_ callers switched); include/pddi/ (pddiTypes, RenderContext, Shader, Texture, Device, PrimBuffer, PrimStream); tShader inline
+setters; tSpotLight layout + setters; tVertexList accessors; tPlatform.h real class (Get/Create/Yield/StartThread/StopThread/GetContext);
+tInventory 0x458 layout + SelectSection/GetCurrentSectionUID; Find<T> uses tName::MakeUID; tRefCounted::Release(T*&) (free copies gone);
+tMatrixStack real interface only; tContext +0xF4 = pddiExtHardwareSkinning, GetDevice; tFileHandler.h (shared, slot 0x10 Load);
+tColour.h; tImage operator new(size_t, int = 0); ImageToTexture(tImage*, int); tChunkFile::EndInset; tChunkHandler vtable is
+{dtor, Load, CheckChunkID} (ReleaseObject is tSimpleChunkHandler's); game loaders use real tChunkHandler/tChunkFile; tFrameController/
+tCompositeDrawable/tExpression on round-16 headers; game particle callers on tParticleSystem.h; tEvent.h in Passenger_2/BurnsAi/Pedestrian
+(HandleEvent now FP6tEventPv); tEventAnimation 0x30; tPolySkin GetPrimGroup/GetNumPrimGroups; stale done.txt entry game/unk_800826A8.cpp removed.
+Left:
+- tEntity u64-UID stand-ins in tMoveableObject.h (21 users) / tWorldObject.h block real pure3d headers in VehicleAIRenderData,
+  tAIMoveableObject, Lane, LaneManager, other Passenger.h users (need GetUID(); CtfManager u64 conversion). Passenger.h tFrameController
+  include also clashes with tChunkHandler stand-ins in PedestrianManager_3, TripMission, TripManager, BurnsDriverAi.
+- tAIMoveableObject local tPose is really tPoseAnimationController (ctor 0x80172134, SetPose 0x801722B4); m_pose 0xB8, pose at 0xC0.
+- tVertexOffsetExpression::SetTarget keeps a free GetPrimGroup inline (member inline costs 99.77 -> 99.59).
+- GetUWord still short: switch PhLoader's 3 GetUWord calls to GetWord, then make it unsigned and drop tParticleSystemLoader casts.
+- TriggerVolumeLoader keeps a GetFloat stand-in (real one-level inline shrinks Load's frame 0x18); NAVGraph.h PURE3D_TENTITY_NAV_TODO
+  blocks NAVLoader.h; SimpsonGeometryLoader.h SGEO stand-ins block SimpsonGeometry.h -> tGeometry.h; tDrawable.h SGEO guard mostly dead.
+- tSprite: include tColour.h, ImageToTexture(image, m_noTiling), EndInset, `new tImageN`, shared pddiTexture (blocked by tImageConverter.h's
+  unguarded pddiTexture/pddiSurface/pddiDisplay/pddiLockInfo/pddiRect -> should include pddi/pddiTexture.h). tTexture.cpp EndInset;
+  tTextureFont: drop ImageToTexture + pddiShader stand-ins (then tShader.h can include pddiShader.h directly).
+- tTypeFace: tTypeFaceHandler::LoadObject -> Load (slot 0x10); drop tImage8T stand-in. GCNErrorScreen (local tFont = tTypeFace) and
+  Pure2D_Core (tFontBuilder = tTypeFace, tFontTexture = tFileMem ctor 0x80147D18, fn_80147BD0 = tFile::SetFilename) need a stand-in purge
+  before they can include tTypeFace.h. 0x80163438 (utility.cpp) = open-file helper returning new tFileFTT(name, sync), unnamed.
+- fn_801634D8/fn_80163500: one home (pure3d/utility.h); copies in tChannel.h (int), tDrawList, tDXTNHandler, tFile.cpp, tGenerator,
+  tPrimGroup, tShader, tTypeFace, tParticleSystemLoader. tDXTNHandler has no header.
+- extern fn_80152A20 (= tLoadManager::GetHandler) + local tFileHandler stand-ins: tDXTNHandler, cRenderEngine, LanguageSelect, LoadManager,
+  FeResourceManager, CGuiOverlayCtfDestination.h. tLoadManager.cpp / tFileFTT.cpp local tPlatform stand-ins -> tPlatform.h (tTask*).
+- pddi copies still outside include/pddi: tContext, tEmitter, tParticleSystem, tPolySkin, tTextureFont, tTexture.h, tView, tCamera,
+  tDirectionalLight, tDrawable_2, tPlatform.cpp, Pure2DPoly.h, ~25 game files (CPrimGroupShadow, DebugInfo, Draw*, cRenderEngine, SkidMark.h...).
+  Slot names: 0xE0/E4 EnableZBuffer/IsZBufferEnabled, 0xF0/F4 SetZWrite/GetZWrite, 0x148/14C EnableFog/IsFogEnabled, 0x160
+  GetMaxTextureDimension, 0x90 EnableLight. tParticleSystem m_unk70/71 = zbuffer/zwrite, its "m_zWrite" is fog.
+- tColour guards: tView.h PURE3D_TCOLOUR_TODO vs tColour.h P3D_TCOLOUR_TODO clash; SkidMark.h own copy. tPointParticle::m_colour -> tColour.
+- tContext: GetDefaultShader (0x8014358C) is the skinning-extension accessor (rename with tPolySkin/tPrimGroup); fn_80143544 member needs a
+  name (WorldToView taken by 0x801433C4); tEmitterInstance stand-in uses the old Fv name. tPlatform StartThread/StopThread now FP5tTask.
+- tRefCounted::Release is still fn_8015A4C0 with weak Release__11tRefCountedFv copies. tFont/tDrawList/tDrawable_2/tDirectionalLight local
+  tDrawable/tInventory/pddi stand-ins. tSequencer.h tSequencerLoader::ReleaseObject unneeded.
+- radmath: radmath.hpp could include quaternion.hpp/random.hpp (rescore all); 0x801A2194 probably Matrix::FillRotate(axis, angle);
+  fn_80188520/fn_80188598 tParticleUtil random helpers unnamed (C++ in tEmitter.h vs extern "C" in tGenerator.cpp).
+  Quaternion arrays need `new char[]` / `delete[] (char*)` (real Quaternion has a ctor).
+- tSkeleton LoadObject frame 0x190 vs 0x198 (pre-existing).

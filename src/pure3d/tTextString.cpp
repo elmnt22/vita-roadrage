@@ -1,6 +1,5 @@
 // UNIT-NOTE: the tTextString TU: .text 0x8015E958-0x8015EDAC, .data 0x80251138-0x802511B8
 // ("tTextString", RTTI records, vtable 0x80251198), .sdata2 0x802AB8F8-0x802AB900 (1.0f, 0.0f).
-#define PURE3D_TMATRIXSTACK_REAL
 #include "pure3d/tTextString.h"
 #include "pure3d/tEntityStore.h"
 #include "pure3d/tMatrixStack.h"

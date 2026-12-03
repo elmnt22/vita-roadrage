@@ -9,7 +9,7 @@
 
 // TODO(header): rmt::Matrix helpers (radmath)
 extern "C" void fn_801A1FE4(rmt::Matrix* m);                   // clear the translation
-extern "C" void fn_801A3BC4(rmt::Vector* v, rmt::Matrix* m);   // Transform
+// @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" void fn_801A2848(rmt::Matrix* m);                   // Invert
 // end TODO(header)
 
@@ -108,7 +108,7 @@ bool RectTriggerVolume::Contains(rmt::Vector point, float radius) {
     d.Sub(m_centre, point);
     rmt::Matrix m = m_localToWorld;
     fn_801A1FE4(&m);
-    fn_801A3BC4(&d, &m);
+    d.Transform(m);
     if (d.x >= -m_extents.x && d.x <= m_extents.x && d.y >= -m_extents.y &&
         d.y <= m_extents.y && d.z >= -m_extents.z && d.z <= m_extents.z) {
         return true;

@@ -1057,7 +1057,7 @@ tSequencerState* tSequencerLoader::FindState(tSequencer* sequencer, const char* 
 }
 
 // 0x801776A8
-// NONMATCHING: new tEventAnimation is 0x2C here but 0x30 in the original (tEvent.h size); every inlined GetToken in the original keeps an unfolded `buf != 0` test on the stack
+// NONMATCHING: every inlined GetToken in the original keeps an unfolded `buf != 0` test on the stack
 // buffer (addic. r0, r1, X) and the frame is 8-0x18 bytes bigger, which shifts the buffers and the
 // register allocation; the code is otherwise the same (source shape of that inline unknown)
 tEventAnimation* tSequencerLoader::ParseEventAnim(tSEQTokenizer* tok) {

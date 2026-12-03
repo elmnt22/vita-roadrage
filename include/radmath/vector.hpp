@@ -34,6 +34,8 @@ inline float Max(float a, float b) { return a < b ? b : a; }
 void CartesianToPolar(float x, float y, float* r, float* theta);
 // 0x801A38D4
 void CartesianToSpherical(float x, float y, float z, float* r, float* theta, float* phi);
+// 0x801A3A50: x = r sin(phi) cos(theta), y = r sin(phi) sin(theta), z = r cos(phi)
+void SphericalToCartesian(float r, float theta, float phi, float* x, float* y, float* z);
 
 class Vector {
 public:
@@ -118,8 +120,11 @@ public:
     float Magnitude() const { return Sqrt(MagnitudeSqr()); }
 
     bool Equals(const Vector& v, float epsilon) const;           // 0x801A3AF8
-    void Transform(const Matrix& m);                             // 0x801A3BC4 (m.Transform(*this))
-    void Rotate(const Matrix& m);                                // 0x801A3C18 (m.Rotate(*this))
+    Vector& Transform(const Matrix& m);                          // 0x801A3BC4 (m.Transform(*this); returns *this)
+    Vector& Rotate(const Matrix& m);                             // 0x801A3C18 (m.Rotate(*this); returns *this)
+    // 0x801A3C6C: euler angles of m's rotation, inverse of Matrix::FillRotateYZX (x = atan2(m12, m11),
+    // y = atan2(m20, m00), z = asin(-m10); all 0 when |m10| is 1). Returns *this.
+    Vector& ExtractEulerYZX(const Matrix& m);
     void CrossProduct(const Vector& v);                          // 0x801A3E28 (*this = *this x v)
     void CrossProduct(const Vector& a, const Vector& b);         // 0x801A3E64 (*this = a x b)
     void Normalize();                                            // 0x801A3EA0
