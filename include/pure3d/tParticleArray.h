@@ -7,59 +7,13 @@
 // .text 0x8017E85C-0x8017F13C, __sinit 0x8017F13C (.ctors 0x801FC560), .data
 // 0x802565F8-0x80256750, .sdata2 0x802ABB08-0x802ABB10, .bss 0x8029BA38 (0x28),
 // .sbss 0x802A9958-0x802A9968.
-// The particle constructors (tParticle 0x801861A0, tPointParticle 0x80186254, tSpriteParticle
-// 0x80186330) live in the later tParticle TU (0x801861A0-0x801863E0).
+// The particle classes are in tParticle.h (constructors in the later tParticle TU).
 //
 // A pool owns an array of particles plus two pointer lists: the live particles (m_alive,
 // m_numAlive) and the free ones (m_dead, m_numDead, used as a stack). Pools share a global
 // particle budget (s_maxParticles, unlimited when <= 0).
 #include "pure3d/tRefCounted.h"
-#include "radmath/vector.hpp"
-
-// vtable 0x802566C8, size 0x64
-class tParticle {
-public:
-    tParticle(); // 0x801861A0
-    virtual ~tParticle() {}                           // 0x08 0x8017F0F0 (weak)
-    virtual float GetAge() { return m_age; }          // 0x0C 0x8017F0E0 (weak)
-    virtual void SetAge(float age) { m_age = age; }   // 0x10 0x8017F0E8 (weak)
-
-    float m_age;            // 0x04
-    float m_life;           // 0x08 the particle dies once m_age passes it
-    float m_unkC;           // 0x0C
-    float m_unk10;          // 0x10
-    float m_unk14;          // 0x14
-    float m_unk18;          // 0x18
-    rmt::Vector m_unk1C;    // 0x1C
-    rmt::Vector m_unk28;    // 0x28
-    rmt::Vector m_direction; // 0x34 unit direction (set by the generators)
-    rmt::Vector m_position; // 0x40
-    rmt::Vector m_unk4C;    // 0x4C
-    rmt::Vector m_unk58;    // 0x58
-};
-
-// vtable 0x802566DC, size 0x74
-class tPointParticle : public tParticle {
-public:
-    tPointParticle();          // 0x80186254
-    virtual ~tPointParticle(); // 0x8017EAC4
-
-    unsigned int m_colour; // 0x64
-    unsigned int m_unk68;  // 0x68
-    int m_unk6C;           // 0x6C
-    float m_unk70;         // 0x70
-};
-
-// vtable 0x80256644, size 0x80
-class tSpriteParticle : public tPointParticle {
-public:
-    tSpriteParticle();          // 0x80186330
-    virtual ~tSpriteParticle(); // 0x8017EE58
-
-    int m_unk74;   // 0x74
-    float m_unk78; // 0x78
-    float m_unk7C; // 0x7C
-};
+#include "pure3d/tParticle.h"
 
 // vtable 0x80256734, size 0x20
 class tParticleArray : public tRefCounted {

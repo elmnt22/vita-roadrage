@@ -6,6 +6,11 @@
 // own (size 0x10). ~tEffect is inline (emitted weak at 0x8017BE50 in the tOpticEffect TU, which
 // also holds the tEffect vtable); the ctor is inline (tOpticEffect ctor 0x8017BDB0 stores tDrawable,
 // tEffect, tOpticEffect vtables).
+// The particle TUs (tParticleSystem.h, tParticleForce.h define PURE3D_TEFFECT_PARTICLE) see a tEffect
+// without the 0x38 slot: each of their classes declares its own, different 0x38 virtual
+// (tParticleSystemInstance::Update(rmt::Matrix*), tParticleForce::SetParameter(int, float)), which
+// is impossible with one shared pure DisplayEffect(const rmt::Vector&, float) there. The vtable
+// layouts are unchanged.
 // Slot names from tEffectController, which forwards its frame-controller calls to them, and
 // from the tOpticEffect / tParticleSystemInstance overrides.
 //
@@ -26,8 +31,10 @@ public:
     virtual void Reset() = 0;                    // 0x2C
     virtual void SetVisible(bool visible) = 0;   // 0x30
     virtual bool LastFrameReached() = 0;         // 0x34
+#ifndef PURE3D_TEFFECT_PARTICLE
     // Draws the effect at the given view-space position (tOpticEffect). 0x38
     virtual void DisplayEffect(const rmt::Vector& position, float intensity) = 0;
+#endif
 };
 
 // vtable 0x80256550, size 0x28. Advance() only accumulates the scaled time; Update() hands the

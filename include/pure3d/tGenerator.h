@@ -49,7 +49,7 @@ public:
     int m_unk14;   // 0x14
 };
 
-// vtable 0x80256850, size 0x3C. Particles start at the emitter, moved out by a random distance
+// vtable 0x80256850, size 0x40. Particles start at the emitter, moved out by a random distance
 // along their direction.
 class tPointGenerator : public tGenerator {
 public:
@@ -69,9 +69,10 @@ public:
     tGeneratorCurve* m_thetaSpreadCurve; // 0x30
     tGeneratorCurve* m_phiSpreadCurve;   // 0x34
     tGeneratorCurve* m_distanceCurve;    // 0x38
+    int m_unk3C;                         // 0x3C not set by the ctor (loader news 0x40)
 };
 
-// vtable 0x80256804, size 0x6C. Particles start on a parallelogram spanned by two axes, centred
+// vtable 0x80256804, size 0x70. Particles start on a parallelogram spanned by two axes, centred
 // on the emitter.
 class tPlaneGenerator : public tGenerator {
 public:
@@ -97,6 +98,7 @@ public:
     tGeneratorCurve* m_phiSpreadCurve;   // 0x60
     tGeneratorCurve* m_distanceCurve;    // 0x64
     void* m_random;            // 0x68 8-byte random generator (ctor 0x801A35A8, dtor 0x801A35D8)
+    int m_unk6C;               // 0x6C not set by the ctor (loader news 0x70)
 };
 
 // vtable 0x802567B8, size 0x28. Particles start on a sphere around the emitter, pointing out.

@@ -341,3 +341,10 @@ pure3d/tCoronaLoader.cpp
 pure3d/tEffectController.cpp
 pure3d/tParticleArray.cpp
 pure3d/tGenerator.cpp
+pure3d/tParticleSystemLoader.cpp
+pure3d/tParticleSystem.cpp
+pure3d/tParticle.cpp
+pure3d/tParticleForce.cpp
+pure3d/tParticleUtil.cpp
+pure3d/tEmitter.cpp
+pure3d/tParticleCollision.cpp

@@ -1187,14 +1187,11 @@ pure3d/tGenerator.cpp:
 	.text       start:0x8017F178 end:0x80180530
 	.ctors      start:0x801FC564 end:0x801FC568
 
-pure3d/tChunkHandler_32.cpp:
-	.text       start:0x80180530 end:0x80180708
-
-pure3d/tChunkHandler_33.cpp:
-	.text       start:0x80180708 end:0x80184EF0
+pure3d/tParticleSystemLoader.cpp:
+	.text       start:0x80180530 end:0x80184EF0
 	.ctors      start:0x801FC568 end:0x801FC56C
 
-pure3d/tParticleSystemInstance.cpp:
+pure3d/tParticleSystem.cpp:
 	.text       start:0x80184EF0 end:0x801861A0
 	.ctors      start:0x801FC56C end:0x801FC570
 
@@ -1206,34 +1203,16 @@ pure3d/tParticleForce.cpp:
 	.text       start:0x801863E0 end:0x80188520
 	.ctors      start:0x801FC574 end:0x801FC578
 
-game/unk_80188520.cpp:
+pure3d/tParticleUtil.cpp:
 	.text       start:0x80188520 end:0x80188A28
 	.ctors      start:0x801FC578 end:0x801FC57C
 
-pure3d/tPointEmitterBlendData.cpp:
-	.text       start:0x80188A28 end:0x80188A70
-
-pure3d/tEmitterBlendData.cpp:
-	.text       start:0x80188A70 end:0x80188ABC
-
-pure3d/tPointEmitterBlendData_2.cpp:
-	.text       start:0x80188ABC end:0x80188D80
-
-pure3d/tSpriteEmitterBlendData.cpp:
-	.text       start:0x80188D80 end:0x80188E78
-
 pure3d/tEmitter.cpp:
-	.text       start:0x80188E78 end:0x80189258
-
-pure3d/tEmitterInstance.cpp:
-	.text       start:0x80189258 end:0x8018E1B0
+	.text       start:0x80188A28 end:0x8018E1B0
 	.ctors      start:0x801FC57C end:0x801FC580
 
-pure3d/tDrawable_4.cpp:
-	.text       start:0x8018E1B0 end:0x8018E230
-
-pure3d/tParticlePlaneCollision.cpp:
-	.text       start:0x8018E230 end:0x8018FC1C
+pure3d/tParticleCollision.cpp:
+	.text       start:0x8018E1B0 end:0x8018FC1C
 	.ctors      start:0x801FC580 end:0x801FC584
 
 game/Scenegraph_TransformAnimation.cpp:

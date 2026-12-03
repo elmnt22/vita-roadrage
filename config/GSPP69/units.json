@@ -2387,101 +2387,52 @@
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tChunkHandler_32.cpp",
+  "path": "pure3d/tParticleSystemLoader.cpp",
   "start": "80180530",
-  "end": "80180708",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tChunkHandler_33.cpp",
-  "start": "80180708",
   "end": "80184EF0",
-  "funcs": 43,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tParticleSystemInstance.cpp",
+  "path": "pure3d/tParticleSystem.cpp",
   "start": "80184EF0",
   "end": "801861A0",
-  "funcs": 20,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tParticle.cpp",
   "start": "801861A0",
   "end": "801863E0",
-  "funcs": 4,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tParticleForce.cpp",
   "start": "801863E0",
   "end": "80188520",
-  "funcs": 30,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "game/unk_80188520.cpp",
+  "path": "pure3d/tParticleUtil.cpp",
   "start": "80188520",
   "end": "80188A28",
-  "funcs": 6,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPointEmitterBlendData.cpp",
-  "start": "80188A28",
-  "end": "80188A70",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tEmitterBlendData.cpp",
-  "start": "80188A70",
-  "end": "80188ABC",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tPointEmitterBlendData_2.cpp",
-  "start": "80188ABC",
-  "end": "80188D80",
-  "funcs": 2,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tSpriteEmitterBlendData.cpp",
-  "start": "80188D80",
-  "end": "80188E78",
-  "funcs": 2,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
   "path": "pure3d/tEmitter.cpp",
-  "start": "80188E78",
-  "end": "80189258",
-  "funcs": 3,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tEmitterInstance.cpp",
-  "start": "80189258",
+  "start": "80188A28",
   "end": "8018E1B0",
-  "funcs": 53,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {
-  "path": "pure3d/tDrawable_4.cpp",
+  "path": "pure3d/tParticleCollision.cpp",
   "start": "8018E1B0",
-  "end": "8018E230",
-  "funcs": 1,
-  "status": "NonMatching"
- },
- {
-  "path": "pure3d/tParticlePlaneCollision.cpp",
-  "start": "8018E230",
   "end": "8018FC1C",
-  "funcs": 18,
+  "funcs": 0,
   "status": "NonMatching"
  },
  {

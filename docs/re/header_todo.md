@@ -531,3 +531,28 @@ Left:
   where `if (x == K)` gives cmplw; bool from comparison via if/else assignment avoids mfcr; `GetLong() ? true : false`
   for bool stores; locals get registers in declaration order.
 - Tool: match.py ignores annotations inside #included .cpp files; cmp.py lists unrescored units as "REGRESS None".
+
+## Round 17 (pure3d 0x80180530-0x8018FC1C: particle system loaders, tParticleSystem, tParticle, forces, particle utilities, emitters + emitter instances, particle collision)
+- radmath/matrix.hpp: `Matrix::Mult(const Matrix&, const Matrix&)` should return `Matrix&` (*this): callers copy from r3.
+  Tested locally: tParticlePlaneForce UpdateBounded 90->99.2%, Update 84->99.6%; also helps tParticlePlaneCollision
+  Update/UpdateBounded (extern "C" stand-in in tParticleCollision.cpp). Rescore all radmath users.
+- radmath: rmt::Randomizer class (0x801A35A8 ctor, 0x801A35D8 dtor, 0x801A363C Int, 0x801A36F0 FloatSigned): TODO block
+  in tParticleUtil.cpp. tParticleUtil.cpp still calls extern fn_801A3BC4 = Vector::Transform(const Matrix&).
+- tChunkFile/tFile::GetUWord returns short; should be unsigned short (loader casts).
+- tParticle.h tPointParticle::m_colour (0x64) is really a tColour, but changing the type regressed tParticle ctors
+  (init-list form reloads the static) - tEmitter.cpp casts `*(tColour*)&p->m_colour`.
+- tContext: fn_80143544 = WorldToView(const rmt::Vector&, rmt::Vector*) member (extern stand-in in tEmitter.cpp).
+- Shared tPlatform header (static Get(), Yield(), inline GetContext() returning m_context): tEntityStore.h stand-in
+  clashes; tEmitter.cpp uses PURE3D_TPLATFORM_A_TODO / PURE3D_TPLATFORM_GET_TODO guards.
+- Shared gcPrimStream / pddiRenderContext header (stride 0x3C: pos 0, normal 0xC, uv 0x18, colour 0x38; m_current 0x14,
+  m_verts 0x18; BeginPrims 0x74 / EndPrims 0x78): copies in tEmitter.cpp, tCorona.cpp (see Round 16 bullet).
+- game callers: ParticleEffects.cpp / VehicleAIRenderData.cpp declare a local tParticleSystemInstance and extern
+  fn_80185558 (= SetParameter(int, float)) / fn_801855E8 (= GetNumParticles()): switch to pure3d/tParticleSystem.h.
+- Codegen notes: pure3d has no RMT_VECTOR_COPY_CTOR (bitwise Vector copies); tPlane copies need RMT_VECTOR_ASSIGN
+  (float-wise); `Vector n(p.x, p.y, p.z)` beats `n(p)`; CW inlines 3 nested levels, deeper calls become weak
+  out-of-line copies (tPlatform::GetContext 0x8018CC58); `#pragma inline_depth(N)` is TU-wide (decided at TU end),
+  restore with inline_depth(smart); `#pragma dont_inline` doesn't affect in-class inlines; an unused named local
+  (`int version = file->GetLong();`) keeps its stack slot; a matrix passed by value to an inline setter leaves a dead
+  0x40 slot; `case 1: ... case 0: default:` gives `cmpwi 1; beq; bge def; b def`.
+- Tool: match.py counts a `// 0xADDR` line placed before an @rename line as an annotation; "N annotations but N+1
+  functions" warning is harmless when the extra one is an @rename'd __sinit.
