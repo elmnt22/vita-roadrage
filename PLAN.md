@@ -126,11 +126,10 @@ docs/                   reverse-engineering notes, file formats, class maps
 ### Phase 3: Matching decompilation (the bulk; months to years)
 Order of attack, chosen for the most leverage first:
 
-1. **SDK, MSL and TRK.** Reuse existing matching source where the revision matches, then fix up the differences. This is quick and confirms the compiler setup works.
-2. **radcore and radmath.** Memory, file I/O, objects, math, containers and strings. Everything else depends on these.
-3. **Pure3D and its loaders.** The `.p3d` chunk handlers, textures, geometry, animation and the scene graph. Simpsons: Hit & Run uses the same engine, and community format notes for it help with naming (notes only, no code copied).
-4. **radsound, Scrooby and the front end.**
-5. **Game code.** Task/flow, the vehicle database and physics, character AI, missions, HUD, the memory card and settings.
+1. **radcore and radmath.** Memory, file I/O, objects, math, containers and strings. Everything else depends on these.
+2. **Pure3D and its loaders.** The `.p3d` chunk handlers, textures, geometry, animation and the scene graph. Simpsons: Hit & Run uses the same engine, and community format notes for it help with naming (notes only, no code copied).
+3. **radsound, Scrooby and the front end.**
+4. **Game code.** Task/flow, the vehicle database and physics, character AI, missions, HUD, the memory card and settings.
 
 **Working practices:**
 - Work one TU at a time.
@@ -138,10 +137,14 @@ Order of attack, chosen for the most leverage first:
 - Inline asm is allowed only where the original used it (some SDK and paired-single code).
 - Name and document headers as you go. Struct layouts go in `include/` and are shared with the Ghidra data-type archive.
 
-**Done when:** 100% of code and data is matched, and the build is SHA-1-identical with no asm blobs.
+**Out of scope: the Nintendo SDK, MSL C, MetroTRK and the CodeWarrior runtime** (`0x800C9730`–`0x80104900`; decided 2026-12-02). They stay linked from asm and are not decompiled. The Vita port replaces the whole platform layer (see Phase 4), so none of that code is compiled for the port; the port only needs the game's calls into it (names, arguments, struct layouts), which headers and public documentation cover. The MSL **C++ headers** (`include/msl`: deque, list, string...) are still written, because game code is built on them. If a matching open-source SDK revision turns up later, dropping it in is an optional extra, never a blocker.
 
-### Phase 4: Port track (starts after the full decomp is finished)
-The full matching decomp (Phases 1–3) is finished before port work begins. Until then, only research that doesn't change the decomp happens (for example, cataloguing button-prompt textures for R2).
+**GameCube-only backend code** (decided 2026-12-02): the GameCube rendering backend under PDDI (`game/gc*.cpp`), radcore's GameCube drivers (`*Gcn*`: controllers, memory card) and radSound's GameCube hardware layer. The port replaces all of these, so they are decompiled to readable, logically equivalent C++ (the reference for writing the Vita versions) but get **no extra matching effort**: a function that compiles with equivalent logic is left `// NONMATCHING` and stays linked from asm, so the build is still SHA-1-identical. The end-of-project NONMATCHING polish pass skips these units. The portable PDDI layer (`pddi*.cpp`) is normal in-scope work.
+
+**Done when:** 100% of the non-SDK code and data (game, Radical libraries, Pure3D, Scrooby) is matched, and the build is SHA-1-identical with only the SDK/MSL C/TRK/runtime range (and NONMATCHING functions in GameCube-only backend units) left as asm.
+
+### Phase 4: Port track (starts after the decomp is finished)
+The matching decomp (Phases 1–3, everything except the out-of-scope SDK range) is finished before port work begins. Until then, only research that doesn't change the decomp happens (for example, cataloguing button-prompt textures for R2).
 
 The decompiled C/C++ is compiled for a new target. Only the platform layer is replaced.
 
@@ -176,7 +179,7 @@ Port-specific work:
 |---|---|---|
 | M0 | Repo builds a SHA-1-matching DOL from asm | 2–4 weeks |
 | M1 | All classes and vtables named; SDK/runtime symbols applied | +1–2 months |
-| M2 | SDK, MSL, TRK and radcore matched | +2–4 months |
+| M2 | radcore matched (SDK/MSL/TRK out of scope) | +2–4 months |
 | M3 | Pure3D and loaders matched; asset viewer works on PC | +3–6 months |
 | M4 | PC port boots to the front end | after M5 |
 | M5 | Game code ~100% matched | 1–2+ years for a small team |

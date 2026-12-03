@@ -32,7 +32,11 @@ note it in the unit's source header comment (`// UNIT-NOTE: ...`). The coordinat
 
 Areas: `game/` (Road Rage game code), `radcore/` (Radical core: radObject, radFile, radSound...),
 `pure3d/` (Pure3D engine, `t*` classes), `scrooby/` (Scrooby front-end `Fe*`).
-The Nintendo SDK / MSL / TRK range (`0x800C9730`–`0x80104900`) is handled separately.
+The Nintendo SDK / MSL / TRK / runtime range (`0x800C9730`–`0x80104900`) is out of scope:
+it stays linked from asm and is not decompiled (the Vita port replaces that layer). Don't pick units there.
+GameCube-only backend units (`game/gc*.cpp`, radcore `*Gcn*`, radSound's GameCube hardware layer) are
+decompiled to readable, logically equivalent code but not polished: once a function compiles with
+equivalent logic, mark it `// NONMATCHING: GC backend, equivalent logic` and move on.
 
 ## Matching a unit
 
