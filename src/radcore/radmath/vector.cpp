@@ -66,6 +66,55 @@ Vector& Vector::ExtractEulerYZX(const Matrix& m) {
     return *this;
 }
 
+#ifdef PORT
+// Portable versions of the paired-single routines below (same results; the GameCube versions
+// use a reciprocal-sqrt estimate, these use an exact one).
+
+// Affine 4x4: rows 0-2 get w = 0, row 3 adds b's translation and gets w = 1. a and b may alias
+// *this.
+Matrix& Matrix::Mult(const Matrix& a, const Matrix& b) {
+    float bb[4][3], aa[4][3];
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 3; j++) {
+            bb[i][j] = b.m[i][j];
+            aa[i][j] = a.m[i][j];
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 3; j++) {
+            m[i][j] = aa[i][0] * bb[0][j] + aa[i][1] * bb[1][j] + aa[i][2] * bb[2][j];
+        }
+        m[i][3] = 0.0f;
+    }
+    for (int j = 0; j < 3; j++) {
+        m[3][j] += bb[3][j];
+    }
+    m[3][3] = 1.0f;
+    return *this;
+}
+
+void Vector::CrossProduct(const Vector& v) {
+    CrossProduct(Vector(*this), v);
+}
+
+void Vector::CrossProduct(const Vector& a, const Vector& b) {
+    float ax = a.x, ay = a.y, az = a.z, bx = b.x, by = b.y, bz = b.z;
+    x = ay * bz - az * by;
+    y = az * bx - ax * bz;
+    z = ax * by - ay * bx;
+}
+
+void Vector::Normalize() {
+    Normalize(Vector(*this));
+}
+
+void Vector::Normalize(const Vector& v) {
+    float s = 1.0f / __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    x = v.x * s;
+    y = v.y * s;
+    z = v.z * s;
+}
+#else
 // 0x801A3D30
 asm Matrix& Matrix::Mult(register const Matrix& a, register const Matrix& b) {
     nofralloc
@@ -210,5 +259,6 @@ asm void Vector::Normalize(register const Vector& v) {
     stfs       f3, 0x8(r3)
     blr
 }
+#endif // PORT
 
 } // namespace rmt

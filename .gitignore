@@ -48,3 +48,7 @@ xboxdata/
 *.wbfs
 *.xbe
 *.rcf
+
+# Port build deps and output
+port/deps/
+port/build*/

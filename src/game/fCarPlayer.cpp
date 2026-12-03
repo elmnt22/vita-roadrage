@@ -347,7 +347,7 @@ void fCarPlayer::Update(unsigned int elapsed) {
                 m_gearDelay -= elapsed;
                 break;
             }
-        case 1:
+        case 1: {
             FadeUp(m_engineVolume, elapsed, m_fadeInRate);
             float max = m_globalSound->VolumeToFloat(m_data.volume);
             if (m_engineVolume >= max) {
@@ -355,6 +355,7 @@ void fCarPlayer::Update(unsigned int elapsed) {
                 m_fadeInState = 2;
             }
             break;
+        }
         case 2:
             break;
         }

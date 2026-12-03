@@ -98,8 +98,13 @@ unsigned int g_radScriptHashDouble = HashString("double");
 unsigned int g_radScriptHashIRefCount = HashString("IRefCount");
 
 // The target keeps these two in .bss (absolute addressing), not .sbss.
-__declspec(section ".data") static ref<IRadString> s_stringNotFound = 0;
-__declspec(section ".data") static ref<IRadTypeInfoSystem> s_typeInfoSystem = 0;
+#ifdef PORT
+#define PORT_DATA_SECTION
+#else
+#define PORT_DATA_SECTION __declspec(section ".data")
+#endif
+PORT_DATA_SECTION static ref<IRadString> s_stringNotFound = 0;
+PORT_DATA_SECTION static ref<IRadTypeInfoSystem> s_typeInfoSystem = 0;
 
 // 0x801E95D4
 radTypeInfoSystem::radTypeInfoSystem(radMemoryAllocator allocator)

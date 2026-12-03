@@ -17,8 +17,13 @@ typedef u32 OSTick;
 // loops (GCNManager::Sleep / WaitForController need that form: they redefine OS_BUS_CLOCK as
 // __OSBusClock). OS_BUS_CLOCK here reads through a pointer, reloading every use, which is what
 // game/gcDisplay.cpp's SwapBuffers needs (it also defines the same macros locally).
+#ifdef PORT
+extern u32 __OSBusClock; // provided by the port's OS layer
+#define OS_BUS_CLOCK __OSBusClock
+#else
 extern u32 __OSBusClock : 0x800000F8;
 #define OS_BUS_CLOCK (*(u32*)0x800000F8)
+#endif
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
 #define OSTicksToMicroseconds(ticks) (((ticks) * 8) / (OS_TIMER_CLOCK / 125000))
 #define OSTicksToMilliseconds(ticks) ((ticks) / (OS_TIMER_CLOCK / 1000))

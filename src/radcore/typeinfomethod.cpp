@@ -82,7 +82,19 @@ int radTypeInfoMethod::Invoke(void* object, radTypeInfoArg* args, unsigned int n
                 floats[numFloats++] = args[i].m_float;
             }
         }
+#ifdef PORT
+        // The port passes the arguments in declared order (no PowerPC register split).
+        unsigned int floatMask = 0;
+        for (unsigned int i = 0; i < numArgs; i++) {
+            if (!(GetParamAt(i)->GetIndirection() > 0 ||
+                  GetParamAt(i)->GetHashedType() != g_radScriptHashFloat)) {
+                floatMask |= 1u << i;
+            }
+        }
+        return PortInvokeMethod(object, m_index, args, numArgs, floatMask);
+#else
         return fn_801EA22C(object, m_index + 1, ints, floats);
+#endif
     }
     return 0;
 }

@@ -1,0 +1,8 @@
+# Decompiled units (paths under src/) that the port does not compile. Each one is GameCube
+# hardware code that the port replaces with its own implementation in port/src/.
+# One path per line; '#' starts a comment.
+
+# GX write-gather FIFO users (GC renderer internals); replaced by the port's renderer.
+game/gcSkinBuffer.cpp
+game/gcMISkinBuffer.cpp
+pure3d/tSafeEntityCaster_tTypeFace_.cpp

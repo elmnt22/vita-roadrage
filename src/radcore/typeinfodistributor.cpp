@@ -20,6 +20,7 @@
 // 0x801EA22C
 // Calls vtable word (index + 1) of object with the int arguments in r4-r10 and the float arguments
 // in f1-f8.
+#ifndef PORT // the port calls methods through PortInvokeMethod (port/src/radcore_invoke.cpp)
 #pragma push // keeps the asm function from changing the code generation of the C++ below
 extern "C" asm int fn_801EA22C(void* object, unsigned int index, int* intArgs, float* floatArgs) {
     nofralloc
@@ -62,6 +63,7 @@ extern "C" asm int fn_801EA22C(void* object, unsigned int index, int* intArgs, f
     blr
 }
 #pragma pop
+#endif
 
 // 0x801EA2C0
 radTypeInfoDistributor* radTypeInfoDistributorCreate(radMemoryAllocator allocator) {

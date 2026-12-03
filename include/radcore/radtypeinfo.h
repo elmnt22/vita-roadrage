@@ -374,6 +374,12 @@ radTypeInfoDistributor* radTypeInfoDistributorCreate(radMemoryAllocator allocato
 // Calls virtual slot `index` (vtable word index + 1) of object with up to 7 int and 8 float
 // arguments (hand-written asm, 0x801EA22C).
 extern "C" int fn_801EA22C(void* object, unsigned int index, int* intArgs, float* floatArgs);
+#ifdef PORT
+// Calls virtual function `slot` (0-based) of object with the arguments in declared order; bit i of
+// floatMask marks args[i] as a float. Lives in port/src/radcore_invoke.cpp.
+extern "C" int PortInvokeMethod(void* object, unsigned int slot, const radTypeInfoArg* args,
+                                unsigned int numArgs, unsigned int floatMask);
+#endif
 
 // Name hashes of the script keywords and the built-in types (radTypeInfoSystem static init;
 // sbss 0x802A9AC0-0x802A9B20).
