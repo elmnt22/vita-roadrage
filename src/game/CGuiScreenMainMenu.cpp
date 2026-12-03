@@ -104,16 +104,17 @@ CGuiScreenMainMenu::~CGuiScreenMainMenu() {
 }
 
 // 0x8003D9E0
-// NONMATCHING: the frame is 8 bytes too small (0x68 vs 0x70): one more inlined-helper stack slot
+// NONMATCHING: reloc names only.
 void CGuiScreenMainMenu::HandleMessage(int message, unsigned int param1, unsigned int param2) {
     if (m_state == 1 || m_state == 2) {
         if (message > 1 && message < 16 && !fn_8004C3BC(this)) {
             return;
         }
         switch (message) {
-        case 11:
+        case 11: {
             fn_8006F3C8(0);
-            switch (GetSelection(m_menu)) {
+            int selection = GetSelection(m_menu);
+            switch (selection) {
             case kRoadRage:
                 m_settings->m_unk120[0] = param1;
                 m_settings->m_unk4 = 2;
@@ -140,6 +141,7 @@ void CGuiScreenMainMenu::HandleMessage(int message, unsigned int param1, unsigne
                 break;
             }
             break;
+        }
         case 9:
             fn_8006F3C8(0);
             lbl_802A1298 = GetId(this);

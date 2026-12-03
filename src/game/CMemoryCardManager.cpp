@@ -244,9 +244,10 @@ void CMemoryCardManager::OnMemoryCardInitialization(int result) {
 
 // 0x800C56D0
 // NONMATCHING: register allocation only: the target keeps &lbl_802778AC in r31 and this in r26
-// (ours: this r27, the card r26, every other saved register shifted by one).
+// (ours: this r27, the card r26, every other saved register shifted by one). GetCard()-> in the
+// condition/body gives r31 = card but a second copy of &lbl_802778AC in r29.
 void CMemoryCardManager::BuildFileList() {
-    for (int i = 0; (CheckInit(), i < lbl_802778AC.GetNumFiles()); i++) {
+    for (int i = 0; (CheckInit(), i < (int)lbl_802778AC.GetNumFiles()); i++) {
         CheckInit();
         const char* name = lbl_802778AC.GetFileName(i);
         CMemoryCardEntry entry(GetCurrentCard(), name);

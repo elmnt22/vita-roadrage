@@ -113,7 +113,8 @@ void BusDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
 }
 
 // 0x800BA820
-// NONMATCHING: frame 0x38 smaller than the target (same code otherwise)
+// NONMATCHING: frame 0x38 smaller (same code otherwise); slot order now right (transform, scale, arg copies,
+// dir temp) but the target has 0xC more between transform and scale and 0x2C more below dir
 void BusDriverAi::ReachStop(EventLocator* locator) {
     if ((int)locator->m_unk3C == m_vehicle->m_player) {
         DynamicTrigger* trigger = fn_800C4A98(&lbl_80276FD8, m_trigger);
@@ -132,8 +133,8 @@ void BusDriverAi::ReachStop(EventLocator* locator) {
                 m_vehicle->m_unk3D0 = 3.4028235e38f;
                 m_target->SetPosition(m_stopPosition);
                 rmt::Vector scale(m_unk54, 1.0f, 1.0f);
-                rmt::Vector dir(0.0f, 0.0f, 1.0f);
-                m_trigger = fn_800C478C(&lbl_80276FD8, 0, 0x20000000, m_stopPosition, scale, dir);
+                m_trigger = fn_800C478C(&lbl_80276FD8, 0, 0x20000000, m_stopPosition, scale,
+                                        rmt::Vector(0.0f, 0.0f, 1.0f));
             }
         }
     }
@@ -143,8 +144,6 @@ void BusDriverAi::ReachStop(EventLocator* locator) {
 void BusDriverAi::GetTarget(DriverTarget* target) {}
 
 // 0x800BA9D8
-// NONMATCHING: `this` is passed to ForEach with mr (target) vs addi (ours); one instruction
-// scheduled differently
 void BusDriverAi::FindStop() {
     fn_800B29B4(m_vehicle, &m_position);
     rmt::Matrix transform;
@@ -154,12 +153,14 @@ void BusDriverAi::FindStop() {
     m_heading.z = transform.m[2][2];
     m_best = 0.0f;
     m_candidate = 0;
-    lbl_8026A92C.ForEach(0x8000, CheckStop, this, false, 0, m_position.x, m_position.z, 15.0f);
+    rmt::Vector& p = m_position;
+    lbl_8026A92C.ForEach(0x8000, CheckStop, this, false, 0, p.x, p.z, 15.0f);
     SetStop(m_candidate);
 }
 
 // 0x800BAA90
-// NONMATCHING: frame 0x18 smaller than the target (same code otherwise)
+// NONMATCHING: frame 0x18 smaller (same code otherwise); slot order right but the target has 4 more
+// above scale and 0x14 more below the dir temporary
 void BusDriverAi::SetStop(SplineCVLocator* stop) {
     if (!IsWaiting()) {
         m_stop = stop;
@@ -168,8 +169,8 @@ void BusDriverAi::SetStop(SplineCVLocator* stop) {
             m_splinePos = 1.0f + m_stop->m_index;
             m_stop->GetSpline()->GetPoint(m_splinePos, &m_stopPosition);
             rmt::Vector scale(m_unk54, 1.0f, 1.0f);
-            rmt::Vector dir(0.0f, 0.0f, 1.0f);
-            m_trigger = fn_800C478C(&lbl_80276FD8, 0, 0x20000000, m_stopPosition, scale, dir);
+            m_trigger = fn_800C478C(&lbl_80276FD8, 0, 0x20000000, m_stopPosition, scale,
+                                    rmt::Vector(0.0f, 0.0f, 1.0f));
             SetScript("bus");
             m_target->SetPosition(m_stopPosition);
             m_target->m_unk0 = 0.0f;
@@ -203,17 +204,22 @@ void BusDriverAi::PlaceAt(SplineCVLocator* stop) {
 }
 
 // 0x800BAD50
-// NONMATCHING: frame 0x38 smaller; the x/y components land in f31/f30 instead of f30/f31
+// NONMATCHING: frame 0x38 smaller (delta at 0x20 vs 0x5C, point at 0x10 vs 0x44); code otherwise identical
 void BusDriverAi::CheckStop(void* context, CellObject* object) {
     BusDriverAi* self = (BusDriverAi*)context;
     SplineCVLocator* stop = (SplineCVLocator*)object->m_object;
     if (self->m_stop == 0 || self->m_stop->GetSpline() != stop->GetSpline()) {
         rmt::Vector tmp;
         rmt::Vector* pd = &tmp;
-        pd->Sub(stop->m_position, self->m_position);
-        float x = pd->x;
-        float y = pd->y;
-        float z = pd->z;
+        const rmt::Vector& b = self->m_position;
+        const rmt::Vector& a = stop->m_position;
+        pd->x = a.x - b.x;
+        pd->y = a.y - b.y;
+        pd->z = a.z - b.z;
+        float y, x, z;
+        x = pd->x;
+        y = pd->y;
+        z = pd->z;
         float closeness = 1.0f / sqrtf(x * x + y * y + z * z);
         if (x * self->m_heading.x + y * self->m_heading.y + z * self->m_heading.z >
             fn_80103310(150.0f)) {

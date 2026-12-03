@@ -344,7 +344,8 @@ inline void DebugInfoSection::SetName(const char* name) {
 }
 
 inline void DebugInfoSection::Reset() {
-    fn_80100E74(m_name, GetName(), 256);
+    char* name = m_name;
+    fn_80100E74(name, GetName(), 256);
     m_numTexts = 0;
     m_numLines = 0;
     m_numSprites = 0;
@@ -450,7 +451,7 @@ void DebugInfo::Display() {
 }
 
 // 0x80052594
-// NONMATCHING: reset loop: strncpy(m_name, m_name) computes the source into r4 first and the counter/section registers differ (r29/r28 vs r26/r29)
+// NONMATCHING: reset loop counter in r26 (reused from the draw loop) vs r29 in the target, so the i++ / pointer bump order differs; code otherwise identical
 void DebugInfo::Render() {
     char text[255] = "DebugInfo:";
     if (m_numSections > 0) {

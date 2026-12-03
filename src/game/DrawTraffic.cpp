@@ -238,7 +238,7 @@ public:
 extern "C" LaneManager lbl_8026ABDC;
 extern "C" TrafficManager lbl_8026ABF0;
 extern "C" unsigned int lbl_802A9224; // the last lane index
-inline unsigned int GetNumLanes() { return lbl_802A9224 + 1; }
+inline int GetNumLanes() { return lbl_802A9224 + 1; }
 // end TODO(header)
 
 static tCamera* s_camera;
@@ -261,16 +261,17 @@ void TrafficManager::fn_800530C0(CPrimGroupShadow* shadow) {
 }
 
 // 0x80053170
-// NONMATCHING: loop counter/limit/offset registers rotated (i r29 vs r30, count r31 vs r29); frame and code otherwise match
 void LaneManager::fn_80053170(CPrimGroupShadow* shadow) {
+    unsigned int i;
     unsigned int count = GetNumLanes();
-    for (unsigned int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         m_lanes[i]->fn_800531D0(shadow);
     }
 }
 
 // 0x800531D0
-// NONMATCHING: locals sit 8 bytes higher / the by-value Vector copy 0x38 lower than in the target (frame size matches)
+// NONMATCHING: locals sit 8 bytes higher / the by-value Vector copy 0x38 lower than in the target (frame size matches);
+// the constant loads in the prologue are scheduled around the vehicle copy differently
 void Lane::fn_800531D0(CPrimGroupShadow* shadow) {
     Vehicle* vehicle = m_traffic;
     if (!vehicle) {
@@ -298,7 +299,7 @@ void Lane::fn_800531D0(CPrimGroupShadow* shadow) {
                 float above = m.m[3][1] - height;
                 if (above < 3.5f) {
                     float y = 1.0f + (box.high.y + above);
-                    if (y <= 12.0f) {
+                    if (!(y > 12.0f)) {
                         shadow->m_height = y;
                         draw = true;
                     }
@@ -329,10 +330,10 @@ void TrafficManager::fn_800534A8() {
 }
 
 // 0x800534D0
-// NONMATCHING: same register rotation as 0x80053170, and r29/r28 saved before the loop setup instead of interleaved
 void LaneManager::fn_800534D0() {
+    unsigned int i;
     unsigned int count = GetNumLanes();
-    for (unsigned int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         m_lanes[i]->fn_80053540();
     }
 }

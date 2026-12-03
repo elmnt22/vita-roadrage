@@ -62,7 +62,7 @@ extern "C" int lbl_802A4D48;
 extern "C" int lbl_802A4D4C;
 extern "C" bool lbl_802A4D18;
 extern "C" void fn_8011DD8C(const char* message);
-extern "C" void fn_8011DD90(bool condition, const char* message);
+extern "C" void fn_8011DD90(int condition, const char* message);
 
 
 static bool IsValidFileName(const char* filename);
@@ -80,7 +80,7 @@ AsyncFileLoader::~AsyncFileLoader() {
     m_buffer = 0;
 }
 
-// NONMATCHING: 97%: register allocation and instruction order.
+// NONMATCHING: reloc names only (string literal labels).
 // 0x8011D948
 void AsyncFileLoader::LoadFile(const char* filename, AsyncFileLoaderCallback* callback, char* buffer,
                                unsigned int bufferSize) {
@@ -132,7 +132,6 @@ void AsyncFileLoader::OnFileOperationsComplete(void* userData) {
     }
 }
 
-// NONMATCHING: 96%: the target narrows the IsOpen() bool (clrlwi r3,r3,24) before passing it to fn_8011DD90.
 // 0x8011DBC4
 void AsyncFileLoader::LoadCementLibrary(const char* filename) {
     IRadCementLibrary* library = 0;
@@ -155,14 +154,13 @@ void AsyncFileLoader::Release() {
     }
 }
 
-// NONMATCHING: 96%: register allocation and the order of the pointer increment.
 // 0x8011DCA4
 static bool IsValidFileName(const char* filename) {
     bool extension = false;
     int length = strlen(filename);
     int count = 0;
-    for (int i = 0; i < length; i++, filename++) {
-        char c = *filename;
+    for (int i = 0; i < length; i++) {
+        char c = filename[i];
         if (c == '/' || c == '\\') {
             if (count > 11) {
                 return false;

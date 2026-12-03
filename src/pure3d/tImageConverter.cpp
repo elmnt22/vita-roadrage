@@ -44,6 +44,10 @@ inline unsigned int ConvertPixel(pddiLockInfo* info, unsigned int colour) {
     return p;
 }
 
+static inline bool CreateTex(pddiTexture* p, int w, int h, int bpp, int alpha, int mips, int type, int usage) {
+    return p->Create(w, h, bpp, alpha, mips, type, usage);
+}
+
 // 0x8014CCE0
 tImageConverter::tImageConverter() {}
 
@@ -55,11 +59,17 @@ tImageConverter::~tImageConverter() {}
 tTexture* tImageConverter::ImageToTexture(tImage* image, int noTiling) {
     tTexture* texture = new tTexture;
     tTexture* result = texture;
+    int pad[2]; // frame filler
     fn_80146F24(result, image);
-    int type = image->m_bpp == 8 ? 1 : 0;
-    pddiTexture* pddi = GetPddi(texture);
-    if (!pddi->Create(image->m_width, image->m_height, image->m_bpp, image->m_unk24, 0,
-                      type, 0)) {
+    int type;
+    if (image->m_bpp == 8) {
+        type = 1;
+    } else {
+        type = 0;
+    }
+    pddiTexture* pddi = texture->m_pddi;
+    if (!CreateTex(pddi, image->m_width, image->m_height, image->m_bpp, image->m_unk24, 0, type,
+                   0)) {
         switch (pddi->GetLastError()) {
         case 1:
             break;
@@ -274,6 +284,7 @@ tImage* tImageConverter::LockToImage(pddiLockInfo* info) {
 }
 
 // 0x8014DB30
+// NONMATCHING: regalloc only (shift/count temporaries r6-r9 rotated by one register).
 void tImageConverter::CopyLockToImage(pddiLockInfo* info, tImage* image) {
     unsigned int rs = info->rPos + ((8 - info->rShift) - info->rShift);
     unsigned int gs = info->gPos + ((8 - info->gShift) - info->gShift);

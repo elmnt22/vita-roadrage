@@ -239,7 +239,8 @@ void SimpleShader::SetTwoSided(int twoSided) {
 
 // 0x8019BCC8
 // NONMATCHING: scheduling/register choice in the ambient colour math only (target loads
-// m_ambient before the light colour and keeps them in r9/r8); frame and everything else match.
+// m_ambient before the light colour and keeps them in r9/r8) and the 0x10 of pddiColour accessor
+// slots sit above the gcSetLightChannel copy slots here (below them in the target); frame size matches.
 // The pddiColour copy of the light reproduces the target's 0x90 frame (inline accessor locals).
 void SimpleShader::Setup() {
     Update();

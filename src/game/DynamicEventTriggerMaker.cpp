@@ -195,6 +195,8 @@ void DynamicEventTriggerMaker::Init() {
 // NONMATCHING: code identical, but the stack temporaries sit 4 bytes lower in the target: its
 // 4-byte slot is below the grid-add temporaries, ours (SetEventMask's parameter, needed for the
 // stwx store) is above the SetPosition temporary. Same frame size (0x78).
+// A direct m_eventMask store drops the slot (frame 0x70) and loses the stwx form; an EventLocator*
+// local or a member SetEventMask keeps the slot above the temporaries.
 int DynamicEventTriggerMaker::fn_800C478C(int type, unsigned int eventMask, rmt::Vector* position,
                                           float* radius) {
     int result = -1;

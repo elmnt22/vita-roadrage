@@ -32,14 +32,13 @@ tCompoundMesh::~tCompoundMesh() {
 }
 
 // 0x8016A638
-// NONMATCHING: stack frame 0x18 too large in target (inline temps of the matrix-stack accessor)
 void tCompoundMesh::Display(tPose* pose) {
     if (pose) {
         pose->Evaluate(0);
         for (int i = 0; i < m_count; i++) {
             if (m_elements[i].drawable && m_elements[i].visible) {
                 p3dStack()->Push();
-                tPose::Joint* joint = &pose->m_joints[m_elements[i].joint];
+                tPose::Joint* joint = pose->GetJoint(m_elements[i].joint);
                 p3dStack()->Multiply(joint->worldMatrix);
                 m_elements[i].drawable->Display();
                 p3dStack()->Pop();

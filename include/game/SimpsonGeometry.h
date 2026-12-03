@@ -37,8 +37,21 @@ public:
     tGeometry(int numPrimGroups); // 0x8014AED4
     virtual ~tGeometry();         // 0x8014AF94
     virtual void Display();
-    virtual void GetBoundingBox(tBox3D* box) { *box = m_box; }
-    virtual void GetBoundingSphere(tSphere* sphere) { *sphere = m_sphere; }
+    // float-wise copies (the real types hold rmt::Vectors, which copy float by float)
+    virtual void GetBoundingBox(tBox3D* box) {
+        box->m_low[0] = m_box.m_low[0];
+        box->m_low[1] = m_box.m_low[1];
+        box->m_low[2] = m_box.m_low[2];
+        box->m_high[0] = m_box.m_high[0];
+        box->m_high[1] = m_box.m_high[1];
+        box->m_high[2] = m_box.m_high[2];
+    }
+    virtual void GetBoundingSphere(tSphere* sphere) {
+        sphere->m_centre[0] = m_sphere.m_centre[0];
+        sphere->m_centre[1] = m_sphere.m_centre[1];
+        sphere->m_centre[2] = m_sphere.m_centre[2];
+        sphere->m_radius = m_sphere.m_radius;
+    }
     virtual void SetBoundingBox(float x0, float y0, float z0, float x1, float y1, float z1);
     virtual void SetBoundingSphere(float x, float y, float z, float r);
     virtual int GetNumPrimGroupInline() { return m_numPrimGroups; }

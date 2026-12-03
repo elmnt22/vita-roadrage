@@ -57,15 +57,14 @@ const char* FeTextBibleTable::GetSuffix() {
 }
 
 // 0x801151F4
-// NONMATCHING: the frame is 0x28 vs 0x30, and the li of the magic is scheduled after the addi of the data; logic identical
+// Indexing the magic (not a walking pointer) gives the original's scheduling; frame filler for 8 bytes.
 int FeTextBibleTable::SetBuffer(void* buffer) {
     if (buffer != 0) {
         const char* data = (const char*)buffer;
-        const char* magic = sMagic;
+        int pad[2]; // frame filler
         int match = true;
-        int i;
-        for (i = 0; i < (int)strlen(sMagic); i++, data++, magic++) {
-            if (*magic != *data) {
+        for (int i = 0; i < (int)strlen(sMagic); i++) {
+            if (sMagic[i] != data[i]) {
                 match = false;
             }
         }
@@ -84,14 +83,15 @@ void FeTextBibleTable::SetLanguage(int language) {
 }
 
 // 0x80115298
-// NONMATCHING: register allocation and FeString temp slots (0x24/0x1C vs 0x28/0x20); logic identical
+// NONMATCHING: the FeString temps sit 4 bytes lower (0x24/0x1C vs 0x28/0x20) and the count read uses r3
+// instead of r6 for one shift; reading the count via m_buffers[m_current] fixes both but grows the frame by 8
 FeString FeTextBibleTable::GetString(unsigned int hash) {
     int start = m_current;
     do {
         unsigned char* buffer = m_buffers[m_current];
         if (buffer != 0) {
             unsigned int count = ReadLE32(buffer, 8);
-            Entry* entries = (Entry*)(buffer + 0xC);
+            Entry* entries = (Entry*)(m_buffers[m_current] + 0xC);
             unsigned int high = count - 1;
             unsigned int low = 0;
             unsigned int mid = high >> 1;
@@ -149,7 +149,8 @@ static inline void WriteLE32(unsigned char* p, int offset, unsigned int value) {
 }
 
 // 0x80115448
-// NONMATCHING: register allocation and the scheduling of the byte stores; logic identical
+// NONMATCHING: 73%: register allocation and the scheduling of the byte-swap/byte stores (the original
+// keeps x & 0xFF in its own register in the loop); named byte temporaries in Swap32 change nothing
 void FeTextBibleTable::Swap() {
     unsigned char* buffer = m_buffers[m_current];
     Entry* entries = (Entry*)(buffer + 0xC);

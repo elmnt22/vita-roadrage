@@ -226,7 +226,8 @@ static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
 // 0x80052A8C
-// NONMATCHING: stack frame 0xF0 vs 0x190 (0xA0 of unidentified inline temporaries below the by-value argument copies); code and registers otherwise match
+// NONMATCHING: stack frame 0xF0 vs 0x190 (0xA0 of unidentified inline temporaries below the by-value argument copies); code and registers otherwise match.
+// A caller-level filler lands above the fn_800BE434 argument copies; an inline by-value wrapper for fn_800BE434 adds 0x50 per level but reorders the copies.
 void DrawPassenger::Display() {
     if (!m_vehicle->m_visible) {
         return;
@@ -264,7 +265,8 @@ void DrawPassenger::Display() {
 
         p3dStack()->Push();
         p3dStack()->Multiply(*fn_8008B434(m_vehicle));
-        p3dStack()->Translate(rmt::Vector(0.0f, m_vehicle->GetPassengerHeight(), 0.0f));
+        rmt::Vector offset(0.0f, m_vehicle->GetPassengerHeight(), 0.0f);
+        p3dStack()->Translate(offset);
         fn_80081154(m_vehicle);
         fn_80081448(m_vehicle);
         m_vehicle->SetCameraDistance(distance);

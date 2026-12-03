@@ -135,10 +135,14 @@ template <class T>
 T* PhFind(int type, tInventory* inventory, unsigned long long uid) {
     return (T*)fn_80131530(type, inventory, uid);
 }
+inline tContext** p3dPlat() { tContext** p = fn_801402F0(); return p; }
+inline tContext* p3dCtx() { tContext* c = *p3dPlat(); return c; }
+inline tInventory* p3dInv() { tInventory* i = p3dCtx()->m_inventory; return i; }
 inline PhObj* FindPhysics(const char* name) {
-    tInventory* inventory = (*fn_801402F0())->m_inventory;
+    tInventory* inventory = p3dInv();
     unsigned long long uid = fn_80146F38(name);
-    return PhFind<PhObj>(4, inventory, uid);
+    PhObj* r = PhFind<PhObj>(4, inventory, uid);
+    return r;
 }
 
 struct tWorldPhysics {
@@ -146,12 +150,15 @@ struct tWorldPhysics {
     void* m_world; // 0xF8
 };
 extern "C" tWorldPhysics lbl_8026A304;
-struct PhGravity {
-    unsigned char m_pad0[0x1C];
-    float m_y; // 0x1C
+// the physics environment (PhWorld::GetEnv)
+struct PhEnv {
+    unsigned char m_pad0[0x18];
+    rmt::Vector m_gravity; // 0x18
+    const rmt::Vector& GetGravity() { return m_gravity; }
 };
-extern "C" PhGravity* fn_8013D148(void* world);
-inline PhGravity* GetGravity() { return fn_8013D148(lbl_8026A304.m_world); }
+extern "C" PhEnv* fn_8013D148(void* world); // PhWorld::GetEnv
+inline void* GetWorld() { void* w = lbl_8026A304.m_world; return w; }
+inline PhEnv* GetEnv() { PhEnv* env = fn_8013D148(GetWorld()); return env; }
 // end TODO(header)
 
 // TODO(header): Vehicle (the car the wheel belongs to; see game/Player.h)
@@ -293,7 +300,7 @@ inline float Sign(float x) {
 }
 
 // 0x800B4F3C
-// NONMATCHING: frame 0xB8 vs 0xE8 (the name buffer sits at 0x20 instead of 0x4C); code identical
+// NONMATCHING: frame right; the name buffer sits at 0x44 instead of 0x4C (slot order of the inline find chain); code identical
 Wheel::Wheel(Vehicle* vehicle, int index, const char* name, const rmt::Vector* offset) {
     m_vehicle = vehicle;
     m_index = index;
@@ -306,9 +313,11 @@ Wheel::Wheel(Vehicle* vehicle, int index, const char* name, const rmt::Vector* o
     m_localPosition.z = m_offset.z;
     m_transform.Identity();
 
-    m_dynParam = new PhDynObjParam(1.0f);
+    PhDynObjParam* dyn = new PhDynObjParam(1.0f);
+    m_dynParam = dyn;
     m_dynParam->SetUnk(1.0f);
-    m_basicParam = new PhBasicObjParam;
+    PhBasicObjParam* basic = new PhBasicObjParam;
+    m_basicParam = basic;
     m_basicParam->SetUnk18(lbl_802A2D74);
     m_basicParam->SetUnk1C(0.8f);
     m_basicParam->SetUnk20(1.5f);
@@ -339,12 +348,13 @@ Wheel::~Wheel() {
 }
 
 // 0x800B51E0
-// NONMATCHING: frame 0x50 vs 0x70 (the sqrt temporary at 0x1C instead of 0x30); code identical
+// NONMATCHING: frame right; the sqrt temporary sits at 0x38 instead of 0x30; code identical
 void Wheel::SetSuspension(float stiffness, float damping, float travel) {
     m_travel = travel * m_radius;
     float range = 0.75f * m_travel;
     float mass = m_vehicle->GetPhysics()->GetMass();
-    m_stiffness = stiffness * ((mass * -GetGravity()->m_y) / range);
+    const rmt::Vector& g = GetEnv()->GetGravity();
+    m_stiffness = stiffness * ((mass * -g.y) / range);
     m_unk94 = 2.0f * m_stiffness;
     m_damping = damping * (2.0f * WheelSqrt(m_stiffness * mass));
 }

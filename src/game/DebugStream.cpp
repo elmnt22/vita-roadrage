@@ -127,7 +127,8 @@ DebugStream& DebugStream::operator<<(const char* s) {
 
 // 0x8014000C
 // NONMATCHING: frame 8 bytes larger than the target (the inlined fn_8013FDD8 gets an extra frame
-// slot); instructions otherwise identical under GC/1.2.5
+// slot); instructions otherwise identical under GC/1.2.5. Tried if instead of switch, hand-inlined
+// loop with a channel local, row-pointer / callback locals in fn_8013FDD8: frame unchanged or worse.
 DebugStream& DebugStream::operator<<(int manip) {
     switch (manip) {
     case 0:

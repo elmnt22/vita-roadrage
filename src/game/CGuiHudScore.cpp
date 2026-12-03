@@ -133,7 +133,7 @@ public:
 
 template <class T>
 inline T* p3dFind(const char* name) {
-    return tPlatform::Get()->m_context->m_inventory->tEntityStore::Find<T>(name);
+    return tPlatform::Get()->GetContext()->GetInventory()->tEntityStore::Find<T>(name);
 }
 
 // TODO(header): render engine (global lbl_8026A700) / game timer (global lbl_8026A41C)
@@ -226,9 +226,9 @@ int CGuiHudScore::s_duration;
 int CGuiHudScore::s_elapsed;
 
 // 0x8001EBE0
-// NONMATCHING: stack layout only (frame 0xC0 vs 0x80): the original has extra dead slots above
-// the names array (8), between it and the casters (0x1C) and below the casters (0x20), most likely
-// locals of the real p3d::find inlines. Same residual as the CGuiHudTimer ctor.
+// Matches ignoring reloc names: p3dFind goes through the GetContext()/GetInventory() accessors
+// (the slots below the casters); the 8 bytes above the names array and 0x10 between it and the
+// casters are still unexplained (frame fillers). Same as the CGuiHudTimer ctor.
 CGuiHudScore::CGuiHudScore(Scrooby::Screen* screen, CGuiEntity* parent) : CGuiWindow(0x23, parent) {
     m_screen = screen;
     m_icon = 0;
@@ -242,10 +242,12 @@ CGuiHudScore::CGuiHudScore(Scrooby::Screen* screen, CGuiEntity* parent) : CGuiWi
     s_elapsed = 0;
     Scrooby::Page* page = m_screen->GetPage("HUD");
     page->GetLayer("Score");
+    int pad2[2]; // frame filler
     const char* names[6] = {"digit_0", "digit_1", "digit_2", "digit_3", "digit_4", "digit_5"};
     for (int i = 0; i < 6; i++) {
         m_digits[i] = page->GetSprite(names[i]);
     }
+    int pad[4]; // frame filler
     Scenegraph::Scenegraph* drawable = p3dFind<Scenegraph::Scenegraph>("coin");
     tMultiController* controller = p3dFind<tMultiController>("coinMasterController");
     if (lbl_80269DA4.fn_80017A8C(2)) {
@@ -286,7 +288,8 @@ void CGuiHudScore::HandleMessage(int message, unsigned int param1, unsigned int 
 
 // 0x8001EFA0
 // NONMATCHING: stack offsets only (colour at 0x1C and its by-value copies at 0x18/0x14 in the
-// original; ours 0x18/0x10/0xC with the same frame). Same residual as CGuiHudTimer::Update.
+// original; ours 0x18/0x10/0xC with the same frame). Same residual as CGuiHudTimer::Update; a
+// GetDrawable() accessor in the digit loop fixes the stack but changes the loop's induction setup.
 void CGuiHudScore::Update() {
     Scrooby::Page* page = m_screen->GetPage("HUD");
     Scrooby::Layer* layer = page->GetLayer("Score");

@@ -10,6 +10,7 @@
 #pragma optimize_for_size on
 
 #include "pure3d/Pure2DPoly.h"
+#include "pddi/pddiTypes.h"
 namespace Pure2D {
 
 // NONMATCHING: the fan loop recomputes j+1/j+2 offsets with addi on the j*4 offset instead of
@@ -48,8 +49,8 @@ Poly::~Poly() {
     fn_8015A4C0(m_shader);
 }
 
-// NONMATCHING: register allocation (target keeps the stream in r31, this in r29) and the
-// target frame is 0x38 bigger
+// NONMATCHING: frame 0x48 vs 0x80 (target has 0x38 more bytes of slots below the colour temp;
+// code otherwise identical)
 // 0x801173E4
 void Poly::Display() {
     pddiShader* shader = m_shader->m_pddiShader;
@@ -57,7 +58,9 @@ void Poly::Display() {
     for (int i = 0; i < m_count; i++) {
         tColour c = m_colours[i];
         fn_80107BF0(c, m_colour);
-        stream->Vertex(m_points[i], c);
+        stream->Colour(c);
+        stream->Coord(m_points[i].x, m_points[i].y, m_points[i].z);
+        stream->Next();
     }
     (*fn_801402F0())->m_pddi->EndPrims(stream);
 }

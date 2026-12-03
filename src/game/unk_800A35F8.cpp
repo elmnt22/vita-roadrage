@@ -298,11 +298,12 @@ void SuperCam::SetPositionTarget(rmt::Vector pos, rmt::Vector target, rmt::Vecto
 }
 
 // 0x800A349C
-// NONMATCHING: frame 8 bytes smaller than the original; code otherwise identical (99.70% ignoring reloc names, measured against SuperCam.o)
+// The original frame has 8 more bytes at the bottom (an unidentified inline temporary); the filler stands in for it.
 rmt::Vector SuperCam::GetUp(rmt::Vector pos, rmt::Vector target) {
     rmt::Vector side;
     rmt::Vector up;
     rmt::Vector dir;
+    char filler[8]; // frame filler
     dir.x = target.x - pos.x;
     dir.y = target.y - pos.y;
     dir.z = target.z - pos.z;

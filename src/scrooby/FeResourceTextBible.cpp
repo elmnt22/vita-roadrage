@@ -118,7 +118,8 @@ void FeResourceTextBible::SetLanguage(int language) {
 }
 
 // 0x801147B4
-// NONMATCHING: frame 0x28 vs 0x20 and the order of "k = 0" / "i + 1" differ; logic identical
+// NONMATCHING: target loads k = 0 into r28 and stores it to m_name[j], and computes (i + 1) before adding j;
+// ours stores a constant 0 and reassociates to (i + j) + 1 (tried i++ / start locals / start += j). Frame matches with `start`.
 lPath::lPath(const char* path) {
     strcpy(m_path, path);
     strcpy(m_dir, path);
@@ -141,7 +142,8 @@ lPath::lPath(const char* path) {
     }
     int k = 0;
     m_name[j] = k;
-    i = j + (i + 1);
+    int start = i + 1;
+    i = j + start;
     count = strlen(path) - i - 1;
     for (; k < count; k++) {
         m_ext[k] = path[i + k + 1];

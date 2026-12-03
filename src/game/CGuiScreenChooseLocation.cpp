@@ -138,9 +138,29 @@ void CGuiScreenChooseLocation::OnSelectionChanged(int index) {
     ShowLocation(GetLocation());
 }
 
+static inline int GetInitialSelection(CGuiScreenChooseLocation* screen) {
+    if (GetGameMode() == 4) {
+        int selection;
+        for (selection = 0; selection < 4; selection++) {
+            if (s_twoPlayerLocations[selection] == GetSavedLocation()) {
+                break;
+            }
+        }
+        if (selection == 4 || !screen->IsUnlocked(selection)) {
+            return 0;
+        }
+        return selection;
+    } else {
+        int selection = GetSavedLocation();
+        if (!screen->IsUnlocked(selection)) {
+            selection = 0;
+        }
+        return selection;
+    }
+}
+
 // 0x80037378
-// NONMATCHING: target frame is 0x38 (0x30 here), it has a dead branch after the two-player
-// selection search, and it loads the vtable before m_menu for the final OnSelectionChanged call.
+// NONMATCHING: reloc names only (.data string labels).
 void CGuiScreenChooseLocation::Reset() {
     m_menu = new CGuiMenu(this);
     if (GetGameMode() == 4) {
@@ -168,23 +188,7 @@ void CGuiScreenChooseLocation::Reset() {
     m_menu->Reset();
     CGuiScreenMenu::Reset();
     GetTitle()->SetVisible(true);
-    int selection;
-    if (GetGameMode() == 4) {
-        for (selection = 0; selection < 4; selection++) {
-            if (s_twoPlayerLocations[selection] == GetSavedLocation()) {
-                break;
-            }
-        }
-        if (selection == 4 || !IsUnlocked(selection)) {
-            selection = 0;
-        }
-    } else {
-        selection = GetSavedLocation();
-        if (!IsUnlocked(selection)) {
-            selection = 0;
-        }
-    }
-    m_menu->SetSelection(selection);
+    m_menu->SetSelection(GetInitialSelection(this));
     OnSelectionChanged(GetSelection(m_menu));
 }
 

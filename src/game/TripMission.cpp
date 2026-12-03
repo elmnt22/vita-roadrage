@@ -49,9 +49,13 @@ struct tContext {
     tInventory* m_inventory; // 0x0
 };
 
+inline tContext** p3dPlat() { tContext** p = fn_801402F0(); return p; }
+inline tContext* p3dCtx() { return *p3dPlat(); }
+inline tInventory* p3dInv() { tInventory* i = p3dCtx()->m_inventory; return i; }
 template <class T>
 inline T* p3dFind(unsigned long long uid) {
-    return (*fn_801402F0())->m_inventory->FindUID<T>(uid);
+    T* r = p3dInv()->FindUID<T>(uid);
+    return r;
 }
 // end TODO(header)
 
@@ -166,7 +170,6 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 unsigned int s_commentFrequency = 3;
 
 // 0x8009CE10
-// NONMATCHING: frame 0x48 vs 0x60 (the original has more inline locals around the caster lookup)
 void Mission::Start() {
     float rotation = 0.0f;
     rmt::Vector position(rotation, rotation, rotation);
@@ -200,7 +203,7 @@ void Mission::SetRegion(const char* region) {
 }
 
 // 0x8009CFB8
-// NONMATCHING: frame 0x58 vs 0x78; same code as Mission::Start inlined
+// NONMATCHING: frame 0x68 vs 0x78 (caster/position slots 0x18/0x10 low); the inlined Mission::Start carries more inline slots here than the p3dFind chain gives
 void DestructionMission::Start() {
     Mission::Start();
 }
@@ -253,7 +256,7 @@ void DestructionMission::HandleEvent(int id, void* data, unsigned int userData) 
 }
 
 // 0x8009D2EC
-// NONMATCHING: frame 0xA0 vs 0xE8
+// NONMATCHING: frame right; caster slots 0x10 low and position 4 low (inlined Mission::Start/p3dFind slot layout)
 void TripMission::Start() {
     Mission::Start();
     if (m_trips && m_trips[0]) {

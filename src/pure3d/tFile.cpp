@@ -165,36 +165,37 @@ unsigned char tFileMem::GetUChar() {
 }
 
 // 0x80148198
-// NONMATCHING: the swap temporary sits at sp+0x18 instead of sp+0x1C (frame size matches).
 unsigned short tFileMem::GetUWord() {
     short w = *(short*)m_cursor;
     m_cursor += 2;
     if (m_swap) {
         SwapBytes((unsigned char*)&w, 2);
     }
-    return w;
+    short r = w;
+    short r2 = r; // second named copy reproduces the sp+0x1C slot
+    return r2;
 }
 
 // 0x801481DC
-// NONMATCHING: the swap temporary sits 4 bytes lower than in the original.
 long tFileMem::GetLong() {
     long l = *(long*)m_cursor;
     m_cursor += 4;
     if (m_swap) {
         SwapBytes((unsigned char*)&l, 4);
     }
-    return l;
+    long r = l;
+    return r;
 }
 
 // 0x80148230
-// NONMATCHING: the swap temporary sits 8 bytes lower than in the original.
 unsigned long long tFileMem::GetUInt64() {
     unsigned long long v = *(unsigned long long*)m_cursor;
     m_cursor += 8;
     if (m_swap) {
         SwapBytes((unsigned char*)&v, 8);
     }
-    return v;
+    unsigned long long r = v;
+    return r;
 }
 
 // @rename 0x801482B0 GetUInt64__5tFileFv

@@ -23,10 +23,11 @@ MovieReadBuffer::~MovieReadBuffer() {
     fn_801D1654(m_thisAllocator, m_buffer);
 }
 
-// NONMATCHING: regalloc only (dst / size / toEnd one register off; the target saves r27)
 // 0x801F9FC4
 bool MovieReadBuffer::Read(void* dst, unsigned int size) {
     bool ok = false;
+    unsigned int rest;
+    unsigned int toEnd;
     if (m_available >= size) {
         if ((unsigned int)(m_buffer + m_size - m_readPos) >= size) {
             memcpy(dst, m_readPos, size);
@@ -36,10 +37,10 @@ bool MovieReadBuffer::Read(void* dst, unsigned int size) {
             }
             m_available -= size;
         } else {
-            unsigned int toEnd = m_buffer + m_size - m_readPos;
+            toEnd = m_buffer + m_size - m_readPos;
             memcpy(dst, m_readPos, toEnd);
             dst = (char*)dst + toEnd;
-            unsigned int rest = size - toEnd;
+            rest = size - toEnd;
             m_readPos = m_buffer;
             m_available -= toEnd;
             memcpy(dst, m_readPos, rest);

@@ -237,7 +237,7 @@ FeStringBuffer FeStringBuffer::SubString(int start, int length) const {
     return result;
 }
 
-// NONMATCHING: 94%: the loop variable gets a different register/stack slot.
+// NONMATCHING: 94%: target runs the search loop in r5 and copies it to r29 after the loop (ours keeps it in r29), and the token sits 4 bytes higher (sp+0x38). Tried separate loop var, static inline finder, for+break: no change.
 // 0x8011CECC
 FeStringBuffer FeStringBuffer::Token(char delimiter) {
     unsigned int pos = 0;
@@ -272,7 +272,7 @@ bool FeStringBuffer::EqualsNoCase(const char* str) const {
     return false;
 }
 
-// NONMATCHING: 98%: the target keeps a null check after constructing `result` and has an 8-byte larger frame.
+// NONMATCHING: reloc names only.
 // 0x8011D0F4
 void FeStringBuffer::Replace(const FeStringBuffer& from, const FeStringBuffer& to) {
     if (from.Length() > Length()) {
@@ -284,13 +284,14 @@ void FeStringBuffer::Replace(const FeStringBuffer& from, const FeStringBuffer& t
         return;
     }
     FeStringBuffer result("");
-    do {
+    int filler; // frame filler
+    while (found != 0) {
         *found = 0;
         result.Append(start);
         result += to;
         start = found + from.m_length;
         found = fn_80100A78(start, from.m_buffer);
-    } while (found != 0);
+    }
     result.Append(start);
     *this = result;
 }

@@ -20,7 +20,8 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 static const int kMissionOverId = 0x21;
 
 // 0x800262A4
-// NONMATCHING: r30/r31 swapped between the screen argument and the string-pool base, and the colour temporaries sit 4 bytes lower; logic identical
+// NONMATCHING: stack only: the colours and their by-value copies sit 4 bytes lower than in the
+// original (4 more bytes below them there; unused named locals land above the copies instead).
 CGuiOverlayMissionOver::CGuiOverlayMissionOver(Scrooby::Screen* screen, CGuiEntity* parent)
     : CGuiWindow(kMissionOverId, parent), m_screen(screen), m_resultLayer(0), m_resultGroup(0),
       m_result(0), m_resultShadow(0), m_background(0), m_unplugged(0), m_completedLayer(0),
@@ -40,8 +41,10 @@ CGuiOverlayMissionOver::CGuiOverlayMissionOver(Scrooby::Screen* screen, CGuiEnti
     m_finishedLayer = page->GetLayer("MenuFinished");
 
     m_completedMenu = new CGuiMenuStatic(this);
-    m_completedMenu->AddItem(page->GetText("txtPlayNext"));
-    m_completedMenu->AddItem(page->GetText("txtQuit"));
+    Scrooby::Text* item = page->GetText("txtPlayNext");
+    m_completedMenu->AddItem(item);
+    item = page->GetText("txtQuit");
+    m_completedMenu->AddItem(item);
     m_failedMenu = new CGuiMenuStatic(this);
     m_failedMenu->AddItem(page->GetText("txtRetry"));
     m_failedMenu->AddItem(page->GetText("txtQuitFail"));
@@ -55,7 +58,7 @@ CGuiOverlayMissionOver::CGuiOverlayMissionOver(Scrooby::Screen* screen, CGuiEnti
     const tColour white(255, 255, 255);
     m_completedMenu->SetColour(white);
     m_failedMenu->SetColour(white);
-    const tColour orange(247, 38, 0);
+    const tColour orange(246, 218, 0);
     m_completedMenu->SetSelectedColour(orange);
     m_failedMenu->SetSelectedColour(orange);
 
@@ -79,10 +82,11 @@ CGuiOverlayMissionOver::~CGuiOverlayMissionOver() {
 }
 
 // 0x800268BC
-// NONMATCHING: stack frame 0x28 vs 0x20 (dead stack space in the original); code otherwise identical
+// The named switch operand gives the original's extra 8-byte stack slot.
 void CGuiOverlayMissionOver::HandleEvent(int id, void* data, unsigned int userData) {
     if (m_mode != 0) {
-        switch (id) {
+        int event = id;
+        switch (event) {
         case 0x3E:
             if ((int)data == lbl_80269DA4.fn_80017948(0)) {
                 m_savedMode = m_mode;
@@ -161,6 +165,7 @@ void CGuiOverlayMissionOver::HandleMessage(int message, unsigned int param1, uns
 
 // 0x80026C40
 void CGuiOverlayMissionOver::OnSelect() {
+    int pad[2]; // frame filler (8 bytes of dead stack in the original; a scalar is not allocated)
     fn_8006F3C8(0x25);
     if (m_mode == 2) {
         lbl_80269DA4.fn_800183E8();

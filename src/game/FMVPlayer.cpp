@@ -151,10 +151,11 @@ void FMVPlayer::OnUpdate(FlowServer*, int, unsigned int, unsigned int, unsigned 
 }
 
 // 0x8004E700
-// NONMATCHING: frame 0x48 vs 0x50 (one inline-temp slot missing); code identical
+// Matches ignoring reloc names with a frame filler (one inline-temp slot).
 void FMVPlayer::OnEnter(FlowServer*, int, unsigned int, unsigned int newState, int) {
     if ((newState & 0x4002) && !lbl_802A8D0A) {
         m_index = 0;
+        int pad; // frame filler
         switch (m_mode) {
         case 0:
             m_count = 3;
@@ -184,11 +185,13 @@ void FMVPlayer::OnEnter(FlowServer*, int, unsigned int, unsigned int newState, i
     }
 }
 
+// The new goes through an inline helper (its return temp is the original's extra frame slot).
+inline tView* NewView() { return new tView; }
+
 // 0x8004E87C
-// NONMATCHING: frame 0x68 vs 0x70 (one inline-temp slot missing); code identical
 bool FMVPlayer::OnInput(FlowServer*, int, unsigned int, unsigned int newState, int) {
     if ((newState & 0x4002) && !lbl_802A8D0A) {
-        m_view = new tView;
+        m_view = NewView();
         m_view->AddRef();
         m_view->SetBackgroundColour(tColour(0x40, 0x40, 0x80, 0));
         fn_80164638(m_view, tColour(0x28, 0x28, 0x28, 0xFF));

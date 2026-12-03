@@ -121,7 +121,7 @@ public:
 
 template <class T>
 inline T* p3dFind(const char* name) {
-    return tPlatform::Get()->m_context->m_inventory->tEntityStore::Find<T>(name);
+    return tPlatform::Get()->GetContext()->GetInventory()->tEntityStore::Find<T>(name);
 }
 
 // TODO(header): render engine (global lbl_8026A700) / game timer (global lbl_8026A41C)
@@ -215,8 +215,8 @@ int CGuiHudTimer::s_duration;
 int CGuiHudTimer::s_elapsed;
 
 // 0x8001DEF8
-// NONMATCHING: stack layout only. The original frame is 0x1A8 (name buffer at 0x88, casters
-// at 0x68/0x64); dead 8-byte inline locals (likely a pure3d tName per find) are missing.
+// Matches ignoring reloc names: p3dFind goes through the GetContext()/GetInventory() accessors
+// (one slot each); 0x10 bytes above the casters are still unexplained (frame filler).
 CGuiHudTimer::CGuiHudTimer(Scrooby::Screen* screen, CGuiEntity* parent) : CGuiWindow(0x22, parent) {
     m_screen = screen;
     m_iconHandle = -1;
@@ -235,6 +235,7 @@ CGuiHudTimer::CGuiHudTimer(Scrooby::Screen* screen, CGuiEntity* parent) : CGuiWi
         sprintf(name, "timerDigit_%d", i);
         m_digits[i] = page->GetSprite(name);
     }
+    int pad[4]; // frame filler
     Scenegraph::Scenegraph* drawable = p3dFind<Scenegraph::Scenegraph>("hourglassT");
     tMultiController* controller = p3dFind<tMultiController>("hourglassMasterController");
     m_icon = new CGuiHudIcon(drawable, controller);
@@ -296,7 +297,8 @@ void CGuiHudTimer::fn_8001E260(unsigned int elapsedMs) {
 }
 
 // 0x8001E3A4
-// NONMATCHING: stack layout only (the SetColour argument copy is at 0x18, ours 0x10).
+// NONMATCHING: stack layout only (the SetColour argument copy is at 0x18, ours 0x14). Direct-init
+// colour + a GetDrawable() accessor gets the stack right but changes the loop's induction setup.
 void CGuiHudTimer::Update() {
     Scrooby::Page* page = m_screen->GetPage("HUD");
     if (lbl_80269DA4.m_unk4 != 3 || lbl_80269DA4.fn_80017A8C(2)) {
@@ -419,15 +421,15 @@ void CGuiHudTimer::SetTime(int ms) {
 }
 
 // 0x8001EB0C
-// NONMATCHING: register allocation only (original keeps 0 in r0 and s_startMs in r5,
-// computing the target into r3).
+// NONMATCHING: register allocation only (original keeps 0 in r0 and s_startMs in r5; ours swaps
+// them; a named start local, `s_elapsed = s_unk4C` and statement reorders don't change it).
 void CGuiHudTimer::fn_8001EB0C(int seconds, int durationMs) {
-    int ms = seconds * 1000;
+    seconds *= 1000;
     s_unk4C = 0;
     s_startMs = s_shownMs;
     s_unk48 = s_shownMs;
-    ms += s_startMs;
-    s_targetMs = ms;
+    seconds = s_startMs + seconds;
+    s_targetMs = seconds;
     s_elapsed = 0;
     s_duration = durationMs;
 }

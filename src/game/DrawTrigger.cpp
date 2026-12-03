@@ -19,7 +19,7 @@
 namespace rmt {
 class Sphere {
 public:
-    Sphere(const Vector& c, float r) : centre(c), radius(r) {}
+    Sphere(const Vector& c, float r) : radius(r) { centre.x = c.x; centre.y = c.y; centre.z = c.z; }
     Vector centre; // 0x0
     float radius;  // 0xC
 };
@@ -170,10 +170,13 @@ void DrawTrigger::Unload() {
 }
 
 // 0x80053D84
-// NONMATCHING: stack frame 0x1F0 vs 0x308, register allocation r28-r31 rotated, Sphere temp built in different order
+// NONMATCHING: stack frame 0x1F0 vs 0x308 and register allocation r28-r31 rotated (this/anim/GameLoop/camera); case 1 keeps &target->m_position in r28
 void DrawTrigger::Display() {
     float frame = 0.0f;
-    if (!m_target || !m_loaded) {
+    if (!m_target) {
+        return;
+    }
+    if (!m_loaded) {
         return;
     }
     DrawTriggerAnim* anim = m_target->m_anim;
@@ -200,7 +203,10 @@ void DrawTrigger::Display() {
         tCamera* camera = (tCamera*)fn_80018C18();
         float farPlane = camera->GetFarPlane();
         camera->SetFarPlane(300.0f);
-        rmt::Vector centre = m_target->m_position;
+        rmt::Vector centre;
+        centre.x = m_target->m_position.x;
+        centre.y = m_target->m_position.y;
+        centre.z = m_target->m_position.z;
         rmt::Sphere sphere(centre, m_target->m_radius);
         if (SphereVisible(camera, sphere)) {
             controller->SetFrame(0.0f);

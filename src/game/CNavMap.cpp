@@ -221,8 +221,7 @@ inline pddiRenderContext* p3dPddi() {
     return pddi;
 }
 inline tMatrixStack* p3dStack() {
-    tMatrixStack* stack = fn_80143198(p3dData(), 0);
-    return stack;
+    return fn_80143198(p3dData(), 0);
 }
 
 // radmath helpers
@@ -259,6 +258,8 @@ struct CtfManagerNav {
     unsigned char m_pad0[0x44];
     Locator* m_unk44;   // 0x44 flag locator
     Locator* m_unk48;   // 0x48 base locator
+    Locator* GetFlag() { return m_unk44; }
+    Locator* GetBase() { return m_unk48; }
     unsigned char m_pad4C[0x34];
 };
 extern "C" CtfManagerNav lbl_8026A4B8;
@@ -322,7 +323,7 @@ inline tColour MakeColour(unsigned int c) {
 }
 
 // 0x8007DE1C
-// NONMATCHING: frame 0x220 vs 0x1f0 (the original builds the colour temps in the low outgoing area)
+// NONMATCHING: frame 0x228 vs 0x1f0 (the original builds the colour temps in the low outgoing area)
 CNavMap::CNavMap(NavPlayer* player) {
     m_player = player;
     m_visible = true;
@@ -518,7 +519,7 @@ void CNavMap::UpdateZoom() {
 }
 
 // 0x8007EC58
-// NONMATCHING: stack offsets only
+// NONMATCHING: frame 0x80 vs 0x88 (start/flag vectors 8 and 4 bytes low); code identical
 void CNavMap::DrawTargets() {
     if (lbl_80269DA4.fn_8001825C() == 1) {
         rmt::Vector start;
@@ -532,14 +533,14 @@ void CNavMap::DrawTargets() {
             start.z *= scale;
             p3dStack()->Translate(start);
             p3dStack()->Scale(s_iconSize / m_zoom);
-            p3dStack()->Translate(-(0.5f * s_dropIconWidth), -(0.5f * s_dropIconHeight), 0.5f);
+            p3dStack()->Translate(-(s_dropIconWidth / 2.0f), -(s_dropIconHeight / 2.0f), 0.5f);
             s_dropIcon->Display();
             p3dStack()->Pop();
         }
     } else {
-        if (lbl_8026A4B8.m_unk44) {
+        if (lbl_8026A4B8.GetFlag()) {
             rmt::Vector flag;
-            rmt::Vector& p = lbl_8026A4B8.m_unk44->m_position;
+            const rmt::Vector& p = lbl_8026A4B8.GetFlag()->m_position;
             flag.x = p.x;
             flag.y = p.y;
             flag.z = p.z;
@@ -552,13 +553,13 @@ void CNavMap::DrawTargets() {
             flag.z *= scale;
             p3dStack()->Translate(flag);
             p3dStack()->Scale(s_iconSize / m_zoom);
-            p3dStack()->Translate(-(0.5f * s_pickIconWidth), -(0.5f * s_pickIconHeight), 0.5f);
+            p3dStack()->Translate(-(s_pickIconWidth / 2.0f), -(s_pickIconHeight / 2.0f), 0.5f);
             s_pickIcon->Display();
             p3dStack()->Pop();
         }
-        if (lbl_8026A4B8.m_unk48) {
+        if (lbl_8026A4B8.GetBase()) {
             rmt::Vector base;
-            rmt::Vector& p = lbl_8026A4B8.m_unk48->m_position;
+            const rmt::Vector& p = lbl_8026A4B8.GetBase()->m_position;
             base.x = p.x;
             base.y = p.y;
             base.z = p.z;
@@ -571,7 +572,7 @@ void CNavMap::DrawTargets() {
             base.z *= scale;
             p3dStack()->Translate(base);
             p3dStack()->Scale(s_iconSize / m_zoom);
-            p3dStack()->Translate(-(0.5f * s_dropIconWidth), -(0.5f * s_dropIconHeight), 0.5f);
+            p3dStack()->Translate(-(s_dropIconWidth / 2.0f), -(s_dropIconHeight / 2.0f), 0.5f);
             s_dropIcon->Display();
             p3dStack()->Pop();
         }

@@ -54,9 +54,14 @@ public:
 };
 struct tContextData {
     unsigned char m_pad0[0xF0];
+    pddiDisplay* GetDisplay() { return m_display; }
     pddiDisplay* m_display; // 0xF0
 };
-extern "C" tContextData** fn_801402F0();
+struct tPlatformData {
+    tContextData* GetContext() { return m_context; }
+    tContextData* m_context; // 0x0
+};
+extern "C" tPlatformData* fn_801402F0();
 extern "C" tMatrixStack* fn_80143198(tContextData* ctx, int i);
 // end TODO(header)
 
@@ -70,7 +75,7 @@ FeBoundedDrawable::~FeBoundedDrawable() {
 }
 
 // 0x80105560
-// NONMATCHING: target stack frame 0x10 larger
+// Matches ignoring reloc names (the display comes through the GetContext()/GetDisplay() accessors).
 void FeBoundedDrawable::GetBoundingBox(int& x1, int& y1, int& x2, int& y2) {
     int x;
     int y;
@@ -79,9 +84,10 @@ void FeBoundedDrawable::GetBoundingBox(int& x1, int& y1, int& x2, int& y2) {
     y1 = y;
     x2 = x1 + m_width;
     y2 = y1 + m_height;
-    pddiDisplay* display = (*fn_801402F0())->m_display;
+    pddiDisplay* display = fn_801402F0()->GetContext()->GetDisplay();
     float height = fn_80104AC0(fn_80104A3C());
-    y2 = y2 * (display->GetHeight() / height);
+    float scale = display->GetHeight() / height;
+    y2 = y2 * scale;
 }
 
 // 0x80105668
@@ -114,7 +120,7 @@ void FeBoundedDrawable::SetVerticalJustification(int justification) {
 
 // 0x801056E8
 void FeBoundedDrawable::fn_801056E8() {
-    fn_80143198(*fn_801402F0(), 0)->Translate(m_offsetX, m_offsetY, 0.0f);
+    fn_80143198(fn_801402F0()->m_context, 0)->Translate(m_offsetX, m_offsetY, 0.0f);
 }
 
 // 0x8010573C
@@ -125,7 +131,6 @@ void FeBoundedDrawable::SetBoundingBoxSize(int width, int height) {
 }
 
 // 0x80105750
-// NONMATCHING: register allocation of one float temp
 void FeBoundedDrawable::UpdateJustification() {
     float boxWidth;
     float boxHeight;
@@ -144,7 +149,7 @@ void FeBoundedDrawable::UpdateJustification() {
             m_offsetX = boxWidth - width;
             break;
         case Centre:
-            m_offsetX = (boxWidth - width) * 0.5f;
+            m_offsetX = (boxWidth - width) / 2.0f;
             break;
         case Left:
         default:
@@ -156,7 +161,7 @@ void FeBoundedDrawable::UpdateJustification() {
             m_offsetY = y0;
             break;
         case Centre:
-            m_offsetY = boxHeight * 0.5f - height * 0.5f;
+            m_offsetY = boxHeight / 2.0f - height / 2.0f;
             break;
         case Top:
         default:
@@ -169,6 +174,12 @@ void FeBoundedDrawable::UpdateJustification() {
     }
 }
 
+// The offset vector comes from a by-value inline (its result temporary leaves the target's extra
+// 4-byte slot below the Vector).
+inline rmt::Vector MakeOffset(float x, float y) {
+    return rmt::Vector(x, y, 0.0f);
+}
+
 // 0x801058A4
 rmt::Matrix* FeBoundedDrawable::fn_80107A34() {
     if (m_dirty) {
@@ -178,7 +189,7 @@ rmt::Matrix* FeBoundedDrawable::fn_80107A34() {
     static rmt::Matrix translation;
     static rmt::Matrix result;
     translation.Identity();
-    translation.FillTranslate(rmt::Vector(m_offsetX, m_offsetY, 0.0f));
+    translation.FillTranslate(MakeOffset(m_offsetX, m_offsetY));
     result.Mult(translation, m_matrix);
     return &result;
 }
@@ -192,7 +203,7 @@ rmt::Matrix* FeBoundedDrawable::fn_80107A3C() {
     static rmt::Matrix translation;
     static rmt::Matrix result;
     translation.Identity();
-    translation.FillTranslate(rmt::Vector(m_offsetX, m_offsetY, 0.0f));
+    translation.FillTranslate(MakeOffset(m_offsetX, m_offsetY));
     result.Mult(translation, m_matrix);
     return &result;
 }

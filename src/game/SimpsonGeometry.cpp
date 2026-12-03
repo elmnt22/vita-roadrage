@@ -234,13 +234,11 @@ void SimpsonGeometry::Display() {
 
 // Planar projection matrix: projects along `light` onto `plane`.
 // 0x8005BC60
-// NONMATCHING: frame 0x68 vs 0x70 (8 bytes of unidentified inline temporaries below the matrix) and
-// f2/f3 swapped for the first dot-product operands; all arithmetic and stores otherwise match
 extern "C" rmt::Matrix fn_8005BC60(const rmt::Vector& light, const rmt::Vector4& plane) {
     rmt::Matrix m;
     m.Identity();
     float dot = light.x * plane.x + light.y * plane.y + light.z * plane.z;
-    m.m[0][0] = dot - light.x * plane.x;
+    m.m[0][0] = dot - plane.x * light.x;
     m.m[1][0] = -(plane.x * light.y);
     m.m[2][0] = -(plane.x * light.z);
     m.m[0][1] = -(plane.y * light.x);

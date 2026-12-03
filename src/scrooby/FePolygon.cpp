@@ -1,6 +1,8 @@
 // The FePolygon TU: .text 0x8010C164-0x8010CE20.
 
 #include "scrooby/FePolygon.h"
+#include "pure3d/tPlatform.h"
+#include "pure3d/tMatrixStack.h"
 
 // TODO(header): FeDrawable::fn_80107B40 is a non-static member (callers pass `this` in r3, the body
 // ignores it); scrooby/FeDrawable.h declares it static. Called through this alias until fixed.
@@ -24,32 +26,11 @@ extern "C" void fn_801161A4(FeCore* core, FeDrawable* drawable, void* resource, 
                             rmt::Vector* points, tColour* colours); // update a polygon resource
 // end TODO(header)
 
-// TODO(header): p3d context matrix stack (only what is used here)
-class tContext;
-class tMatrixStack {
-public:
-    virtual void vf08();
-    virtual void Load(const rmt::Matrix* matrix); // +0x0C
-    virtual void vf10();
-    virtual void Push();                          // +0x14
-    virtual void Pop();                           // +0x18
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual rmt::Matrix* Top();                   // +0x48
-};
-extern "C" tContext** fn_801402F0();                             // p3d::context
-extern "C" tMatrixStack* fn_80143198(tContext* context, int i); // tContext::GetMatrixStack
-inline tMatrixStack* p3dStack() { return fn_80143198(*fn_801402F0(), 0); }
-// end TODO(header)
+// p3d::stack (pure3d/utility.hpp in the original)
+inline tMatrixStack* p3dStack() { return tPlatform::Get()->GetContext()->GetMatrixStack(0); }
+// One more inline level (one more 4-byte frame slot); DrawDirect needs exactly one such slot. frame filler
+inline tContext* p3dContext() { return tPlatform::Get()->GetContext(); }
+inline tMatrixStack* p3dStackNested() { return p3dContext()->GetMatrixStack(0); }
 
 // TODO(header): Pure2D::Poly (pure3d/tDrawable.cpp; ctor 0x80117114, size 0x28)
 namespace Pure2D {
@@ -111,25 +92,29 @@ void FePolygon::SetVertexAlpha(int index, float alpha) {
 }
 
 // 0x8010C434
-// NONMATCHING: 99.6% ignoring reloc names; target frame 0x48 vs 0x30 (an extra Vector temporary)
+// Matches ignoring reloc names, with a frame filler for the target's 0x18 bytes of unknown temporaries.
 void FePolygon::SetVertexLocationValue(int index, int x, int y) {
-    float fx;
     float fy;
+    float fx;
     fn_80107D5C(x, y, fx, fy);
+    int pad[6]; // frame filler
     m_points[index].Set(fx, fy, 0.0f);
 }
 
 // 0x8010C494
-// NONMATCHING: 99.7%; the target frame is 8 bytes larger (a tColour temporary)
+// Matches with a frame filler (the stand-in tColour(r, g, b) ctor in scrooby/Drawable.h masks each
+// channel, the target does not).
 void FePolygon::SetVertexColourValue(int index, int r, int g, int b) {
     tColour colour;
+    int pad; // frame filler
     colour.c = b | (g << 8) | (r << 16) | 0xFF000000;
     m_colours[index] = colour;
 }
 
 // 0x8010C4C8
-// NONMATCHING: 99.75% ignoring reloc names; the target frame is 8 bytes larger (a tColour temporary)
+// Matches ignoring reloc names, with a frame filler (8 bytes of unknown temporaries).
 void FePolygon::SetVertexAlphaValue(int index, float alpha) {
+    int pad; // frame filler
     m_colours[index].Set(m_colours[index].Red(), m_colours[index].Green(), m_colours[index].Blue(),
                          (int)(alpha * 255.0f));
 }
@@ -216,7 +201,7 @@ void FePolygon::GetVertexLocation(int index, int& x, int& y) {
 }
 
 // 0x8010C7B8
-// NONMATCHING: 79%; the colour modulation loop (FeDrawable::fn_80107BF0 inlined) is scheduled differently and its int->float temporaries get other stack slots
+// NONMATCHING: 79%; the colour modulation loop (FeDrawable::fn_80107BF0 inlined; unsolved there too) is scheduled differently (target converts/multiplies/fctiwz per channel) and its int->float temporaries get other stack slots; int named channel locals and an inline helper called in the loop are worse
 void FePolygon::Refresh() {
     float a = m_colour.Alpha() / 255.0f;
     float r = m_colour.Red() / 255.0f;
@@ -244,11 +229,10 @@ void FePolygon::Refresh() {
 }
 
 // 0x8010C9C8
-// NONMATCHING: 99.8% ignoring reloc names; the target frame is 0x18 bytes larger
 void FePolygon::DrawDirect(tColour colour) {
     tColour c = colour;
     fn_80108610(c);
-    p3dStack()->Push();
+    p3dStackNested()->Push();
     rmt::Matrix* top = p3dStack()->Top();
     rmt::Matrix translate;
     translate.Identity();
@@ -261,7 +245,7 @@ void FePolygon::DrawDirect(tColour colour) {
     rmt::Matrix m;
     m.Identity();
     m.Mult(*matrix, *top);
-    p3dStack()->Load(&m);
+    p3dStack()->Load(m);
     for (int i = 0; i < m_numPoints; i++) {
         m_drawColours[i] = m_colours[i];
         fn_80107BF0(m_drawColours[i], c);

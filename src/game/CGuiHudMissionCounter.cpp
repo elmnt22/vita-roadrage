@@ -163,6 +163,7 @@ public:
 // 0x8001D834
 // NONMATCHING: stack offsets only: the original's locals sit 4 bytes higher (black at sp+0x1C,
 // the by-value copies at 0x18/0x14); with `const` and no copy ctor the code is otherwise identical.
+// An int filler after `black` lifts black to 0x1C but lands above the copies; before it, no effect.
 CGuiHudMissionCounter::CGuiHudMissionCounter(Scrooby::Screen* screen)
     : CGuiWindow(0x25), m_screen(screen), m_group(0), m_objective(0), m_objectiveShadow(0), m_count(0),
       m_countShadow(0), m_active(false), m_lastCount(-1) {

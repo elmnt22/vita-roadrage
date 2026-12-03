@@ -334,12 +334,13 @@ void CGuiHudCtf::HandleMessage(int message, unsigned int param1, unsigned int pa
 }
 
 // 0x8001CAEC
-// NONMATCHING: the original frame is 0x10 bytes larger (unknown/unused locals below buf) and
-// the callee-saved register assignment differs; the instruction stream is otherwise the same.
+// The named score local gives the original's register assignment; frame fillers for the rest.
 void CGuiHudCtf::HandleEvent(int id, void* data, unsigned int userData) {
+    int pad[2]; // frame filler
     const Scrooby::Colour green(0, 255, 0);
     const Scrooby::Colour red(223, 33, 33);
     char buf[64];
+    int pad2[4]; // frame filler
 
     switch (id) {
     case 0x29:
@@ -380,7 +381,8 @@ void CGuiHudCtf::HandleEvent(int id, void* data, unsigned int userData) {
     case 0x2a:
         for (int i = 0; i < lbl_80269DA4.fn_8001825C(); i++) {
             m_flagIndicator[i]->SetVisible(false);
-            SetScore(i, lbl_8026A4B8.m_scores[i]);
+            int score = lbl_8026A4B8.m_scores[i];
+            SetScore(i, score);
             int carrier = lbl_8026A4B8.m_flagCarrier;
             if (i == carrier) {
                 ShowMessage(i, lbl_8027ADAC.GetString(0x19), green, true);
@@ -417,10 +419,11 @@ void CGuiHudCtf::Update() {
 }
 
 // 0x8001D048
-// NONMATCHING: offsets[] sits at sp+0x10 in the original (sp+0xC here); code otherwise identical.
+// Matches ignoring reloc names with a frame filler (offsets[] at sp+0x10).
 void CGuiHudCtf::vf10() {
     CGuiSequencerStep* step;
     int offsets[2] = { 640, -640 };
+    int pad; // frame filler
     for (int p = 0; p < 2; p++) {
         m_sequencer[p] = new CGuiSequencer(this);
         m_sequencer[p]->m_unk29 = false;
@@ -466,8 +469,8 @@ void CGuiHudCtf::SetScore(int player, int score) {
 }
 
 // 0x8001D384
-// NONMATCHING: the original frame is 0x10 bytes larger (the SetColour copy sits at sp+0x20);
-// the code is otherwise identical.
+// NONMATCHING: stack only: the original frame is 0x10 bytes larger and the SetColour copy sits at
+// sp+0x20 (12 unused bytes above it, 4 below); fillers get the frame but not the copy's slot.
 void CGuiHudCtf::ShowMessage(int player, const char* text, const Scrooby::Colour& colour, bool showIcons) {
     for (int i = 0; i < 3; i++) {
         fn_8004891C(m_icons[player][i], !showIcons);

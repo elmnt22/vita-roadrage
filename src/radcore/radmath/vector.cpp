@@ -23,6 +23,7 @@ inline float ATan2f(float y, float x) { return fn_80102F38(y, x); }
 inline float ASinf(float x) { return fn_80102E28(x); }
 
 // 0x801A3AF8
+// NONMATCHING: the target materialises the three bool zeros once (li r5,0; mr r6,r5; mr r0,r5), CW here emits three li; bool-local order/init variants and && forms tried
 bool Vector::Equals(const Vector& v, float epsilon) const {
     bool result = false;
     bool xy = false;

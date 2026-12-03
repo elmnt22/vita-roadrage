@@ -267,10 +267,10 @@ void CGuiPauseMenu::Hide() {
 }
 
 // 0x8002A988
-// NONMATCHING: frame is 0x20 vs 0x28 in the target (8 bytes of unused locals, likely from an inline
-// that returns a value); the instructions are otherwise identical
+// Matches with a frame filler (8 bytes of unused locals in the target).
 void CGuiPauseMenu::SetSubMenu(int subMenu, int unused) {
     m_subMenu = subMenu;
+    int pad[2]; // frame filler
     m_unplugged->Hide();
     m_mainMenu->Hide();
     m_soundSettings->Hide();

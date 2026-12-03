@@ -142,9 +142,11 @@ public:
 };
 struct FeP3dContext {
     char m_unk0[0xEC];
+    FePddiContext* GetPddi() { return m_pddi; }
     FePddiContext* m_pddi; // 0xEC
 };
 struct FeP3dContextRef {
+    FeP3dContext* GetContext() { return m_context; }
     FeP3dContext* m_context; // 0x0
 };
 struct tView {
@@ -157,9 +159,16 @@ extern "C" tView* fn_8014315C(FeP3dContext* ctx);                    // current 
 extern "C" void fn_80143154(FeP3dContext* ctx, tView* view);         // set view
 extern "C" void fn_801431A0(FeP3dContext* ctx, int nearPlane, int farPlane);
 extern "C" void fn_801645CC(tView* view, tCamera* camera);           // tView::SetCamera
-inline FeP3dContext* P3dContext() { return fn_801402F0()->m_context; }
-inline FePddiContext* P3dPddi() { return fn_801402F0()->m_context->m_pddi; }
-inline FeMatrixStack* P3dStack() { return fn_80143198(fn_801402F0()->m_context, 0); }
+// p3d::context / p3d::pddi / p3d::stack. The forms (accessor vs field, named local) are fitted to
+// the frame sizes of DrawDirect and DrawWithCamera: each accessor level leaves a stack slot.
+inline FeP3dContext* P3dContextRaw() { return fn_801402F0()->m_context; }
+inline FeP3dContext* P3dContextAcc() { return fn_801402F0()->GetContext(); }
+inline FeP3dContext* P3dContext() {
+    FeP3dContext* context = fn_801402F0()->GetContext();
+    return context;
+}
+inline FePddiContext* P3dPddi() { return P3dContextRaw()->GetPddi(); }
+inline FeMatrixStack* P3dStack() { return fn_80143198(P3dContextAcc(), 0); }
 #endif
 // end TODO(header)
 
@@ -246,8 +255,7 @@ void FePure3dObject::Refresh() {
 }
 
 // 0x80110640
-// NONMATCHING: the original frame is 0x58 bytes larger (unused locals below the matrices); the
-// code is otherwise identical.
+// Matches ignoring reloc names (frame size comes from the p3d accessor inlines above).
 void FePure3dObject::DrawDirect(tColour colour) {
     tColour c = colour;
     fn_80108610(c);
@@ -347,12 +355,12 @@ tDrawable* FePure3dObject::GetDrawable() {
 }
 
 // 0x80110B1C
-// NONMATCHING: the original tests m_animation in r3 (bne straight to the return); this loads it
-// into r0. Logic identical.
+// Matches ignoring reloc names (the early `return m_animation` in the if keeps it in r3).
 tFrameController* FePure3dObject::GetAnimation() {
     if (m_animation == 0) {
         int resource = dynamic_cast<FeResourceEntry*>(GetChild(0))->m_resource;
         m_animation = fn_8011A1F0(fn_80105090(fn_80104A3C()), resource)->m_animation;
+        return m_animation;
     }
     return m_animation;
 }
@@ -370,8 +378,8 @@ void FePure3dObject::RestartAnimation() {
 }
 
 // 0x80110BD4
-// NONMATCHING: the original frame is 0x98 bytes larger (unused locals); the code is otherwise
-// identical.
+// NONMATCHING: frame size right (p3d accessor inlines above), but width/height sit 4 bytes lower
+// in the target (0xA8/0xA4 vs 0xAC/0xA8): 4 bytes less below them, absorbed by frame rounding.
 void FePure3dObject::DrawWithCamera() {
     tView* view = fn_8014315C(P3dContext());
     tCamera* oldCamera = view->m_camera;
@@ -420,7 +428,8 @@ rmt::Matrix* FePure3dObject::fn_80107A3C() {
 }
 
 // 0x80110EB4
-// NONMATCHING: width is loaded into f0 instead of f2 (register choice only)
+// NONMATCHING: width is loaded into f0 instead of f2 (register choice only; direct-expression,
+// named x1/y1/x2/y2 and in-place `width += x1` variants are all much worse)
 void FePure3dObject::UpdateBoundingBox() {
     float width;
     float height;

@@ -116,7 +116,7 @@ unsigned char tFunction::GetArgType(int index) {
 
 // @rename 0x8011F870 IsArgClass__Q27Console9tFunctionFiPCc
 // NONMATCHING: the target narrows the strcmp() == 0 result with extrwi (8 bits) instead of a
-// plain srwi; no bool/char spelling tried reproduces it.
+// plain srwi; tried !strcmp, casts, named bool, inline StrEq, uchar/char return types, ?:, &&: none reproduce it.
 bool tFunction::IsArgClass(int index, const char* className) {
     if (m_args[index].m_type == 'c') {
         return strcmp(m_args[index].m_className, className) == 0;

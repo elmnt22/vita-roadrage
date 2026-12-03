@@ -120,11 +120,10 @@ void radSoundUtilEventSequencer::PlayClip(int time, IRadSoundClip* clip, float t
 }
 
 // 0x801EDF74
-// NONMATCHING: frame 8 bytes larger than the target (0x20 vs 0x18); code otherwise identical
 radSoundUtilEventSequencer::radSoundUtilEventSequencer()
     : radRefCount(0), m_pEvents(0), m_pPrepareEvents(0), m_pNextEvent(0), m_startTime(0),
       m_prepared(0), m_callback(0), m_userData(0) {
-    fn_801F799C()->GetRootTimerList()->CreateTimer((IRadTimer**)&m_xTimer, 1, this, 0, false, 0);
+    fn_801F799C()->GetRootTimerList()->CreateTimer(m_xTimer.Address(), 1, this, 0, false, 0);
 }
 
 // 0x801EE080

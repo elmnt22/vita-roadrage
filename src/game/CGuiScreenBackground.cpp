@@ -126,8 +126,7 @@ void CGuiScreenBackground::HandleMessage(int message, unsigned int param1, unsig
 }
 
 // 0x800325CC
-// NONMATCHING: stack frame is 8 bytes smaller than the original (every slot is shifted by 8);
-// the code is otherwise identical.
+// NONMATCHING: reloc names only; the filler reproduces 8 unidentified bytes of frame.
 void CGuiScreenBackground::Update(unsigned int elapsed) {
     m_time += elapsed;
     for (int i = 0; i < s_numClouds; i++) {
@@ -137,6 +136,7 @@ void CGuiScreenBackground::Update(unsigned int elapsed) {
         rmt::Matrix* matrix = s_clouds[i]->GetMatrix();
         matrix->m[3][1] = 0.0f;
         int x1, x2, y1, y2;
+        int filler[2]; // frame filler
         s_clouds[i]->GetBoundingBox(x1, y1, x2, y2);
         int offset = (int)(matrix->m[3][0] * lbl_8026A700.GetWidth());
         if (x1 + offset > lbl_8026A700.GetWidth()) {

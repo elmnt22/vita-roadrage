@@ -129,7 +129,7 @@ tEntity* tNewLightLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         break;
     case 1: {
         tPointLight* point = new tPointLight;
-        fn_80146EEC(point, name);
+        point->SetName(name);
         point->SetColour(colour);
         point->SetPosition(pos.x, pos.y, pos.z);
         point->Enable(enabled);
@@ -139,16 +139,16 @@ tEntity* tNewLightLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     }
     case 2: {
         tDirectionalLight* directional = new tDirectionalLight;
-        fn_80146EEC(directional, name);
+        directional->SetName(name);
         directional->SetColour(colour);
-        fn_80145658(directional, dir.x, dir.y, dir.z);
+        directional->SetDirection(dir.x, dir.y, dir.z);
         directional->Enable(enabled);
         light = directional;
         break;
     }
     case 3: {
         tSpotLight* spot = new tSpotLight;
-        fn_80146EEC(spot, name);
+        spot->SetName(name);
         spot->SetColour(colour);
         spot->SetDirection(dir.x, dir.y, dir.z);
         spot->SetPosition(pos.x, pos.y, pos.z);
@@ -187,7 +187,7 @@ tEntity* tLightLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
         break;
     case 1: {
         tPointLight* point = new tPointLight;
-        fn_80146EEC(point, name);
+        point->SetName(name);
         point->SetColour(colour);
         point->SetPosition(x, y, z);
         point->Enable(enabled);
@@ -197,9 +197,9 @@ tEntity* tLightLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     }
     case 2: {
         tDirectionalLight* dir = new tDirectionalLight;
-        fn_80146EEC(dir, name);
+        dir->SetName(name);
         dir->SetColour(colour);
-        fn_80145658(dir, x, y, z);
+        dir->SetDirection(x, y, z);
         dir->Enable(enabled);
         light = dir;
         break;
@@ -216,7 +216,7 @@ tEntity* tLightGroupLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
     tLightGroup* group = new tLightGroup;
     file->GetPString(name);
-    fn_80146EEC(group, name);
+    group->SetName(name);
     group->m_count = file->GetLong();
     group->m_lights = new tLight*[group->m_count];
     for (int i = 0; i < group->m_count; i++) {

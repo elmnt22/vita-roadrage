@@ -46,8 +46,7 @@ void CGuiHudIcon::Update(unsigned int elapsedMs) {
 }
 
 // 0x8001D61C
-// NONMATCHING: the original frame is 0xB0 (pos at sp+0x9C, 0x94 bytes of other, unused locals
-// below it); the code is otherwise identical.
+// NONMATCHING: reloc names only.
 void CGuiHudIcon::Display() {
     if (m_visible) {
         tPlatform::Get()->m_context->m_renderContext->PushState(1);
@@ -57,6 +56,7 @@ void CGuiHudIcon::Display() {
         tPlatform::Get()->m_context->GetMatrixStack(0)->Push();
         tPlatform::Get()->m_context->GetMatrixStack(0)->LoadIdentity();
         rmt::Vector pos(m_x, m_y, m_z + 0.1f);
+        int filler[35]; // frame filler (0x94 bytes of unidentified locals below pos)
         tPlatform::Get()->m_context->GetMatrixStack(0)->Translate(pos);
         tPlatform::Get()->m_context->GetMatrixStack(0)->Scale(m_scale);
         m_drawable->Display();

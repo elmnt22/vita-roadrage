@@ -7,6 +7,7 @@
 #include "pure3d/tTargaHandler.h"
 #include "pure3d/tRawImageHandler.h"
 #include "pure3d/tEntityStore.h"
+#include "pure3d/tSprite.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" unsigned long strlen(const char* s);
@@ -20,15 +21,6 @@ void fn_8013FCD0(int disabled, const char* s0, const char* s1, const char* s2, c
 
 // TODO(header): file loading (pure3d tFileFTT / load manager): open a file by name
 #include "pure3d/utility.h"
-// end TODO(header)
-
-// TODO(header): the sprite-like drawable built by tImageHandler::LoadObject for load type 2
-// (ctor 0x8015BCD8, size 0x78)
-class fn_8015BCD8_Sprite : public tEntity {
-public:
-    fn_8015BCD8_Sprite(tImage* image, int unk1, int unk2, int width, int height, int unk3);
-    unsigned char m_pad10[0x68];
-};
 // end TODO(header)
 
 // TODO(header): tDXTNHandler (pure3d/tDXTNHandler.cpp; no header yet)
@@ -63,19 +55,21 @@ inline tInventory* p3dInventory() { tContext* c = xContext(); tInventory* i = c-
 
 // 0x8014DF40
 void ImageBuilder::BeginImage(int width, int height, int bpp, int flip, unsigned int* palette) {
+    int n;
     int bytes = 1;
     if (m_depth > 8 || bpp > 8) {
         m_image = new tImage32;
         bytes = 4;
     } else {
         m_image = new tImage8;
-        int n = 1 << bpp;
+        n = 1 << bpp;
         ((tImage8*)m_image)->SetPalette(palette, n);
         ((tImage8*)m_image)->SetNumColours(n);
     }
     m_image->Create(width, height);
     m_image->m_unk2C = true;
-    m_image->m_unk24 = bpp == 32 ? 8 : 1;
+    tImage* img = m_image;
+    img->m_unk24 = bpp == 32 ? 8 : 1;
     int pitch = width * bytes;
     m_cursor = (char*)m_image->GetData();
     m_row = 0;
@@ -117,40 +111,36 @@ TextureBuilder::TextureBuilder()
     : m_texture(0), m_palette(0), m_lock(0), m_pitch(0), m_cursor(0), m_row(0), m_mip(0),
       m_alphaDepth(8), m_mips(0), m_type(0), m_usage(0), m_depth(0), m_size(-1) {}
 
+// pddiTexture::Create through an inline: reverses the member-argument load order (usage, mips,
+// alpha) as in the original.
+static inline void CreateTex(tTexture* t, int w, int h, int bpp, int alpha, int mips, int type, int usage) {
+    pddiTexture* p = t->m_pddi;
+    p->Create(w, h, bpp, alpha, mips, type, usage);
+}
+
 // 0x8014E338
+// NONMATCHING: frame 0x58 vs 0x60 (8-byte slot missing); the 0xCA and default error strings are
+// pooled in the opposite order in the original .data (unknown-error string at +0x78).
 void TextureBuilder::BeginImage(int width, int height, int bpp, int flip, unsigned int* palette) {
     if (!m_texture) {
         m_texture = new tTexture;
         if (m_type == 0) {
             if (m_depth == 16) {
-                m_texture->m_pddi->Create(width, height, 16, m_alphaDepth, m_mips, 0, m_usage);
+                CreateTex(m_texture, width, height, 16, m_alphaDepth, m_mips, 0, m_usage);
             } else if (m_depth > 8 || bpp > 8) {
-                m_texture->m_pddi->Create(width, height, 32, m_alphaDepth, m_mips, 0, m_usage);
+                CreateTex(m_texture, width, height, 32, m_alphaDepth, m_mips, 0, m_usage);
             } else if (bpp == 8) {
-                m_texture->m_pddi->Create(width, height, 8, m_alphaDepth, m_mips, 1, m_usage);
+                CreateTex(m_texture, width, height, 8, m_alphaDepth, m_mips, 1, m_usage);
                 m_texture->m_pddi->SetPalette(256, palette);
             } else if (bpp == 4) {
-                m_texture->m_pddi->Create(width, height, 4, m_alphaDepth, m_mips, 1, m_usage);
+                CreateTex(m_texture, width, height, 4, m_alphaDepth, m_mips, 1, m_usage);
                 m_texture->m_pddi->SetPalette(16, palette);
             }
-        } else {
-            switch (m_type) {
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-                m_texture->m_pddi->Create(width, height, 2, 0, m_mips, m_type, m_usage);
-                break;
-            case 9:
-                break;
-            case 13:
-            case 14:
-            case 15:
-            case 16:
-                m_texture->m_pddi->Create(width, height, bpp, 8, m_mips, m_type, m_usage);
-                break;
-            }
+        } else if ((unsigned)(m_type - 4) <= 4) {
+            CreateTex(m_texture, width, height, 2, 0, m_mips, m_type, m_usage);
+        } else if (m_type == 9) {
+        } else if ((unsigned)(m_type - 13) <= 3) {
+            CreateTex(m_texture, width, height, bpp, 8, m_mips, m_type, m_usage);
         }
     }
     switch (m_texture->m_pddi->GetLastError()) {
@@ -289,6 +279,7 @@ bool tImageHandler::CheckExtension(const char* filename) {
 }
 
 // 0x8014EC14
+// NONMATCHING: load type 2 loads builder.m_image into r0 then mr r29 (original loads straight into r29).
 int tImageHandler::Load(tFile* file, tEntityStore* store) {
     char name[256];
     if (m_fullPath) {
@@ -330,7 +321,7 @@ int tImageHandler::Load(tFile* file, tEntityStore* store) {
         LoadImage(file, &builder);
         tImage* image = builder.m_image;
         if (image) {
-            tEntity* sprite = new fn_8015BCD8_Sprite(image, 0, 1, m_width, m_height, 0);
+            tSprite* sprite = new tSprite(image, 0, 1, m_width, m_height, 0);
             sprite->SetName(name);
             store->Store(sprite);
             image->Release();

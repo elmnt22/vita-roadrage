@@ -8,41 +8,8 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" void fn_801DA96C(IRadFile** file, const char* name, int, int, int, int, int, int);
 // end TODO(header)
 
-// TODO(header): tPlatform / tContext / tLoadManager / tMatrixStack (see pure3d/tContext.h and
-// pure3d/tLoadManager.h; pure3d/tPlatform.h clashes with pure3d/tRefCounted.h)
-class tMatrixStack {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void Push();                               // 0x14
-    virtual void Pop();                                // 0x18
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void Translate(float x, float y, float z); // 0x38
-};
-class tLoadManagerF;
-struct tContextF {
-    void* m_unk0;                 // 0x0
-    tLoadManagerF* m_loadManager; // 0x4
-};
-extern "C" tMatrixStack* fn_80143198(tContextF* context, int i);
-extern "C" void fn_801524F8(tLoadManagerF* loadManager); // tLoadManager::Service
-class tPlatform {
-public:
-    static tPlatform* Get();
-    tContextF* m_context; // 0x0
-};
-inline tMatrixStack* p3dStack() {
-    tMatrixStack* stack = fn_80143198(tPlatform::Get()->m_context, 0);
-    return stack;
-}
-// end TODO(header)
+#include "pure3d/tPlatform.h"
+#include "pure3d/tLoadManager.h"
 
 // TODO(header): pure3d string helpers
 #include "pure3d/utility.h"
@@ -54,8 +21,7 @@ inline void tFileFTT::Wait() {
         m_done = false;
         m_file->AddCompletionCallback(this, 0);
         while (!m_done) {
-            tLoadManagerF* lm = tPlatform::Get()->m_context->m_loadManager;
-            fn_801524F8(lm);
+            tPlatform::Get()->GetContext()->GetLoadManager()->SwitchTask();
         }
     } else {
         m_file->WaitForCompletion();
@@ -207,7 +173,7 @@ void tFileFTT::Service(int bytes) {
     if (!m_sync) {
         if (m_sinceService > 0x7000) {
             m_sinceService = 0;
-            fn_801524F8(tPlatform::Get()->m_context->m_loadManager);
+            tPlatform::Get()->GetContext()->GetLoadManager()->SwitchTask();
         } else {
             m_sinceService += bytes;
         }
@@ -248,13 +214,13 @@ void tFileFTT::ReadBlock(char* buf) {
 }
 
 // 0x80148ACC
-// NONMATCHING: frame is 0x28 instead of 0x60: the original reserves stack slots for the inlined Wait/ReadBlock copies (header buffer at sp+0x48); code otherwise identical.
 // Makes the next block of data current: waits for the pending read, flips the buffers and
 // starts reading the following block. Compressed files are (packed size, unpacked size, LZR
 // data) blocks that may straddle two read buffers.
 void tFileFTT::Refill() {
     if (m_compressed) {
         int header[2];
+        int pad[3]; // frame filler
         if (m_compPos + 8 <= m_compSize) {
             memcpy(header, m_compData + m_compPos, 8);
             m_compPos += 8;
@@ -308,7 +274,6 @@ void tFileFTT::Refill() {
 }
 
 // 0x80148FA8
-// NONMATCHING: frame is 0x18 instead of 0x28 (stack slots of the inlined Wait/ReadBlock); code otherwise identical.
 void tFileFTT::Open() {
     if (!m_file) {
         fn_801DA96C(&m_file, m_filename, 0, 0, 1, 0, 1, 0);

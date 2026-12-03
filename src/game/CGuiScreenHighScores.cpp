@@ -103,8 +103,7 @@ CGuiScreenHighScores::~CGuiScreenHighScores() {
 }
 
 // 0x8003A2F8
-// NONMATCHING: frame is 0x78 in the target (0x30 here; the cursor position lives at 0x64), and the
-// target loads m_entry before m_rank for the two strcpy calls. Logic matches.
+// NONMATCHING: reloc names only (jump table label).
 void CGuiScreenHighScores::HandleMessage(int message, unsigned int param1, unsigned int param2) {
     if (m_state == 1 || m_state == 2) {
         switch (message) {
@@ -146,6 +145,7 @@ void CGuiScreenHighScores::HandleMessage(int message, unsigned int param1, unsig
                         m_endFrame->SetVisible(false);
                     }
                     int pos = m_entry->GetCursorPos();
+                    int filler[19]; // frame filler (0x4C of unidentified locals below the cursor position)
                     m_letterFrame->SetPosition(((CNameEntryPos*)&pos)->x, ((CNameEntryPos*)&pos)->y);
                     m_dirty = false;
                 }
@@ -186,13 +186,15 @@ void CGuiScreenHighScores::HandleMessage(int message, unsigned int param1, unsig
                     fn_8006F3C8(0xA);
                     if (m_entry->Select()) {
                         m_nameText->SetString(0, m_entry->m_name);
-                        strcpy(m_names[m_rank], m_entry->m_name);
+                        char* name = m_entry->m_name;
+                        strcpy(m_names[m_rank], name);
                     }
                 } else {
                     fn_8006F3C8(9);
                     if (m_entry->Select()) {
                         m_nameText->SetString(0, m_entry->m_name);
-                        strcpy(m_names[m_rank], m_entry->m_name);
+                        char* name = m_entry->m_name;
+                        strcpy(m_names[m_rank], name);
                         m_dirty = true;
                     }
                 }
