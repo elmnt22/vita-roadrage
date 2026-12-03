@@ -841,6 +841,8 @@ void cRenderEngine::DestroyView8() {
 // 0x8005B628
 // NONMATCHING: the GameLoop pointer returned through an inline local is copied via r0
 // (addi r0 / mr r30) instead of a direct addi r30; frame and everything else match
+// (calling GetGameLoop()->GetState() twice instead of a `loop` local removes the copy but puts
+// the colour temporaries 4 bytes higher; fillers at any position land above them)
 void cRenderEngine::Render() {
     ((tContext*)m_context)->BeginFrame();
     GetPddi()->SetClearColour(pddiColour(lbl_802A8FFC, lbl_802A9000, lbl_802A9004));

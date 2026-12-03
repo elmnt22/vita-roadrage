@@ -114,8 +114,10 @@ void FeSprite::Refresh() {
 }
 
 // 0x80112530
-// NONMATCHING: stack layout only (the original frame is 0x100 with extra unused slots; code
-// identical apart from stack offsets).
+// NONMATCHING: stack layout only (code identical apart from stack offsets). The original puts the
+// two SetColour pddiColour arg copies lowest (0x40/0x3C, below the Vector temp), as if passed
+// through an inline tShader::SetColour; routing them through such an inline reproduces the
+// relative layout exactly but grows the frame 0x100 -> 0x108 (one 4-byte slot too many).
 void FeSprite::DrawDirect(tColour colour) {
     int id = dynamic_cast<FeResourceEntry*>(GetChild(m_index))->m_resource;
     tSprite* image = fn_8011A1B4(fn_80105090(fn_80104A3C()), id);

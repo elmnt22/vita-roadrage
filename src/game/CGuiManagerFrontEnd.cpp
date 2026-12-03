@@ -44,25 +44,116 @@ void CGuiManager::AddWindow(CGuiWindow* window) {
 // CGuiManagerFrontEnd.cpp
 // ---------------------------------------------------------------------------------------------
 
-// TODO(header): window constructors (other units; called on the result of operator new)
-extern "C" void fn_8004736C(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_8003D6E0(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_800398B4(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_8003623C(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_80036684(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_80036F04(void* self, Scrooby::Screen* screen, CGuiEntity* parent, int arg);
-extern "C" void fn_8003E7C4(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_80044C40(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_8003A020(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_80042FE4(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_80032DF8(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_800478B0(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_8003553C(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_80047EC4(void* self, Scrooby::Screen* screen, CGuiEntity* parent, int arg);
-extern "C" void fn_800452D8(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_8003B100(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_8003EED8(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
-extern "C" void fn_80037B38(void* self, Scrooby::Screen* screen, CGuiEntity* parent);
+// TODO(header): the screen classes' real headers (game/CGuiScreen*.h) clash with this unit's
+// CGuiEntity/CGuiWindow stand-ins (game/CGuiManager.h); sized stand-ins with just the ctors.
+class CGuiScreenSplash : public CGuiWindow {
+public:
+    CGuiScreenSplash(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x3C - 0x24];
+};
+class CGuiScreenMainMenu : public CGuiWindow {
+public:
+    CGuiScreenMainMenu(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x5C - 0x24];
+};
+class CGuiScreenGameLength : public CGuiWindow {
+public:
+    CGuiScreenGameLength(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x5C - 0x24];
+};
+class CGuiScreenChooseCharacterSinglePlayer : public CGuiWindow {
+public:
+    CGuiScreenChooseCharacterSinglePlayer(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x1A38 - 0x24];
+};
+class CGuiScreenChooseCharacterTwoPlayers : public CGuiWindow {
+public:
+    CGuiScreenChooseCharacterTwoPlayers(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x1A3C - 0x24];
+};
+class CGuiScreenChooseLocation : public CGuiWindow {
+public:
+    CGuiScreenChooseLocation(Scrooby::Screen* screen, CGuiEntity* parent, int arg);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0xB4 - 0x24];
+};
+class CGuiScreenMissions : public CGuiWindow {
+public:
+    CGuiScreenMissions(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x7C - 0x24];
+};
+class CGuiScreenRatings : public CGuiWindow {
+public:
+    CGuiScreenRatings(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x58 - 0x24];
+};
+class CGuiScreenHighScores : public CGuiWindow {
+public:
+    CGuiScreenHighScores(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x120 - 0x24];
+};
+class CGuiScreenProgress : public CGuiWindow {
+public:
+    CGuiScreenProgress(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0xBC - 0x24];
+};
+class CGuiScreenBurnsNIS : public CGuiWindow {
+public:
+    CGuiScreenBurnsNIS(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x54 - 0x24];
+};
+class CGuiScreenUnlock : public CGuiWindow {
+public:
+    CGuiScreenUnlock(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x1A44 - 0x24];
+};
+class CGuiScreenChooseCharacterDemo : public CGuiWindow {
+public:
+    CGuiScreenChooseCharacterDemo(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x1A48 - 0x24];
+};
+class CGuiScreenUnlockNeighborhood : public CGuiWindow {
+public:
+    CGuiScreenUnlockNeighborhood(Scrooby::Screen* screen, CGuiEntity* parent, int arg);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0xB8 - 0x24];
+};
+class CGuiScreenSave : public CGuiWindow {
+public:
+    CGuiScreenSave(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x1B8 - 0x24];
+};
+class CGuiScreenLoad : public CGuiWindow {
+public:
+    CGuiScreenLoad(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x1AC - 0x24];
+};
+class CGuiScreenOptions : public CGuiWindow {
+public:
+    CGuiScreenOptions(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0xC8 - 0x24];
+};
+class CGuiScreenCredits : public CGuiWindow {
+public:
+    CGuiScreenCredits(Scrooby::Screen* screen, CGuiEntity* parent);
+    virtual void HandleMessage(int message, int param1, int param2);
+    unsigned char m_pad24[0x630 - 0x24];
+};
 // end TODO(header)
 
 // TODO(header): globals used here
@@ -113,9 +204,57 @@ static UnkColour s_unkColour5(0xFFFFFFFF);
 #pragma push
 #pragma dont_inline on
 
-// NONMATCHING: code identical; only the string-pool offsets differ (in the original these literals
-// precede Populate's in the pool although the function is emitted last).
 // @rename 0x80020518 GetScreenName__19CGuiManagerFrontEndFi
+// (inline; its out-of-line copy is emitted at 0x80020518, after HandleEvent)
+// NONMATCHING: code identical; reloc names only (short names stay pooled literals)
+// The original pools GetScreenName's long names ahead of Populate's, without string reuse
+// (both "saveload"s kept); a file-scope table reproduces that .data layout.
+static char s_screenNames[8][12] = {
+    "MainMenu", "GmLength", "1ChusCha", "2ChusCha", "Progress", "saveload", "saveload", "BurnsNIS",
+};
+
+inline const char* CGuiManagerFrontEnd::GetScreenName(int screen) {
+    switch (screen) {
+    case 1:
+        return "Splash";
+    case 2:
+        return s_screenNames[0];
+    case 3:
+        return s_screenNames[1];
+    case 4:
+        return "ChusLoc";
+    case 5:
+        return s_screenNames[2];
+    case 6:
+        return s_screenNames[3];
+    case 7:
+        return "Demo";
+    case 8:
+        return "Mission";
+    case 9:
+        return "Rating";
+    case 10:
+        return "HiScore";
+    case 11:
+        return s_screenNames[4];
+    case 13:
+        return "Unlock";
+    case 14:
+        return "ChusLoc";
+    case 15:
+        return "Options";
+    case 18:
+        return "Credits";
+    case 17:
+        return s_screenNames[5];
+    case 16:
+        return s_screenNames[6];
+    case 12:
+        return s_screenNames[7];
+    }
+    return 0;
+}
+
 // 0x8001F9A8
 CGuiManagerFrontEnd::CGuiManagerFrontEnd(Scrooby::Project* project, CGuiManagerUnk24* unk, CGuiEntity* parent)
     : CGuiManager(project, unk, parent), m_currentScreen(0), m_nextScreen(0), m_state(0), m_unk3C(false) {}
@@ -124,119 +263,64 @@ CGuiManagerFrontEnd::CGuiManagerFrontEnd(Scrooby::Project* project, CGuiManagerU
 CGuiManagerFrontEnd::~CGuiManagerFrontEnd() {}
 
 // 0x8001FA98
-// NONMATCHING: string-pool offsets (the original pools GetScreenName's literals before this
-// function's) and AddWindow's two argument moves are scheduled in the opposite order
+// NONMATCHING: code identical; reloc names only
 void CGuiManagerFrontEnd::Populate() {
     CGuiWindow* window;
     Scrooby::Screen* screen;
 
     screen = m_project->GetScreen("Splash");
-    window = (CGuiWindow*)operator new(0x3C);
-    if (window) {
-        fn_8004736C(window, screen, this);
-    }
+    window = new CGuiScreenSplash(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("MainMenu");
-    window = (CGuiWindow*)operator new(0x5C);
-    if (window) {
-        fn_8003D6E0(window, screen, this);
-    }
+    window = new CGuiScreenMainMenu(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("GmLength");
-    window = (CGuiWindow*)operator new(0x5C);
-    if (window) {
-        fn_800398B4(window, screen, this);
-    }
+    window = new CGuiScreenGameLength(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("1ChusCha");
-    window = (CGuiWindow*)operator new(0x1A38);
-    if (window) {
-        fn_8003623C(window, screen, this);
-    }
+    window = new CGuiScreenChooseCharacterSinglePlayer(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("2ChusCha");
-    window = (CGuiWindow*)operator new(0x1A3C);
-    if (window) {
-        fn_80036684(window, screen, this);
-    }
+    window = new CGuiScreenChooseCharacterTwoPlayers(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("ChusLoc");
-    window = (CGuiWindow*)operator new(0xB4);
-    if (window) {
-        fn_80036F04(window, screen, this, 4);
-    }
+    window = new CGuiScreenChooseLocation(screen, this, 4);
     AddWindow(window);
     screen = m_project->GetScreen("Mission");
-    window = (CGuiWindow*)operator new(0x7C);
-    if (window) {
-        fn_8003E7C4(window, screen, this);
-    }
+    window = new CGuiScreenMissions(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("Rating");
-    window = (CGuiWindow*)operator new(0x58);
-    if (window) {
-        fn_80044C40(window, screen, this);
-    }
+    window = new CGuiScreenRatings(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("HiScore");
-    window = (CGuiWindow*)operator new(0x120);
-    if (window) {
-        fn_8003A020(window, screen, this);
-    }
+    window = new CGuiScreenHighScores(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("Progress");
-    window = (CGuiWindow*)operator new(0xBC);
-    if (window) {
-        fn_80042FE4(window, screen, this);
-    }
+    window = new CGuiScreenProgress(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("BurnsNIS");
-    window = (CGuiWindow*)operator new(0x54);
-    if (window) {
-        fn_80032DF8(window, screen, this);
-    }
+    window = new CGuiScreenBurnsNIS(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("Unlock");
-    window = (CGuiWindow*)operator new(0x1A44);
-    if (window) {
-        fn_800478B0(window, screen, this);
-    }
+    window = new CGuiScreenUnlock(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("Demo");
-    window = (CGuiWindow*)operator new(0x1A48);
-    if (window) {
-        fn_8003553C(window, screen, this);
-    }
+    window = new CGuiScreenChooseCharacterDemo(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("ChusLoc");
-    window = (CGuiWindow*)operator new(0xB8);
-    if (window) {
-        fn_80047EC4(window, screen, this, 0xE);
-    }
+    window = new CGuiScreenUnlockNeighborhood(screen, this, 0xE);
     AddWindow(window);
     screen = m_project->GetScreen("saveload");
-    window = (CGuiWindow*)operator new(0x1B8);
-    if (window) {
-        fn_800452D8(window, screen, this);
-    }
+    window = new CGuiScreenSave(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("saveload");
-    window = (CGuiWindow*)operator new(0x1AC);
-    if (window) {
-        fn_8003B100(window, screen, this);
-    }
+    window = new CGuiScreenLoad(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("Options");
-    window = (CGuiWindow*)operator new(0xC8);
-    if (window) {
-        fn_8003EED8(window, screen, this);
-    }
+    window = new CGuiScreenOptions(screen, this);
     AddWindow(window);
     screen = m_project->GetScreen("Credits");
-    window = (CGuiWindow*)operator new(0x630);
-    if (window) {
-        fn_80037B38(window, screen, this);
-    }
+    window = new CGuiScreenCredits(screen, this);
     AddWindow(window);
 }
 

@@ -37,6 +37,7 @@ struct BurnsPlayer {
     unsigned char m_pad0[0xC];
     Vehicle* m_vehicle;      // 0xC
     BurnsSuperCam* m_camera; // 0x10
+    Vehicle* GetVehicle() { return m_vehicle; }
     unsigned char m_pad14[0x1C];
 };
 extern "C" BurnsPlayer lbl_8026AA48[2];
@@ -133,9 +134,9 @@ void BurnsDriverAi::UpdateTimer(float dt) {
 }
 
 // 0x800B9EC4
-// NONMATCHING: frame 0x68 smaller and one saved register fewer (the target keeps &locator->m_player
-// in its own register from the start), so every saved register shifts by one; the right half of
-// the id switch is rooted at 0x4C instead of 0x4B (same cases)
+// NONMATCHING: frame 0x60 smaller (position/sphere at 0x98/0x88 and the Abs slots at 0x6C in the
+// original: unidentified inline temporaries); the &locator->m_player / &settings.m_unk4 registers
+// are swapped (r29/r28) and &locator->m_player is formed before the m_player load (99.20% ignoring reloc names)
 void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
     if (m_action && m_action->HandleEvent(id, this, data, userData)) {
         return;
@@ -143,9 +144,11 @@ void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
     switch (id) {
     case 0x41:
         break;
-    case 0x46:
-        break;
     case 0x4B:
+        break;
+    case 0x4D:
+        break;
+    case 0x46:
         break;
     case 0x49:
     case 0x4A:
@@ -176,6 +179,7 @@ void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
         }
         break;
     case 0x42: {
+        int* who;
         BurnsEventLocator* locator = (BurnsEventLocator*)data;
         int mask = locator->m_eventMask;
         if (m_atStop && (mask & 0x20000000)) {
@@ -196,6 +200,7 @@ void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
         if (!mission && !s_alwaysChase && IsWaiting()) {
             break;
         }
+        who = &locator->m_player;
         int player = locator->m_player;
         if (player >= 2) {
             break;
@@ -219,8 +224,7 @@ void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
         if (!mission && !s_alwaysChase && seen) {
             break;
         }
-        int* who = &locator->m_player;
-        Spawn(&position, *who);
+        Spawn(&position, locator->m_player);
         m_chased = *who;
         if (lbl_80269DA4.m_unk4 == 5 && lbl_80269DA4.fn_800183D0() == 9) {
             SetScript("chaseplayermission");
@@ -238,7 +242,8 @@ void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
     case 0xA: {
         BurnsCollision* collision = (BurnsCollision*)data;
         if (collision->m_vehicle == m_vehicle) {
-            if (rmt::Abs(m_vehicle->m_unk8C - fn_800B4EA0(m_vehicle)) > 100.0f) {
+            float speed = m_vehicle->m_unk8C;
+            if (rmt::Abs(speed - fn_800B4EA0(m_vehicle)) > 100.0f) {
                 Hit(collision->m_object, collision->m_impulse);
             }
         }
@@ -247,24 +252,28 @@ void BurnsDriverAi::HandleEvent(int id, void* data, unsigned int userData) {
     }
 }
 
+// The human players (Player::GetVehicle inlines; each accessor level costs frame slots in GetTarget)
+inline BurnsPlayer* BurnsGetPlayer(int i) { return &lbl_8026AA48[i]; }
+
 // 0x800BA388
-// NONMATCHING: frame 0x38 smaller than the target (same code otherwise)
 void BurnsDriverAi::GetTarget(DriverTarget* target) {
     if (!m_atStop) {
-        BurnsPlayer* player = &lbl_8026AA48[m_chased];
-        fn_800B29B4(player->m_vehicle, &target->m_position);
-        player = &lbl_8026AA48[m_chased];
-        rmt::Vector* velocity = &player->m_vehicle->m_physics->m_velocity;
+        fn_800B29B4(BurnsGetPlayer(m_chased)->GetVehicle(), &target->m_position);
+        rmt::Vector* velocity = &BurnsGetPlayer(m_chased)->GetVehicle()->GetPhysics()->m_velocity;
         target->m_velocity.x = velocity->x;
         target->m_velocity.y = velocity->y;
         target->m_velocity.z = velocity->z;
     }
 }
 
+// radians to degrees (an inline: its float result costs a frame slot)
+inline float BurnsRadToDeg(float r) { return 57.29578f * r; }
+
 // 0x800BA41C
-// NONMATCHING: frame 8 smaller; the locals (target, start, heading) sit at other offsets and the
-// heading is subtracted into a stack Vector in the target
+// NONMATCHING: frame layout: start/r/theta/index sit 4 bytes lower in the original (a 4-byte slot
+// between height and start, one fewer below index); code otherwise identical (99.83% ignoring reloc names)
 void BurnsDriverAi::Spawn(rmt::Vector* position, int player) {
+    rmt::Vector heading;
     if (s_alwaysChase) {
         Finish();
     }
@@ -279,19 +288,19 @@ void BurnsDriverAi::Spawn(rmt::Vector* position, int player) {
     }
     DriverTarget target;
     GetTarget(&target);
-    float height;
     rmt::Vector normal;
+    float height;
     lbl_8026A92C.GetHeight(this, &height, &normal, 0, position->x, position->z);
     rmt::Vector start = *position;
     start.y += fn_800B2614(m_vehicle);
-    rmt::Vector heading = target.m_position - start;
+    heading = target.m_position - start;
     fn_801A3EA0(&heading);
     float r = 0.0f;
     float theta = 0.0f;
     rmt::CartesianToPolar(heading.z, heading.x, &r, &theta);
-    theta *= 57.29578f;
+    theta = BurnsRadToDeg(theta);
     fn_800B2950(m_vehicle, &start, theta);
-    int index = m_vehicle->m_player;
+    int index = m_vehicle->GetPlayerIndex();
     lbl_80269D84.TriggerEvent(0x45, &index);
 }
 

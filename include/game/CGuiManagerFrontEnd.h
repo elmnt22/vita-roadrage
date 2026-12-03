@@ -15,47 +15,7 @@ public:
     void RegisterEvents();
     virtual void HandleEvent(int id, void* data, unsigned int userData);
 
-    const char* GetScreenName(int screen) {
-        switch (screen) {
-        case 1:
-            return "Splash";
-        case 2:
-            return "MainMenu";
-        case 3:
-            return "GmLength";
-        case 4:
-            return "ChusLoc";
-        case 5:
-            return "1ChusCha";
-        case 6:
-            return "2ChusCha";
-        case 7:
-            return "Demo";
-        case 8:
-            return "Mission";
-        case 9:
-            return "Rating";
-        case 10:
-            return "HiScore";
-        case 11:
-            return "Progress";
-        case 13:
-            return "Unlock";
-        case 14:
-            return "ChusLoc";
-        case 15:
-            return "Options";
-        case 18:
-            return "Credits";
-        case 17:
-            return "saveload";
-        case 16:
-            return "saveload";
-        case 12:
-            return "BurnsNIS";
-        }
-        return 0;
-    }
+    const char* GetScreenName(int screen);
 
     // 0x28 EventListener
     int m_currentScreen; // 0x30

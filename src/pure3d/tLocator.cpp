@@ -11,7 +11,6 @@ tLocator::~tLocator() {}
 tLocatorLoader::tLocatorLoader() : tSimpleChunkHandler(0x14000) {}
 
 // 0x8015342C
-// NONMATCHING: stack layout only (frame 0x150 vs 0x158; target has position at 0x44, name at 0x50)
 tEntity* tLocatorLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[256];
     file->GetPString(name);
@@ -20,6 +19,7 @@ tEntity* tLocatorLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     position.x = file->GetFloat();
     position.y = file->GetFloat();
     position.z = file->GetFloat();
+    int pad[2]; // frame filler
     tLocator* locator = new tLocator;
     locator->SetName(name);
     locator->m_unk1C = unk;

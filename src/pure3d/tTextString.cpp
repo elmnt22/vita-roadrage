@@ -1,8 +1,14 @@
 // UNIT-NOTE: the tTextString TU: .text 0x8015E958-0x8015EDAC, .data 0x80251138-0x802511B8
 // ("tTextString", RTTI records, vtable 0x80251198), .sdata2 0x802AB8F8-0x802AB900 (1.0f, 0.0f).
+// p3dContext() with a named local, as the game TUs see it: the target frame has its slots.
+#define PURE3D_P3DCONTEXT_GAME_FORM
 #include "pure3d/tTextString.h"
 #include "pure3d/tEntityStore.h"
 #include "pure3d/tMatrixStack.h"
+
+// Matrix stack 0 through a named result: the target frame keeps its slot (Push and Pop use it,
+// the Scale call uses the plain chain). Real name unknown.
+inline tMatrixStack* Stack0() { tMatrixStack* s = p3dContext()->GetMatrixStack(0); return s; }
 
 // 0x8015E958
 tTextString::tTextString(tFont* font, unsigned short* text, float scale, bool ownsText) {
@@ -24,11 +30,10 @@ tTextString::~tTextString() {
     m_font = 0;
 }
 
-// NONMATCHING: frame size only (target 0x38, ours 0x28)
 // 0x8015EA9C
 void tTextString::Display() {
     if (m_scale != 1.0f) {
-        p3dContext()->GetMatrixStack(0)->Push();
+        Stack0()->Push();
         tMatrixStack* stack = p3dContext()->GetMatrixStack(0);
         stack->Scale(m_scale, m_scale, 1.0f);
     }
@@ -43,7 +48,7 @@ void tTextString::Display() {
     }
     m_font->SetColour(old);
     if (m_scale != 1.0f) {
-        p3dContext()->GetMatrixStack(0)->Pop();
+        Stack0()->Pop();
     }
 }
 

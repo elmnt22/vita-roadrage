@@ -128,6 +128,12 @@ inline pddiRenderContext* p3dPddi() {
 inline pddiDisplay* p3dDisplay() {
     return p3dCtx()->GetDisplay();
 }
+// p3dPddi with a named result: one call in BeginRender used it (its slot sits below the colour
+// argument copies, where a frame filler cannot go). Real name unknown.
+inline pddiRenderContext* p3dPddiN() {
+    pddiRenderContext* r = p3dCtx()->GetRenderContext();
+    return r;
+}
 // end TODO(header)
 
 // 0x8016443C
@@ -220,8 +226,6 @@ tLight* tView::GetLight(int index) {
 }
 
 // 0x8016474C
-// NONMATCHING: the three colour temporaries sit 8 bytes lower than in the target (an 8-byte
-// slot the original has below everything; the filler lands between the rect and them)
 void tView::BeginRender() {
     pddiRect rect((int)(m_left * (float)p3dDisplay()->GetWidth()),
                   (int)(m_top * (float)p3dDisplay()->GetHeight()),
@@ -251,9 +255,8 @@ void tView::BeginRender() {
         p3dPddi()->SetClearColour(m_clearColour);
         p3dPddi()->SetClearDepth(m_clearDepth);
         p3dPddi()->SetClearStencil(m_clearStencil);
-        p3dPddi()->Clear(m_clearMask);
+        p3dPddiN()->Clear(m_clearMask);
     }
-    float pad[2]; // frame filler
 }
 
 // 0x80164AE8

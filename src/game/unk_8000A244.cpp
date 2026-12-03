@@ -180,7 +180,7 @@ void fn_8000A574(int set, const char* bits) {
             }
         }
         if (all) {
-            GetCurrentCharacterDB2()->SetDestinationsComplete(ok);
+            GetCurrentCharacterDB()->SetDestinationsComplete(ok);
             fn_8000A244(0);
         }
     }

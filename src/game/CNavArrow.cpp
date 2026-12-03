@@ -188,6 +188,16 @@ inline tMatrixStack* p3dStack() {
     return stack;
 }
 
+// NavPlayer::GetVehicle without the named result (the header copy costs an extra frame slot here)
+inline NavVehicle* NavVehicleOf(NavPlayer* p) { return p->m_vehicle; }
+
+// One call site in Display goes through one more inline level (an extra frame slot); which
+// one is not determinable from the code (every choice gives the same instructions).
+inline tMatrixStack* p3dStackX() {
+    tMatrixStack* s = p3dStack();
+    return s;
+}
+
 // radmath helpers
 extern "C" void fn_801A2664(rmt::Matrix* m, const rmt::Vector* heading,
                             const rmt::Vector* up);                             // FillHeading
@@ -227,10 +237,9 @@ CNavArrow::~CNavArrow() {
 }
 
 // 0x8007B7F0
-// NONMATCHING: frame 0xa0 vs 0xa8 (one inline temporary slot short); code otherwise identical
 void CNavArrow::Display() {
     if (m_visible) {
-        p3dStack()->Push();
+        p3dStackX()->Push();
         p3dStack()->Multiply(m_transform);
         p3dStack()->RotateX(3.143f * (s_tilt / 180.0f));
         bool zwrite = p3dPddi()->GetZWrite();
@@ -245,10 +254,9 @@ void CNavArrow::Display() {
 }
 
 // 0x8007B9A0
-// NONMATCHING: the locals sit 8 bytes lower in the frame than in the original; code otherwise identical
 void CNavArrow::Update() {
     rmt::Vector pos;
-    fn_800B29B4(m_player->m_vehicle, &pos);
+    fn_800B29B4(NavVehicleOf(m_player), &pos);
     rmt::Vector heading;
     heading.x = m_target.x - pos.x;
     heading.y = m_target.y - pos.y;
@@ -287,10 +295,9 @@ void CNavArrow::SetTarget(rmt::Vector* target) {
 }
 
 // 0x8007BB40
-// NONMATCHING: pos sits 4 bytes higher in the frame than in the original; code otherwise identical
 void CNavArrow::GetDirection(rmt::Vector* out) {
     rmt::Vector pos;
-    fn_800B29B4(m_player->GetVehicle(), &pos);
+    fn_800B29B4(NavVehicleOf(m_player), &pos);
     out->x = m_target.x - pos.x;
     out->y = m_target.y - pos.y;
     out->z = m_target.z - pos.z;

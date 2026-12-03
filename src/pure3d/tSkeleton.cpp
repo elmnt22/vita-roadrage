@@ -64,8 +64,11 @@ tPose* tSkeleton::NewPose() {
 tSkeletonLoader::tSkeletonLoader() : tSimpleChunkHandler(0x4500) {}
 
 // 0x80178D30
-// NONMATCHING: stack offsets only (the three GetFloat temporaries sit 4 bytes lower; `pad` is a
-// filler for an unidentified 8-byte slot between the two name buffers)
+// NONMATCHING: stack offsets only (the three GetFloat temporaries of case 0x4503 sit 4 bytes
+// lower: ours has an unused 4-byte slot at 0x48 right below the inlined tSkeleton ctor's `this`
+// spill 0x4C, the target has it below the floats at 0x3C; jointName in the block, named
+// DebugStream, GetData/InvertOrtho/fixedTranslation forms don't move it; `pad` is a filler for
+// an unidentified 8-byte slot between the two name buffers)
 tEntity* tSkeletonLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[128];
     int pad[2];

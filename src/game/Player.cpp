@@ -105,6 +105,7 @@ void Player::vf18() {}
 // 0x8009F57C
 // NONMATCHING: the zero centre vector is stored from f1 with an `fmr f0,f1` copy for z, and one 8-byte
 // local slot sits below the locals instead of above them (98.75% ignoring reloc names)
+// (Set(), chained field stores, float locals, const, inline Vector helpers all give the same code)
 void Player::Init(int player, PhWorld* world) {
     m_index = player;
     int car = (&lbl_80269DA4.m_unk10)[m_index];

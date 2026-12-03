@@ -61,6 +61,10 @@ public:
     virtual void bvf18();
 };
 
+// The arrows handed to SetArrows are really sprites (the callers pass Sprite* unconverted), so
+// reaching Drawable::SetVisible takes two virtual-base hops.
+class Sprite : public virtual BoundedDrawable {};
+
 class Text : public virtual BoundedDrawable {
 public:
     virtual void tvf08();
@@ -443,19 +447,21 @@ void CGuiMenuScroll::SetTop(int index) {
 }
 
 // 0x80022214
-// NONMATCHING: the arrows' SetVisible goes through two virtual-base hops in the target (one here),
-// so the real Scrooby BoundedDrawable hierarchy is deeper than modelled; also r5/r6 swap in the prologue
+// NONMATCHING: stack offsets only: the two tColour argument copies sit at 0x30/0x34 in the target
+// (0x28/0x2C here; the 8-byte slot of `enabled` lands above them instead of below)
 void CGuiMenuScroll::Refresh() {
-    if (m_selection - m_top > m_texts.Count() - 1) {
+    int d = m_selection - m_top;
+    if (d > m_texts.Count() - 1) {
         m_top += m_selection - m_texts.Count() + 1;
-    } else if (m_selection - m_top < 0) {
+    } else if (d < 0) {
         m_top = m_selection;
     }
     for (int i = 0; i < m_texts.Count(); i++) {
         int index = i + m_top;
         if (index < m_strings.Count()) {
             m_texts[i]->SetString(0, m_strings[index]);
-            if (m_enabled[i + m_top]) {
+            bool enabled = m_enabled[i + m_top];
+            if (enabled) {
                 m_texts[i]->SetColour(m_colour);
             } else {
                 m_texts[i]->SetColour(s_colourDisabled);
@@ -465,10 +471,10 @@ void CGuiMenuScroll::Refresh() {
         }
     }
     if (m_upArrow != 0) {
-        m_upArrow->SetVisible(m_top > 0);
+        reinterpret_cast<Scrooby::Sprite*>(m_upArrow)->SetVisible(m_top > 0);
     }
     if (m_downArrow != 0) {
-        m_downArrow->SetVisible(m_top + m_texts.Count() < m_strings.Count());
+        reinterpret_cast<Scrooby::Sprite*>(m_downArrow)->SetVisible(m_top + m_texts.Count() < m_strings.Count());
     }
 }
 

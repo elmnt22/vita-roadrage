@@ -175,15 +175,17 @@ void FeProject::SetScreen(FeScreen* screen, Scrooby::GotoScreenCallback* callbac
 }
 
 // 0x8010D5C0
-// NONMATCHING: 99.5% ignoring reloc names; the target frame is 8 bytes larger and the overlay loop uses other scratch registers
+// NONMATCHING: code identical; reloc names only (one `int i` shared by all loops picks the loop registers)
 void FeProject::LoadScreen(Scrooby::Screen* screen, Scrooby::GotoScreenCallback* callback) {
+    int i;
     fn_801051E8(fn_80104A3C());
-    for (int i = 0; i < m_numLoaded; i++) {
+    int pad[2]; // frame filler
+    for (i = 0; i < m_numLoaded; i++) {
     }
     if ((Scrooby::Screen*)m_current == screen) {
         screen = 0;
     }
-    for (int i = m_head; i != m_tail;) {
+    for (i = m_head; i != m_tail;) {
         if ((Scrooby::Screen*)m_queue[i] == screen) {
             screen = 0;
         }
@@ -192,7 +194,7 @@ void FeProject::LoadScreen(Scrooby::Screen* screen, Scrooby::GotoScreenCallback*
             i = 0;
         }
     }
-    for (int i = 0; i < m_numOverlays; i++) {
+    for (i = 0; i < m_numOverlays; i++) {
         if ((Scrooby::Screen*)m_overlays[i] == screen) {
             m_overlays[i] = m_overlays[--m_numOverlays];
             break;

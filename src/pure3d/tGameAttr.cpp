@@ -22,6 +22,7 @@ struct tGameAttrColour {
     unsigned int c;
 };
 // end TODO(header)
+inline tGameAttrColour MakeAttrColour(unsigned int v) { tGameAttrColour c; c.c = v; return c; }
 
 // 0x8014A474
 tGameAttr::~tGameAttr() {
@@ -69,9 +70,12 @@ inline void AddParam(tGameAttr::Param*& params, const char* name, const void* da
     params[i].SetData(data, size);
 }
 
-// NONMATCHING: same instruction count and structure (96.8%); register allocation of the result
-// (the target keeps it in r31 and news into r29) and the hoisted copies of numParams / paramName
-// that CW spills to the frame (0x260 vs 0x278) differ: the original probably used other inlines.
+// NONMATCHING: same instruction count and structure (97.2%); register allocation of the result
+// (the target keeps attr in r31, news into r29 and copies with `mr r31, r29`) and the stack layout
+// (frame 0x260 vs 0x298): the target puts the case values in order vector 0xD4, matrix 0x94,
+// colour 0x90 (+ GetLong temp 0x8C), int 0x88, float 0x80 (+ temp 0x84), with all conversion
+// temps packed below. Declaring the values at function scope in that order reproduces the order
+// but not the packing. The colour copy through a temp is reproduced by MakeAttrColour.
 // 0x8014A5B0
 tEntity* tGameAttrLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
     char name[128];
@@ -105,7 +109,7 @@ tEntity* tGameAttrLoader::LoadObject(tChunkFile* file, tEntityStore* store) {
             AllocParams(attr->m_colours, numParams);
             char* n = file->GetPString(paramName);
             tGameAttrColour value;
-            value.c = file->GetLong();
+            value = MakeAttrColour(file->GetLong());
             AddParam(attr->m_colours, n, &value, sizeof(value));
             break;
         }

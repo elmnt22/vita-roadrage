@@ -60,10 +60,10 @@ void tMoveableObject::fn_8008289C() {
 }
 
 // 0x800828D0
-// NONMATCHING: frame 0x20 vs 0x18 (8 bytes of an unknown inline temporary); code identical
 void tMoveableObject::SetInitialTransform(const rmt::Matrix* matrix) {
     if (lbl_80269DA4.m_unk4 == 4 || lbl_80269DA4.m_unk4 == 5) {
-        m_initialTransform = new rmt::Matrix;
+        rmt::Matrix* m = new rmt::Matrix;
+        m_initialTransform = m;
         *m_initialTransform = *matrix;
     }
 }

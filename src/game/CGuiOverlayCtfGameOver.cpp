@@ -28,18 +28,23 @@ void CGuiOverlayCtfGameOver::HandleMessage(int message, unsigned int param1, uns
     CGuiOverlay::HandleMessage(message, param1, param2);
 }
 
+// The reference-returning accessor costs the 8-byte slot that gives the original frame (0x78).
+static inline int& FlagCarrierRef(CtfManagerView* c) { return c->m_flagCarrier; }
+
 // 0x8002520C
-// NONMATCHING: stack frame 0x78 vs 0x70 and r28/r29 swapped (register allocation); logic identical
+// NONMATCHING: the three SetColour arg copies sit 8 bytes lower than in the original (0x10-0x18 vs
+// 0x18-0x20; the original has its extra 8-byte slot below them) and winner/carrier get r28/r29
+// swapped; logic identical
 void CGuiOverlayCtfGameOver::Reset() {
     const tColour black(0, 0, 0);
     m_winnerNameShadow->SetColour(black);
     m_winsShadow->SetColour(black);
     m_winnerScoresShadow->SetColour(black);
 
+    char buf[64];
     CtfManagerView* ctf = &lbl_8026A4B8;
     int winner = ctf->m_flagCarrier;
-    int& carrier = ctf->m_flagCarrier;
-    char buf[64];
+    int& carrier = FlagCarrierRef(ctf);
     sprintf(buf, fn_800C91C0(&lbl_8027ADAC, 0x1B), winner + 1);
     m_winnerName->SetString(0, buf);
     m_winnerNameShadow->SetString(0, buf);

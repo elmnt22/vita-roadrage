@@ -118,8 +118,6 @@ inline float Fabs(float f) {
     return *(float*)&i;
 }
 
-inline float Magnitude(const rmt::Vector& v) { return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
-
 inline bool NearZero(float f) {
     bool result = false;
     if (f >= -0.01f && f <= 0.01f) {
@@ -132,7 +130,6 @@ inline bool NearZero(float f) {
 void SuperCam::fn_800A2E60() {}
 
 // 0x800A2E64
-// NONMATCHING: the door vector and the Fabs slots sit 4/0xC bytes higher in the original frame (99.88% ignoring reloc names, measured against SuperCam.o)
 bool SuperCam::fn_800A2E64(CameraChain* chain, bool left) {
     Passenger* passenger = lbl_8026A434.GetPassenger();
     if (passenger) {
@@ -143,8 +140,10 @@ bool SuperCam::fn_800A2E64(CameraChain* chain, bool left) {
         } else {
             fn_800B2AF8(m_vehicle, &door);
         }
-        rmt::Vector diff(pos.x - door.x, pos.y - door.y, pos.z - door.z);
-        float dist = Fabs(Magnitude(diff) / lbl_802A9198);
+        rmt::Vector diff;
+        diff.Sub(pos, door);
+        float mag = diff.Magnitude();
+        float dist = Fabs(mag / lbl_802A9198);
         if (1000.0f * dist >= fn_800C01A8(chain)) {
             return true;
         }
@@ -174,25 +173,22 @@ tPointCamera* SuperCam::GetCamera() {
 }
 
 // 0x800A3034
-// NONMATCHING: the original frame is 0x68 larger and allocates the collision data pointer in r31; register allocation differs (95.48% ignoring reloc names, measured against SuperCam.o)
+// NONMATCHING: regalloc: the collision data pointer is r31 and the m_statics stride r30 in the original (swapped here); the Fabs slots sit 4 bytes higher (0x48/0x4C) (99.73% ignoring reloc names, measured against SuperCam.o)
 void SuperCam::fn_800A3034() {
-    int i;
+    SuperCamCollData* data;
     float height;
     rmt::Vector normal;
-    if (lbl_8026A92C.GetHeight(this, &height, &normal, 0, m_position.x, m_position.z)) {
-        float dx = m_position.x - m_position.x;
-        float dy = m_position.y - height;
-        float dz = m_position.z - m_position.z;
-        float dist = dx * normal.x + dy * normal.y + dz * normal.z;
+    cGridManager* grid = &lbl_8026A92C;
+    if (grid->GetHeight(this, &height, &normal, 0, m_position.x, m_position.z)) {
+        rmt::Vector ground(m_position.x, height, m_position.z);
+        rmt::Vector d = m_position - ground;
+        float dist = d.DotProduct(normal);
         if (dist < 1.0f) {
             m_collided = true;
             m_push.x = normal.x;
             m_push.y = normal.y;
             m_push.z = normal.z;
-            float s = 1.1f * (1.0f - dist);
-            m_push.x = m_push.x * s;
-            m_push.y = m_push.y * s;
-            m_push.z = m_push.z * s;
+            m_push.Scale(1.1f * (1.0f - dist));
         }
     }
     PhSphere* sphere = m_sphere;
@@ -203,10 +199,9 @@ void SuperCam::fn_800A3034() {
     SuperCamPhiz* phiz = player->m_phiz;
     SuperCamPhWorld* world = player->m_world;
     SuperCamCollDetect* detect = fn_8013C6B0();
-    SuperCamCollData* data = world->m_collData;
-    detect->m_data = data;
+    detect->m_data = data = world->m_collData;
     detect->m_tolerance = 2.0f * (0.01f * lbl_802A2D74);
-    for (i = 0; i < 30; i++) {
+    for (int i = 0; i < 30; i++) {
         SuperCamWorldObject* object = phiz->m_statics[i];
         if (object) {
             void* other = object->m_physics->m_collEl;
@@ -216,39 +211,22 @@ void SuperCam::fn_800A3034() {
             for (int j = 0; j < count; j++) {
                 SuperCamContact* contact = data->m_contacts[j];
                 float depth = contact->m_depth;
-                float nx = contact->m_normal.x;
-                float ny = contact->m_normal.y;
-                float nz = contact->m_normal.z;
+                rmt::Vector n(contact->m_normal.x, contact->m_normal.y, contact->m_normal.z);
                 if (contact->m_a->m_type == 7) {
                     if (depth < 0.0f) {
-                        float s = 2.0f * Fabs(depth);
-                        nx = nx * s;
-                        ny = ny * s;
-                        nz = nz * s;
+                        n.Scale(2.0f * Fabs(depth));
                     } else {
-                        nx = nx * depth;
-                        ny = ny * depth;
-                        nz = nz * depth;
+                        n.Scale(depth);
                     }
-                    m_push2.x = m_push2.x + nx;
-                    m_push2.y = m_push2.y + ny;
-                    m_push2.z = m_push2.z + nz;
+                    m_push2.Add(n);
                     m_collided = true;
                 } else if (contact->m_b->m_type == 7) {
                     if (depth < 0.0f) {
-                        float s = 2.0f * depth;
-                        nx = nx * s;
-                        ny = ny * s;
-                        nz = nz * s;
+                        n.Scale(2.0f * depth);
                     } else {
-                        float s = -1.0f * depth;
-                        nx = nx * s;
-                        ny = ny * s;
-                        nz = nz * s;
+                        n.Scale(-1.0f * depth);
                     }
-                    m_push2.x = m_push2.x + nx;
-                    m_push2.y = m_push2.y + ny;
-                    m_push2.z = m_push2.z + nz;
+                    m_push2.Add(n);
                     m_collided = true;
                 }
             }

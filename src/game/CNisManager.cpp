@@ -99,8 +99,9 @@ void CNisManager::Load(const char* file, const char* drawable, const char* contr
 
 // 0x8004DD64
 // NONMATCHING: stack frame only (0x110 vs 0x128; the casters sit at 0xEC..0xCC in the original,
-// 0xE4..0xC4 here). The original's find inlines had a few more value-returning temps; the code is
-// otherwise identical.
+// 0xE4..0xC4 here). A find inline with a named result (`T* r = ...Find<T>(uid); return r;`) gives
+// the 0x128 frame, but the casters stay 8 bytes low: the original has 8 more bytes of caller-level
+// slots above them (not found: fillers and named uid copies don't land there). Code otherwise identical.
 void CNisManager::Done(int) {
     m_loading = false;
 

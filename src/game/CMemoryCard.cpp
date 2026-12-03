@@ -127,14 +127,15 @@ bool CMemoryCard::GetStatus(bool* noCard) {
 }
 
 // 0x80019F44
-// NONMATCHING: 92%; the original has the case-0 block placed last plus a dead "b" after the
-// case-2 block (an emptied-out switch/else?) and keeps the result in r0 with the 0 constant.
+// NONMATCHING: regalloc only: the original keeps `ok` in r0 (shared with the 0 constant) and the
+// state in r4; here ok is r5, state r0. (The empty `else if (== 1)` gives the dead "b".)
 bool CMemoryCard::CanSave(bool* noCard) {
     bool ok;
     *noCard = ok = false;
     if (m_mediaInfo.m_mediaState != 0) {
         if (m_mediaInfo.m_mediaState == 2) {
             ok = true;
+        } else if (m_mediaInfo.m_mediaState == 1) {
         }
     } else {
         ok = m_mediaInfo.m_freeSpace >= 0x8000;

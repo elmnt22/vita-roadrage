@@ -2,6 +2,7 @@
 // 0x80082484-0x800827B0 (__sinit 0x800826A8, then the weak vector<T*>::erase 0x800826E4),
 // .sdata2 0x802AA5F8-0x802AA608, header statics bss 0x8027BE48 / sbss 0x802A9138.
 // TODO(header): rmt::Vector (radmath)
+#define RMT_VECTOR_COPY_CTOR // see radmath/vector.hpp
 #include "radmath/radmath.hpp"
 // end TODO(header)
 #include "msl/vector"
@@ -78,40 +79,33 @@ void tAITarget::SetGravity(PhGravity* gravity) {
 }
 
 // 0x80082560
-// NONMATCHING: 95.8%; fp register allocation (f0/f2 swapped) and the 0.5 product order
 void tAITarget::Init(const rmt::Vector* from, const rmt::Vector* to, float time) {
     float inv = 1.0f / time;
     float t2 = time * time;
-    float dx = to->x - from->x;
-    float dz = to->z - from->z;
+    rmt::Vector v(to->x - from->x, 0.0f, to->z - from->z);
     float dy = to->y - from->y;
-    m_velocity.x = dx * inv;
-    m_velocity.y = 0.0f * inv;
-    m_velocity.z = dz * inv;
-    m_velocity.y = -m_gravity->m_gravity * t2 * 0.5f;
-
-
+    m_velocity.Scale(v, inv);
+    m_velocity.y = -m_gravity->m_gravity * t2 / 2.0f;
     m_velocity.y = inv * (dy - m_velocity.y);
-    m_position = *from;
-    m_end = *to;
+    m_position.x = from->x;
+    m_position.y = from->y;
+    m_position.z = from->z;
+    m_end.x = to->x;
+    m_end.y = to->y;
+    m_end.z = to->z;
     m_time = time;
 }
 
 // 0x80082610
-// NONMATCHING: 67%; target loads the old velocity into f3-f5 and adds per component load/compute/store; ours hoists all loads
 void tAITarget::Update(float dt) {
     if (m_time <= dt) {
         dt = m_time;
     }
-    rmt::Vector old = m_velocity;
+    rmt::Vector old(m_velocity);
     m_velocity.y -= dt * m_gravity->m_gravity;
-    float half = 0.5f * dt;
-    m_position.x += (old.x + m_velocity.x) * half;
-    m_position.y += (old.y + m_velocity.y) * half;
-    m_position.z += (old.z + m_velocity.z) * half;
-
-
-
+    old.Add(m_velocity);
+    old.Scale(0.5f * dt);
+    m_position.Add(old);
     m_time -= dt;
 }
 

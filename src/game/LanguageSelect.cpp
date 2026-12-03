@@ -283,6 +283,7 @@ inline pddiRenderContext* p3dPddi() {
     pddiRenderContext* pddi = p3dData()->m_renderContext;
     return pddi;
 }
+inline pddiRenderContext* p3dPddiD() { return p3dData()->m_renderContext; }
 inline tInventory* p3dInventory() {
     tInventory* inventory = p3dData()->m_inventory;
     return inventory;
@@ -356,7 +357,7 @@ LanguageSelect::LanguageSelect() : m_view(0), m_camera(0), m_selection(0), m_don
 LanguageSelect::~LanguageSelect() {}
 
 // 0x800C833C
-// NONMATCHING: frame 0x130 vs 0x120 (inline-accessor stack slots); code otherwise identical
+// NONMATCHING: code identical; reloc names only (p3dPddiD call sites pick the accessor slot count)
 void LanguageSelect::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned int, unsigned int, int) {
     m_time += elapsedMs;
     if (m_done) {
@@ -369,19 +370,20 @@ void LanguageSelect::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned
         p3dPddi()->SetUnkE0(0);
         p3dPddi()->SetUnk54(1);
         p3dPddi()->SetUnk138(1.0f / 127.0f);
-        p3dPddi()->SetZCompare(0);
+        p3dPddiD()->SetZCompare(0);
         p3dPddi()->SetProjection(0.4f, 10.0f, 1.5707f, 1.33f);
         p3dStack()->Push();
         p3dStack()->LoadIdentity();
         p3dStack()->Translate(0.0f, 0.0f, 0.5f);
         tBox box;
+        char pad[4]; // frame filler
         m_flags[m_selection]->GetBoundingBox(&box);
         p3dStack()->Translate(-((box.m_max.x - box.m_min.x) / 2.0f),
                               -((box.m_max.y - box.m_min.y) / 2.0f), 0.0f);
         m_flags[m_selection]->Display();
         p3dStack()->Pop();
-        p3dPddi()->Disable(1);
-        p3dPddi()->Disable(2);
+        p3dPddiD()->Disable(1);
+        p3dPddiD()->Disable(2);
         fn_80164AE8(m_view);
         fn_801430DC(p3dData(), 1);
     }
@@ -391,7 +393,7 @@ void LanguageSelect::OnUpdate(FlowServer*, int, unsigned int elapsedMs, unsigned
 void LanguageSelect::OnEnter(FlowServer*, int, unsigned int, unsigned int, int) {}
 
 // 0x800C8620
-// NONMATCHING: frame 0x260 vs 0x280 and the inline-temp layout differs (casters 0xC apart vs 8); code otherwise identical
+// NONMATCHING: frame 0x260 vs 0x280; stack offsets only: Find<tSprite> casters 0xC apart vs 8 (FindUID u64 param slot), caller locals 0x1C lower, 4 unexplained bytes above `library` (OnUpdate has the same top gap); code otherwise identical
 bool LanguageSelect::OnInput(FlowServer*, int, unsigned int, unsigned int newState, int) {
     if (newState & 0x10000) {
         IRadCementLibrary* library;

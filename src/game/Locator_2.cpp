@@ -304,8 +304,11 @@ Locator* LocatorPool::GetLocator(LocatorPoolEntry pool, unsigned int i) {
 LocatorPool::LocatorPool() {}
 
 // 0x800A6DF8
-// NONMATCHING: frame 0x88 vs 0x98 (target spills 0x10 higher) and the loop registers are
-// numbered one apart; logic and instruction sequence are otherwise identical
+// NONMATCHING: frame 0x88 vs 0x98. Routing the Remove through two named-result inlines
+// (context, inventory: the p3d::inventory chain) gives the right frame but the inlined
+// GetLocator's by-value copy still sits 4 bytes low (an inline-level 4-byte slot below it is
+// missing), and the target keeps &pool->m_data in r24 (addi r24,r29,8 before the m_data test;
+// a `void*&` local schedules the addi after it)
 LocatorPool::~LocatorPool() {
     for (unsigned int type = 0; type < 12; type++) {
         if (type == 6) {

@@ -73,8 +73,11 @@ void tCorona::SetShader(tShader* shader) {
 }
 
 // 0x8017C538
-// NONMATCHING: frame 0x170 vs 0x208 and the colour build (rlwimi chain through stack temps) is
-// scheduled differently; the matrix transform and the four vertices match
+// NONMATCHING: frame 0x1B0 vs 0x208 (the target has 0x58 more unused inline slots between the
+// colour build temps 0x14-0x1C and the Colour() arg copies; everything above shifts by 0x58;
+// PURE3D_P3DCONTEXT_GAME_FORM doesn't add them) and the colour build is scheduled differently
+// (target masks the alpha early, `clrrwi r0, m_colour, 24`, then rlwimi's the RGB into it; the
+// SetAlpha operand order doesn't change it); the matrix transform and the four vertices match
 void tCorona::DisplayEffect(const rmt::Vector& position, float intensity) {
     tColour colour;
     SetRGBA(colour, (int)(intensity * ColourRed(m_colour)), (int)(intensity * ColourGreen(m_colour)),
