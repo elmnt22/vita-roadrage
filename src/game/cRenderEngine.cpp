@@ -383,6 +383,10 @@ extern "C" cPlayerCamera lbl_8026AA48[];
 extern "C" void fn_8005C958(void* unk);
 extern "C" void fn_8005CE3C(void* unk);
 extern "C" void fn_800BCD88();
+#ifdef PORT
+extern "C" cViewDisplay* g_portShadowPlaneView; // cDrawObject.cpp
+extern "C" char* getenv(const char* name);
+#endif
 extern "C" float lbl_802A1D48; // fog near
 extern "C" float lbl_802A1D4C; // fog far
 extern "C" int lbl_802A8FFC;   // fog red
@@ -912,11 +916,32 @@ void cRenderEngine::Render() {
     GetPddi()->SetClearColour(pddiColour(lbl_802A8FFC, lbl_802A9000, lbl_802A9004));
     GetPddi()->Clear(7);
     GameLoop* loop = GetGameLoop();
+#ifdef PORT
+    // One player: the GameCube darkens the shadowed ground (fn_800BCD88: a full-screen quad over
+    // the shadow volumes' alpha plane) after every view, so the HUD and the overlays (the GAME OVER
+    // sign) got darkened where they lie over a shadow. The port draws it as soon as the player's
+    // 3D view is done (cViewDisplay::Render), before any 2D view. PORT_SHADOW_LATE=1: the
+    // GameCube's order.
+    static int s_late = -1;
+    if (s_late < 0) {
+        const char* e = getenv("PORT_SHADOW_LATE");
+        s_late = e && e[0] == '1';
+    }
+    bool shadowPlane = GetNumPlayers() == 1 && (loop->GetState() & 0x3B0);
+    g_portShadowPlaneView = shadowPlane && !s_late ? m_playerViews[0] : 0;
+    m_flow.Update(loop->GetState(), 0, 0);
+    m_frame++;
+    if (shadowPlane && g_portShadowPlaneView) { // the player view was not drawn: as the GameCube
+        fn_800BCD88();
+    }
+    g_portShadowPlaneView = 0;
+#else
     m_flow.Update(loop->GetState(), 0, 0);
     m_frame++;
     if (GetNumPlayers() == 1 && (loop->GetState() & 0x3B0)) {
         fn_800BCD88();
     }
+#endif
     ((tContext*)m_context)->EndFrame(false);
     GetPddi()->vfD8(1, 1, 1, 1);
     GetPddi()->SetClearColour(pddiColour(lbl_802A8FFC, lbl_802A9000, lbl_802A9004));

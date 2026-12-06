@@ -298,6 +298,11 @@ cViewDisplay::~cViewDisplay() {
 
 #ifdef PORT
 extern "C" void port_dd_fog(int enabled, float* fogNear, float* fogFar, float gcSceneryFar);
+extern "C" void fn_800BCD88(); // CPrimGroupShadow.cpp: darkens the shadowed ground
+// Set by cRenderEngine::Render to the view after which that is drawn (0: none / already drawn).
+extern "C" {
+cViewDisplay* g_portShadowPlaneView = 0;
+}
 #endif
 
 // 0x8005E3A4
@@ -331,6 +336,12 @@ void cViewDisplay::Render(unsigned int mask) {
         fn_8016474C(m_view);
         m_flow.Update(mask, 0, 0);
         fn_80164AE8(m_view);
+#ifdef PORT
+        if (this == g_portShadowPlaneView) { // the shadowed ground, before the 2D views (cRenderEngine::Render)
+            g_portShadowPlaneView = 0;
+            fn_800BCD88();
+        }
+#endif
         p3dPddi()->vfD8(1, 1, 1, 1);
         p3dPddi()->SetClearColour(pddiColour(0, 0, 0, 0));
         p3dPddi()->vfD8(1, 1, 1, 0);

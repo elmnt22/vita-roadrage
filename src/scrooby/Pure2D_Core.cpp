@@ -9,6 +9,9 @@
 #include "scrooby/FeDrawable.h"
 
 extern "C" void* fn_80104A3C(); // the Scrooby app
+#ifdef PORT
+extern "C" void port_ws_page(const void* page); // widescreen HUD grouping (port/src/pddi/gx_state.cpp)
+#endif
 
 // TODO(header): pure3d tEntity / tDrawable / tSprite / tTextString / tFont / tShader
 class tEntity : public tRefCounted {
@@ -979,6 +982,13 @@ int Core::AddEntry(tDrawable* drawable, FeDrawable* owner) {
 // NONMATCHING: frame 0x1B0 vs 0x178 (more inline slots in the target), and the inlined colour arithmetic is scheduled differently
 void Core::DrawEntry(Entry* entry, const tColour& colour) {
     FeDrawable* owner = entry->m_owner;
+#ifdef PORT
+    // Widescreen: a page's draws are grouped into HUD elements apart from other pages' draws.
+    bool page = (unsigned char)owner->fn_80107BE0() != 0;
+    if (page) {
+        port_ws_page(owner);
+    }
+#endif
     if (owner->IsVisible() == true) {
         if (owner->fn_80107BD8()) {
             int scissor[4];
@@ -1009,6 +1019,11 @@ void Core::DrawEntry(Entry* entry, const tColour& colour) {
     if (!(unsigned char)owner->fn_80107BE0() && entry->m_sibling != 0) {
         DrawEntry(entry->m_sibling, colour);
     }
+#ifdef PORT
+    if (page) {
+        port_ws_page(0);
+    }
+#endif
 }
 
 // 0x8011701C

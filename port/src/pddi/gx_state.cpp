@@ -821,6 +821,7 @@ static int s_wsEnabled = -1;
 static int s_wsRace;
 static float s_wsExt;   // this frame's extent (0: 4:3)
 static int s_wsDepth;   // port_ws_group nesting
+static const void* s_wsPage; // the Scrooby page being drawn (port_ws_page), 0 outside one
 
 static bool WsEnabled() {
     if (s_wsEnabled < 0) {
@@ -1171,6 +1172,7 @@ struct WsHeld {
     bool known, full;
     float box[4]; // x0, y0, x1, y1
     int cluster;
+    const void* page; // s_wsPage when held
 };
 static WsHeld* s_wsHeld;
 static int s_wsHeldCount, s_wsHeldCap;
@@ -1179,7 +1181,9 @@ static int s_wsVertCount, s_wsVertCap;
 
 // Union-find over the held draws: draws whose boxes touch (within kWsGapX / kWsGapY frame pixels)
 // are one element (a string's glyphs, an icon and its number) and move together. Draws on either
-// side of a full-width one are never joined (the HUD under a pause menu's dimmer keeps its place).
+// side of a full-width one are never joined (the HUD under a pause menu's dimmer keeps its place),
+// nor draws of different Scrooby pages (a mission message such as "Avoid obstacles" next to the
+// destination picture's frame moved the frame away from the picture, a sprite of its own).
 enum { kWsGapX = 20, kWsGapY = 6 };
 
 static int WsRoot(int i) {
@@ -1213,7 +1217,7 @@ static void WsFlush() {
             if (b.full) {
                 break; // a full-width draw (a dimmer under a pause menu) starts a new layer
             }
-            if (b.known && WsTouch(a.box, b.box)) {
+            if (b.known && b.page == a.page && WsTouch(a.box, b.box)) {
                 int ra = WsRoot(i), rb = WsRoot(j);
                 if (ra != rb) {
                     s_wsHeld[rb].cluster = ra;
@@ -1267,8 +1271,12 @@ extern "C" void port_ws_group(int begin) {
         s_wsDepth++;
     } else if (s_wsDepth > 0 && --s_wsDepth == 0) {
         WsFlush();
+        s_wsPage = 0;
     }
 }
+
+// Scrooby (Pure2D::Core::DrawEntry): the page whose draws follow (0: none).
+extern "C" void port_ws_page(const void* page) { s_wsPage = page; }
 
 // state: Resolve()d, in the gfx_state_slot. Draws now or holds the draw for its group.
 static void WsDraw(GfxState* state, int gxPrim, const GfxVertex* verts, int numVerts, GfxMesh* mesh) {
@@ -1314,6 +1322,7 @@ static void WsDraw(GfxState* state, int gxPrim, const GfxVertex* verts, int numV
     h.mesh = mesh;
     h.known = known;
     h.full = full;
+    h.page = s_wsPage;
     memcpy(h.box, box, sizeof(box));
     h.firstVert = s_wsVertCount;
     h.numVerts = numVerts;
