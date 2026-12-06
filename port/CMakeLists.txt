@@ -117,6 +117,26 @@ FetchContent_Declare(libpng
     URL_HASH SHA256=0ef5b633d0c65f780c4fced27ff832998e71478c13b45dfb6e94f23a82f64f7c
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(freetype libpng)
+# zstd's decompressor, for the disc installer's RVZ images (src/host/disc_install.c); the
+# vitasdk has no zstd package, so both builds take the pinned release's decompress sources.
+FetchContent_Declare(zstd
+    URL https://github.com/facebook/zstd/releases/download/v1.5.6/zstd-1.5.6.tar.gz
+    URL_HASH SHA256=8c29e06cf42aacc1eafc4077ae2ec6c6fcb96a626157e0593d5e82a34fd403c1
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_GetProperties(zstd)
+if(NOT zstd_POPULATED)
+    FetchContent_Populate(zstd)
+endif()
+add_library(zstd_dec STATIC
+    ${zstd_SOURCE_DIR}/lib/common/entropy_common.c ${zstd_SOURCE_DIR}/lib/common/error_private.c
+    ${zstd_SOURCE_DIR}/lib/common/fse_decompress.c ${zstd_SOURCE_DIR}/lib/common/xxhash.c
+    ${zstd_SOURCE_DIR}/lib/common/zstd_common.c ${zstd_SOURCE_DIR}/lib/common/debug.c
+    ${zstd_SOURCE_DIR}/lib/decompress/huf_decompress.c ${zstd_SOURCE_DIR}/lib/decompress/zstd_ddict.c
+    ${zstd_SOURCE_DIR}/lib/decompress/zstd_decompress.c
+    ${zstd_SOURCE_DIR}/lib/decompress/zstd_decompress_block.c)
+target_include_directories(zstd_dec PUBLIC ${zstd_SOURCE_DIR}/lib)
+target_compile_definitions(zstd_dec PRIVATE ZSTD_DISABLE_ASM=1 ZSTD_LEGACY_SUPPORT=0 ZSTD_NO_TRACE=1)
+target_compile_options(zstd_dec PRIVATE -O2)
 target_include_directories(portsdk PRIVATE ${libpng_SOURCE_DIR} ${libpng_BINARY_DIR})
 # The PlayStation button prompts the PNG shim swaps in for the GameCube ones (needs Pillow).
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
@@ -198,6 +218,16 @@ target_link_libraries(roadrage PRIVATE
     -Wl,--start-group portpddi portsdk portstubs -Wl,--end-group ${PORT_GEN}/aliases.ld)
 set_property(TARGET roadrage APPEND PROPERTY LINK_DEPENDS ${PORT_GEN}/aliases.ld
              ${PORT_GEN}/libdecomp_port.a)
+# The disc installer (src/host/disc_install.c): zstd for RVZ images, zlib for the CRC-32s.
+# (zlib already comes in with libpng on PC)
+target_link_libraries(roadrage PRIVATE zstd_dec $<$<BOOL:${VITA}>:z>)
+# disctool: the installer on its own, for testing it on PC (disctool <image folder> <data folder>).
+if(NOT VITA)
+    add_executable(disctool tools/disctool.c src/host/disc_install.c)
+    target_include_directories(disctool PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_link_libraries(disctool PRIVATE zstd_dec z)
+    target_link_options(disctool PRIVATE -static)
+endif()
 
 # PC: SDL2 from the official MinGW release in port/deps (see port/README.md).
 set(SDL2_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/deps/SDL2-2.32.10/i686-w64-mingw32)

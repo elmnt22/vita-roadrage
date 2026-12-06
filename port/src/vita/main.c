@@ -2,7 +2,8 @@
 // own main() (game/GameLoopInfo.cpp, renamed RoadRageMain by port/compat.h).
 //
 // Everything lives in ux0:data/roadrage (vita.h):
-//   data/        the disc's file tree (always.rcf, art/, sound/, ...), copied there once
+//   data/        the disc's file tree (always.rcf, art/, sound/, ...): copied there by hand, or
+//                installed at boot from a disc image (*.rvz, *.iso, *.gcm) put in ux0:data/roadrage
 //   save/        the emulated memory card
 //   log.txt      this run's log; crash.txt a crash record (crash.c)
 //   shaders/     the compiled shader cache (gfx_gxm.c)
@@ -85,12 +86,20 @@ int main(int argc, char** argv) {
     port_log("[port] Simpsons Road Rage (Vita), built " __DATE__ " " __TIME__);
     vita_crash_init();
     vita_watch_thread("main");
-    vita_watchdog_start();
 
     scePowerSetArmClockFrequency(444);
     scePowerSetBusClockFrequency(222);
     scePowerSetGpuClockFrequency(222);
     scePowerSetGpuXbarClockFrequency(166);
+
+    // No game files in data/ yet: install them from a disc image in VITA_DIR (install_ui.c).
+    // Before the hang watchdog, which would take the install's minutes without frames for a hang.
+    if (!vita_disc_install()) {
+        vita_log_sync();
+        sceKernelExitProcess(0);
+        return 0;
+    }
+    vita_watchdog_start();
 
     LoadEnv();
     vita_profiler_init();

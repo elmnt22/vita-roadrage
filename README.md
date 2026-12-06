@@ -72,7 +72,8 @@ Disclosure: Whilst I know a bit of programming and coding, I used AI to help acc
 - **`libshacccg.suprx`** extracted to `ur0:data/external/libshacccg.suprx`.
   The renderer compiles its shaders on the console and needs it. If you don't
   have it yet, extract it with **ShaRKBR33D**.
-- About **800 MB** free on the memory card for the game data.
+- About **800 MB** free on the memory card for the game data (plus room for
+  your disc image if you let the game install from it).
 
 No plugins are needed.
 
@@ -86,12 +87,24 @@ Copy `roadrage.vpk` from the [Releases](https://github.com/elmnt22/vita-roadrage
 page to your Vita and install it with VitaShell. It shows up as
 **Simpsons Road Rage** (title ID `SMRR00001`).
 
-### 2. Copy the game data
+### 2. Add your game
 
-Extract the files from your disc image (for example with Dolphin: right-click
-the game → Properties → Filesystem → right-click the disc → Extract Files) and
-copy the contents of the disc's `files` folder to **`ux0:data/roadrage/data/`**
-on the Vita:
+**Option A: drop in your disc image (easiest).** Copy your dump of the disc
+(`.rvz`, `.iso` or `.gcm`) to **`ux0:data/roadrage/`**, for example
+`ux0:data/roadrage/GSPP69.rvz`. On the first start the game installs itself
+from it. This takes a few minutes and shows progress on screen. Every file is
+checked against the known-good PAL disc. When it finishes, you can delete the
+image (✕) to free its space, or keep it (○).
+
+RVZ files made by Dolphin with its default Zstandard compression (or no
+compression) are supported. If you used bzip2 or LZMA, convert the image again
+in Dolphin. You need about 800 MB free for the installed files, plus the image
+itself until you delete it.
+
+**Option B: copy the files yourself.** Extract the files from your disc image
+(for example with Dolphin: right-click the game → Properties → Filesystem →
+right-click the disc → Extract Files) and copy the contents of the disc's
+`files` folder to **`ux0:data/roadrage/data/`** on the Vita:
 
 ```
 ux0:data/roadrage/data/
@@ -106,7 +119,7 @@ ux0:data/roadrage/data/
 ```
 
 `main.dol` and the other `sys` files are not needed: the decompiled code
-replaces them.
+replaces them. If `data/` already holds the game, the installer does nothing.
 
 Saves go to `ux0:data/roadrage/save/` and the log to
 `ux0:data/roadrage/log.txt`. The first boot takes longer while shaders are
@@ -255,8 +268,12 @@ To build the GameCube version, put your disc image in `orig/GSPP69/` and run
   devnoname120, for FTP and remote launch during development.
 - **[kubridge](https://github.com/bythos14/kubridge)** by bythos14, for the
   optional crash reports.
+- **[Dolphin](https://dolphin-emu.org/)**: its RVZ format documentation
+  (`docs/WiaAndRvz.md`) and reference reader, which the disc installer follows.
 - **[FreeType](https://freetype.org/)**, **[libpng](http://www.libpng.org/)**,
-  **[zlib](https://zlib.net/)** and **[SDL2](https://www.libsdl.org/)**.
+  **[zlib](https://zlib.net/)**, **[Zstandard](https://facebook.github.io/zstd/)**
+  and **[SDL2](https://www.libsdl.org/)**.
+- The PSPSDK debug font (via the VitaSDK samples) for the installer's screens.
 - **Radical Entertainment**, **Fox Interactive** and **Electronic Arts** for
   the original game.
 

@@ -10,6 +10,9 @@ extern "C" {
 // log, crash records, shader cache and the development switches (env.txt, run_seconds).
 #define VITA_DIR "ux0:data/roadrage"
 
+// install_ui.c: the disc installer at boot (port/disc_install.h) with its own screens. Returns 0
+// when the game can't start (no game files and no usable disc image; the player was told).
+int vita_disc_install(void);
 // platform_vita.c: the log file (log.txt), opened first thing in main.
 void vita_log_open(void);
 void vita_log_sync(void); // pushes the log to the card (the crash handler and exits call it)
