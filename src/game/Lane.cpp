@@ -17,10 +17,14 @@ extern "C" bool Activate__7TrafficFv(Traffic* traffic);
 extern "C" float fn_80087A30(const rmt::Vector* v);
 // end TODO(header)
 
-// TODO(header): the player objects watched by the TrafficManager (slots used here only)
+// TODO(header): the player objects watched by the TrafficManager (slots used here only): the
+// players' tCameras
 class TrafficPlayer {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -36,7 +40,12 @@ public:
     virtual void vf3C();
     virtual void vf40();
     virtual void vf44();
+#ifdef PORT
+    // tCamera::WorldSphereVisible(const rmt::Vector&, float): on x86 the order matters
+    virtual bool vf48(rmt::Vector* pos, float radius); // 0x48
+#else
     virtual bool vf48(float radius, rmt::Vector* pos); // 0x48
+#endif
 };
 // end TODO(header)
 
@@ -112,6 +121,10 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector3(4.3f, 1.4f, -9.08f);
 
 unsigned int DirectionalSpline::s_laneCount;
+#ifdef PORT
+// DrawTraffic reads this through its GameCube name (extern "C" lbl_802A9224).
+PORT_ALIAS("lbl_802A9224", "_ZN17DirectionalSpline11s_laneCountE");
+#endif
 
 static float s_maxPlayerSpeed = 80.0f;
 static float s_crashDistanceSqr = 64.0f;
@@ -554,7 +567,11 @@ void Lane::UpdateTraffic() {
                 float distanceSqr = fn_80087A30(pd);
                 float saved = lbl_8026ABF0.m_players[i]->vf20();
                 lbl_8026ABF0.m_players[i]->vf1C(lbl_802A9218);
+#ifdef PORT
+                bool hit = lbl_8026ABF0.m_players[i]->vf48(traffic->GetPosition(), 5.0f);
+#else
                 bool hit = lbl_8026ABF0.m_players[i]->vf48(5.0f, traffic->GetPosition());
+#endif
                 float* heading = lbl_8026ABF0.m_playerMatrices[i].m[2];
                 if (d.x * heading[0] + d.y * heading[1] + d.z * heading[2] < -0.5f &&
                     distanceSqr > distance * distance && !hit) {

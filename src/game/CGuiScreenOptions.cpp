@@ -22,6 +22,9 @@ struct tColour {
 // vtable (+0x14 GetBoundingBoxSize, +0x18 GetBoundingBox).
 #ifndef SCROOBY_OVERLAY_TODO_GUI2
 #define SCROOBY_OVERLAY_TODO_GUI2
+#ifdef PORT
+#include "port/scrooby_iface.h"
+#else
 namespace Scrooby {
 class Drawable {
 public:
@@ -114,6 +117,7 @@ public:
     virtual Page* GetPage(const char* name); // +0x10
 };
 } // namespace Scrooby
+#endif // PORT
 #endif
 // end TODO(header)
 
@@ -510,8 +514,16 @@ void CGuiScreenOptions::Reset() {
     int width = lbl_8026A700.GetWidth();
     int truckX = (int)(0.1f * (float)(width - 0x2B)) + 0x106;
     int truckDX = (int)(0.1f * (float)(width - 0x2B)) + 0x2B;
+#ifdef PORT
+    truck->SetTranslation(width, truckY);
+#else
     truck->SetPosition(width, truckY);
+#endif
+#ifdef PORT
+    truckD->SetTranslation(width, truckDY);
+#else
     truckD->SetPosition(width, truckDY);
+#endif
     truck->SetVisible(true);
     truckD->SetVisible(true);
 

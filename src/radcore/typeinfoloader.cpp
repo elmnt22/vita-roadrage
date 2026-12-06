@@ -22,6 +22,9 @@
 
 // Type info file words are little endian.
 static inline unsigned int SwapBytes(unsigned int value) {
+#ifdef PORT
+    return value; // already in the port's byte order
+#endif
     union {
         unsigned int m_word;
         unsigned char m_bytes[4];

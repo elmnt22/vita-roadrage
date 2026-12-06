@@ -67,12 +67,12 @@ struct pddiLockInfo {
 // A lockable off-screen buffer (pddiDisplay::NewSurface).
 class pddiSurface : public pddiObject {
 public:
-    virtual int GetPixelFormat();         // 0x18
-    virtual int GetWidth();               // 0x1C
-    virtual int GetHeight();              // 0x20
-    virtual int GetDepth();               // 0x24
-    virtual pddiLockInfo* Lock(int mode); // 0x28
-    virtual void Unlock();                // 0x2C
+    virtual int GetPixelFormat() PDDI_PURE;         // 0x18
+    virtual int GetWidth() PDDI_PURE;               // 0x1C
+    virtual int GetHeight() PDDI_PURE;              // 0x20
+    virtual int GetDepth() PDDI_PURE;               // 0x24
+    virtual pddiLockInfo* Lock(int mode) PDDI_PURE; // 0x28
+    virtual void Unlock() PDDI_PURE;                // 0x2C
 };
 
 class pddiDisplay : public pddiObject {

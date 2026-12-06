@@ -214,6 +214,18 @@ bool DialogLookUp::PickLinePair(int id, unsigned int* file1, unsigned int* file2
 
 // 0x80071848
 void DialogLookUp::Relocate(DialogFile* file) {
+#ifdef PORT
+    // The .dlg file is the disc's big-endian image: every field of the header, the events and
+    // the lines is a 32-bit word (the line offsets point at bytes), so swap them all first.
+    port_swap32_array(file, 2);
+    {
+        DialogEvent* e = (DialogEvent*)((char*)file + (unsigned int)file->m_events);
+        for (unsigned int i = 0; i < file->m_count; i++) {
+            port_swap32_array(&e[i], 5);
+            port_swap32_array((char*)file + (unsigned int)e[i].m_lines, 3 * e[i].m_count);
+        }
+    }
+#endif
     if (file->m_count == 0) {
         return;
     }

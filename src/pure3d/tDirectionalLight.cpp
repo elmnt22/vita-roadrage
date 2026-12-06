@@ -51,6 +51,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -115,6 +118,10 @@ public:
     int m_handle;     // 0x14
     bool m_active;    // 0x18
     bool m_enabled;   // 0x19
+#ifdef PORT
+    // 0x1A-0x1C is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail1A[2];
+#endif
 };
 // @rename 0x80150CD8 __ct__6tLightFv
 // @rename 0x80150D30 __dt__6tLightFv

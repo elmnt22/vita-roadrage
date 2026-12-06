@@ -3,6 +3,9 @@
 #include "radcore/radsoundheader.h"
 
 inline unsigned int radSoundSwapBytes(unsigned int value) {
+#ifdef PORT
+    return value; // the headers are little-endian, already the port's byte order
+#endif
     unsigned int result;
     ((unsigned char*)&result)[0] = ((unsigned char*)&value)[3];
     ((unsigned char*)&result)[1] = ((unsigned char*)&value)[2];

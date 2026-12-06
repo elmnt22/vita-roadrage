@@ -59,6 +59,10 @@ public:
     void* m_data;              // 0x28
     bool m_unk2C;              // 0x2C
     bool m_useColourKey;       // 0x2D
+#ifdef PORT
+    // 0x2E-0x30 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail2E[2];
+#endif
 };
 
 // vtable 0x8024E9E4, size 0x438

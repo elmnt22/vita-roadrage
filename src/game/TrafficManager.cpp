@@ -3,6 +3,9 @@
 // EventListener thunks, rmt::Matrix ctor, PhFind<PhObj>, GetName, OnInput), .data
 // 0x802133F0-0x802136F0, .sdata 0x802A2E18-0x802A2EE4, .sbss 0x802A9210-0x802A9220,
 // .bss 0x8027C2A0-0x8027C2D0.
+#ifdef PORT
+#include "game/Lane.h" // before game/Traffic.h, replacing its Lane stand-in
+#endif
 #include "game/TrafficManager.h"
 #include "game/CellObject.h"
 #include "game/CGameSettings.h"
@@ -48,6 +51,11 @@ public:
 };
 // end TODO(header)
 
+#ifdef PORT
+// GCC lays the real Lane's vtable out differently (the interface overriders are not appended at
+// the end as CodeWarrior does), so the slot-numbered stand-in below can't describe it.
+typedef Lane TrafficLane; // (game/Lane.h, included first)
+#else
 // TODO(header): Lane (game/Lane.cpp): the slots called through the spawn point's lane
 class TrafficLane {
 public:
@@ -89,6 +97,7 @@ public:
     virtual void vf94();
     virtual bool AddTraffic(Traffic* traffic, float t); // 0x98
 };
+#endif
 // end TODO(header)
 
 // TODO(header): the traffic spawn points registered in the grid (Locator_2 TU)
@@ -146,6 +155,9 @@ extern "C" cRenderEngine lbl_8026A700;
 class tCamera {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -167,6 +179,9 @@ extern "C" void fn_801558CC(tCamera* camera, rmt::Vector* out); // GetWorldPosit
 class tPlayerDrawable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -228,6 +243,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 };
 struct tContext {
@@ -276,7 +294,9 @@ class PhUnits {
 public:
     virtual ~PhUnits();
     virtual void vf0C();
+#ifndef PORT // the real PhUnits has one virtual after the dtor (game/PhUnits.h)
     virtual void vf10();
+#endif
 };
 class iPhDynObjParam : public AccessCounter, public PhUnits {
 public:
@@ -694,9 +714,24 @@ inline void VectorAdd(rmt::Vector& v, rmt::Vector a) {
 }
 // end TODO(header)
 
+#ifdef PORT
+extern "C" float port_drawdist(int kind);
+// Draw distance: traffic is drawn out to 200 * the actors factor (DrawTraffic.cpp). Cars spawn only
+// where the camera does not see them within the populate far plane (300), up to 50 beyond it, so
+// past 300 the population moves out with the drawing (else cars would appear in view).
+inline void PortTrafficRange() {
+    float draw = 200.0f * port_drawdist(1);
+    lbl_802A2E1C = draw > 300.0f ? draw : 300.0f;
+    lbl_802A9218 = 50.0f + lbl_802A2E1C;
+}
+#endif
+
 // 0x80094458
 // NONMATCHING: the target keeps ahead on the stack and loads it before the look-ahead test (fmr of the radius in both branches), its frame is 0x70 vs 0x68 and center/ahead are swapped on the stack; several distinct rewrites tried
 void TrafficManager::Populate() {
+#ifdef PORT
+    PortTrafficRange();
+#endif
     for (int i = 0; i < m_numPlayers; i++) {
         rmt::Vector center = m_positions[i];
         rmt::Vector ahead = m_velocities[i];
@@ -894,17 +929,17 @@ void TrafficModel::Load(const char* name) {
         object->SetMode(2);
         PhDynObjParam* param = new PhDynObjParam(1.0f);
         param->SetUnk(18.0f);
-        object->SetParam(param);
+        object->SetDynParam(param);
     }
     if (m_drawable == 0) {
         sprintf(buf, "%s", name);
-        m_drawable = p3dFind<SimpsonGeometry>(name);
+        m_drawable = p3dFind<tDrawable>(name);
         if (m_drawable) {
             m_drawable->AddRef();
         }
     }
     sprintf(buf, "%s_shadow", name);
-    m_shadow = p3dFind<tDrawable>(buf);
+    m_shadow = p3dFind<SimpsonGeometry>(buf);
 }
 
 // 0x80094F30

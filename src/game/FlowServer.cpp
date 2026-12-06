@@ -22,7 +22,13 @@ extern EventManager lbl_80269D84;
 
 // TODO(header): unknown per-frame helpers
 extern "C" void** fn_801402F0();
+#ifdef PORT
+// tPlatform::Yield (0x80140468) is a member: the original passes Get()'s result (r3) on as this.
+extern "C" void fn_80140468(void** platform);
+#define fn_80140468() fn_80140468(fn_801402F0())
+#else
 extern "C" void fn_80140468();
+#endif
 extern "C" void fn_801DA94C();
 // end TODO(header)
 
@@ -62,6 +68,10 @@ bool FlowServer::Add(FlowClient* client, int priority, unsigned int mask, int us
     }
     Node* n = new Node;
     n->id = s_nextId++;
+#ifdef PORT
+    n->registered = client;
+    client = (FlowClient*)port_task_base(client);
+#endif
     n->client = client;
     n->mask = mask;
     n->userData = userData;
@@ -135,12 +145,18 @@ FlowClient* FlowServer::Find(unsigned int id) {
     for (int i = 0; i < 16; i++) {
         for (n = m_heads[i]; n; n = n->next) {
             if (n->id == id) {
+#ifdef PORT
+                return n->registered;
+#endif
                 return n->client;
             }
         }
     }
     for (n = m_extraHead; n; n = n->next) {
         if (n->id == id) {
+#ifdef PORT
+            return n->registered;
+#endif
             return n->client;
         }
     }
@@ -148,7 +164,78 @@ FlowClient* FlowServer::Find(unsigned int id) {
 }
 
 // 0x80012CC8
+#ifdef PORT
+#include "port/platform.h"
+#include "port/mark.h"
+extern "C" const char* port_flow_client_name(FlowClient* c); // cDrawObject.cpp
+// TEMP perf probe (PORT_PHASES=1): time per flow client class (inclusive), dumped by cRenderEngine.
+extern "C" int port_phases_on(void);
+static struct { const void* vt; FlowServer* srv; const char* name; unsigned long long us; unsigned calls; } s_fc[128];
+extern "C" void port_phases_dump_flow(double frames) {
+    for (int i = 0; i < 128 && s_fc[i].vt; i++) {
+        if (s_fc[i].us / frames >= 30.0) {
+            port_log("[phases]   flow %p %s: %.2f (%.1f calls)", (void*)s_fc[i].srv, s_fc[i].name, s_fc[i].us / frames / 1000.0, s_fc[i].calls / frames);
+        }
+        s_fc[i].us = 0;
+        s_fc[i].calls = 0;
+    }
+}
+static void PortFlowNote(FlowServer* srv, FlowClient* c, unsigned long long t0) {
+    const void* vt = *(const void* const*)c;
+    int i = 0;
+    while (i < 127 && s_fc[i].vt && (s_fc[i].vt != vt || s_fc[i].srv != srv)) {
+        i++;
+    }
+    if (!s_fc[i].vt) {
+        s_fc[i].vt = vt;
+        s_fc[i].srv = srv;
+        s_fc[i].name = port_flow_client_name(c);
+    }
+    s_fc[i].us += port_time_us() - t0;
+    s_fc[i].calls++;
+}
+#endif
 void FlowServer::Update(unsigned int mask, int x, int y) {
+#ifdef PORT
+    if (port_phases_on()) {
+        for (int i = 15; i >= 0; i--) {
+            for (Node* n = m_heads[i]; n; n = n->next) {
+                if (n->mask & mask) {
+                    unsigned long long t0 = port_time_us();
+                    FlowClient* c = n->client;
+                    c->OnUpdate(this, n->id, x, y, mask, n->userData);
+                    PortFlowNote(this, c, t0);
+                }
+            }
+        }
+        return;
+    }
+    // PORT_MARKS: the clients of the two top-level flows (sim 11, frame 0) get ids 32..55.
+    unsigned char outer = g_portMark;
+    if (outer == 11 || outer == 0) {
+        static const void* s_mk[24];
+        for (int i = 15; i >= 0; i--) {
+            for (Node* n = m_heads[i]; n; n = n->next) {
+                if (n->mask & mask) {
+                    FlowClient* c = n->client;
+                    const void* vt = *(const void* const*)c;
+                    int mi = 0;
+                    while (mi < 23 && s_mk[mi] && s_mk[mi] != vt) {
+                        mi++;
+                    }
+                    if (!s_mk[mi]) {
+                        s_mk[mi] = vt;
+                        port_log("[markname] %d %s%s", 32 + mi, outer ? "sim " : "frame ", port_flow_client_name(c));
+                    }
+                    g_portMark = (unsigned char)(32 + mi);
+                    c->OnUpdate(this, n->id, x, y, mask, n->userData);
+                    g_portMark = outer;
+                }
+            }
+        }
+        return;
+    }
+#endif
     for (int i = 15; i >= 0; i--) {
         for (Node* n = m_heads[i]; n; n = n->next) {
             if (n->mask & mask) {

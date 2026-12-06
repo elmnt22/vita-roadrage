@@ -64,6 +64,9 @@ struct EntityIterator : tEntityTableIterator {
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -846,6 +849,11 @@ DropoffLocator* TripManager::ChooseDestination(TriggerLocator* pickup) {
     int neighbourhood = TL(pickup)->m_id / 100;
     unsigned int count = TL(pickup)->m_numDropoffs;
     int current = lbl_80269DA4.m_unk18;
+#ifdef PORT
+    if (port_world() && port_world_zone() >= 0) {
+        current = port_world_zone(); // PORT_WORLD: the location the player is in now
+    }
+#endif
     int next = current + 1;
     if (next == 6) {
         next = 0;

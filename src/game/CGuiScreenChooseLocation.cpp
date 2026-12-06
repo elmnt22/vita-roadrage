@@ -4,6 +4,9 @@
 // file.
 #include "game/CGuiScreenChooseLocation.h"
 #include "game/CGameSettings.h"
+#ifdef PORT
+extern "C" char* getenv(const char* name);
+#endif
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
 // TODO(header): rmt::Vector, unknown 8-byte handle, 32-bit colour
@@ -214,6 +217,14 @@ int CGuiScreenChooseLocation::GetLocation() {
 
 // 0x8003791C
 bool CGuiScreenChooseLocation::IsUnlocked(int location) {
+#ifdef PORT
+    // Development aid: PORT_UNLOCK_LOCATIONS=1 offers every starting location (testing each level).
+    if (const char* e = getenv("PORT_UNLOCK_LOCATIONS")) {
+        if (e[0] == '1') {
+            return true;
+        }
+    }
+#endif
     if (location < lbl_80269DA4.m_unk140 || lbl_80269DA4.fn_80017A8C(0x40000000)) {
         return true;
     }

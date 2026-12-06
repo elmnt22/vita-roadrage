@@ -23,6 +23,7 @@ public:
 class Lane {
 public:
     virtual ~Lane();
+#ifndef PORT // CodeWarrior's embedded secondary vtable groups (not in GCC's layout)
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -42,6 +43,7 @@ public:
     virtual void vf4C();
     virtual void vf50();
     virtual void vf54();
+#endif
     virtual void vf58();
     virtual void vf5C();
     virtual void vf60();
@@ -83,6 +85,14 @@ public:
     virtual void OnCollision(tCollision* collision, const rmt::Vector* pos, float impulse); // 0x30
     virtual bool IsTraffic();                                                  // 0x40
     virtual void vf44Traffic();                                                // 0x44
+#ifdef PORT
+    // Under the names and types of the base slots (game/tMoveableObject.h), so GCC puts these
+    // overrides on slots 0x20 / 0x40 / 0x44 as CodeWarrior did (the names above, and SetPosition's
+    // non-const parameter, made new slots; OnHit now matches the base declaration).
+    virtual void SetPosition(const rmt::Vector* pos) { SetPosition((rmt::Vector*)pos); } // 0x20
+    virtual bool vf40() { return IsTraffic(); }                                // 0x40
+    virtual void vf44() { vf44Traffic(); }                                     // 0x44
+#endif
     virtual int vf5C() { return 1; }                                          // 0x5C
     virtual bool HandleMessage(unsigned int state, AIMessage* message, int unk); // 0x68
     virtual void vf6C(unsigned int state);                                     // 0x6C

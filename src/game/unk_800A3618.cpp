@@ -13,7 +13,9 @@ class Vector {
 public:
     Vector() {}
     Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+#ifndef PORT // PORT: keep Vector trivial for calls, as radmath/vector.hpp does
     Vector(const Vector& v) : x(v.x), y(v.y), z(v.z) {}
+#endif
     void Add(const Vector& v) {
         x += v.x;
         y += v.y;
@@ -37,11 +39,12 @@ public:
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
     float Magnitude() const { return sqrtf(MagnitudeSqr()); }
 #ifdef PORT
-    // Port: this TU's inline Normalize (zero-safe) is not radmath's out-of-line one; keep it
-    // inlined so no copy collides with rmt::Vector::Normalize() at link time.
-    __attribute__((always_inline))
-#endif
+    // Port: this TU's inline Normalize (zero-safe) is not radmath's out-of-line one; renamed so
+    // no emitted copy collides with rmt::Vector::Normalize() at link time.
+    void NormalizeSafe() {
+#else
     void Normalize() {
+#endif
         float m = MagnitudeSqr();
         if (m > 0.0000001f) {
             Scale(1.0f / sqrtf(m));
@@ -62,6 +65,9 @@ public:
 class tPointCamera {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -151,7 +157,11 @@ void SuperCam::fn_800A3618(bool forward) {
     rmt::Vector pos(m_position);
     rmt::Vector dir;
     dir.Sub(m_target, pos);
+#ifdef PORT
+    dir.NormalizeSafe();
+#else
     dir.Normalize();
+#endif
     rmt::Vector step(dir);
     step.Scale(s_debugCamMoveSpeed);
     if (forward) {

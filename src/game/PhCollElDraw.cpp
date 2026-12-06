@@ -16,6 +16,9 @@
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                 // 0x10
     virtual void Push();                         // 0x14

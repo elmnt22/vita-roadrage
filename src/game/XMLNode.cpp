@@ -53,6 +53,15 @@ T rVector<T>::operator[](int index) {
     return m_data[index];
 }
 
+#ifdef PORT
+// The XMLTree TU calls these out of line; an optimising GCC inlines the copies the stand-in below
+// instantiates and emits none, so instantiate them explicitly.
+template int rVector<XMLAttribute*>::GetSize();
+template XMLAttribute* rVector<XMLAttribute*>::operator[](int);
+template int rVector<XMLNode*>::GetSize();
+template XMLNode* rVector<XMLNode*>::operator[](int);
+#endif
+
 // The XMLTree TU (game/XMLTree.cpp) calls these out of line; their copies are instantiated here
 // by a function the linker dead-stripped (stand-in below; the original is unknown).
 // @stripped

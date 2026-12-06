@@ -99,6 +99,10 @@ public:
     int m_unk24;              // 0x24
     MatrixGroup** m_groups;   // 0x28 (new[0x20 pointers])
     bool m_hasGroups;         // 0x2C
+#ifdef PORT
+    // 0x2D-0x30 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail2D[3];
+#endif
 };
 
 // CPU-skinned: the skin vertices are kept and re-transformed into the prim buffer on Display.

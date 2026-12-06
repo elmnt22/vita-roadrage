@@ -65,6 +65,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -84,6 +87,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -175,6 +181,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                       // 0x10
     virtual void Push();                               // 0x14
@@ -232,6 +241,9 @@ extern "C" void fn_801A25BC(rmt::Matrix* m, const rmt::Vector* heading); // rota
 class NavBody {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot (PhRgdBody's dtor)
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

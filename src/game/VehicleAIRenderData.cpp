@@ -78,9 +78,12 @@ public:
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
+#ifndef PORT // CodeWarrior embeds the tPosable base's vtable (RTTI, offset, GetPose thunk)
+             // here; GCC keeps it separate, so these three slots do not exist there
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
+#endif
     virtual void vf2C();
     virtual void vf30();
     virtual tPose* GetPose(); // 0x34
@@ -151,6 +154,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -167,6 +173,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void Push();                         // 0x14
@@ -177,7 +186,11 @@ public:
 class pddiRenderContext {
 public:
 #define PDDI_VF(n) virtual void vf##n();
-    PDDI_VF(08) PDDI_VF(0C) PDDI_VF(10) PDDI_VF(14) PDDI_VF(18) PDDI_VF(1C) PDDI_VF(20) PDDI_VF(24)
+    PDDI_VF(08) PDDI_VF(0C) PDDI_VF(10) PDDI_VF(14)
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
+    PDDI_VF(18) PDDI_VF(1C) PDDI_VF(20) PDDI_VF(24)
     PDDI_VF(28) PDDI_VF(2C) PDDI_VF(30) PDDI_VF(34) PDDI_VF(38) PDDI_VF(3C) PDDI_VF(40) PDDI_VF(44)
     PDDI_VF(48) PDDI_VF(4C) PDDI_VF(50) PDDI_VF(54) PDDI_VF(58) PDDI_VF(5C) PDDI_VF(60) PDDI_VF(64)
     PDDI_VF(68) PDDI_VF(6C) PDDI_VF(70) PDDI_VF(74) PDDI_VF(78) PDDI_VF(7C) PDDI_VF(80) PDDI_VF(84)
@@ -199,7 +212,11 @@ public:
 class tCamera {
 public:
 #define CAM_VF(n) virtual void vf##n();
-    CAM_VF(08) CAM_VF(0C) CAM_VF(10) CAM_VF(14) CAM_VF(18)
+    CAM_VF(08)
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
+    CAM_VF(0C) CAM_VF(10) CAM_VF(14) CAM_VF(18)
     virtual void SetFarPlane(float f); // 0x1C
     virtual float GetFarPlane();       // 0x20
     CAM_VF(24) CAM_VF(28) CAM_VF(2C) CAM_VF(30) CAM_VF(34) CAM_VF(38) CAM_VF(3C) CAM_VF(40)
@@ -708,6 +725,11 @@ void VehicleAIRenderData::Init() {
     }
 }
 
+#ifdef PORT
+extern "C" float port_drawdist(int kind);
+extern "C" void port_dd_detail(float gcFar);
+#endif
+
 // 0x800AC1DC
 bool VehicleAIRenderData::IsVisible() {
     tCamera* camera = p3dCamera();
@@ -765,7 +787,12 @@ void VehicleAIRenderData::Display() {
     p3dPddi()->SetZWrite(false);
     tCamera* camera = p3dCamera();
     float farPlane = camera->GetFarPlane();
+#ifdef PORT
+    camera->SetFarPlane(400.0f * port_drawdist(1)); // draw distance (gx_state.cpp)
+    port_dd_detail(400.0f); // past the GameCube's distance small parts are left out
+#else
     camera->SetFarPlane(400.0f);
+#endif
     Sphere sphere;
     sphere.radius = fn_800B2B70(m_vehicle);
     VectorSet(sphere.centre, m_transform.m[3][0], m_transform.m[3][1], m_transform.m[3][2]);
@@ -805,6 +832,9 @@ void VehicleAIRenderData::Display() {
             m_driver->Display();
         }
     }
+#ifdef PORT
+    port_dd_detail(0.0f);
+#endif
     camera->SetFarPlane(farPlane);
     p3dPddiZ()->SetZWrite(zWrite);
 }

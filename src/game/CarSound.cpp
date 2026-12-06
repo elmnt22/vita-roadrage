@@ -91,6 +91,11 @@ void CarSound::OnFileLoaded() {
     case 1: {
         m_file->Release();
         m_file = 0;
+#ifdef PORT
+        // The file is big-endian: 0xD4 bytes of 32-bit numbers (CarSoundData), then the five
+        // name offsets; the names follow.
+        port_swap32_array(m_data, 0xE8 / 4);
+#endif
         Relocate((void**)(m_data + 0xD4));
         Relocate((void**)(m_data + 0xD8));
         Relocate((void**)(m_data + 0xDC));

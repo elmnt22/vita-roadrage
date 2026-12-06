@@ -44,6 +44,18 @@ public:
 // TODO(header): Scrooby (front-end library) stand-ins. Page elements use virtual inheritance:
 // word 0 is the virtual-base pointer, the element's own vtable pointer is at +4.
 #include "radmath/radmath.hpp"
+#ifdef PORT
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+struct Colour {
+    Colour(int r, int g, int b) { m_value = 0xFF000000 | (r << 16) | (g << 8) | b; }
+    operator tColour() const { tColour c; c.c = m_value; return c; }
+    unsigned int m_value;
+};
+typedef rmt::Matrix Matrix;
+typedef Screen Project; // GetPage(const char*) at +0x10 is the Screen interface's
+} // namespace Scrooby
+#else
 namespace Scrooby {
 struct Colour {
     Colour(int r, int g, int b) { m_value = 0xFF000000 | (r << 16) | (g << 8) | b; }
@@ -146,6 +158,7 @@ public:
     virtual Page* GetPage(const char* name);        // +0x10
 };
 } // namespace Scrooby
+#endif // PORT
 
 // end TODO(header)
 

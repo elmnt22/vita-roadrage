@@ -12,6 +12,9 @@ class tFileStream {
 public:
     tFileStream(const char* name, bool sync); // 0x801482F0
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual bool IsEof(); // +0xC
     virtual void vf10();
     virtual void vf14();

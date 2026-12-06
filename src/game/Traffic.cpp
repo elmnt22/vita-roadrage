@@ -51,10 +51,13 @@ struct tCollision {
 class tPlayerDrawable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual rmt::Vector* GetPosition(); // 0x18
+    virtual rmt::Vector* GetPositionPtr(); // 0x18 (PhObj::GetPositionPtr)
     unsigned char m_pad4[0xAC];
     rmt::Vector m_velocity; // 0xB0
 };
@@ -367,7 +370,7 @@ void Traffic::AvoidPlayers() {
         vel.y = v->y;
         vel.z = v->z;
         rmt::Vector carPos;
-        rmt::Vector* q = car->GetPosition();
+        rmt::Vector* q = car->GetPositionPtr();
         carPos.x = q->x;
         carPos.y = q->y;
         carPos.z = q->z;

@@ -10,14 +10,24 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // TODO(header): CGuiEntity / CGuiWindow (CGuiWindow is implemented at 0x8004BFA8-0x8004C288)
 class CGuiEntity {
 public:
+#ifdef PORT
+    // (CGuiHudCtf.cpp's; inline copies here clash with them under GCC)
+    CGuiEntity(CGuiEntity* parent);
+    virtual ~CGuiEntity();
+#else
     CGuiEntity(CGuiEntity* parent) : m_parent(parent) {}
     virtual ~CGuiEntity() {}
+#endif
     CGuiEntity* m_parent; // 0x4
 };
 
 class CGuiWindow : public CGuiEntity {
 public:
+#ifdef PORT
+    CGuiWindow(int id, CGuiEntity* parent); // fn_8004BFA8
+#else
     CGuiWindow(int id); // fn_8004BFA8
+#endif
     virtual ~CGuiWindow();                      // fn_8004C018
     virtual void HandleMessage(int message, unsigned int param1, unsigned int param2); // fn_8004C0A0
     virtual void Update() = 0;
@@ -31,6 +41,16 @@ public:
 
 // TODO(header): Scrooby (front-end library) stand-ins: the objects returned by a page keep a
 // pointer to their drawable first and their vtable at +4.
+#ifdef PORT
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+struct Colour {
+    Colour(unsigned int value) { m_value = value; }
+    operator tColour() const { tColour c; c.c = m_value; return c; }
+    unsigned int m_value;
+};
+} // namespace Scrooby
+#else
 namespace Scrooby {
 struct Colour {
     Colour(unsigned int value) { m_value = value; }
@@ -109,6 +129,7 @@ public:
     virtual Page* GetPage(const char* name); // +0x10
 };
 } // namespace Scrooby
+#endif // PORT
 // end TODO(header)
 
 // TODO(header): MissionManager (global lbl_8026A538) / its current mission
@@ -142,7 +163,13 @@ static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 // size 0x44
 class CGuiHudMissionCounter : public CGuiWindow {
 public:
+#ifdef PORT
+    // CGuiManagerInGame::Populate builds it as (screen, parent) like the other windows; the
+    // GameCube constructor ignores the parent but leaves it in r5 for CGuiWindow(int, CGuiEntity*).
+    CGuiHudMissionCounter(Scrooby::Screen* screen, CGuiEntity* parent);
+#else
     CGuiHudMissionCounter(Scrooby::Screen* screen);
+#endif
     virtual ~CGuiHudMissionCounter();
     virtual void HandleMessage(int message, unsigned int param1, unsigned int param2);
     virtual void Update();
@@ -151,7 +178,11 @@ public:
     void UpdateCount();
 
     Scrooby::Screen* m_screen;       // 0x24
+#ifdef PORT
+    Scrooby::Layer* m_group;         // 0x28 (Page +0x40 is GetLayer)
+#else
     Scrooby::Group* m_group;         // 0x28
+#endif
     Scrooby::Text* m_objective;      // 0x2C
     Scrooby::Text* m_objectiveShadow; // 0x30
     Scrooby::Text* m_count;          // 0x34
@@ -164,16 +195,30 @@ public:
 // NONMATCHING: stack offsets only: the original's locals sit 4 bytes higher (black at sp+0x1C,
 // the by-value copies at 0x18/0x14); with `const` and no copy ctor the code is otherwise identical.
 // An int filler after `black` lifts black to 0x1C but lands above the copies; before it, no effect.
+#ifdef PORT
+CGuiHudMissionCounter::CGuiHudMissionCounter(Scrooby::Screen* screen, CGuiEntity* parent)
+    : CGuiWindow(0x25, parent), m_screen(screen), m_group(0), m_objective(0), m_objectiveShadow(0), m_count(0),
+      m_countShadow(0), m_active(false), m_lastCount(-1) {
+#else
 CGuiHudMissionCounter::CGuiHudMissionCounter(Scrooby::Screen* screen)
     : CGuiWindow(0x25), m_screen(screen), m_group(0), m_objective(0), m_objectiveShadow(0), m_count(0),
       m_countShadow(0), m_active(false), m_lastCount(-1) {
+#endif
     Scrooby::Page* page = m_screen->GetPage("HUD");
+#ifdef PORT
+    m_group = page->GetLayer("MissionCounter");
+#else
     m_group = page->GetGroup("MissionCounter");
+#endif
     m_objective = page->GetText("mtxtMissionObjective");
     m_objectiveShadow = page->GetText("mtxtMissionObjectiveShadow");
     m_count = page->GetText("txtMissionCount");
     m_countShadow = page->GetText("txtMissionCountShadow");
+#ifdef PORT
+    m_group->SetVisible(false);
+#else
     m_group->m_drawable->SetVisible(false);
+#endif
     const Scrooby::Colour black(0xFF000000);
     m_objectiveShadow->SetColour(black);
     m_countShadow->SetColour(black);
@@ -204,56 +249,88 @@ void CGuiHudMissionCounter::Update() {
             m_objective->SetIndex(0);
             m_objectiveShadow->SetIndex(0);
             m_active = true;
+#ifdef PORT
+            m_group->SetVisible(true);
+#else
             m_group->m_drawable->SetVisible(true);
+#endif
             UpdateCount();
             break;
         case 2:
             m_objective->SetIndex(1);
             m_objectiveShadow->SetIndex(1);
             m_active = true;
+#ifdef PORT
+            m_group->SetVisible(true);
+#else
             m_group->m_drawable->SetVisible(true);
+#endif
             UpdateCount();
             break;
         case 3:
             m_objective->SetIndex(2);
             m_objectiveShadow->SetIndex(2);
             m_active = true;
+#ifdef PORT
+            m_group->SetVisible(true);
+#else
             m_group->m_drawable->SetVisible(true);
+#endif
             UpdateCount();
             break;
         case 4:
             m_objective->SetIndex(3);
             m_objectiveShadow->SetIndex(3);
             m_active = true;
+#ifdef PORT
+            m_group->SetVisible(true);
+#else
             m_group->m_drawable->SetVisible(true);
+#endif
             UpdateCount();
             break;
         case 5:
             m_objective->SetIndex(4);
             m_objectiveShadow->SetIndex(4);
             m_active = true;
+#ifdef PORT
+            m_group->SetVisible(true);
+#else
             m_group->m_drawable->SetVisible(true);
+#endif
             UpdateCount();
             break;
         case 7:
             m_objective->SetIndex(5);
             m_objectiveShadow->SetIndex(5);
             m_active = true;
+#ifdef PORT
+            m_group->SetVisible(true);
+#else
             m_group->m_drawable->SetVisible(true);
+#endif
             UpdateCount();
             break;
         case 8:
             m_objective->SetIndex(6);
             m_objectiveShadow->SetIndex(6);
             m_active = true;
+#ifdef PORT
+            m_group->SetVisible(true);
+#else
             m_group->m_drawable->SetVisible(true);
+#endif
             UpdateCount();
             break;
         case 9:
             m_objective->SetIndex(7);
             m_objectiveShadow->SetIndex(7);
             m_active = true;
+#ifdef PORT
+            m_group->SetVisible(true);
+#else
             m_group->m_drawable->SetVisible(true);
+#endif
             UpdateCount();
             break;
         }

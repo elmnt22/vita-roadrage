@@ -15,6 +15,9 @@ public:
     virtual void vfC();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -141,6 +144,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                 // 0x10
     virtual void Push();                         // 0x14
@@ -253,6 +259,9 @@ public:
 class tAnimController {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void Advance(int unk, float dt); // 0xC
 };
 struct GridAnimated {
@@ -278,6 +287,9 @@ struct ShadowSource {
 extern "C" int fn_800C247C(ShadowSource* source);
 struct tShadow {
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -314,6 +326,12 @@ static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector3(4.3f, 1.4f, -9.08f);
 
+#ifdef PORT
+extern "C" float port_drawdist(int kind);
+extern "C" float port_dd_far(float gcFar, int kind, int scenery);
+extern "C" void port_dd_mesh_far(float far, float gcFar);
+#endif
+
 // 0x8005D7D4
 cGridRenderable::cGridRenderable(cGrid* grid, unsigned int flags) {
     m_flags = flags;
@@ -329,11 +347,40 @@ void cGridRenderable::SetFarPlane(float farPlane) {
     m_farPlane = farPlane;
 }
 
+#ifdef PORT
+// Draw distance (port/src/pddi/gx_state.cpp): a static scenery drawable (world-space geometry:
+// LoadableStaticMesh, tWorldObject) is culled against the camera frustum out to its layer's far
+// plane. The GameCube draws every object of the cells under the frustum's bounding box, which
+// grows with the square of the distance. Drawables without a bounding sphere of their own (the
+// tDrawable default: unit sphere at the origin) are always drawn.
+static bool PortSceneryVisible(tCamera* camera, float farPlane, void* context, tDrawable* drawable) {
+    if (!drawable || port_drawdist(2) <= 0.0f) {
+        return true;
+    }
+    tSphere sphere;
+    drawable->GetBoundingSphere(&sphere);
+    if (!(sphere.radius > 0.0f) || (sphere.radius == 1.0f && sphere.centre.x == 0.0f &&
+                                     sphere.centre.y == 0.0f && sphere.centre.z == 0.0f)) {
+        return true;
+    }
+    camera->SetFarPlane(((cGridRenderable*)context)->m_grid->m_farPlane);
+    bool visible = camera->SphereVisible(&sphere.centre, sphere.radius);
+    camera->SetFarPlane(farPlane);
+    return visible;
+}
+#endif
+
 // 0x8005D864
 // NONMATCHING: frame is 0xB8 instead of 0x188 (the original has many more inline-local slots,
 // probably one inline helper per object class) and the per-branch object / z-write registers
 // are allocated one lower (r27/r28 instead of r26/r27); the instructions are otherwise identical
+#ifdef PORT
+#include "port/mark.h"
+#endif
 void cGridRenderable::DrawObject(void* context, CellObject* object) {
+#ifdef PORT
+    PortMark mk((object->m_flags & 0x8) ? 3 : (object->m_flags & 0x80) ? 4 : 5);
+#endif
     tView* view = fn_8014315C(p3dContext());
     unsigned int frame = lbl_8026A700.m_frame;
     tCamera* camera = fn_8014315C(p3dContext())->m_camera;
@@ -344,6 +391,16 @@ void cGridRenderable::DrawObject(void* context, CellObject* object) {
         p3dPddi()->vfD0(1);
         if (object->m_flags & 0x10000000) {
             GridDrawableA* obj = (GridDrawableA*)object->m_object;
+#ifdef PORT
+            if (frame != obj->m_frame || view != obj->m_view) {
+                tDrawable* geometry = *(tDrawable**)((char*)obj + 0x18); // loaded tGeometry
+                if (geometry && (*(unsigned int*)((char*)obj + 0x2C) & 0x6) == 0x4 &&
+                    !PortSceneryVisible(camera, farPlane, context, geometry)) {
+                    p3dPddi()->vfD0(zwrite);
+                    return;
+                }
+            }
+#endif
             if (frame != obj->m_frame || view != obj->m_view) {
                 fn_800C2B44(obj);
                 obj->m_view = view;
@@ -351,6 +408,13 @@ void cGridRenderable::DrawObject(void* context, CellObject* object) {
             }
         } else if (object->m_flags & 0x10000) {
             tWorldObject* obj = (tWorldObject*)object->m_object;
+#ifdef PORT
+            if ((frame != obj->m_frame || view != obj->m_view) &&
+                !PortSceneryVisible(camera, farPlane, context, (tDrawable*)obj)) { // a tGeometry (chunk 0x1020)
+                p3dPddi()->vfD0(zwrite);
+                return;
+            }
+#endif
             if (frame != obj->m_frame || view != obj->m_view) {
                 obj->Display();
                 obj->m_view = view;
@@ -408,7 +472,11 @@ void cGridRenderable::DrawObject(void* context, CellObject* object) {
         if (frame != obj->m_frame || view != obj->m_view) {
             tSphere sphere;
             bool visible = fn_800C390C(obj, &sphere);
+#ifdef PORT
+            camera->SetFarPlane(400.0f * port_drawdist(1));
+#else
             camera->SetFarPlane(400.0f);
+#endif
             if (visible && camera->SphereVisible(&sphere.centre, sphere.radius)) {
                 fn_800C3814(obj);
                 obj->m_view = view;
@@ -424,7 +492,11 @@ void cGridRenderable::DrawObject(void* context, CellObject* object) {
             sphere.centre.x = pos->x;
             sphere.centre.y = pos->y;
             sphere.centre.z = pos->z;
+#ifdef PORT
+            camera->SetFarPlane(500.0f * port_drawdist(1));
+#else
             camera->SetFarPlane(500.0f);
+#endif
             if (camera->SphereVisible(&sphere.centre, sphere.radius)) {
                 obj->m_aiFrame = frame;
                 obj->m_aiView = view;
@@ -475,10 +547,292 @@ void cGridRenderable::DrawShadow(void* context, CellObject* object) {
 }
 
 // 0x8005DF5C
+#ifdef PORT
+#include "port/platform.h"
+extern "C" char* getenv(const char*);
+extern "C" unsigned long long port_phase_grid[8];
+extern "C" unsigned port_phase_gridMask[8];
+unsigned long long port_phase_grid[8];
+unsigned port_phase_gridMask[8];
+extern "C" int port_phases_on(void) {
+    static int on = -1;
+    if (on < 0) {
+        on = getenv("PORT_PHASES") != 0;
+    }
+    return on;
+}
+#endif
+#ifdef PORT
+// The grid layers (scenery, particles, triggers, world, actors) each walk the linked lists of
+// every visible cell and test every object's flags: about 7000 list nodes a frame for about 1000
+// matches, each node a cache miss (1.4-2.0 ms of the Vita's frame; walking them once a frame
+// costs as much, the misses are the cost). Here each cell's matches are kept, one layer after the
+// other, until the cell's lists change: cGridCell::AddObject / AddEntry and cGridManager::Remove
+// (the only code that links or unlinks) set cGridCell::m_portDirty, and both lists grow at the
+// head, which is compared too. PORT_GRIDCACHE=2 checks every slice against the lists; 0 = off.
+extern "C" void* malloc(unsigned int);
+extern "C" void* realloc(void*, unsigned int);
+extern "C" void free(void*);
+extern "C" void* memset(void*, int, unsigned int);
+struct PgItem {
+    void* object;
+    unsigned int flags;
+};
+enum { PG_MASKS = 6, PG_GRIDS = 8, PG_TMP = 512, PG_MAX_ITEMS = 1 << 18 };
+struct PgCell {
+    unsigned int gen;                 // s_pgGen when gathered
+    unsigned int start;               // first item in s_pgItems
+    void* headObjects;                // the lists' heads when gathered
+    void* headEntries;
+    unsigned short cap;               // items the cell may use from start
+    unsigned short count[PG_MASKS];   // items per mask, one mask after the other
+};
+struct PgGrid {
+    cGrid* grid;
+    int numCells;
+    PgCell* cells;
+};
+static PgGrid s_pgGrids[PG_GRIDS];
+static unsigned int s_pgMasks[PG_MASKS];
+static int s_pgNumMasks;
+static unsigned int s_pgAllMasks;
+static PgItem* s_pgItems;
+static unsigned int s_pgCount, s_pgCap;
+static unsigned int s_pgGen = 1;
+static int s_pgMode = -1;
+typedef char PgCellLayout[sizeof(cGridCell) == 0x14 ? 1 : -1]; // m_portDirty must sit in the padding
+
+static bool PgGather(cGridCell* cell, PgCell* pc) {
+    PgItem tmp[PG_TMP];
+    int n = 0;
+    cell->m_portDirty = 0;
+    if (cell->m_flags & s_pgAllMasks) {
+        for (CellObject* o = cell->m_objects; o; o = o->m_next) {
+            if (o->m_flags & s_pgAllMasks) {
+                if (n == PG_TMP) {
+                    cell->m_portDirty = 1;
+                    return false;
+                }
+                tmp[n].object = o->m_object;
+                tmp[n].flags = o->m_flags;
+                n++;
+            }
+        }
+        for (cGridCellEntry* e = cell->m_entries; e; e = e->m_next) {
+            if (e->m_flags & s_pgAllMasks) {
+                if (n == PG_TMP) {
+                    cell->m_portDirty = 1;
+                    return false;
+                }
+                tmp[n].object = e->m_object;
+                tmp[n].flags = e->m_flags;
+                n++;
+            }
+        }
+    }
+    unsigned int total = 0;
+    unsigned short count[PG_MASKS];
+    for (int k = 0; k < PG_MASKS; k++) {
+        unsigned int c = 0;
+        if (k < s_pgNumMasks && (cell->m_flags & s_pgMasks[k])) {
+            unsigned int mask = s_pgMasks[k];
+            for (int i = 0; i < n; i++) {
+                c += (tmp[i].flags & mask) != 0;
+            }
+        }
+        count[k] = (unsigned short)c;
+        total += c;
+    }
+    if (pc->gen != s_pgGen || total > pc->cap) {
+        unsigned int cap = total + total / 2 + 4; // room for a few more before the cell moves
+        if (s_pgCount + cap > s_pgCap) {
+            if (s_pgCap >= PG_MAX_ITEMS) {
+                s_pgGen++; // start over: every cell is gathered again when it is next drawn
+                s_pgCount = 0;
+            } else {
+                unsigned int newCap = s_pgCap ? s_pgCap * 2 : 16384;
+                PgItem* items = (PgItem*)realloc(s_pgItems, newCap * sizeof(PgItem));
+                if (!items) {
+                    cell->m_portDirty = 1;
+                    return false;
+                }
+                s_pgItems = items;
+                s_pgCap = newCap;
+            }
+        }
+        pc->start = s_pgCount;
+        pc->cap = (unsigned short)cap;
+        s_pgCount += cap;
+    }
+    unsigned int at = pc->start;
+    for (int k = 0; k < PG_MASKS; k++) {
+        pc->count[k] = count[k];
+        if (count[k]) {
+            unsigned int mask = s_pgMasks[k];
+            for (int i = 0; i < n; i++) {
+                if (tmp[i].flags & mask) {
+                    s_pgItems[at++] = tmp[i];
+                }
+            }
+        }
+    }
+    pc->headObjects = cell->m_objects;
+    pc->headEntries = cell->m_entries;
+    pc->gen = s_pgGen;
+    return true;
+}
+
+// PORT_GRIDCACHE=2: the slice must be what the lists hold now.
+static void PgCheck(cGridCell* cell, unsigned int mask, const PgItem* items, int count) {
+    int n = 0;
+    bool same = true;
+    if (cell->m_flags & mask) {
+        for (CellObject* o = cell->m_objects; o; o = o->m_next) {
+            if (o->m_flags & mask) {
+                same = same && n < count && items[n].object == o->m_object && items[n].flags == o->m_flags;
+                n++;
+            }
+        }
+        for (cGridCellEntry* e = cell->m_entries; e; e = e->m_next) {
+            if (e->m_flags & mask) {
+                same = same && n < count && items[n].object == e->m_object && items[n].flags == e->m_flags;
+                n++;
+            }
+        }
+    }
+    static int s_reports;
+    static unsigned int s_checks;
+    if ((!same || n != count) && s_reports < 50) {
+        s_reports++;
+        port_log("[gridcache] MISMATCH cell %p mask %08X: cached %d, lists %d", (void*)cell, mask, count, n);
+    }
+    if ((++s_checks & 0xFFFFF) == 0) {
+        port_log("[gridcache] %u slices checked, %d mismatches", s_checks, s_reports);
+    }
+}
+
+// cGrid::ForEachVisible(mask, DrawObject) through the cache; false if it cannot be used.
+static bool PortGridDisplay(cGridRenderable* self, cGrid* grid, unsigned int mask) {
+    if (s_pgMode < 0) {
+        const char* e = getenv("PORT_GRIDCACHE");
+        s_pgMode = e ? *e - '0' : 1;
+    }
+    if (s_pgMode <= 0) {
+        return false;
+    }
+    int k = 0;
+    while (k < s_pgNumMasks && s_pgMasks[k] != mask) {
+        k++;
+    }
+    if (k == s_pgNumMasks) {
+        if (k == PG_MASKS) {
+            return false;
+        }
+        s_pgMasks[s_pgNumMasks++] = mask; // a new layer: every cell is gathered again
+        s_pgAllMasks |= mask;
+        s_pgGen++;
+        s_pgCount = 0;
+    }
+    PgGrid* pg = 0;
+    for (int i = 0; i < PG_GRIDS; i++) {
+        if (s_pgGrids[i].grid == grid) {
+            pg = &s_pgGrids[i];
+            break;
+        }
+    }
+    int numCells = grid->m_numX * grid->m_numZ;
+    if (!pg || pg->numCells != numCells) {
+        static int s_next;
+        if (!pg) {
+            pg = &s_pgGrids[s_next++ % PG_GRIDS];
+        }
+        free(pg->cells);
+        pg->cells = (PgCell*)malloc(numCells * sizeof(PgCell));
+        pg->grid = pg->cells ? grid : 0;
+        pg->numCells = numCells;
+        if (!pg->cells) {
+            return false;
+        }
+        memset(pg->cells, 0, numCells * sizeof(PgCell));
+    }
+    if (!(grid->m_flags & mask)) {
+        return true;
+    }
+    grid->m_frame = lbl_8026A700.m_frame;
+    grid->m_visible = grid->GetVisibleRange(&grid->m_i0, &grid->m_i1, &grid->m_j0, &grid->m_j1);
+    if (!grid->m_visible) {
+        return true;
+    }
+    CellObject temp(0, 0);
+    for (int i = grid->m_i0; i <= grid->m_i1; i++) {
+        for (int j = grid->m_j0; j <= grid->m_j1; j++) {
+            int index = i * grid->m_numZ + j;
+            cGridCell* cell = &grid->m_cells[index];
+            if (!(cell->m_flags & mask)) {
+                continue;
+            }
+            PgCell* pc = &pg->cells[index];
+            if ((pc->gen != s_pgGen || cell->m_portDirty || pc->headObjects != cell->m_objects ||
+                 pc->headEntries != cell->m_entries) &&
+                !PgGather(cell, pc)) {
+                cell->ForEach(mask, cGridRenderable::DrawObject, self);
+                continue;
+            }
+            unsigned int at = pc->start;
+            for (int m = 0; m < k; m++) {
+                at += pc->count[m];
+            }
+            int count = pc->count[k];
+            if (s_pgMode == 2) {
+                PgCheck(cell, mask, s_pgItems + at, count);
+            }
+            PortMark mk(2);
+            for (int n = 0; n < count; n++) {
+                // (s_pgItems may move while a callback draws: read by index)
+                temp.m_object = s_pgItems[at + n].object;
+                temp.m_flags = s_pgItems[at + n].flags;
+                cGridRenderable::DrawObject(self, &temp);
+            }
+        }
+    }
+    return true;
+}
+#endif
 void cGridRenderable::Display() {
     int frame = fn_80018C18();
+#ifdef PORT
+    unsigned long long phT0 = port_phases_on() ? port_time_us() : 0;
+    struct PhaseEnd {
+        unsigned long long t0;
+        unsigned mask;
+        ~PhaseEnd() {
+            if (t0) {
+                int i = 0;
+                while (i < 7 && port_phase_gridMask[i] && port_phase_gridMask[i] != mask) {
+                    i++;
+                }
+                port_phase_gridMask[i] = mask;
+                port_phase_grid[i] += port_time_us() - t0;
+            }
+        }
+    } phEnd = {phT0, m_flags};
+    // Draw distance (port/src/pddi/gx_state.cpp): the actors layer (pedestrians, moveable
+    // objects) scales with the actors, the rest with the scenery; static scenery reaches the fog.
+    if (m_flags == 0x40001022) {
+        m_grid->m_farPlane = port_dd_far(m_farPlane, 1, 0);
+    } else {
+        m_grid->m_farPlane = port_dd_far(m_farPlane, 0, (m_flags & 0x8) != 0);
+    }
+    // The static scenery's meshes are also culled one by one out to that distance (gcContext.cpp).
+    port_dd_mesh_far((m_flags & 0x8) ? m_grid->m_farPlane : 0.0f, (m_flags & 0x8) ? m_farPlane : 0.0f);
+    if (!PortGridDisplay(this, m_grid, m_flags)) {
+        m_grid->ForEachVisible(frame, m_flags, DrawObject, this);
+    }
+    port_dd_mesh_far(0.0f, 0.0f);
+#else
     m_grid->m_farPlane = m_farPlane;
     m_grid->ForEachVisible(frame, m_flags, DrawObject, this);
+#endif
     if (lbl_80269DA4.fn_80017A8C(0x8000000)) {
         m_grid->ForEachVisible(frame, 0x60000003, DrawShadow, this);
     }

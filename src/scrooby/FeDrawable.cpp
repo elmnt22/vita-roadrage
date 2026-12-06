@@ -42,6 +42,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual int GetHeight(); // +0x20 (meaning guessed)
@@ -218,7 +221,12 @@ void FeDrawable::Rotate(float axisX, float axisY, float axisZ, float degrees) {
     rmt::Matrix rotation;
     rotation.Identity();
     rmt::Vector axis(axisX, axisY, axisZ);
+#ifdef PORT
+    // The stand-in above has the GameCube register order; on x86 call the real member.
+    rotation.FillRotation(axis, 6.2831855f * (degrees / 360.0f));
+#else
     fn_801A2194(&rotation, 6.2831855f * (degrees / 360.0f), &axis);
+#endif
     m_matrix.Mult(rotation);
 }
 

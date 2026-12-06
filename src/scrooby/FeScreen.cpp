@@ -33,7 +33,9 @@ class lPath {
 public:
 #ifdef PORT
     lPath(const char* name); // scrooby/FeResourceTextBible.cpp
-    ~lPath();
+    // Virtual, as in the real class: GCC puts its vptr first (CodeWarrior put it at 0x704), so
+    // the members below sit 4 bytes further on.
+    virtual ~lPath();
 #else
     lPath(const char* name) { fn_801147B4(this, name); }
     ~lPath() { fn_801148E0(this, -1); }

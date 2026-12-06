@@ -106,9 +106,19 @@ void CMemoryCard::HandleEvent(int id, void*, unsigned int) {
 
 // 0x80019EB0
 bool CMemoryCard::FindCard(CMemoryCardSelectCardCallback* cb) {
+#ifdef PORT
+    // The original has no return statement and returns SelectFirstCard's result (still in r3);
+    // GCC treats falling off the end as unreachable.
+    bool found = SelectFirstCard(cb);
+    if (found) {
+        m_unk1211 = true;
+    }
+    return found;
+#else
     if (SelectFirstCard(cb)) {
         m_unk1211 = true;
     }
+#endif
 }
 
 // 0x80019EEC

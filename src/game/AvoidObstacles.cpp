@@ -30,6 +30,9 @@ struct tCollisionVolumeList {
 };
 struct tCollisionVolume {
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

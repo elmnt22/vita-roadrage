@@ -124,9 +124,17 @@ struct tPoseLite {
 };
 class DisplayListDrawable {
 public:
+#ifdef PORT
+    // the real order (pure3d/tDrawList.h, tCompositeDrawable.h): GetDrawable, GetMatrix, then the
+    // element's destructor (one CodeWarrior slot at 0x10, two GCC slots)
+    virtual void vf08();
+    virtual void vf0C();
+    virtual ~DisplayListDrawable();
+#else
     virtual ~DisplayListDrawable();
     virtual void vf0C();
     virtual void vf10();
+#endif
     virtual void vf14();
     virtual void vf18();
 };
@@ -156,9 +164,13 @@ public:
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
+#ifndef PORT
+    // 0x20-0x28: CodeWarrior's embedded tPosable vtable group (header, offset, GetPose thunk),
+    // which GCC puts after the primary vtable. Without this, GetPose called the typeinfo slot.
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
+#endif
     virtual void vf2C();
     virtual void vf30();
     virtual tPoseLite* GetPose(); // 0x34
@@ -213,6 +225,9 @@ extern "C" void* fn_801286D0(void* obj);                   // PhCollObj: clone
 class PhSubSTreeObj { // size 0x138
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -300,7 +315,13 @@ public:
     PhSubSTreeObj* m_nodes;   // 0x190
     int m_numNodes;           // 0x194
 };
+#ifdef PORT
+// PhSTreeObj::PhSTreeObj(float, float, PhSubSTreeObj*, int): the real parameter order (the
+// GameCube passes the floats in f1/f2 wherever they are declared).
+extern "C" void fn_80139708(void* obj, float mass, float scale, PhSubSTreeObj* nodes, int count);
+#else
 extern "C" void fn_80139708(void* obj, PhSubSTreeObj* nodes, int count, float mass, float scale);
+#endif
 extern "C" void* fn_80131530(int type, tInventory* inventory, unsigned long long uid);
 template <class T>
 T* PhFind(int type, tInventory* inventory, unsigned long long uid) {
@@ -400,7 +421,11 @@ void PhComposite::fn_8012CBC8(tCompositeDrawable* drawable, tInventory* inventor
         fn_8012CEE4();
         PhSTreeObj* tree = (PhSTreeObj*)operator new(0x1E0);
         if (tree) {
+#ifdef PORT
+            fn_80139708(tree, m_mass, 1.0f, m_nodes, m_drawable->GetPose()->m_numJoints);
+#else
             fn_80139708(tree, m_nodes, m_drawable->GetPose()->m_numJoints, m_mass, 1.0f);
+#endif
         }
         m_tree = tree;
         m_tree->m_uid = m_uid;

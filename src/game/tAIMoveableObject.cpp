@@ -142,6 +142,9 @@ extern "C" void fn_80146EEC(tEntity* entity, const char* name);       // tEntity
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -194,9 +197,12 @@ public:
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
+#ifndef PORT // CodeWarrior embeds the tPosable base's vtable (RTTI, offset, GetPose thunk)
+             // here; GCC keeps it separate, so these three slots do not exist there
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
+#endif
     virtual void vf2C();
     virtual void SetPose(tPose* pose); // 0x30
     virtual tPose* GetPose();          // 0x34

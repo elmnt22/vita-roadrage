@@ -49,6 +49,9 @@ extern "C" void fn_80150674(tInventory* inventory, const char* section); // push
 extern "C" void fn_80150754(tInventory* inventory);                      // pop section
 
 extern "C" void fn_801DA9AC(IRadCementLibrary** lib, const char* file, int, int, int);
+#ifdef PORT
+static IRadCementLibrary* s_portDestLibs[6]; // PORT_WORLD: the other locations' dest%d.rcf
+#endif
 
 // @stripped
 void SimpleLoad::LoadFile(const char* name) {
@@ -129,6 +132,19 @@ bool SimpleLoad::OnInput(FlowServer*, int, unsigned int newState, unsigned int o
             sprintf(path, "art\\dest\\dest%d.rcf", lbl_80269DA4.m_unk18);
             fn_801DA9AC(&m_levelLib, path, 0, 0, 0);
             m_levelLib->WaitForCompletion();
+#ifdef PORT
+            // PORT_WORLD: every location's destination pictures (<locator id>.1.png), so fares
+            // into the other locations show theirs too.
+            if (port_world()) {
+                for (int i = 0; i < 6; i++) {
+                    if (i != lbl_80269DA4.m_unk18 && !s_portDestLibs[i]) {
+                        sprintf(path, "art\\dest\\dest%d.rcf", i);
+                        fn_801DA9AC(&s_portDestLibs[i], path, 0, 0, 0);
+                        s_portDestLibs[i]->WaitForCompletion();
+                    }
+                }
+            }
+#endif
 
             PushSection("HUD_BITS");
             LoadFile("hud.p3d");
@@ -281,6 +297,21 @@ bool SimpleLoad::OnInput(FlowServer*, int, unsigned int newState, unsigned int o
                     LoadFile("mntrr.p3d");
                     break;
                 }
+#ifdef PORT
+                // PORT_WORLD: the other five locations too (same coordinate space; their grids
+                // join cGridManager's list). The chosen one loads first so its same-named
+                // entities (start locators, sky, sun) win.
+                if (port_world()) {
+                    port_world_horizons_reset();
+                    static const char* const s_files[6] = {"everrr.p3d", "moesrr.p3d", "damrr.p3d",
+                                                           "powerrr.p3d", "dtownrr.p3d", "mntrr.p3d"};
+                    for (int i = 0; i < 6; i++) {
+                        if (i != lbl_80269DA4.m_unk18) {
+                            LoadFile(s_files[i]);
+                        }
+                    }
+                }
+#endif
             }
             PopSection();
             m_state = 0;
@@ -311,6 +342,14 @@ void SimpleLoad::OnLeave(FlowServer*, int, unsigned int newState, unsigned int o
             m_levelLib->Release();
             m_levelLib = 0;
         }
+#ifdef PORT
+        for (int i = 0; i < 6; i++) {
+            if (s_portDestLibs[i]) {
+                s_portDestLibs[i]->Release();
+                s_portDestLibs[i] = 0;
+            }
+        }
+#endif
         if (m_libs[0] != 0) {
             m_libs[0]->Release();
             m_libs[0] = 0;

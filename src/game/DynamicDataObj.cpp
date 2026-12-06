@@ -33,6 +33,9 @@ public:
 class tEntityStore {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -50,6 +53,9 @@ extern "C" void fn_80150754(tInventory* inventory);                      // PopS
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                      // 0x10
     virtual void Push();                              // 0x14

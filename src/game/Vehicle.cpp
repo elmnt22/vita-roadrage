@@ -69,6 +69,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // +0xC
     template <class T>
     T* Find(const char* name) {
@@ -97,6 +100,9 @@ class tSkeleton : public tEntity {};
 // TODO(header): physics objects (PhObj family)
 class PhObj : public tEntity {
 public:
+#ifdef PORT
+    virtual ~PhObj(); // (PhBasicObj.cpp's; an implicit inline copy clashes with it under GCC)
+#endif
     virtual PhObj* GetObject();                                         // 0xC
     virtual void vf10();
     virtual void vf14();
@@ -218,6 +224,9 @@ extern "C" rmt::Vector fn_801228D0(PhContact* contact);                // point
 class PhWorld {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void Add(PhObj* obj, int flags);                            // 0xC
     unsigned char m_pad4[0x3C];
     PhContactList* m_contacts; // 0x40
@@ -245,7 +254,9 @@ class PhUnits {
 public:
     virtual ~PhUnits();
     virtual void vf0C();
+#ifndef PORT // the real PhUnits has one virtual after the dtor (game/PhUnits.h)
     virtual void vf10();
+#endif
 };
 class iPhDynObjParam : public AccessCounter, public PhUnits {
 public:
@@ -289,8 +300,15 @@ public:
     void SetOffset(rmt::Vector* offset);                         // 0x800B532C
     void Reset();                                                // 0x800B537C
     void Update();                                               // 0x800B5458
+#ifdef PORT
+    // Wheel::AddContact's real parameter order (the GameCube passes the floats in f1..f3 wherever
+    // they are declared).
+    void Collide(const rmt::Vector* offset, float depth, float k, float c, const rmt::Vector* a,
+                 const rmt::Vector* b, int type);                // 0x800B54AC
+#else
     void Collide(const rmt::Vector* offset, const rmt::Vector* a, const rmt::Vector* b, int type,
                  float depth, float k, float c);                 // 0x800B54AC
+#endif
 
     bool m_unk4;              // 0x4
     unsigned char m_pad5[0xB];
@@ -313,7 +331,11 @@ public:
     virtual ~VehicleSound();
     void Reset();                                     // 0x800AA968
     void fn_800ACBC0();
+#ifdef PORT
+    void fn_800ACBD8(unsigned int flags, float dt); // VehicleAIRenderData::Update
+#else
     void fn_800ACBD8();
+#endif
 
     unsigned char m_pad4[0x40];
     bool m_unk44;              // 0x44
@@ -347,6 +369,9 @@ extern "C" TriggerVolumeTracker lbl_8026AE9C[4];
 class cGridManager {
 public:
     bool GetHeight(void* owner, float* height, rmt::Vector* normal, int* surface, float x, float z);
+#ifdef PORT
+    bool GetWorld(int* world, float x, float z);
+#endif
     unsigned char m_pad0[0x40];
 };
 extern "C" cGridManager lbl_8026A92C;
@@ -663,6 +688,19 @@ Vehicle::Vehicle(int player, const char* name, int driver) : m_unk8C(0.0f) {
         break;
     }
     }
+#ifdef PORT
+    // PORT_WORLD_START=x,y,z,deg: start somewhere else (inspecting the combined world's seams).
+    if (m_player == 0) {
+        float start[3];
+        float degrees;
+        if (port_world_start(start, &degrees)) {
+            m_startPosition.x = start[0];
+            m_startPosition.y = start[1];
+            m_startPosition.z = start[2];
+            m_startRotation = degrees;
+        }
+    }
+#endif
 
     m_startRotationX = 0.0f;
     rmt::Matrix rotation;
@@ -1350,6 +1388,26 @@ void Vehicle::Update(unsigned int mask, float dt) {
     lastPos.x = p->x;
     lastPos.y = p->y;
     lastPos.z = p->z;
+#ifdef PORT
+    // PORT_WORLD: the player's car feeds the autopilot and the location tracking, and is traced
+    // every 25 units.
+    if (m_player == 0 && port_world()) {
+        port_world_car(&p->x, &m_forward.x, &m_right.x);
+        // Track which location the car is in (fog, draw distance and fares follow it).
+        static int s_zoneFrame;
+        int zone = -1;
+        if ((++s_zoneFrame & 15) == 0 && lbl_8026A92C.GetWorld(&zone, p->x, p->z)) {
+            port_world_set_zone(zone, 0);
+        }
+        static float s_lastX = 1e9f, s_lastZ = 1e9f;
+        float mx = p->x - s_lastX, mz = p->z - s_lastZ;
+        if (mx * mx + mz * mz > 625.0f) {
+            port_log("[world] car %.0f %.0f %.0f\n", p->x, p->y, p->z);
+            s_lastX = p->x;
+            s_lastZ = p->z;
+        }
+    }
+#endif
     ClampSpin();
     CollideWheels();
     m_physics->GetTransform(&m_transform);
@@ -1659,8 +1717,14 @@ bool Vehicle::IsStopped(float throttle, float steer) {
 
 // 0x800B4088
 // NONMATCHING: frame 0x140 vs 0xE0 (inline temporaries) and register allocation
+#ifdef PORT
+void Vehicle::UpdateEffects(unsigned int state, float dt) {
+    // The GameCube call leaves `state` in r4 and the caller's frame time in f1.
+    m_sound->fn_800ACBD8(state, dt);
+#else
 void Vehicle::UpdateEffects(unsigned int state) {
     m_sound->fn_800ACBD8();
+#endif
     if (state & 0x400) {
         return;
     }
@@ -1874,13 +1938,23 @@ void Vehicle::CollideWheels() {
             float depth = contact->m_depth;
             rmt::Vector offset = contact->m_offset;
             if (contact->m_info->m_unk3C == 1) {
+#ifdef PORT
+                m_wheels[i]->Collide(&offset, depth, scale * lbl_802A2D74, scale * lbl_802A2D74,
+                                     &normal, &point, 3);
+#else
                 m_wheels[i]->Collide(&offset, &normal, &point, 3, depth, scale * lbl_802A2D74,
                                      scale * lbl_802A2D74);
+#endif
             } else {
                 rmt::Vector flipped = offset;
                 Scale(flipped, -1.0f);
+#ifdef PORT
+                m_wheels[i]->Collide(&flipped, depth, scale * lbl_802A2D74, scale * lbl_802A2D74,
+                                     &point, &normal, 3);
+#else
                 m_wheels[i]->Collide(&flipped, &point, &normal, 3, depth, scale * lbl_802A2D74,
                                      scale * lbl_802A2D74);
+#endif
             }
         }
     }

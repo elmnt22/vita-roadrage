@@ -40,6 +40,9 @@ struct tColour {
     unsigned int c;
 };
 #endif
+#ifdef PORT
+#include "port/scrooby_iface.h"
+#else
 namespace Scrooby {
 class Drawable {
 public:
@@ -133,6 +136,7 @@ public:
     virtual Page* GetPage(const char* name); // +0x10
 };
 } // namespace Scrooby
+#endif // PORT
 #endif
 // end TODO(header)
 

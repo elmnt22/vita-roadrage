@@ -40,8 +40,16 @@ struct DynamicTrigger {
     Locator* m_locator; // 0x10
 };
 extern "C" DynamicEventTriggerMaker lbl_80276FD8;
+#ifdef PORT
+// DynamicEventTriggerMaker::fn_800C478C(int type, unsigned int mask, Vector* position, float* radius).
+// PowerPC passes a struct "by value" as a pointer to a copy, so the GameCube call hands it
+// &pos and &scale (read as the radius: scale.x) and an unused &dir; x86 needs the pointers.
+extern "C" int fn_800C478C(DynamicEventTriggerMaker* maker, int unk, unsigned int flags,
+                           rmt::Vector* pos, float* radius); // Create
+#else
 extern "C" int fn_800C478C(DynamicEventTriggerMaker* maker, int unk, unsigned int flags,
                            rmt::Vector pos, rmt::Vector scale, rmt::Vector dir); // Create
+#endif
 extern "C" void fn_800C49C0(DynamicEventTriggerMaker* maker, int handle);         // Remove
 extern "C" DynamicTrigger* fn_800C4A98(DynamicEventTriggerMaker* maker, int handle); // Find
 // end TODO(header)
@@ -133,8 +141,12 @@ void BusDriverAi::ReachStop(EventLocator* locator) {
                 m_vehicle->m_unk3D0 = 3.4028235e38f;
                 m_target->SetPosition(m_stopPosition);
                 rmt::Vector scale(m_unk54, 1.0f, 1.0f);
+#ifdef PORT
+                m_trigger = fn_800C478C(&lbl_80276FD8, 0, 0x20000000, &m_stopPosition, &scale.x);
+#else
                 m_trigger = fn_800C478C(&lbl_80276FD8, 0, 0x20000000, m_stopPosition, scale,
                                         rmt::Vector(0.0f, 0.0f, 1.0f));
+#endif
             }
         }
     }
@@ -169,8 +181,12 @@ void BusDriverAi::SetStop(SplineCVLocator* stop) {
             m_splinePos = 1.0f + m_stop->m_index;
             m_stop->GetSpline()->GetPoint(m_splinePos, &m_stopPosition);
             rmt::Vector scale(m_unk54, 1.0f, 1.0f);
+#ifdef PORT
+            m_trigger = fn_800C478C(&lbl_80276FD8, 0, 0x20000000, &m_stopPosition, &scale.x);
+#else
             m_trigger = fn_800C478C(&lbl_80276FD8, 0, 0x20000000, m_stopPosition, scale,
                                     rmt::Vector(0.0f, 0.0f, 1.0f));
+#endif
             SetScript("bus");
             m_target->SetPosition(m_stopPosition);
             m_target->m_unk0 = 0.0f;

@@ -124,6 +124,11 @@ public:
     virtual ~tTypeFaceHandler(); // 0x80163358 (weak in the original)
     virtual bool CheckExtension(const char* filename);        // 0x80161D70
     virtual int LoadObject(tFile* file, tEntityStore* store); // 0x80161DCC
+#ifdef PORT
+    // On the GameCube LoadObject is tFileHandler::Load's slot (0x10); under its decompiled name
+    // GCC gives it a new slot and leaves Load pure.
+    virtual int Load(tFile* file, tEntityStore* store) { return LoadObject(file, store); }
+#endif
 };
 
 // Renders the glyphs of a FreeType face. vtable 0x802516A0, size 0x824

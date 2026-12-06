@@ -27,6 +27,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void SetClearColour(pddiColour colour); // +0x20
@@ -127,6 +130,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -305,6 +311,9 @@ struct L_800C5960 : tChunkHandler { L_800C5960(); unsigned char pad[0x10 - 0x10]
 // TODO(header): view display (cViewDisplay, ctor 0x8005E280, size 0xA8) and its helpers
 struct pddiCamera {
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void SetFOV(float fov, float aspect);   // +0xC
     virtual void GetFOV(float* fov, float* aspect); // +0x10
 };
@@ -712,11 +721,40 @@ void cRenderEngine::OnUpdate2(FlowServer* server, int id, unsigned int x, unsign
     }
 }
 
+#ifdef PORT
+extern "C" void port_ws_set_race(int race); // widescreen in races only (port/src/pddi/gx_state.cpp)
+extern "C" void port_dd_location(int location); // per-location draw distance (gx_state.cpp)
+
+// PORT_WORLD: the location whose fog and draw distance are applied; when the player drives into
+// another one, switch to its settings (the cViewDisplay::Init choice, made at race start).
+static int s_portZone = -1;
+static void PortWorldUpdateZone(cRenderEngine* engine) {
+    int zone = port_world_zone();
+    if (!port_world() || zone < 0 || zone == s_portZone) {
+        return;
+    }
+    s_portZone = zone;
+    if (!lbl_80269DA4.fn_80017A8C(8)) {
+        static const signed char s_fogIndex[6] = {-1, -1, 4, 3, 2, 1};
+        int index = s_fogIndex[zone];
+        engine->SetFog(index >= 0, index >= 0 ? index : 0);
+        ApplyFog(s_fog, index >= 0 ? index : 0);
+    }
+    port_dd_location(zone);
+}
+#endif
+
 // 0x8005AF8C
 void cRenderEngine::OnEnter(FlowServer* server, int id, unsigned int oldState,
                             unsigned int newState, int userData) {
     cFogSetting* fog = s_fog;
     if (!(oldState & 0x13F0) && (newState & 0x13F0)) {
+#ifdef PORT
+        port_ws_set_race(1);
+        port_dd_location(GetGameSettings()->m_unk18); // the starting location
+        s_portZone = GetGameSettings()->m_unk18;
+        port_world_set_zone(s_portZone, 1);
+#endif
         if (m_fogIndex < 6) {
             ApplyFog(fog, m_fogIndex);
         }
@@ -765,6 +803,9 @@ void cRenderEngine::OnLeave(FlowServer* server, int id, unsigned int oldState,
                             unsigned int newState, int userData) {
     cFogSetting* fog = s_fog;
     if ((oldState & 0x13F0) && !(newState & 0x13F0)) {
+#ifdef PORT
+        port_ws_set_race(0);
+#endif
         m_fogEnabled = false;
         ApplyFog(fog);
         p3dContext()->m_renderContext->vf17C();
@@ -848,7 +889,25 @@ void cRenderEngine::DestroyView8() {
 // (addi r0 / mr r30) instead of a direct addi r30; frame and everything else match
 // (calling GetGameLoop()->GetState() twice instead of a `loop` local removes the copy but puts
 // the colour temporaries 4 bytes higher; fillers at any position land above them)
+#ifdef PORT
+#include "port/platform.h"
+// TEMP perf probe (PORT_PHASES=1): main-thread split between render traversal and the rest,
+// and the grid layers' share (cGridRenderable.cpp), logged every 120 frames.
+extern "C" unsigned long long port_phase_grid[8];
+extern "C" unsigned port_phase_gridMask[8];
+extern "C" int port_phases_on(void);
+extern "C" void port_phases_dump_renderables(double frames);
+extern "C" void port_phases_dump_flow(double frames);
+#include "port/mark.h"
+static unsigned long long s_phRender, s_phSwap, s_phFrameStart, s_phTotal;
+static int s_phFrames;
+#endif
 void cRenderEngine::Render() {
+#ifdef PORT
+    unsigned long long phT0 = port_phases_on() ? port_time_us() : 0;
+    PortWorldUpdateZone(this);
+    g_portMark = 1;
+#endif
     ((tContext*)m_context)->BeginFrame();
     GetPddi()->SetClearColour(pddiColour(lbl_802A8FFC, lbl_802A9000, lbl_802A9004));
     GetPddi()->Clear(7);
@@ -861,9 +920,40 @@ void cRenderEngine::Render() {
     ((tContext*)m_context)->EndFrame(false);
     GetPddi()->vfD8(1, 1, 1, 1);
     GetPddi()->SetClearColour(pddiColour(lbl_802A8FFC, lbl_802A9000, lbl_802A9004));
+#ifdef PORT
+    unsigned long long phT1 = phT0 ? port_time_us() : 0;
+    g_portMark = 10;
+#endif
     GetDisplay()->SwapBuffers(false);
     GetPddi()->SetClearColour(pddiColour(0, 0, 0, 0));
     GetPddi()->vfD8(1, 1, 1, 0);
+#ifdef PORT
+    g_portMark = 0;
+    if (phT0) {
+        unsigned long long phT2 = port_time_us();
+        s_phRender += phT1 - phT0;
+        s_phSwap += phT2 - phT1;
+        if (s_phFrameStart) {
+            s_phTotal += phT2 - s_phFrameStart;
+        }
+        s_phFrameStart = phT2;
+        if (++s_phFrames == 120) {
+            double n = s_phFrames;
+            port_log("[phases] ms/frame: frame %.2f, render %.2f, swap %.2f, other %.2f",
+                     s_phTotal / (n - 1) / 1000.0, s_phRender / n / 1000.0, s_phSwap / n / 1000.0,
+                     (s_phTotal / (n - 1) - (s_phRender + s_phSwap) / n) / 1000.0);
+            port_phases_dump_renderables(n);
+            port_phases_dump_flow(n);
+            for (int i = 0; i < 8 && port_phase_gridMask[i]; i++) {
+                port_log("[phases]   grid layer %08X: %.2f", port_phase_gridMask[i], port_phase_grid[i] / n / 1000.0);
+                port_phase_grid[i] = 0;
+            }
+            s_phRender = s_phSwap = s_phTotal = 0;
+            s_phFrames = 0;
+            s_phFrameStart = phT2;
+        }
+    }
+#endif
 }
 
 // 0x8005B830
@@ -886,6 +976,9 @@ void cRenderEngine::RemoveView(int id) {
 class cScaledVolume {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

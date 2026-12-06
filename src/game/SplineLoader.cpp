@@ -12,6 +12,9 @@ extern "C" void fn_80146EEC(tEntity* entity, const char* name); // tEntity::SetN
 class tEntityStore {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void Store(tEntity* entity); // 0x10
 };

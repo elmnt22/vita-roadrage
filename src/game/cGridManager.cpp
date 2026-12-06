@@ -43,8 +43,15 @@ inline PtrListIterator GridEnd(cGridPtrList& list) { return PtrListIterator(&lis
 extern "C" void fn_8005885C(void* context, CellObject* object); // height query
 extern "C" void fn_80058E7C(void* context, CellObject* object); // world query
 extern "C" void fn_80057660(void* object, void* value);
+#ifdef PORT
+// cGrid::Add takes `const rmt::Vector*`: PowerPC passes a struct "by value" as a pointer to a
+// copy, x86 copies it onto the stack.
+extern "C" CellObject* fn_80056F1C(cGrid* grid, void* object, unsigned int flags, const rmt::Vector* pos);
+extern "C" bool fn_80057060(cGrid* grid, CellObject* object, unsigned int flags, const rmt::Vector* pos);
+#else
 extern "C" CellObject* fn_80056F1C(cGrid* grid, void* object, unsigned int flags, rmt::Vector pos);
 extern "C" bool fn_80057060(cGrid* grid, CellObject* object, unsigned int flags, rmt::Vector pos);
+#endif
 // end TODO(header)
 
 extern "C" cRenderEngine lbl_8026A700;
@@ -197,6 +204,34 @@ void cGridManager::DestroyRenderables() {
 // NONMATCHING: frame 0x70 vs 0xA8; the grid pointer load is scheduled before the args in the target
 bool cGridManager::GetHeight(void* owner, float* height, rmt::Vector* normal, int* surface,
                              float x, float z) {
+#ifdef PORT
+    // PORT_WORLD: the built Downtown -> Mountains road is ground before the terrain; its banks
+    // only where they are above the terrain.
+    static bool s_inRoad;
+    if (!s_inRoad) {
+        float y, n[3];
+        int type;
+        int hit = port_world_road_height(x, z, &y, n, &type);
+        if (hit == 2) {
+            s_inRoad = true;
+            bool terrain = GetHeight(owner, height, normal, surface, x, z);
+            s_inRoad = false;
+            if (terrain && *height >= y) {
+                return true;
+            }
+        }
+        if (hit) {
+            *height = y;
+            normal->x = n[0];
+            normal->y = n[1];
+            normal->z = n[2];
+            if (surface) {
+                *surface = type;
+            }
+            return true;
+        }
+    }
+#endif
     if (fn_8005935C(&m_cache, owner, height, normal, surface, x, z)) {
         return true;
     }
@@ -231,6 +266,16 @@ bool cGridManager::GetHeight(void* owner, float* height, rmt::Vector* normal, in
     return m_found;
 }
 
+#ifdef PORT
+// PORT_WORLD: the ground the cars drive on, for the terrain drawn around the built road.
+extern "C" cGridManager lbl_8026A92C;
+extern "C" int port_world_ground(float x, float z, float* y) {
+    static int s_owner;
+    rmt::Vector normal;
+    return lbl_8026A92C.GetHeight(&s_owner, y, &normal, 0, x, z);
+}
+#endif
+
 // 0x8005D0C4
 // NONMATCHING: frame 0x78 vs 0xB0; ForEach argument scheduling differs
 void cGridManager::ForEach(unsigned int mask, cGridCellCallback callback, void* context,
@@ -250,7 +295,11 @@ void cGridManager::ForEach(unsigned int mask, cGridCellCallback callback, void* 
 // NONMATCHING: frame 0x48 vs 0x78 (the out-of-line iterator returns use larger temps); code otherwise identical
 CellObject* cGridManager::Add(void* object, unsigned int flags, rmt::Vector* pos) {
     for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+#ifdef PORT
+        CellObject* cell = fn_80056F1C((cGrid*)*it, object, flags, pos);
+#else
         CellObject* cell = fn_80056F1C((cGrid*)*it, object, flags, *pos);
+#endif
         if (cell) {
             return cell;
         }
@@ -262,7 +311,11 @@ CellObject* cGridManager::Add(void* object, unsigned int flags, rmt::Vector* pos
 // NONMATCHING: frame 0x48 vs 0x70; code otherwise identical
 void cGridManager::Add(CellObject* object, rmt::Vector* pos) {
     for (PtrListIterator it = GridBegin(m_grids); it != GridEnd(m_grids); ++it) {
+#ifdef PORT
+        if (fn_80057060((cGrid*)*it, object, object->m_flags, pos)) {
+#else
         if (fn_80057060((cGrid*)*it, object, object->m_flags, *pos)) {
+#endif
             break;
         }
     }
@@ -270,6 +323,11 @@ void cGridManager::Add(CellObject* object, rmt::Vector* pos) {
 
 // 0x8005D308
 void cGridManager::Remove(CellObject* object) {
+#ifdef PORT
+    if (object->m_cell) {
+        ((cGridCell*)object->m_cell)->m_portDirty = 1; // cGridRenderable.cpp's cache
+    }
+#endif
     if (object->m_cell) {
         if (object->m_prev != 0 || object->m_next != 0) {
             if (object->m_prev == 0) {

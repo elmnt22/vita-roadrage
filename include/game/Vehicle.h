@@ -58,7 +58,13 @@ public:
     void ApplyGravity();                           // 0x800B3E44
     void UpdateWheelContact();                     // 0x800B3E6C
     bool IsStopped(float throttle, float steer);   // 0x800B3FA4
+#ifdef PORT
+    // The callers pass their frame time in f1 too (Player/AiPlayer::vf28), and this passes it on to
+    // VehicleAIRenderData::Update(unsigned int, float) untouched; x86 needs it as a real argument.
+    void UpdateEffects(unsigned int state, float dt); // 0x800B4088
+#else
     void UpdateEffects(unsigned int state);        // 0x800B4088
+#endif
     void ResetSkid(unsigned int state);            // 0x800B45C8
     void UpdateSkid();                             // 0x800B4724
     void CollideWheels();                          // 0x800B4AB0

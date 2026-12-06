@@ -68,6 +68,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 };
 struct tContext {
@@ -88,6 +91,7 @@ inline T* p3dFind(const char* name) {
 }
 class tCompDrawVisibilityAnimationController : public tEntity {};
 class tDrawable : public tEntity {};
+class tGeometry : public tDrawable {};
 // end TODO(header)
 
 // TODO(header): physics lookups and parameters
@@ -112,7 +116,9 @@ class PhUnits {
 public:
     virtual ~PhUnits();
     virtual void vf0C();
+#ifndef PORT // the real PhUnits has one virtual after the dtor (game/PhUnits.h)
     virtual void vf10();
+#endif
 };
 // the out-of-line part (ctor 0x8013F40C, dtor 0x8013F4D0); modelled as one base so that its
 // constructor runs before the PhDynObjParam vtables are stored
@@ -160,6 +166,9 @@ struct tCollision {
 class tPlayerDrawable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual rmt::Vector* GetPosition();  // 0x14
@@ -273,6 +282,9 @@ struct tSphere {
 class tPassengerDrawable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -317,6 +329,36 @@ static float s_dodgeDistance = -24.0f;
 static float s_dodgeScale = 0.5f;
 
 // tuning (InitStatics), sbss 0x802A914C-
+#ifdef PORT
+// Other units (TripManager, CtfManager, CGuiOverlayTripTimer, unk_800A35F8, DrawPassenger,
+// DrawTraffic) use these through their GameCube names (extern "C" lbl_802A9xxx), so on the port
+// the ones they use are global under those names; on the GameCube they share one .sbss.
+float s_914C __asm__(PORT_SYM("lbl_802A914C"));
+float s_9150 __asm__(PORT_SYM("lbl_802A9150"));
+float s_9154 __asm__(PORT_SYM("lbl_802A9154"));
+float s_9158 __asm__(PORT_SYM("lbl_802A9158"));
+float s_915C __asm__(PORT_SYM("lbl_802A915C"));
+float s_9160 __asm__(PORT_SYM("lbl_802A9160"));
+float s_9164 __asm__(PORT_SYM("lbl_802A9164"));
+float s_9168 __asm__(PORT_SYM("lbl_802A9168"));
+tPlayerCar* s_car __asm__(PORT_SYM("lbl_802A916C"));
+static bool s_9170;
+static bool s_9171;
+static float s_9174;
+static float s_timeLimit;
+float s_timeLeft __asm__(PORT_SYM("lbl_802A917C"));
+float s_seatHeight __asm__(PORT_SYM("lbl_802A9180"));
+tDrawable* s_shadow __asm__(PORT_SYM("lbl_802A9184"));
+static float s_9188;
+int s_918C __asm__(PORT_SYM("lbl_802A918C"));
+static float s_9190;
+static float s_9194;
+float s_9198 __asm__(PORT_SYM("lbl_802A9198"));
+static float s_919C;
+static float s_91A0;
+static float s_91A4;
+bool s_timerEnabled __asm__(PORT_SYM("lbl_802A91A8"));
+#else
 static float s_914C;
 static float s_9150;
 static float s_9154;
@@ -342,6 +384,7 @@ static float s_919C;
 static float s_91A0;
 static float s_91A4;
 static bool s_timerEnabled;
+#endif
 
 static unsigned long long s_wave1 = fn_80146F38("wave1");
 static unsigned long long s_wave2 = fn_80146F38("wave2");
@@ -395,7 +438,7 @@ Passenger::Passenger(int character) {
         object->SetMode(2);
         PhDynObjParam* param = new PhDynObjParam(1.0f);
         param->SetUnk(6.0f);
-        object->SetParam(param);
+        object->SetDynParam(param);
     }
     fn_8008ACA4(this, "pedestrian,blood,ped");
 }
@@ -421,7 +464,7 @@ void Passenger::InitStatics() {
     s_seatHeight = 0.73f;
     char name[256];
     sprintf(name, __RTTI__18passenger_shadow01);
-    s_shadow = p3dFind<tDrawable>(name);
+    s_shadow = p3dFind<tGeometry>(name);
     s_9188 = 3.5f;
     s_918C = 0;
     s_9190 = 0.3f;

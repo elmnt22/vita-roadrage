@@ -16,6 +16,9 @@ cGridCell::cGridCell() {
     m_entries = 0;
     m_unk4 = false;
     m_flags = 0;
+#ifdef PORT
+    m_portDirty = 1;
+#endif
 }
 
 // 0x800547C0
@@ -55,6 +58,9 @@ CellObject* cGridCell::fn_80054870(void* object, unsigned int flags, bool asEntr
 
 // 0x8005495C
 void cGridCell::AddObject(CellObject* object) {
+#ifdef PORT
+    m_portDirty = 1;
+#endif
     m_flags |= object->m_flags;
     if (object->m_cell) {
         return;
@@ -75,6 +81,9 @@ void cGridCell::AddObject(CellObject* object) {
 
 // 0x800549D0
 void cGridCell::AddEntry(cGridCellEntry* entry) {
+#ifdef PORT
+    m_portDirty = 1;
+#endif
     m_flags |= entry->m_flags;
     if (!m_entries) {
         m_entries = entry;
@@ -86,7 +95,61 @@ void cGridCell::AddEntry(cGridCellEntry* entry) {
 }
 
 // 0x80054A0C
+#ifdef PORT
+// TEMP perf probe (PORT_GRIDSTATS=1): objects walked / matched per callback, logged every 2 s.
+#include "port/platform.h"
+#include "port/mark.h"
+#include <stdlib.h>
+#include <string.h>
+static int s_gsOn = -1;
+static struct { void* cb; unsigned calls, walked, matched; } s_gs[64];
+static unsigned long long s_gsNext;
+static void GridStats(cGridCellCallback cb, unsigned walked, unsigned matched) {
+    int i = 0;
+    while (i < 64 && s_gs[i].cb && s_gs[i].cb != (void*)cb) {
+        i++;
+    }
+    if (i < 64) {
+        s_gs[i].cb = (void*)cb;
+        s_gs[i].calls++;
+        s_gs[i].walked += walked;
+        s_gs[i].matched += matched;
+    }
+    unsigned long long now = port_time_us();
+    if (now >= s_gsNext) {
+        if (s_gsNext) {
+            port_log("[grid] per 2 s (ForEach at %p):", (void*)&cGridCell::ForEach);
+            for (int k = 0; k < 64 && s_gs[k].cb; k++) {
+                port_log("[grid]   cb %p: %u cells, %u walked, %u matched", s_gs[k].cb, s_gs[k].calls,
+                         s_gs[k].walked, s_gs[k].matched);
+            }
+        }
+        memset(s_gs, 0, sizeof(s_gs));
+        s_gsNext = now + 2000000;
+    }
+}
+#endif
 void cGridCell::ForEach(unsigned int mask, cGridCellCallback callback, void* context) {
+#ifdef PORT
+    if (s_gsOn < 0) {
+        s_gsOn = getenv("PORT_GRIDSTATS") != 0;
+    }
+    if (s_gsOn) {
+        unsigned walked = 0, matched = 0;
+        if (m_flags & mask) {
+            for (CellObject* o = m_objects; o; o = o->m_next) {
+                walked++;
+                matched += (o->m_flags & mask) != 0;
+            }
+            for (cGridCellEntry* e = m_entries; e; e = e->m_next) {
+                walked++;
+                matched += (e->m_flags & mask) != 0;
+            }
+        }
+        GridStats(callback, walked, matched);
+    }
+    PortMark mk(2);
+#endif
     if (m_flags & mask) {
         for (CellObject* object = m_objects; object; object = object->m_next) {
             if (object->m_flags & mask) {

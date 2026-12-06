@@ -58,7 +58,7 @@ CGuiSaveLoad::CGuiSaveLoad(CGuiEntity* parent, Scrooby::Page* page, CGuiSaveLoad
     m_state = 0;
     m_timer = 0;
     m_deviceNames = 0;
-    m_title = m_page->GetSprite("spt_Title");
+    m_title = m_page->GetSprite("mspt_Title");
     m_backSign = m_page->GetSprite("spt_BackSign");
     m_backFrame = m_page->GetSprite("spt_BackFrame");
     m_backBottom = m_page->GetSprite("spt_BackBottom");
@@ -829,7 +829,11 @@ void CGuiSaveLoad::HandleMessage(int message, unsigned int param1, unsigned int 
                 }
                 int pos = m_nameEntry->GetCursorPos();
                 char unused[128];
+#ifdef PORT
+                m_letterFrame->SetTranslation(((CNameEntryPos*)&pos)->x, ((CNameEntryPos*)&pos)->y);
+#else
                 m_letterFrame->SetPosition(((CNameEntryPos*)&pos)->x, ((CNameEntryPos*)&pos)->y);
+#endif
                 m_cursorDirty = false;
             }
             break;

@@ -11,6 +11,10 @@
 #include "pddi/pddiRenderContext.h"
 #include "pddi/pddiPrimStream.h"
 
+#ifdef PORT
+tEffect::~tEffect() {} // key function (see tEffect.h)
+#endif
+
 // p3d::context / p3d::pddi (their local shapes set the frame sizes)
 inline tContext* p3dCtx() {
     tContext* context = p3dContext();

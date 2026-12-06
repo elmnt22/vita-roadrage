@@ -22,7 +22,12 @@ typedef std::list<Scrooby::Drawable*> PtrList;
 
 struct PtrListIterator {
     PtrListIterator() {}
+#ifdef PORT
+    // (the weak out-of-line copy is never emitted in the port's units)
+    PtrListIterator(std::__list_node_base* node) : node_(node) {}
+#else
     PtrListIterator(std::__list_node_base* node); // 0x800396EC
+#endif
     Scrooby::Drawable*& operator*() const { return ((PtrList::node*)node_)->value_; }
     bool operator!=(const PtrListIterator& x) const { return node_ != x.node_; }
     bool operator==(const PtrListIterator& x) const { return node_ == x.node_; }

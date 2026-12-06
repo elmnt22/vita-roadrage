@@ -25,6 +25,9 @@ extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
 class tDsInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot (tEntityStore::~)
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
     virtual void Store(tEntity* entity);                                          // 0x10
 

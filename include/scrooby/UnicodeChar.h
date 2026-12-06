@@ -15,8 +15,15 @@ public:
     bool operator!=(const UnicodeChar& other) const; // 0x8011C670
     bool operator<(const UnicodeChar& other) const;  // 0x8011C6DC (low byte first)
 
+#ifdef PORT
+    // Low byte first: arrays of these are handed to pure3d as native unsigned short strings
+    // (FeText -> tTextString, the font's character set), which on GameCube means big-endian.
+    unsigned char m_low;  // 0x0
+    unsigned char m_high; // 0x1
+#else
     unsigned char m_high; // 0x0
     unsigned char m_low;  // 0x1
+#endif
 };
 
 #endif

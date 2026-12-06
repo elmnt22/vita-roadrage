@@ -24,7 +24,12 @@ class tSprite : public tDrawable {};
 class tFont;
 class tTextString : public tDrawable {
 public:
+#ifdef PORT
+    // The real parameter order (the GameCube passes the float in f1 wherever it is declared).
+    tTextString(tFont* font, const char* string, float scale, bool ownsText); // 0x8015E958
+#else
     tTextString(tFont* font, const char* string, int unk, float scale); // 0x8015E958
+#endif
     unsigned char m_pad8[0x14];
     float m_scale; // 0x1C
     unsigned char m_pad20[0x8];
@@ -41,6 +46,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void SetInt(unsigned int param, int value); // +0x20
@@ -61,11 +69,24 @@ public:
     tFontTexture(void* a, void* b, int unk);
     unsigned char m_pad8[0x24];
 };
+#ifdef PORT
+// The builder is tTypeFace (pure3d/tTypeFace.h), constructed as tTypeFace(tFile*, int, float):
+// declared under its real name and parameter order so the call links to it and passes the
+// arguments where x86 expects them (PowerPC passes the float in f1 whatever its position).
+class tFile;
+class tTypeFace : public tRefCounted {
+public:
+    tTypeFace(tFile* file, int size, float scale);
+    unsigned char m_pad8[0x28];
+};
+typedef tTypeFace tFontBuilder;
+#else
 class tFontBuilder : public tRefCounted {
 public:
     tFontBuilder(float scale, tFontTexture* texture, int unk);
     unsigned char m_pad8[0x28];
 };
+#endif
 extern "C" void fn_80147BD0(tRefCounted* texture, const char* name);
 extern "C" void fn_801628FC(tRefCounted* font, const unsigned short* chars);
 extern "C" tFont* fn_801629E8(tRefCounted* font, const char* name, int, int, int, int, int);
@@ -89,6 +110,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // +0xC
 
     template <class T>
@@ -107,6 +131,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -201,6 +228,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual int GetWidth();  // +0x20
@@ -209,6 +239,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void Load(const rmt::Matrix* matrix); // +0x0C
     virtual void LoadIdentity();                  // +0x10
     virtual void Push();                          // +0x14
@@ -267,6 +300,10 @@ extern "C" int fn_80104ACC(void* app);
 extern "C" void fn_80110BD4(FeDrawable* object); // FePure3dObject: draw
 // FeSprite (scrooby/FeSprite.h is not included: its FeParent.h declares another tLinearTable);
 // its FeDrawable part is at +0x10.
+#ifdef PORT
+class FeSprite;
+FeDrawable* port_FeSpriteAsDrawable(FeSprite* sprite); // scrooby/FeSprite.cpp
+#else
 class FeSpriteParentPart {
     unsigned char m_pad0[0x10]; // FeParent
 };
@@ -274,6 +311,7 @@ class FeSprite : public FeSpriteParentPart, public FeDrawable {
 public:
     FeSprite(const char* name, int x, int y);
 };
+#endif
 extern "C" void* fn_8011DF1C(size_t size, int heap); // FeAllocatesMemory::operator new[](heap)
 // end TODO(header)
 
@@ -284,7 +322,11 @@ public:
     Poly(int count, const rmt::Vector* points, const tColour* colours);
     // FeAllocatesMemory::operator new(size, heap) out of line (fn_8011DEE0)
     static void* operator new(size_t size, int heap);
+#ifdef PORT
+    void SetColour(const tColour& colour); // 0x8011751C (by reference, as in pure3d/tDrawable.cpp)
+#else
     void SetColour(tColour colour); // 0x8011751C
+#endif
     unsigned char m_pad8[0x20];
 };
 } // namespace Pure2D
@@ -294,9 +336,17 @@ namespace Pure2D {
 
 class Effect : public tEntity {
 public:
+#ifdef PORT
+    // Nothing defines these (no Effect class is linked in); pure, so no unit is expected to own
+    // the vtable and RTTI the casts below use (ARM's key-function rule).
+    virtual Effect* Clone() = 0;
+    virtual void Apply(tDrawable* target) = 0;
+    virtual void Update() = 0;
+#else
     virtual Effect* Clone();               // +0xC
     virtual void Apply(tDrawable* target); // +0x10
     virtual void Update();                 // +0x14
+#endif
 };
 
 // vtable 0x8024A5B8 (all slots pure)
@@ -509,7 +559,11 @@ tFont* Core::LoadFont(const char* name, void* a, void* b) {
     tFontTexture* texture = new tFontTexture(a, b, 0);
     texture->AddRef();
     fn_80147BD0(texture, name);
+#ifdef PORT
+    tFontBuilder* font = new tFontBuilder((tFile*)texture, 0x23, 1.0f);
+#else
     tFontBuilder* font = new tFontBuilder(1.0f, texture, 0x23);
+#endif
     font->AddRef();
     fn_801628FC(font, lbl_8024A348);
     tFont* result = fn_801629E8(font, name, 0, 0x23, 1, 1, 1);
@@ -554,7 +608,11 @@ int Core::AddSprite(FeSprite* sprite, tSprite* image) {
     if (shader != 0) {
         SetSpriteShader(shader);
     }
+#ifdef PORT
+    int index = AddEntry(image, port_FeSpriteAsDrawable(sprite));
+#else
     int index = AddEntry(image, sprite);
+#endif
     m_entries[index].SetType(1);
     return index;
 }
@@ -575,13 +633,21 @@ void Core::SetEntry(FeDrawable* owner, int index, tDrawable* drawable) {
 // 0x80115D7C
 void Core::SetSprite(FeSprite* sprite, int index, tSprite* image) {
     SetSpriteShader(fn_8015D30C(image));
+#ifdef PORT
+    SetEntry(port_FeSpriteAsDrawable(sprite), index, image);
+#else
     SetEntry(sprite, index, image);
+#endif
 }
 
 // 0x80115E8C
 int Core::AddText(float scale, FeDrawable* text, tFont* font, const char* string) {
     float size = font->GetSize();
+#ifdef PORT
+    tTextString* textString = new tTextString(font, string, 1.25f * scale / size, false);
+#else
     tTextString* textString = new tTextString(font, string, 0, 1.25f * scale / size);
+#endif
     int index = AddEntry(textString, text);
     m_entries[index].SetType(2);
     return index;
@@ -592,7 +658,11 @@ void Core::SetText(float scale, FeDrawable* text, tFont* font, const char* strin
     char unused[0x18]; // TODO: frame space of the original (inline slots, source unknown)
     float size = font->GetSize();
     if (m_entries[index].m_owner == 0) {
+#ifdef PORT
+        SetEntry(text, index, new tTextString(font, string, 1.25f * scale / size, false));
+#else
         SetEntry(text, index, new tTextString(font, string, 0, 1.25f * scale / size));
+#endif
     } else {
         tTextString* textString = dynamic_cast<tTextString*>(m_entries[index].m_drawable);
         fn_8015ECF4(textString, font);

@@ -14,11 +14,16 @@ class CUserController {
 public:
     CUserController(unsigned int index); // 0x80007454
     virtual void vf0x08();
+#ifndef PORT // CodeWarrior's embedded secondary vtable groups (not in GCC's layout)
     virtual void vf0x0c();
     virtual void vf0x10();
     virtual void vf0x14();
     virtual void vf0x18();
+#endif
     virtual void vf0x1c();
+#ifdef PORT
+    virtual void port_dtor_slot_vf0x1c(); // GCC's second destructor slot
+#endif
     virtual void vf0x20(IRadController* controller);
     virtual void vf0x24();
     virtual void vf0x28();

@@ -23,6 +23,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -90,6 +93,9 @@ extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // +0xC
 
     template <class T>
@@ -126,6 +132,9 @@ inline T* p3dFind(const char* name) {
 class tFileStream {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -283,6 +292,30 @@ SimpsonGeometryLoader::SimpsonGeometryLoader() : tSimpleChunkHandler(0x10000) {
     m_unk1C = -1;
 }
 
+#ifdef PORT
+// PORT_WORLD: drop the roadblock prim groups baked into seam terrain tiles (list in world.c).
+// This TU only has a stand-in tPrimGroup, so the shader is read at its real offset
+// (tPrimGroup::m_shader 0x8, tEntity UID 0x8). The geometry holds the only reference.
+static void PortWorldHidePrimGroups(SimpsonGeometry* geometry, const char* name) {
+    const char* shader;
+    for (int k = 0; (shader = port_world_hidden_shader(name, k)) != 0; k++) {
+        unsigned long long uid = fn_80146F38(shader);
+        int kept = 0;
+        for (int i = 0; i < geometry->m_numPrimGroups; i++) {
+            tPrimGroup* group = geometry->m_primGroups[i];
+            char* shaderObj = group ? *(char**)((char*)group + 8) : 0;
+            if (shaderObj && *(unsigned long long*)(shaderObj + 8) == uid && !geometry->m_shadows) {
+                port_log("[world] hide %s / %s\n", name, shader);
+                fn_8015A4C0(group);
+                continue;
+            }
+            geometry->m_primGroups[kept++] = group;
+        }
+        geometry->m_numPrimGroups = kept;
+    }
+}
+#endif
+
 // 0x8005C06C
 SimpsonGeometry* SimpsonGeometryLoader::CreateGeometry(int numPrimGroups, bool shadow) {
     return new SimpsonGeometry(numPrimGroups, shadow);
@@ -295,6 +328,13 @@ tEntity* SimpsonGeometryLoader::LoadObject(tChunkFile* file, tEntityStore* store
     char name[256];
     file->GetPString(name);
     SimpsonGeometry* found = p3dFind<SimpsonGeometry>(name);
+#ifdef PORT
+    // PORT_WORLD: every level's horizon panorama loads (tInventory keeps the extra copies for
+    // Horizon::Display, which draws the one for the player's location).
+    if (found && port_world() && strcmp(name, "horizonShape1") == 0) {
+        found = 0;
+    }
+#endif
     if (found) {
         return found;
     }
@@ -350,6 +390,9 @@ tEntity* SimpsonGeometryLoader::LoadObject(tChunkFile* file, tEntityStore* store
         }
         file->EndChunk();
     }
+#ifdef PORT
+    PortWorldHidePrimGroups(geometry, name);
+#endif
     return geometry;
 }
 

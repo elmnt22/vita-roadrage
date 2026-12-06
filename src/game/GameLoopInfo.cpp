@@ -66,6 +66,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -403,6 +406,9 @@ int GameLoop::Frame() {
     return 0;
 }
 
+#ifdef PORT
+#include "port/mark.h"
+#endif
 // 0x80013D30
 // NONMATCHING: register allocation of the case-1 temp and the mode switch
 int GameLoop::Update() {
@@ -441,7 +447,13 @@ int GameLoop::Update() {
         if (lbl_80269DA4.fn_80017A8C(0x200) && (GetState() & 0x1A0)) {
             dt >>= 1;
         }
-        UpdateFlow(m_simFlow, dt, -1 + (m_simTime >= target));
+#ifdef PORT
+        g_portMark = 11;
+        UpdateFlow(m_simFlow, dt, m_simTime >= target);
+        g_portMark = 0;
+#else
+        UpdateFlow(m_simFlow, dt, m_simTime >= target);
+#endif
         m_numSims++;
         m_frameCount++;
         int elapsed = fn_80018A7C() - start;

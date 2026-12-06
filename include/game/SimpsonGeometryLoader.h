@@ -33,18 +33,31 @@ class tChunkHandler : public tEntity {
 public:
     tChunkHandler() {}
     virtual ~tChunkHandler() {}
+#ifdef PORT
+    // The real slots (pure3d/tChunkHandler.h), so GCC's vtables name the real functions. Not
+    // pure here: cRenderEngine.cpp news opaque handlers declared on this base.
+    virtual int Load(tChunkFile* file, tEntityStore* store);
+    virtual bool CheckChunkID(unsigned int id);
+#else
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#endif
 };
 
 class tSimpleChunkHandler : public tChunkHandler {
 public:
     tSimpleChunkHandler(unsigned int chunkID) { m_chunkID = chunkID; }
     virtual ~tSimpleChunkHandler() {}
+#ifdef PORT
+    virtual int Load(tChunkFile* file, tEntityStore* store);
+    virtual bool CheckChunkID(unsigned int id);
+    virtual void ReleaseObject(tEntity* object);
+#else
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#endif
     virtual tEntity* LoadObject(tChunkFile* file, tEntityStore* store) = 0;
 
     unsigned int m_chunkID; // 0x10

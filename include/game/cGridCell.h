@@ -28,6 +28,10 @@ public:
     void ForEach(unsigned int mask, cGridCellCallback callback, void* context);
 
     bool m_unk4;              // 0x4
+#ifdef PORT
+    unsigned char m_portDirty; // 0x5 (in the padding) the lists changed since cGridRenderable.cpp's
+                               // cache read them
+#endif
     CellObject* m_objects;    // 0x8
     cGridCellEntry* m_entries; // 0xC
     unsigned int m_flags;     // 0x10 union of the flags of everything in the cell

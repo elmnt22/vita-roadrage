@@ -25,6 +25,9 @@ class tContext;
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void Load(const rmt::Matrix* matrix); // +0x0C
     virtual void vf10();
     virtual void Push();                          // +0x14

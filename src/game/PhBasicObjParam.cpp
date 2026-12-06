@@ -90,6 +90,9 @@ public:
 class PhWorld {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void Add(PhObj* obj, int unk); // 0xC
 
     void Remove(PhBasicObj* obj);

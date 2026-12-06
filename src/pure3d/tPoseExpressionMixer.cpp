@@ -100,7 +100,7 @@ bool tPoseExpressionMixer::ValidGroup(tExpressionGroup* group) {
 bool tPoseExpressionMixer::ValidTarget(tEntity* target) {
     bool ok = dynamic_cast<tDrawablePose*>(target) != 0;
     if (ok) {
-        tDrawable* drawable = p3dFindUID<tDrawable>(m_group->GetTargetUID());
+        tDrawable* drawable = p3dFindUID<tDrawablePose>(m_group->GetTargetUID());
         if (drawable == 0) {
             return false;
         }

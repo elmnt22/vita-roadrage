@@ -2,6 +2,9 @@
 // (0x8003B0C4) is its __sinit and #includes this file.
 #include "game/CGuiScreenHighScores.h"
 #include "game/CGameSettings.h"
+#ifdef PORT
+extern "C" void port_LevelSound_Release(void* sound); // game/LevelSound.cpp
+#endif
 
 // TODO(header): MSL C library
 extern "C" char* strcpy(char* dst, const char* src);
@@ -126,7 +129,11 @@ void CGuiScreenHighScores::HandleMessage(int message, unsigned int param1, unsig
                     }
                     int pos = m_entry->GetCursorPos();
                     int filler[19]; // frame filler (0x4C of unidentified locals below the cursor position)
+#ifdef PORT
+                    m_letterFrame->SetTranslation(((CNameEntryPos*)&pos)->x, ((CNameEntryPos*)&pos)->y);
+#else
                     m_letterFrame->SetPosition(((CNameEntryPos*)&pos)->x, ((CNameEntryPos*)&pos)->y);
+#endif
                     m_dirty = false;
                 }
                 break;
@@ -275,7 +282,13 @@ void CGuiScreenHighScores::Reset() {
     } else if (m_rank < 10) {
         fn_80065EF0(obj, "Top10");
     }
+#ifdef PORT
+    // obj is the LevelSound singleton; CW slot 0x3C of its vtable is LevelSound::Release, which
+    // GCC's layout (three bases, two destructor slots) puts elsewhere.
+    port_LevelSound_Release(obj);
+#else
     obj->Play();
+#endif
     CGuiScreenBackground::Reset();
 }
 

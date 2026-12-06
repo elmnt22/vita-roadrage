@@ -21,6 +21,10 @@
 
 bool PhPairEl::s_skipStatic;
 PhPairElList* PhPairEl::s_pool;
+#ifdef PORT
+// PhizSim sets s_skipStatic through its GameCube name (extern "C" lbl_802A9840).
+PORT_ALIAS("lbl_802A9840", "_ZN8PhPairEl12s_skipStaticE");
+#endif
 
 // 0x801224EC
 PhContact::PhContact(PhCollEl* el0, rmt::Vector* point0, PhCollEl* el1, rmt::Vector* point1,

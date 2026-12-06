@@ -8,9 +8,16 @@
 // TODO(header): tFileHandler / tImageHandler / tImageHandler::Builder (pure3d; image handler TU,
 // vtable 0x8024ED4C). The accessors at 0x2C-0x38 are the weak inlines 0x8000E484/0x8000E48C/
 // 0x8000E47C/0x80141AEC; Builder::SetData / SetFormat are the weak empty inlines emitted here.
+class tEntityStore;
 class tFileHandler : public tRefCounted {
 public:
     virtual ~tFileHandler() {}
+#ifdef PORT
+    // the real slots 0x0C/0x10 (pure3d/tFileHandler.h), so this TU's copy of the vtable has the
+    // real class's size
+    virtual bool CheckExtension(const char* filename) = 0;
+    virtual int Load(tFile* file, tEntityStore* store) = 0;
+#endif
 };
 
 class tImageHandler : public tFileHandler {
@@ -31,8 +38,13 @@ public:
     };
 
     virtual ~tImageHandler() {}
+#ifdef PORT
+    virtual bool CheckExtension(const char* filename);
+    virtual int Load(tFile* file, tEntityStore* store);
+#else
     virtual void vf0C();
     virtual void vf10();
+#endif
     virtual int vf14() = 0;
     virtual int vf18() = 0;
     virtual const char* GetExtension() = 0;
@@ -46,6 +58,10 @@ public:
 
     int m_unk8;   // 0x8
     bool m_unkC;  // 0xC
+#ifdef PORT
+    int m_width;  // 0x10 (pure3d/tImageHandler.h: the real class is 0x18)
+    int m_height; // 0x14
+#endif
 };
 // end TODO(header)
 

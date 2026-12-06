@@ -41,6 +41,10 @@ public:
     unsigned int m_handle; // 0x14 pddi light slot, -1 when inactive
     bool m_active;    // 0x18
     bool m_enabled;   // 0x19
+#ifdef PORT
+    // 0x1A-0x1C is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail1A[2];
+#endif
 };
 
 // The other light classes (tDirectionalLight is still a TODO(header) view: its TU is

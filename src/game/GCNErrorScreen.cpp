@@ -24,6 +24,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void SetTexture(int param, void* texture); // 0x1C
     virtual void SetInt(int param, int value);         // 0x20
@@ -78,6 +81,9 @@ extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
     virtual void vf10();
     virtual void Remove(tEntity* entity);                                        // 0x14
@@ -136,6 +142,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void BeginFrame();          // 0x18
     virtual void EndFrame();            // 0x1C
     virtual void vf20();
@@ -189,6 +198,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                       // 0x10
     virtual void Push();                               // 0x14
@@ -231,6 +243,9 @@ class tTextString {
 public:
     void AddRef() { m_refCount++; }
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -244,7 +259,15 @@ public:
     virtual void vf34();
     virtual void vf38();
     virtual void vf3C();
+#ifdef PORT
+    // (the real one, pure3d/tTextString.cpp: an inline copy here clashes with it in optimised
+    // GCC builds). Only called virtually: the object is really a tTextureFont (from
+    // tTypeFace::CreateTextureFont), whose slots 0x28 Print and 0x40 SetColour (m_colour 0x2C)
+    // these are; GCC's tTextureFont vtable has them at 0x2C / 0x44 like this stand-in.
+    virtual void SetColour(tColour c); // 0x40
+#else
     virtual void SetColour(tColour c) { m_colour = c; } // 0x40 (weak 0x800C8258)
+#endif
     int m_refCount; // 0x4
     unsigned char m_pad8[0x24];
     tColour m_colour; // 0x2C
@@ -290,6 +313,13 @@ static tShader* s_shader;
 // NONMATCHING: the embedded assets cannot be defined here, so the .data base is a local (r23)
 // instead of the compiler-made base register (r28), shifting the register allocation; the target
 // frame is also 0x1D0 bytes larger (unidentified dead locals below the tSafeEntityCaster).
+#ifdef PORT
+// The port: extra frames to hold the finished picture (GCNManager::OnEnter shows the licence
+// screen for 45 more frames by calling this once per frame; each call loads the PNG and the font
+// again, ~65 ms on the Vita, so the boot spent ~3 s on it instead of 0.8 s).
+extern "C" int g_portErrorScreenHold;
+int g_portErrorScreenHold;
+#endif
 extern "C" void fn_800C78CC(int mode, const char* text, int steps, float unused) {
     char* data = lbl_80217F20;
     s_shader = new tShader("simple", 0);
@@ -338,7 +368,21 @@ extern "C" void fn_800C78CC(int mode, const char* text, int steps, float unused)
     fn_80147BD0(fontFile, data + 0x225B8);
     tFont* font = new tFont(fontFile, 0x23, 1.0f);
     font->AddRef();
+#ifdef PORT
+    {
+        // The character table (UCS-2, zero-terminated) is in the data blob copied from main.dol,
+        // so big-endian.
+        static unsigned short chars[(0x225B8 - 0x224D4) / 2];
+        const unsigned char* src = (const unsigned char*)(data + 0x224D4);
+        for (int i = 0; i < (int)(sizeof(chars) / 2); i++) {
+            chars[i] = (unsigned short)((src[i * 2] << 8) | src[i * 2 + 1]);
+        }
+        chars[sizeof(chars) / 2 - 1] = 0;
+        fn_801628FC(font, (const char*)chars);
+    }
+#else
     fn_801628FC(font, data + 0x224D4);
+#endif
     tTextString* string = fn_801629E8(font, data + 0x225B8, 0, 0x23, 1, 1, 1);
     string->AddRef();
     fn_80146EEC(string, data + 0x225B8);
@@ -406,7 +450,11 @@ extern "C" void fn_800C78CC(int mode, const char* text, int steps, float unused)
         P3D_PDDI->EndFrame();
         fn_80143164(P3D_DATA);
         i++;
+#ifdef PORT
+    } while (i <= steps + g_portErrorScreenHold);
+#else
     } while (i <= steps);
+#endif
 
     s_shader->SetTexture(0x584554, 0);
     fn_8015A4C0(s_shader);

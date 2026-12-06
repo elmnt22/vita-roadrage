@@ -52,6 +52,10 @@ public:
     rmt::Matrix m_worldToCamera;  // 0x68
     rmt::Matrix m_cameraToWorld;  // 0xA8
     bool m_valid;                 // 0xE8
+#ifdef PORT
+    // 0xE9-0xEC is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tailE9[3];
+#endif
 };
 
 #endif

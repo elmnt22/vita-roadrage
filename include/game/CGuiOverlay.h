@@ -8,6 +8,9 @@
 // own vtable pointer is at +4 (Group and Text reach Drawable in two hops, Layer and Page in one).
 #ifndef SCROOBY_OVERLAY_TODO_GUI2
 #define SCROOBY_OVERLAY_TODO_GUI2
+#ifdef PORT
+#include "port/scrooby_iface.h"
+#else
 namespace Scrooby {
 class Drawable {
 public:
@@ -90,6 +93,7 @@ public:
     virtual Page* GetPage(const char* name); // +0x10
 };
 } // namespace Scrooby
+#endif // PORT
 #endif
 // end TODO(header)
 

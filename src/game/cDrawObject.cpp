@@ -31,6 +31,9 @@ public:
     virtual void vfC();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void SetClearColour(pddiColour colour); // +0x20
@@ -210,6 +213,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // +0xC
 
     template <class T>
@@ -290,6 +296,10 @@ cViewDisplay::~cViewDisplay() {
     }
 }
 
+#ifdef PORT
+extern "C" void port_dd_fog(int enabled, float* fogNear, float* fogFar, float gcSceneryFar);
+#endif
+
 // 0x8005E3A4
 // NONMATCHING: stack slot layout only (the fog colour and the clear-colour temporaries sit 4 bytes
 // lower than in the target); the code is otherwise identical
@@ -302,9 +312,20 @@ void cViewDisplay::Render(unsigned int mask) {
             pddiColour fog(lbl_802A8FFC, lbl_802A9000, lbl_802A9004);
             m_view->EnableFog(true);
             m_view->SetFogColour(fog);
+#ifdef PORT
+            // Draw distance: the fog moves out with the scenery (port/src/pddi/gx_state.cpp).
+            float fogNear = lbl_802A1D48;
+            float fogFar = lbl_802A1D4C;
+            port_dd_fog(1, &fogNear, &fogFar, 425.0f);
+            m_view->SetFogRange(fogNear, fogFar);
+#else
             m_view->SetFogRange(lbl_802A1D48, lbl_802A1D4C);
+#endif
             m_view->SetBackgroundColour(pddiColour(lbl_802A8FFC, lbl_802A9000, lbl_802A9004, 0));
         } else {
+#ifdef PORT
+            port_dd_fog(0, 0, 0, 0.0f);
+#endif
             m_view->EnableFog(false);
         }
         fn_8016474C(m_view);
@@ -429,10 +450,63 @@ cDrawObject::cDrawObject(IRenderable* renderable) {
 // 0x8005EB74
 cDrawObject::~cDrawObject() {}
 
+#ifdef PORT
+extern "C" void port_ws_group(int begin); // widescreen: one HUD element (port/src/pddi/gx_state.cpp)
+#endif
+
+#ifdef PORT
+#include "port/platform.h"
+#include <typeinfo>
+#include "port/mark.h"
+// TEMP perf probe (PORT_PHASES=1): render time per renderable class, dumped by cRenderEngine.
+extern "C" int port_phases_on(void);
+static struct { const void* vt; const char* name; unsigned long long us; } s_rt[24];
+extern "C" const char* port_flow_client_name(FlowClient* c) { return typeid(*c).name(); }
+extern "C" void port_phases_dump_renderables(double frames) {
+    for (int i = 0; i < 24 && s_rt[i].vt; i++) {
+        if (s_rt[i].us / frames >= 50.0) {
+            port_log("[phases]   %s: %.2f", s_rt[i].name, s_rt[i].us / frames / 1000.0);
+        }
+        s_rt[i].us = 0;
+    }
+}
+#endif
 // 0x8005EBD0
 void cDrawObject::OnUpdate(FlowServer* server, int id, unsigned int x, unsigned int y,
                            unsigned int mask, int userData) {
+#ifdef PORT
+    unsigned long long t0 = port_phases_on() ? port_time_us() : 0;
+    static struct { const void* vt; } s_mk[16];
+    const void* mvt = *(const void* const*)m_renderable;
+    int mi = 0;
+    while (mi < 15 && s_mk[mi].vt && s_mk[mi].vt != mvt) {
+        mi++;
+    }
+    if (!s_mk[mi].vt) {
+        s_mk[mi].vt = mvt;
+        port_log("[markname] %d %s", 16 + mi, typeid(*m_renderable).name());
+    }
+    unsigned char mprev = g_portMark;
+    g_portMark = (unsigned char)(16 + mi);
+    port_ws_group(1);
     m_renderable->Display();
+    port_ws_group(0);
+    g_portMark = mprev;
+    if (t0) {
+        const void* vt = *(const void* const*)m_renderable;
+        int i = 0;
+        while (i < 23 && s_rt[i].vt && s_rt[i].vt != vt) {
+            i++;
+        }
+        if (!s_rt[i].vt) {
+            s_rt[i].vt = vt;
+            s_rt[i].name = typeid(*m_renderable).name();
+        }
+        s_rt[i].us += port_time_us() - t0;
+    }
+#else
+    m_renderable->Display();
+#endif
 }
 
 // 0x8005EC00

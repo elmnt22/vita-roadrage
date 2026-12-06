@@ -11,8 +11,14 @@
 // TODO(header): CGuiEntity / CGuiWindow (CGuiWindow is implemented at 0x8004BFA8-0x8004C288)
 class CGuiEntity {
 public:
+#ifdef PORT
+    // (CGuiHudCtf.cpp's; inline copies here clash with them under GCC)
+    CGuiEntity(CGuiEntity* parent);
+    virtual ~CGuiEntity();
+#else
     CGuiEntity(CGuiEntity* parent) : m_parent(parent) {}
     virtual ~CGuiEntity() {}
+#endif
     CGuiEntity* m_parent; // 0x4
 };
 
@@ -33,6 +39,16 @@ extern "C" void fn_8004C288(CGuiWindow* window, void* sequencer);
 
 // TODO(header): Scrooby (front-end library) stand-ins: the objects returned by a page keep a
 // pointer to their drawable first and their vtable at +4.
+#ifdef PORT
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+struct Colour {
+    Colour(int r, int g, int b, int a = 255) { m_value = (a << 24) | (r << 16) | (g << 8) | b; }
+    operator tColour() const { tColour c; c.c = m_value; return c; }
+    unsigned int m_value;
+};
+} // namespace Scrooby
+#else
 namespace Scrooby {
 struct Colour {
     Colour(int r, int g, int b, int a = 255) { m_value = (a << 24) | (r << 16) | (g << 8) | b; }
@@ -124,6 +140,7 @@ public:
     virtual Page* GetPage(const char* name); // +0x10
 };
 } // namespace Scrooby
+#endif // PORT
 // end TODO(header)
 
 #define PURE3D_SAFECASTER_CTOR_OUTOFLINE
@@ -294,20 +311,40 @@ void CGuiHudScore::Update() {
     Scrooby::Page* page = m_screen->GetPage("HUD");
     Scrooby::Layer* layer = page->GetLayer("Score");
     if (lbl_80269DA4.m_unk4 == 2 || lbl_80269DA4.fn_80017A8C(2)) {
+#ifdef PORT
+        layer->SetVisible(true);
+#else
         layer->m_drawable->SetVisible(true);
+#endif
         Scrooby::Sprite* dollar = page->GetSprite("sptDollar");
         const Scrooby::Colour colour(248, 195, 32);
+#ifdef PORT
+        dollar->SetColour(colour);
+#else
         dollar->m_ref->m_drawable->SetColour(colour);
+#endif
         if (lbl_80269DA4.fn_80017A8C(2)) {
+#ifdef PORT
+            dollar->SetVisible(false);
+#else
             dollar->m_ref->m_drawable->SetVisible(false);
+#endif
         }
         for (int i = 0; i < 6; i++) {
+#ifdef PORT
+            m_digits[i]->SetColour(colour);
+#else
             m_digits[i]->m_ref->m_drawable->SetColour(colour);
+#endif
         }
         SetScore(0);
     } else {
         int unused; // dead local: CW still reserves a stack slot for it
+#ifdef PORT
+        layer->SetVisible(false);
+#else
         layer->m_drawable->SetVisible(false);
+#endif
         if (m_icon) {
             m_icon->m_visible = false;
         }
@@ -351,7 +388,11 @@ void CGuiHudScore::fn_8001F164(unsigned int elapsedMs) {
 void CGuiHudScore::SetScore(unsigned int score) {
     if (lbl_80269DA4.fn_80017A8C(2)) {
         for (int i = 5; i >= 0; i--) {
+#ifdef PORT
+            m_digits[i]->SetVisible(false);
+#else
             m_digits[i]->m_ref->m_drawable->SetVisible(false);
+#endif
         }
         return;
     }
@@ -367,10 +408,18 @@ void CGuiHudScore::SetScore(unsigned int score) {
     int j = 0;
     for (int i = 5; i >= 0; i--) {
         if (digits[i] == -1) {
+#ifdef PORT
+            m_digits[i]->SetVisible(false);
+#else
             m_digits[i]->m_ref->m_drawable->SetVisible(false);
+#endif
         } else {
             m_digits[j]->SetIndex(digits[i]);
+#ifdef PORT
+            m_digits[j]->SetVisible(true);
+#else
             m_digits[j]->m_ref->m_drawable->SetVisible(true);
+#endif
             j++;
         }
     }

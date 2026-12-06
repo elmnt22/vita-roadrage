@@ -11,6 +11,13 @@
 // TODO(header): Scrooby stand-ins with the slots used here (layouts as in CGuiOverlay.h)
 #ifndef SCROOBY_PAUSEMENU_TODO_GUI3
 #define SCROOBY_PAUSEMENU_TODO_GUI3
+#ifdef PORT
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+typedef Text TextC;
+typedef Page PageS;
+} // namespace Scrooby
+#else
 namespace Scrooby {
 class Sprite : public virtual BoundedDrawable {
 public:
@@ -43,6 +50,7 @@ public:
     virtual Layer* GetLayer(const char* name); // +0x40
 };
 } // namespace Scrooby
+#endif // PORT
 #endif
 // end TODO(header)
 

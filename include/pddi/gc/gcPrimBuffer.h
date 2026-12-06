@@ -65,6 +65,14 @@ public:
     int m_vertexDataSize;         // 0x2C
     int m_arrayCount;             // 0x30 mem image: number of gcVertexArray
     gcVertexArray* m_arrays;      // 0x34
+#ifdef PORT
+    // The port's renderer (port/src/pddi/gcContext.cpp): the buffer converted for the GPU, rebuilt
+    // when a stream or the index data changed it.
+    struct GfxMesh* m_mesh;
+    bool m_meshDirty;
+    bool m_prewarmQueued; // on the prewarm lists (gcDisplay.cpp)
+    float m_portBounds[4]; // model-space bounding sphere of a static mesh (r < 0: none; draw distance)
+#endif
 };
 
 class gcPrimBufferStream : public pddiPrimBufferStream {

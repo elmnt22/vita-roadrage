@@ -36,6 +36,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -146,7 +149,13 @@ struct PlayerTriggers {
     unsigned char m_pad0[0x158];
 };
 extern "C" PlayerTriggers lbl_8026AE9C[2];
+#ifdef PORT
+// TriggerVolumeTracker::RemoveVolumeAt(Vector*, unsigned int): PowerPC passes a struct "by value"
+// as a pointer to a copy; x86 copies it onto the stack. The callee only reads it.
+extern "C" void fn_800A9C00(PlayerTriggers* self, const rmt::Vector* position, unsigned int mask);
+#else
 extern "C" void fn_800A9C00(PlayerTriggers* self, rmt::Vector position, unsigned int mask);
+#endif
 extern "C" EventManager lbl_80269D84;
 extern "C" GameLoop lbl_80269D14;
 extern "C" TripManager lbl_8026A434;
@@ -246,7 +255,11 @@ void DestructionMission::HandleEvent(int id, void* data, unsigned int userData) 
         const rmt::Vector* position = object->GetPosition();
         lbl_8026A92C.ForEach(0x4000000, ClearTrigger, (void*)position, false, 0,
                              object->GetPosition()->x, object->GetPosition()->z, 5.0f);
+#ifdef PORT
+        fn_800A9C00(lbl_8026AE9C, object->GetPosition(), 0x4000000);
+#else
         fn_800A9C00(lbl_8026AE9C, *object->GetPosition(), 0x4000000);
+#endif
         if (m_completed % s_commentFrequency == 0 && m_completed != m_total) {
             lbl_8026AD9C.fn_8008F068(lbl_80269DA4.fn_800183D0());
         }

@@ -43,8 +43,15 @@ struct PhizCar {
     float m_breakableScale;  // 0x36C
 };
 extern "C" void fn_800B29B4(PhizCar* car, PhVector* out); // car position
+#ifdef PORT
+// Wheel::AddContact(const Vector*, float, float, float, const Vector*, const Vector*, int): the
+// real parameter order (the GameCube passes the floats in f1..f3 wherever they are declared).
+extern "C" void fn_800B54AC(PhizCar* car, PhVector* normal, float depth, float margin0, float margin1,
+                            PhVector* point0, PhVector* point1, int type); // hit a static
+#else
 extern "C" void fn_800B54AC(PhizCar* car, PhVector* normal, PhVector* point0, PhVector* point1,
                             int type, float depth, float margin0, float margin1); // hit a static
+#endif
 // end TODO(header)
 
 inline float Dot(const PhVector& a, const PhVector& b) {
@@ -281,11 +288,21 @@ void PhizAICollSolver::SolveContact() {
             }
         } else {
             if (obj1->m_unk3C == 4) {
+#ifdef PORT
+                fn_800B54AC(car, &normal, depth, m_contact->m_obj0->m_param->m_margin,
+                            m_contact->m_obj1->m_param->m_margin, &point0, &point1, 4);
+#else
                 fn_800B54AC(car, &normal, &point0, &point1, 4, depth,
                             m_contact->m_obj0->m_param->m_margin, m_contact->m_obj1->m_param->m_margin);
+#endif
             } else {
+#ifdef PORT
+                fn_800B54AC(car, &normal, depth, m_contact->m_obj0->m_param->m_margin,
+                            m_contact->m_obj1->m_param->m_margin, &point0, &point1, 6);
+#else
                 fn_800B54AC(car, &normal, &point0, &point1, 6, depth,
                             m_contact->m_obj0->m_param->m_margin, m_contact->m_obj1->m_param->m_margin);
+#endif
             }
             m_contact->m_valid = false;
             return;
@@ -356,11 +373,21 @@ void PhizAICollSolver::SolveContact() {
             }
         } else {
             if (obj0->m_unk3C == 4) {
+#ifdef PORT
+                fn_800B54AC(car, &n, depth, m_contact->m_obj1->m_param->m_margin,
+                            m_contact->m_obj0->m_param->m_margin, &point1, &point0, 4);
+#else
                 fn_800B54AC(car, &n, &point1, &point0, 4, depth,
                             m_contact->m_obj1->m_param->m_margin, m_contact->m_obj0->m_param->m_margin);
+#endif
             } else {
+#ifdef PORT
+                fn_800B54AC(car, &n, depth, m_contact->m_obj1->m_param->m_margin,
+                            m_contact->m_obj0->m_param->m_margin, &point1, &point0, 6);
+#else
                 fn_800B54AC(car, &n, &point1, &point0, 6, depth,
                             m_contact->m_obj1->m_param->m_margin, m_contact->m_obj0->m_param->m_margin);
+#endif
             }
             m_contact->m_valid = false;
             return;

@@ -41,6 +41,9 @@ inline tInventoryFlags* p3dInventory() { return (*fn_801402F0())->m_inventory; }
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();               // 0x10
     virtual void Push();                       // 0x14
@@ -73,7 +76,13 @@ class tWorldObjectTransform : public tEntity {
 public:
     virtual void vf0C();
     virtual void vf10();
+#ifdef PORT
+    // tWorldObject::SetFullTransform(const rmt::Matrix*): PowerPC passes a struct "by value" as
+    // a pointer to a copy; x86 copies it onto the stack.
+    virtual void SetTransformByValue(const rmt::Matrix* m); // 0x14
+#else
     virtual void SetTransformByValue(rmt::Matrix m); // 0x14
+#endif
 };
 // end TODO(header)
 
@@ -82,7 +91,11 @@ extern "C" void fn_80081448(tAIMoveableObject* object);
 extern "C" rmt::Matrix* fn_8008B434(tWorldObject* object);  // GetTransform
 extern "C" void fn_801A24CC(rmt::Matrix* m, rmt::Vector* v); // FillTranslate
 // @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
+#ifdef PORT
+inline void SetTransformV(tAIMoveableObject* o, rmt::Matrix m) { ((tWorldObjectTransform*)o)->SetTransformByValue(&m); }
+#else
 inline void SetTransformV(tAIMoveableObject* o, rmt::Matrix m) { ((tWorldObjectTransform*)o)->SetTransformByValue(m); }
+#endif
 inline float Distance(const rmt::Vector& a, const rmt::Vector& b) {
     rmt::Vector d;
     d.Sub(a, b);
@@ -321,6 +334,10 @@ bool BurnsAi::HandleMessage(unsigned int state, AIMessage* message, int unk) {
     return false;
 }
 
+#ifdef PORT
+extern "C" float port_drawdist(int kind);
+#endif
+
 // NONMATCHING: frame 0x138 vs 0x140 (the target has 4 bytes between the sphere and the saved
 // registers, which shifts every local); code otherwise identical.
 // 0x8008CA20
@@ -329,7 +346,11 @@ void BurnsAi::Display() {
     fn_80081448(this);
     fn_80081154(this);
     float farPlane = camera->GetFarPlane();
+#ifdef PORT
+    camera->SetFarPlane(250.0f * port_drawdist(1)); // draw distance (gx_state.cpp)
+#else
     camera->SetFarPlane(250.0f);
+#endif
     tSphere sphere;
     ((tDrawable*)m_drawable)->GetBoundingSphere(&sphere);
     rmt::Vector centre = sphere.centre;

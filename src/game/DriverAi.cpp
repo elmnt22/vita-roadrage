@@ -25,6 +25,9 @@ extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
 class tAiInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -264,12 +267,12 @@ void DriverAi::Update(float dt) {
     }
 }
 
-// 0x800BB800
 inline void DAISetVelocity(VehiclePhysics* p, const rmt::Vector& v) {
     p->m_velocity.x = v.x;
     p->m_velocity.y = v.y;
     p->m_velocity.z = v.z;
 }
+// 0x800BB800
 void DriverAi::ScaleVelocity(float scale) {
     rmt::Vector v = m_vehicle->m_physics->m_velocity;
     v.x *= scale;
@@ -293,12 +296,13 @@ void DriverAi::UpdateTimer(float dt) {
     }
 }
 
-// 0x800BB89C
 // the vehicle's VehicleAIRenderData accessor (named result: one frame slot per call)
 inline void* DAIRenderData(AiVehicle* v) {
     void* r = v->m_unk120;
     return r;
 }
+
+// 0x800BB89C
 void DriverAi::SetEnabled(bool enabled) {
     if (!m_enabled && enabled) {
         lbl_8026AE20[m_vehicle->m_player - 2].EnableCarCollisions();

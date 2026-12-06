@@ -346,6 +346,11 @@ FeSprite* FeProjectChunkHandler::LoadSprite(tChunkFile* file) {
 
 // 0x80107404
 // NONMATCHING: regalloc r23/r24 swap (name length / y vs. m_page); frame and code otherwise equal
+#ifdef PORT
+} // namespace Scrooby
+extern "C" const char* port_prompt_text(const char* text);
+namespace Scrooby {
+#endif
 FeText* FeProjectChunkHandler::LoadText(tChunkFile* file) {
     char name[256] = "";
     int unused; // frame filler
@@ -382,7 +387,12 @@ FeText* FeProjectChunkHandler::LoadText(tChunkFile* file) {
         }
         case 0x1800C: {
             char string[256] = "";
+#ifdef PORT
+            // PlayStation wording for the GameCube controller text (port/src/sdk/prompts.c)
+            text->AddHardCodedString(port_prompt_text(file->GetPString(string)));
+#else
             text->AddHardCodedString(file->GetPString(string));
+#endif
             break;
         }
         }

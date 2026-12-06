@@ -74,6 +74,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -93,6 +96,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -176,6 +182,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                 // 0x10
     virtual void Push();                         // 0x14
@@ -314,6 +323,13 @@ void Horizon::Display() {
         stack->Translate(pos);
         bool zwrite = p3dPddi()->GetZWrite();
         if (!zwrite) {
+#ifdef PORT
+            // PORT_WORLD: the panorama of the location the player is in.
+            tDrawable* zoneHorizon = (tDrawable*)port_world_horizon();
+            if (zoneHorizon) {
+                zoneHorizon->Display();
+            } else
+#endif
             m_horizon->Display();
         }
         p3dPddi()->SetZWrite(false);

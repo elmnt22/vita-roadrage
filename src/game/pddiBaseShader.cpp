@@ -2,6 +2,9 @@
 // helpers, the pddiBaseShader parameter setters, the shader factory registry). .data
 // 0x8025B568-0x8025BAC0 (registry 0x480, class names, base lists, __vt__14pddiBaseShader),
 // .sdata2 0x802ABCE8-0x802ABD08, .sbss 0x802A9A00 (registry count). No .bss / .ctors.
+#if defined(PORT) && (defined(__ARM_NEON) || defined(__ARM_NEON__))
+#include <arm_neon.h>
+#endif
 #include "pddi/gc/gcShader.h"
 #include "pddi/pddiRenderContext.h"
 #include "pddi/pddiDevice.h"
@@ -36,6 +39,24 @@ inline float sqrtf(float x) {
 // 0x801A0E9C
 // out = a * b (pddiBaseContext's matrix stack)
 extern "C" void fn_801A0E9C(const rmt::Matrix* a, const rmt::Matrix* b, rmt::Matrix* out) {
+#if defined(PORT) && (defined(__ARM_NEON) || defined(__ARM_NEON__))
+    // NEON (the port, ~600 calls a frame): the same products and sums in the same order (ARMv7
+    // NEON multiply-accumulate rounds the product, as the scalar code does). Not when out aliases
+    // an input: the scalar code then reads values it already wrote.
+    if (out != a && out != b) {
+        float32x4_t b0 = vld1q_f32(b->m[0]), b1 = vld1q_f32(b->m[1]), b2 = vld1q_f32(b->m[2]), b3 = vld1q_f32(b->m[3]);
+        for (int i = 0; i < 4; i++) {
+            float32x4_t r = vmulq_n_f32(b0, a->m[i][0]);
+            r = vmlaq_n_f32(r, b1, a->m[i][1]);
+            r = vmlaq_n_f32(r, b2, a->m[i][2]);
+            if (i == 3) {
+                r = vaddq_f32(r, b3);
+            }
+            vst1q_f32(out->m[i], r);
+        }
+        return;
+    }
+#endif
     out->m[0][0] = a->m[0][0] * b->m[0][0] + a->m[0][1] * b->m[1][0] + a->m[0][2] * b->m[2][0];
     out->m[0][1] = a->m[0][0] * b->m[0][1] + a->m[0][1] * b->m[1][1] + a->m[0][2] * b->m[2][1];
     out->m[0][2] = a->m[0][0] * b->m[0][2] + a->m[0][1] * b->m[1][2] + a->m[0][2] * b->m[2][2];

@@ -102,6 +102,10 @@ public:
     float* m_weights0;         // 0x14
     float* m_weights1;         // 0x18
     bool m_upToDate;           // 0x1C
+#ifdef PORT
+    // 0x1D-0x20 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail1D[3];
+#endif
 };
 
 class tExpressionPresetLoader {

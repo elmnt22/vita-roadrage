@@ -105,6 +105,14 @@ void LevelSound::Release() {
     }
 }
 
+#ifdef PORT
+// For TUs that reach the LevelSound singleton through a stand-in shaped after the CodeWarrior
+// vtable (CGuiScreenCredits / CGuiScreenHighScores call slot 0x3C = Release); GCC's layout differs.
+extern "C" void port_LevelSound_Release(void* sound) {
+    ((LevelSound*)sound)->Release();
+}
+#endif
+
 // 0x800658F4
 void LevelSound::AddCallback(LevelSoundCallback* callback) {
     if (m_queueComplete) {

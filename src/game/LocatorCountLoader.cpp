@@ -12,6 +12,9 @@ extern "C" int strcmp(const char* a, const char* b);
 class tFileStream {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -73,7 +76,17 @@ int LocatorCountLoader::Load(tChunkFile* file, tEntityStore* store) {
         char name[257];
         file->GetPString(name);
         if (strcmp(name, names[i].m_name) == 0) {
+#ifdef PORT
+            // PORT_WORLD loads six level files, but a pool is only allocated by the first
+            // count chunk; size it for all of them (largest sum over the six is ~400).
+            unsigned int n = file->GetLong();
+            if (port_world()) {
+                n = n * 6 + 256;
+            }
+            fn_800A724C(names[i].m_type, n);
+#else
             fn_800A724C(names[i].m_type, file->GetLong());
+#endif
         }
     }
     return 0;

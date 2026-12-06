@@ -15,6 +15,13 @@ class CGuiMenuStatic;
 // by casting a Scrooby::Drawable* (or reference).
 #ifndef SCROOBY_DRAWABLECC_TODO
 #define SCROOBY_DRAWABLECC_TODO
+#ifdef PORT
+// Every slot named here is the real Drawable's at the same offset.
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+typedef Drawable DrawableCC;
+}
+#else
 namespace Scrooby {
 class DrawableCC {
 public:
@@ -41,6 +48,7 @@ public:
     virtual void Translate(int x, int y);                 // +0x58
 };
 }
+#endif // PORT
 #endif
 // end TODO(header)
 

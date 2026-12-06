@@ -44,6 +44,10 @@ public:
     tUID m_uid;    // 0x8
     tUID m_subUID; // 0x10
     int m_value;   // 0x18
+#ifdef PORT
+    // 0x1C-0x20 is tail padding (8-byte aligned by tUID): CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail1C[4];
+#endif
 };
 
 // vtable 0x80253164, size 0x2C

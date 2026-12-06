@@ -16,6 +16,9 @@ struct tBox3D {
 class FeResourceDrawable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot (tDrawable's dtor is vf08)
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -32,6 +35,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual int GetHeight(); // +0x20 (meaning guessed)
@@ -39,6 +45,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                 // +0x10
     virtual void Push();                         // +0x14

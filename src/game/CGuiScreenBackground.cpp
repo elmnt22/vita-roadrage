@@ -128,8 +128,13 @@ void CGuiScreenBackground::Update(unsigned int elapsed) {
     for (int i = 0; i < s_numClouds; i++) {
         float delta = (float)elapsed / 6000.0f * s_cloudSpeed[i];
         s_cloudX[i] += delta;
+#ifdef PORT
+        s_clouds[i]->SetTranslation((int)s_cloudX[i], 0);
+        rmt::Matrix* matrix = &s_clouds[i]->GetMatrix();
+#else
         s_clouds[i]->SetPosition((int)s_cloudX[i], 0);
         rmt::Matrix* matrix = s_clouds[i]->GetMatrix();
+#endif
         matrix->m[3][1] = 0.0f;
         int x1, x2, y1, y2;
         int filler[2]; // frame filler

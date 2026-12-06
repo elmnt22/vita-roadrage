@@ -11,7 +11,7 @@ static const int kPickupWarningId = 0x14;
 // 0x80027FF8
 CGuiOverlayPickupWarning::CGuiOverlayPickupWarning(Scrooby::Screen* screen, CGuiEntity* parent)
     : CGuiOverlay(screen, parent, kPickupWarningId) {
-    m_screen->GetPage("PickupWarn")->SetVisible(false);
+    m_screen->GetPage("PickWarn")->SetVisible(false);
 }
 
 // 0x80028074
@@ -25,7 +25,7 @@ void CGuiOverlayPickupWarning::HandleMessage(int message, unsigned int param1, u
 
 // 0x800280F8
 void CGuiOverlayPickupWarning::Reset() {
-    Scrooby::Page* page = m_screen->GetPage("PickupWarn");
+    Scrooby::Page* page = m_screen->GetPage("PickWarn");
     Scrooby::Text* text = page->GetText("txtPickupWarning");
     Scrooby::Text* shadow = page->GetText("txtPickupWarningShadow");
     text->SetColour(196, 34, 34);
@@ -43,7 +43,7 @@ void CGuiOverlayPickupWarning::Reset() {
 
 // 0x800282AC
 void CGuiOverlayPickupWarning::Show() {
-    Scrooby::Group* group = m_screen->GetPage("PickupWarn")->GetGroup("grpPickupWarning");
+    Scrooby::Group* group = m_screen->GetPage("PickWarn")->GetGroup("grpPickupWarning");
     CGuiSequencer* seq = new CGuiSequencer(this);
     CGuiSequencerStep* step = new CGuiSequencerStep(group, 200, seq);
     step->SetVisible(true);
@@ -58,5 +58,5 @@ void CGuiOverlayPickupWarning::Show() {
 
 // 0x800283F4
 void CGuiOverlayPickupWarning::Hide() {
-    m_screen->GetPage("PickupWarn")->SetVisible(false);
+    m_screen->GetPage("PickWarn")->SetVisible(false);
 }

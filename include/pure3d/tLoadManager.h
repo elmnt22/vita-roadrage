@@ -45,6 +45,10 @@ public:
     virtual void Run() = 0; // 0xC
 
     bool m_running; // 0x8
+#ifdef PORT
+    // 0x9-0xC is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail9[3];
+#endif
 };
 
 // Something the load manager locks while the loader thread runs (slots unknown).

@@ -128,7 +128,7 @@ FeString FeTextBibleTable::GetString(unsigned int hash) {
         m_current = (m_current + 1) % 4;
     } while (m_current != start);
     FeString s;
-    s = " -NO TRANS-";
+    s = "-NO TRANS-";
     return s;
 }
 

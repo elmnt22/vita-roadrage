@@ -20,6 +20,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void Push();                          // +0x14
@@ -36,7 +39,11 @@ public:
 class pddiRenderContext {
 public:
 #define PDDI_VF(n) virtual void vf##n();
-    PDDI_VF(08) PDDI_VF(0C) PDDI_VF(10) PDDI_VF(14) PDDI_VF(18) PDDI_VF(1C) PDDI_VF(20) PDDI_VF(24)
+    PDDI_VF(08) PDDI_VF(0C) PDDI_VF(10) PDDI_VF(14)
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
+    PDDI_VF(18) PDDI_VF(1C) PDDI_VF(20) PDDI_VF(24)
     PDDI_VF(28) PDDI_VF(2C) PDDI_VF(30) PDDI_VF(34) PDDI_VF(38) PDDI_VF(3C) PDDI_VF(40) PDDI_VF(44)
     PDDI_VF(48) PDDI_VF(4C) PDDI_VF(50) PDDI_VF(54) PDDI_VF(58) PDDI_VF(5C) PDDI_VF(60) PDDI_VF(64)
     PDDI_VF(68) PDDI_VF(6C) PDDI_VF(70) PDDI_VF(74) PDDI_VF(78) PDDI_VF(7C) PDDI_VF(80) PDDI_VF(84)
@@ -73,7 +80,11 @@ inline pddiRenderContext* p3dPddi() { return fn_801402F0()->m_data->m_renderCont
 class tCamera {
 public:
 #define CAM_VF(n) virtual void vf##n();
-    CAM_VF(08) CAM_VF(0C) CAM_VF(10) CAM_VF(14) CAM_VF(18)
+    CAM_VF(08)
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
+    CAM_VF(0C) CAM_VF(10) CAM_VF(14) CAM_VF(18)
     virtual void SetFarPlane(float f);   // +0x1C
     virtual float GetFarPlane();         // +0x20
     CAM_VF(24) CAM_VF(28) CAM_VF(2C) CAM_VF(30) CAM_VF(34) CAM_VF(38) CAM_VF(3C) CAM_VF(40)
@@ -91,6 +102,9 @@ class VehicleShadowGeometry;
 class VehicleUnkDrawable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -100,7 +114,11 @@ public:
 class Vehicle {
 public:
 #define VEH_VF(n) virtual void vf##n();
-    VEH_VF(08) VEH_VF(0C) VEH_VF(10) VEH_VF(14)
+    VEH_VF(08)
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
+    VEH_VF(0C) VEH_VF(10) VEH_VF(14)
     virtual const rmt::Vector* GetPosition(); // +0x18
     VEH_VF(1C) VEH_VF(20) VEH_VF(24) VEH_VF(28) VEH_VF(2C) VEH_VF(30) VEH_VF(34) VEH_VF(38)
     VEH_VF(3C) VEH_VF(40) VEH_VF(44) VEH_VF(48) VEH_VF(4C) VEH_VF(50) VEH_VF(54) VEH_VF(58)
@@ -227,6 +245,10 @@ inline int GetNumLanes() { return lbl_802A9224 + 1; }
 // end TODO(header)
 
 static tCamera* s_camera;
+#ifdef PORT
+extern "C" float port_drawdist(int kind);
+extern "C" void port_dd_detail(float gcFar);
+#endif
 static bool s_zWrite;
 
 // 0x80053090
@@ -333,6 +355,9 @@ void Lane::fn_80053540() {
     bool first = true;
     s_zWrite = p3dPddi()->GetZWrite();
     p3dPddi()->SetZWrite(false);
+#ifdef PORT
+    port_dd_detail(200.0f); // past the GameCube's distance small parts (wheels) are left out
+#endif
     while (first || (vehicle != m_traffic && vehicle != 0)) {
         rmt::Sphere sphere;
         vehicle->m_drawable->GetBoundingSphere(&sphere);
@@ -345,7 +370,11 @@ void Lane::fn_80053540() {
         centre.y = m.m[3][1];
         centre.z = m.m[3][2];
         float farPlane = s_camera->GetFarPlane();
+#ifdef PORT
+        s_camera->SetFarPlane(200.0f * port_drawdist(1)); // draw distance (gx_state.cpp)
+#else
         s_camera->SetFarPlane(200.0f);
+#endif
         if (s_camera->SphereVisible(centre, 3.0f + sphere.radius)) {
             VehicleUnkDrawable* extra;
             if (lbl_80269DA4.fn_80017A8C(0x8000000) && fn_8008BE98(vehicle) &&
@@ -362,6 +391,9 @@ void Lane::fn_80053540() {
         vehicle = vehicle->m_next;
         first = false;
     }
+#ifdef PORT
+    port_dd_detail(0.0f);
+#endif
     p3dPddi()->SetZWrite(s_zWrite);
 }
 

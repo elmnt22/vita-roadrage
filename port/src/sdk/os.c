@@ -72,12 +72,30 @@ static long long LocalOffsetSeconds(void) {
     return (long long)difftime(mktime(&local), mktime(&utc));
 }
 
+long long g_portOSTimeCalls; // PORT_SECT log (gcDisplay.cpp)
+volatile unsigned char g_portMark; // PORT_MARKS probe (port/mark.h)
+
+// Port-side work that stalls a frame but is not game time (the prewarm drain on a race's first
+// frame, gcDisplay.cpp) is taken out of the game's clock, so the next frame's step is a normal
+// one. A 1.2 s first step on the Vita dropped the Evergreen start car through the road and onto
+// its roof.
+static long long s_hiddenUs;
+void port_hide_time_us(long long us) {
+    __atomic_fetch_add(&s_hiddenUs, us, __ATOMIC_RELAXED);
+}
+
 OSTime OSGetTime(void) {
+    g_portOSTimeCalls++;
     static long long offset = -1;
+    static long long base; // the wall clock minus the (cheaper, monotonic) process clock
     if (offset == -1) {
         offset = LocalOffsetSeconds();
+        base = port_unix_time_us() - (long long)port_time_us();
     }
-    long long us = port_unix_time_us() + (offset - UNIX_2000) * 1000000LL;
+    // The game asks ~50 times a frame; the wall clock costs ~2.3 us a call on the Vita, the
+    // process clock ~0.8 us.
+    long long us = (long long)port_time_us() - __atomic_load_n(&s_hiddenUs, __ATOMIC_RELAXED) + base +
+                   (offset - UNIX_2000) * 1000000LL;
     return us * 81 / 2; // 40.5 ticks per microsecond
 }
 
@@ -350,4 +368,15 @@ void OSReport(const char* msg, ...) {
         buf[n - 1] = 0; // port_log ends the line itself
     }
     port_log("%s", buf);
+}
+
+// Radical's debug output (radcore/raddebug.h; the functions after the SDK in main.dol).
+void fn_801D038C(const char* message) { // debug print
+    if (port_fmvtime_on() && strncmp(message, "radMovie: Warning: ", 19) == 0) {
+        port_fmvtime_add(message[19] == 'S' ? FMV_SKIP : FMV_DISCARD, 0);
+    }
+    OSReport("%s", message);
+}
+void fn_801D03B4(const char* message) { // fatal print + halt
+    port_fatal("%s", message);
 }

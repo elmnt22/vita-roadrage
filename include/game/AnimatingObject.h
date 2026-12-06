@@ -41,9 +41,13 @@ public:
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
+#ifndef PORT
+    // 0x20-0x28: CodeWarrior's embedded tPosable vtable group (header, offset, GetPose thunk),
+    // which GCC puts after the primary vtable. Without this, GetPose called the typeinfo slot.
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
+#endif
     virtual void vf2C();
     virtual void vf30();
     virtual tPose* GetPose(); // 0x34

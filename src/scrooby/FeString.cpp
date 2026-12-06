@@ -169,9 +169,16 @@ void FeString::Set(const char* string, int length) {
 void FeString::SetUnicode(const char* text, int size) {
     Clear();
     if (size == -1) {
+#ifdef PORT
+        // the string is big-endian UTF-16 (as the GameCube reads it natively)
+        for (const unsigned char* p = (const unsigned char*)text; p[0] != 0 || p[1] != 0; p += 2) {
+            Append(UnicodeChar((short)((p[0] << 8) | p[1])));
+        }
+#else
         for (const short* p = (const short*)text; *p != 0; p++) {
             Append(UnicodeChar(*p));
         }
+#endif
         Append(UnicodeChar(0));
     } else {
         for (int i = 0; i < size; i += 2) {

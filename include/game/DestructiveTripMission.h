@@ -60,6 +60,10 @@ public:
     bool m_failed;                 // 0x30
     char* m_region;                // 0x34
     int m_vehicleId;               // 0x38
+#ifdef PORT
+    // 0x3C-0x40 is tail padding (8-byte aligned by tEntity uid): CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail3C[4];
+#endif
 };
 extern "C" void fn_8009CED8(Mission* mission);                     // fail the mission
 extern "C" void fn_8009CF64(Mission* mission, const char* region); // set the region name
@@ -94,6 +98,10 @@ public:
     Trip* LoadTrip(ScriptReader* s, int index);
 
     Trip** m_trips; // 0x40
+#ifdef PORT
+    // 0x44-0x48 is tail padding (8-byte aligned by tEntity uid): CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail44[4];
+#endif
 };
 extern "C" void fn_8009D714(TripMission* mission, int arg);
 extern "C" void fn_8009D7A4(TripMission* mission, int arg);

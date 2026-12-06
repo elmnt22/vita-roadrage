@@ -25,6 +25,10 @@ public:
     virtual FeString GetString() = 0;                        // +0x24 (the current one)
     virtual void SetString(int index, const char* string) = 0; // +0x28
     virtual void SetColour(int red, int green, int blue) = 0; // +0x2C
+#ifdef PORT
+    // Spelling from the game's stand-in declarations (see port/include/port/scrooby_iface.h).
+    void SetShadow(int red, int green, int blue) { SetColour(red, green, blue); }
+#endif
 };
 
 } // namespace Scrooby

@@ -56,6 +56,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 
     template <class T>
@@ -77,6 +80,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -132,11 +138,39 @@ public:
     virtual void vfE8();
     virtual void vfEC();
     virtual void vfF0(int enable); // 0xF0
+#ifdef PORT
+    virtual void vfF4();
+    virtual void vfF8();
+    virtual void vfFC();
+    virtual void vf100();
+    virtual void vf104();
+    virtual void vf108();
+    virtual void vf10C();
+    virtual void vf110();
+    virtual void vf114();
+    virtual void vf118();
+    virtual void vf11C();
+    virtual void vf120();
+    virtual void vf124();
+    virtual void vf128();
+    virtual void vf12C();
+    virtual void vf130();
+    virtual void vf134();
+    virtual void vf138();
+    virtual void vf13C();
+    virtual void vf140();
+    virtual void vf144();
+    virtual void SetZWrite(bool enable); // 0x148
+    virtual bool GetZWrite();            // 0x14C
+#endif
 };
 
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                   // 0x10
     virtual void Push();                           // 0x14
@@ -463,9 +497,217 @@ void SkidMark::Add(const rmt::Vector& pos, unsigned int track, int surface, floa
     }
 }
 
+#ifdef PORT
+// PORT_WORLD: draw the built Downtown -> Mountains road (port/src/host/world.c) with shaders from
+// the level files: Downtown's 2-lane road surface and Mountains grass for the banks.
+// Prim stream vertex with an up normal (the level shaders are lit).
+static void PortRoadVertex(pddiPrimStream* stream, const rmt::Vector& coord, tColour colour, const pddiVector2& uv) {
+    stream->m_verts[stream->m_count].m_normal = rmt::Vector(0.0f, 1.0f, 0.0f);
+    stream->Vertex(coord, colour, uv);
+}
+
+// rock: 0 grass (planar uv), 1 rock facing x (u along z), 2 rock facing z (u along x).
+static void PortTerrainVertex(pddiPrimStream* stream, const PortTerrain* t, int i, int j, int rock, tColour colour) {
+    int k = j * (t->nx + 1) + i;
+    rmt::Vector p(t->x0 + i * t->cell, t->height[k], t->z0 + j * t->cell);
+    pddiVector2 uv;
+    if (rock) {
+        uv.u = (rock == 1 ? p.z : p.x) / 30.0f;
+        uv.v = -p.y / 30.0f;
+    } else {
+        uv.u = p.x / 20.0f;
+        uv.v = p.z / 20.0f;
+    }
+    stream->m_verts[stream->m_count].m_normal = rmt::Vector(t->normal[3 * k], t->normal[3 * k + 1], t->normal[3 * k + 2]);
+    stream->Vertex(p, colour, uv);
+}
+
+// The terrain around the road, in 8x8-cell chunks near the car and not behind it.
+static void PortWorldDrawTerrain(tColour colour) {
+    const PortTerrain* t = port_world_terrain();
+    if (!t) {
+        return;
+    }
+    tShader* shaders[2] = {p3dFind<tShader>("grass_dark_A_m"), p3dFind<tShader>("N_rocks_grey_dark_m")};
+    if (!shaders[1]) {
+        shaders[1] = shaders[0];
+    }
+    if (!shaders[0]) {
+        return;
+    }
+    float car[3], fwd[2];
+    port_world_car_position(car, fwd);
+    const int chunk = 8;
+    const float reach = 750.0f, size = chunk * t->cell;
+    for (int kind = 1; kind <= 2; kind++) {
+        pddiPrimStream* stream = 0;
+        for (int cj = 0; cj < t->nz; cj += chunk) {
+            for (int ci = 0; ci < t->nx; ci += chunk) {
+                float dx = t->x0 + (ci + chunk * 0.5f) * t->cell - car[0];
+                float dz = t->z0 + (cj + chunk * 0.5f) * t->cell - car[2];
+                if (dx * dx + dz * dz > reach * reach || dx * fwd[0] + dz * fwd[1] < -size) {
+                    continue;
+                }
+                for (int j = cj; j < cj + chunk && j < t->nz; j++) {
+                    for (int i = ci; i < ci + chunk && i < t->nx; i++) {
+                        if (t->cells[j * t->nx + i] != kind) {
+                            continue;
+                        }
+                        if (!stream) {
+                            stream = p3dPddi()->BeginPrims(shaders[kind - 1]->m_shader, 0, 0x31, 0);
+                        }
+                        int rock = 0;
+                        if (kind == 2) {
+                            const float* n = &t->normal[3 * (j * (t->nx + 1) + i)];
+                            rock = n[0] * n[0] > n[2] * n[2] ? 1 : 2;
+                        }
+                        PortTerrainVertex(stream, t, i, j, rock, colour);
+                        PortTerrainVertex(stream, t, i, j + 1, rock, colour);
+                        PortTerrainVertex(stream, t, i + 1, j + 1, rock, colour);
+                        PortTerrainVertex(stream, t, i, j, rock, colour);
+                        PortTerrainVertex(stream, t, i + 1, j + 1, rock, colour);
+                        PortTerrainVertex(stream, t, i + 1, j, rock, colour);
+                    }
+                }
+            }
+        }
+        if (stream) {
+            p3dPddi()->EndPrims(stream);
+        }
+    }
+}
+
+// Trees on the terrain: Mountains' own tree drawables (found by name in the player's level file),
+// moved from where the level placed them (base: the bottom centre of their bounds) to each spot.
+static const struct {
+    const char* shapes[2];
+    float base[3];
+} s_portTreeKinds[4] = {
+    {{"Burns_tall_slederTree111Shape", 0}, {1429.5f, 344.0f, -669.0f}},
+    {{"Mont_CanyonTree_og_top3Shape", 0}, {1440.0f, 183.0f, -1525.5f}},
+    {{"Mount_CemTree6Shape", "Mount_CemTree7Shape"}, {1597.5f, 305.0f, -1044.5f}},
+    {{"Burns_smallSlenderTree55Shape", 0}, {1371.0f, 344.0f, -564.0f}},
+};
+
+static void PortWorldDrawTrees() {
+    int count;
+    const PortTree* trees = port_world_trees(&count);
+    if (!count) {
+        return;
+    }
+    static tDrawable* s_shapes[4][2];
+    static bool s_found;
+    if (!s_found) {
+        s_found = true;
+        for (int k = 0; k < 4; k++) {
+            for (int n = 0; n < 2; n++) {
+                const char* name = s_portTreeKinds[k].shapes[n];
+                s_shapes[k][n] = name ? p3dFind<tDrawable>(name) : 0;
+            }
+        }
+    }
+    float car[3], fwd[2];
+    port_world_car_position(car, fwd);
+    for (int i = 0; i < count; i++) {
+        const PortTree* tree = &trees[i];
+        float dx = tree->pos[0] - car[0], dz = tree->pos[2] - car[2];
+        if (dx * dx + dz * dz > 450.0f * 450.0f || dx * fwd[0] + dz * fwd[1] < -40.0f || !s_shapes[tree->kind][0]) {
+            continue;
+        }
+        float c = __builtin_cosf(tree->yaw) * tree->scale, sn = __builtin_sinf(tree->yaw) * tree->scale;
+        const float* b = s_portTreeKinds[tree->kind].base;
+        rmt::Matrix m;
+        m.Identity();
+        m.m[0][0] = c;
+        m.m[0][2] = -sn;
+        m.m[1][1] = tree->scale;
+        m.m[2][0] = sn;
+        m.m[2][2] = c;
+        m.m[3][0] = tree->pos[0] - (b[0] * c + b[2] * sn);
+        m.m[3][1] = tree->pos[1] - b[1] * tree->scale;
+        m.m[3][2] = tree->pos[2] - (-b[0] * sn + b[2] * c);
+        p3dStack()->Push();
+        p3dStack()->Multiply(m);
+        for (int n = 0; n < 2; n++) {
+            if (s_shapes[tree->kind][n]) {
+                s_shapes[tree->kind][n]->Display();
+            }
+        }
+        p3dStack()->Pop();
+    }
+}
+
+static void PortWorldDrawRoad() {
+    const PortRoad* road = port_world_road();
+    if (!road) {
+        return;
+    }
+    tShader* surface = p3dFind<tShader>("road_2lane_m");
+    tShader* bank = p3dFind<tShader>("grass_dark_A_m");
+    if (!surface || !bank) {
+        return;
+    }
+    tColour white;
+    white.Set(0xFFFFFFFF);
+    const float lift = 0.08f; // above the existing road where the ends overlap it
+    // Skid marks are drawn without depth writes; the road must write depth, or the horizon (drawn
+    // later, behind everything) paints over it.
+    bool zwrite = p3dPddi()->GetZWrite();
+    p3dPddi()->SetZWrite(true);
+    PortWorldDrawTerrain(white);
+    PortWorldDrawTrees();
+    bool terrain = port_world_terrain() != 0;
+    for (int pass = 0; pass < 2; pass++) {
+        pddiPrimStream* stream = p3dPddi()->BeginPrims(pass ? bank->m_shader : surface->m_shader, 0, 0x31, 0);
+        for (int i = 0; i + 1 < road->count; i++) {
+            const PortRoadRow* a = &road->rows[i];
+            const PortRoadRow* b = &road->rows[i + 1];
+            if (pass == 0) {
+                rmt::Vector al(a->edge[0][0], a->edge[0][1] + lift, a->edge[0][2]);
+                rmt::Vector ar(a->edge[1][0], a->edge[1][1] + lift, a->edge[1][2]);
+                rmt::Vector bl(b->edge[0][0], b->edge[0][1] + lift, b->edge[0][2]);
+                rmt::Vector br(b->edge[1][0], b->edge[1][1] + lift, b->edge[1][2]);
+                pddiVector2 tal = {0.0f, a->v / 26.0f}, tar = {1.0f, a->v / 26.0f};
+                pddiVector2 tbl = {0.0f, b->v / 26.0f}, tbr = {1.0f, b->v / 26.0f};
+                PortRoadVertex(stream, al, white, tal);
+                PortRoadVertex(stream, ar, white, tar);
+                PortRoadVertex(stream, br, white, tbr);
+                PortRoadVertex(stream, al, white, tal);
+                PortRoadVertex(stream, br, white, tbr);
+                PortRoadVertex(stream, bl, white, tbl);
+            } else {
+                // The terrain stands in for the banks except inside the levels' own tiles.
+                if (terrain && !port_world_in_tile(0.5f * (a->edge[0][0] + a->edge[1][0]), 0.5f * (a->edge[0][2] + a->edge[1][2]))) {
+                    continue;
+                }
+                for (int side = 0; side < 2; side++) {
+                    rmt::Vector ae(a->edge[side][0], a->edge[side][1], a->edge[side][2]);
+                    rmt::Vector ab(a->bank[side][0], a->bank[side][1], a->bank[side][2]);
+                    rmt::Vector be(b->edge[side][0], b->edge[side][1], b->edge[side][2]);
+                    rmt::Vector bb(b->bank[side][0], b->bank[side][1], b->bank[side][2]);
+                    pddiVector2 tae = {a->v / 20.0f, 0.0f}, tab = {a->v / 20.0f, 2.0f};
+                    pddiVector2 tbe = {b->v / 20.0f, 0.0f}, tbb = {b->v / 20.0f, 2.0f};
+                    PortRoadVertex(stream, ae, white, tae);
+                    PortRoadVertex(stream, ab, white, tab);
+                    PortRoadVertex(stream, bb, white, tbb);
+                    PortRoadVertex(stream, ae, white, tae);
+                    PortRoadVertex(stream, bb, white, tbb);
+                    PortRoadVertex(stream, be, white, tbe);
+                }
+            }
+        }
+        p3dPddi()->EndPrims(stream);
+    }
+    p3dPddi()->SetZWrite(zwrite);
+}
+#endif
+
 // 0x8005F98C
 // NONMATCHING: frame 0x210 vs 0x208 (inline temporaries) and register choice for the point/next offsets
 void SkidMark::Display() {
+#ifdef PORT
+    PortWorldDrawRoad();
+#endif
     int surface = 0;
     p3dPddi()->vfF0(0);
     pddiShader* shader = m_shaders[0]->m_shader;

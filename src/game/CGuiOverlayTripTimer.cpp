@@ -12,6 +12,17 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // mirror Group's layout (Group -> BoundedDrawable -> Drawable, all virtual bases).
 #ifndef SCROOBY_TRANSLATE_TODO_GUI3B
 #define SCROOBY_TRANSLATE_TODO_GUI3B
+#ifdef PORT
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+typedef Drawable DrawableT;
+typedef BoundedDrawable BoundedDrawableT;
+typedef Group GroupT;
+typedef Drawable DrawableS;
+typedef BoundedDrawable BoundedDrawableS;
+typedef Group GroupS;
+} // namespace Scrooby
+#else
 namespace Scrooby {
 class DrawableT : public Drawable {
 public:
@@ -58,6 +69,7 @@ public:
     virtual void gvf08();
 };
 } // namespace Scrooby
+#endif // PORT
 #endif
 // end TODO(header)
 
@@ -110,6 +122,10 @@ extern "C" float lbl_802A917C; // seconds left on the current fare (Passenger un
 static const int kTripTimerId = 0x15;
 
 bool CGuiOverlayTripTimer::s_noBonus;
+#ifdef PORT
+// CPresentationManager sets this through its GameCube name (extern "C" lbl_802A8DD8).
+PORT_ALIAS("lbl_802A8DD8", "_ZN20CGuiOverlayTripTimer9s_noBonusE");
+#endif
 
 // 0x80029990
 CGuiOverlayTripTimer::CGuiOverlayTripTimer(Scrooby::Screen* screen, CGuiEntity* parent)

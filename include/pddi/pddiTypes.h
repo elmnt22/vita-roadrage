@@ -10,6 +10,15 @@ class Vector;
 class Matrix;
 }
 
+// Pure virtual slots: the GameCube vtables hold 0 there. The port declares them pure so that no
+// unit is expected to own the class's vtable and RTTI (on ARM a non-pure, never-defined virtual
+// is a key function, and nothing would emit them).
+#ifdef PORT
+#define PDDI_PURE = 0
+#else
+#define PDDI_PURE
+#endif
+
 class tColour; // pure3d's packed ARGB colour (the same thing as pddiColour in the original)
 
 class pddiObject;

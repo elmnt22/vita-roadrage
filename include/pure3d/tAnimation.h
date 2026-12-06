@@ -32,6 +32,10 @@ public:
     int m_numFrames;   // 0x10
     float m_frameRate; // 0x14 frames per second
     bool m_cyclic;     // 0x18
+#ifdef PORT
+    // 0x19-0x1C is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail19[3];
+#endif
 };
 
 // size 0x30. Four optional vector channels, owned (deleted by the dtor).

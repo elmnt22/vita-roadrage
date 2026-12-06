@@ -62,6 +62,12 @@ public:
     virtual void SetTranslation(int x, int y) = 0;                             // +0x50 (name guessed)
     virtual void SetVisible(bool visible) = 0;                                 // +0x54
     virtual void Translate(int x, int y) = 0;                                  // +0x58
+#ifdef PORT
+    // Spellings from the game's stand-in declarations (see port/include/port/scrooby_iface.h).
+    void ResetTransform() { ResetTransformation(); }
+    void SetScale(float x, float y, float z) { Scale(x, y, z); }
+    void GetBounds(int& x1, int& y1, int& x2, int& y2) { GetBoundingBox(x1, y1, x2, y2); }
+#endif
 };
 
 } // namespace Scrooby

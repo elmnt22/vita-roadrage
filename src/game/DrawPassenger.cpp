@@ -34,6 +34,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void Push();                          // +0x14
@@ -50,7 +53,11 @@ public:
 class pddiRenderContext {
 public:
 #define PDDI_VF(n) virtual void vf##n();
-    PDDI_VF(08) PDDI_VF(0C) PDDI_VF(10) PDDI_VF(14) PDDI_VF(18) PDDI_VF(1C) PDDI_VF(20) PDDI_VF(24)
+    PDDI_VF(08) PDDI_VF(0C) PDDI_VF(10) PDDI_VF(14)
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
+    PDDI_VF(18) PDDI_VF(1C) PDDI_VF(20) PDDI_VF(24)
     PDDI_VF(28) PDDI_VF(2C) PDDI_VF(30) PDDI_VF(34) PDDI_VF(38) PDDI_VF(3C) PDDI_VF(40) PDDI_VF(44)
     PDDI_VF(48) PDDI_VF(4C) PDDI_VF(50) PDDI_VF(54) PDDI_VF(58) PDDI_VF(5C) PDDI_VF(60) PDDI_VF(64)
     PDDI_VF(68) PDDI_VF(6C) PDDI_VF(70) PDDI_VF(74) PDDI_VF(78) PDDI_VF(7C) PDDI_VF(80) PDDI_VF(84)
@@ -87,7 +94,11 @@ inline pddiRenderContext* p3dPddi() { return fn_801402F0()->m_data->m_renderCont
 class tCamera {
 public:
 #define CAM_VF(n) virtual void vf##n();
-    CAM_VF(08) CAM_VF(0C) CAM_VF(10) CAM_VF(14) CAM_VF(18)
+    CAM_VF(08)
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
+    CAM_VF(0C) CAM_VF(10) CAM_VF(14) CAM_VF(18)
     virtual void SetFarPlane(float f);   // +0x1C
     virtual float GetFarPlane();         // +0x20
     CAM_VF(24) CAM_VF(28) CAM_VF(2C) CAM_VF(30) CAM_VF(34) CAM_VF(38) CAM_VF(3C) CAM_VF(40)
@@ -105,6 +116,9 @@ class VehicleShadowGeometry;
 class VehicleUnkDrawable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -114,7 +128,11 @@ public:
 class Vehicle {
 public:
 #define VEH_VF(n) virtual void vf##n();
-    VEH_VF(08) VEH_VF(0C) VEH_VF(10) VEH_VF(14)
+    VEH_VF(08)
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
+    VEH_VF(0C) VEH_VF(10) VEH_VF(14)
     virtual const rmt::Vector* GetPosition(); // +0x18
     VEH_VF(1C) VEH_VF(20) VEH_VF(24) VEH_VF(28) VEH_VF(2C) VEH_VF(30) VEH_VF(34) VEH_VF(38)
     VEH_VF(3C) VEH_VF(40) VEH_VF(44) VEH_VF(48) VEH_VF(4C) VEH_VF(50) VEH_VF(54) VEH_VF(58)
@@ -211,6 +229,10 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
+#ifdef PORT
+extern "C" float port_drawdist(int kind);
+#endif
+
 // 0x80052A8C
 // NONMATCHING: stack frame 0xF0 vs 0x190 (0xA0 of unidentified inline temporaries below the by-value argument copies); code and registers otherwise match.
 // A caller-level filler lands above the fn_800BE434 argument copies; an inline by-value wrapper for fn_800BE434 adds 0x50 per level but reorders the copies.
@@ -235,7 +257,11 @@ void DrawPassenger::Display() {
     float distance = VectorMagnitude(delta);
 
     float farPlane = camera->GetFarPlane();
+#ifdef PORT
+    camera->SetFarPlane(200.0f * port_drawdist(1)); // draw distance (gx_state.cpp)
+#else
     camera->SetFarPlane(200.0f);
+#endif
     if (current == m_vehicle || m_vehicle->m_unk152 || camera->PointVisible(position)) {
         bool noShadow = m_vehicle->m_unk168 || m_vehicle->m_type == 14;
         if (!noShadow && distance < 50.0f) {

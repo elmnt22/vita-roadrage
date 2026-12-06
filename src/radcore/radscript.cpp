@@ -224,6 +224,11 @@ bool radScript::BeginObject(char* name, char* type, bool create) {
     m_unkC8 = 0;
     if (create) {
         fn_801E6D9C(type, &m_xObject, m_objectAllocator);
+#ifdef PORT
+        if (m_xObject == 0) {
+            port_fatal("script object '%s': no factory for type '%s'", name, type);
+        }
+#endif
         m_xNameSpace->AddInstance(name, m_xObject);
     } else {
         m_xObject = m_xNameSpace.Get()->GetInstance(name);

@@ -37,6 +37,22 @@ class tAIMoveableObject : public tMoveableObject {
 public:
     tAIMoveableObject();          // 0x8008027C
     virtual ~tAIMoveableObject(); // 0x80080384
+#ifdef PORT
+    // GCC builds the vtables of the classes derived from this stand-in (Pedestrian, Passenger,
+    // BurnsAi, Traffic), so it must name the base slots tAIMoveableObject overrides; without
+    // them those slots fell back to tWorldObject / tMoveableObject. tWorldObject::SetPhysics
+    // caches the rigid body's centre of mass instead of its origin, so every SetPosition then
+    // moved a pedestrian's origin (its feet) a capsule's height (1.3) below the target.
+    // vf14 / vf28 resolve through the GameCube vtable (SetFullTransform / SetPhysics).
+    virtual void Display();                           // 0xC (inline, weak in game/cGridRenderable.cpp)
+    virtual void Update(float dt);                    // 0x10
+    virtual void vf14();                              // 0x14 SetFullTransform (0x80080E34)
+    virtual rmt::Vector* GetPosition();               // 0x18
+    virtual rmt::Matrix* GetTransform();              // 0x1C
+    virtual void SetPosition(const rmt::Vector* pos); // 0x20
+    virtual void vf28();                              // 0x28 SetPhysics (0x80080D98)
+    virtual int vf38();                               // 0x38 (inline, returns 1)
+#endif
     virtual void vf64(float f);                                          // 0x64
     virtual bool HandleMessage(unsigned int state, AIMessage* message, int unk) = 0; // 0x68
     virtual void vf6C(unsigned int state) = 0;                                      // 0x6C

@@ -86,6 +86,13 @@ DynamicEventTriggerMaker::DynamicEventTriggerMaker()
 
 // 0x800C40C4
 DynamicEventTriggerMaker::~DynamicEventTriggerMaker() {
+#ifdef PORT
+    // Only the global instance (lbl_80276FD8) exists, so this runs at exit, which the GameCube
+    // never did. As written it frees each CellObject twice (Release drops the only reference and
+    // deletes it, then the delete) and calls into the grid manager, another static that may
+    // already be destroyed. The process is ending: leave the cells to the OS.
+    return;
+#endif
     int i;
     for (i = 0; i < 6; i++) {
         lbl_8026A92C.Remove(m_cells[i]);

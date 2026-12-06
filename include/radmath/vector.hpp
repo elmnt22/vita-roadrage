@@ -44,7 +44,10 @@ class Vector {
 public:
     Vector() {}
     Vector(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-#ifdef RMT_VECTOR_COPY_CTOR
+#if defined(RMT_VECTOR_COPY_CTOR) && !defined(PORT)
+    // (PORT: never declared. A user copy ctor makes Vector non-trivial for calls, which on ARM
+    // changes how it is returned and passed: s0-s2 vs a hidden pointer. Opting in per TU would
+    // break calls between TUs that disagree.)
     // The real Vector has this inline copy ctor (CameraChain's TU emits a weak copy, 0x800BF484),
     // but enabling it for every TU regresses ~15 units whose by-value Vector stand-ins (e.g. the
     // cGridManager::Move inlines) were tuned without it. Opt-in until those are re-tuned.

@@ -14,6 +14,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -97,6 +100,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity();                       // 0x10
     virtual void Push();                               // 0x14
@@ -144,8 +150,16 @@ extern "C" cGridManager lbl_8026A92C;
 extern "C" void fn_8005D308(cGridManager* grid, CellObject* object); // remove from the grid
 struct DynamicEventTriggerMaker;
 extern "C" DynamicEventTriggerMaker lbl_80276FD8;
+#ifdef PORT
+// DynamicEventTriggerMaker::fn_800C4AF8(unsigned int soundHash, Vector* position, float* radius).
+// PowerPC passes a struct "by value" as a pointer to a copy, so the GameCube call hands it &pos
+// and &scale (read as the radius: scale.x); x86 needs the pointers. The callee only reads them.
+extern "C" void fn_800C4AF8(DynamicEventTriggerMaker* maker, void* trigger, const rmt::Vector* pos,
+                            float* radius);
+#else
 extern "C" void fn_800C4AF8(DynamicEventTriggerMaker* maker, void* trigger, rmt::Vector pos,
                             rmt::Vector scale);
+#endif
 extern "C" GameLoop lbl_80269D14;
 // end TODO(header)
 
@@ -265,7 +279,12 @@ void ParticleEffects::OnHit(tWorldObject* object, const rmt::Vector& pos) {
     }
     if (object->m_info->m_uid != m_sprayUID) {
         Spawn(object, pos);
+#ifdef PORT
+        float radius = 20.0f;
+        fn_800C4AF8(&lbl_80276FD8, object->m_info->m_trigger, &pos, &radius);
+#else
         fn_800C4AF8(&lbl_80276FD8, object->m_info->m_trigger, pos, rmt::Vector(20.0f, 20.0f, 20.0f));
+#endif
     }
 }
 

@@ -29,6 +29,9 @@ inline void SetPosition(IPedestrianDialog* dialog, const rmt::Vector& pos) {
 class PassengerVTableView {
 public:
     virtual void vf08() = 0;
+#ifdef PORT
+    virtual void port_dtor_slot_vf08() = 0; // GCC's second destructor slot
+#endif
     virtual void vf0C() = 0;
     virtual void vf10() = 0;
     virtual void vf14() = 0;

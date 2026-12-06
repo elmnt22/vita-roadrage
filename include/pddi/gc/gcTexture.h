@@ -36,6 +36,10 @@ public:
     void InitTexObj();               // 0x8019A3B0
     void SetWrapMode(int mode);      // 0x8019A548
     void Select(int texMap);         // 0x8019A56C (loads the TLUT and the texture object)
+#ifdef PORT
+    void Decode(); // port/src/pddi/gcTexture.cpp: GPU texture creation and upload
+    unsigned PortEvict(); // drops the GPU copy (decoded again at the next Select); bytes freed
+#endif
     int GetGXFormat();               // 0x8019A5C8
     void SetConvert(bool convert);   // 0x8019A5D0
 

@@ -72,6 +72,31 @@ Vector& Vector::ExtractEulerYZX(const Matrix& m) {
 
 // Affine 4x4: rows 0-2 get w = 0, row 3 adds b's translation and gets w = 1. a and b may alias
 // *this.
+#if (defined(__ARM_NEON) || defined(__ARM_NEON__))
+} // namespace rmt
+#include <arm_neon.h>
+namespace rmt {
+// NEON: the same products and sums in the same order (ARMv7 NEON multiply-accumulate rounds the
+// product, as the scalar code does; only denormals differ, flushed to zero).
+Matrix& Matrix::Mult(const Matrix& a, const Matrix& b) {
+    float32x4_t b0 = vld1q_f32(b.m[0]), b1 = vld1q_f32(b.m[1]), b2 = vld1q_f32(b.m[2]), b3 = vld1q_f32(b.m[3]);
+    float32x4_t a0 = vld1q_f32(a.m[0]), a1 = vld1q_f32(a.m[1]), a2 = vld1q_f32(a.m[2]), a3 = vld1q_f32(a.m[3]);
+    float32x4_t r0 = vmlaq_lane_f32(vmlaq_lane_f32(vmulq_lane_f32(b0, vget_low_f32(a0), 0), b1, vget_low_f32(a0), 1), b2, vget_high_f32(a0), 0);
+    float32x4_t r1 = vmlaq_lane_f32(vmlaq_lane_f32(vmulq_lane_f32(b0, vget_low_f32(a1), 0), b1, vget_low_f32(a1), 1), b2, vget_high_f32(a1), 0);
+    float32x4_t r2 = vmlaq_lane_f32(vmlaq_lane_f32(vmulq_lane_f32(b0, vget_low_f32(a2), 0), b1, vget_low_f32(a2), 1), b2, vget_high_f32(a2), 0);
+    float32x4_t r3 = vmlaq_lane_f32(vmlaq_lane_f32(vmulq_lane_f32(b0, vget_low_f32(a3), 0), b1, vget_low_f32(a3), 1), b2, vget_high_f32(a3), 0);
+    r3 = vaddq_f32(r3, b3);
+    r0 = vsetq_lane_f32(0.0f, r0, 3);
+    r1 = vsetq_lane_f32(0.0f, r1, 3);
+    r2 = vsetq_lane_f32(0.0f, r2, 3);
+    r3 = vsetq_lane_f32(1.0f, r3, 3);
+    vst1q_f32(m[0], r0);
+    vst1q_f32(m[1], r1);
+    vst1q_f32(m[2], r2);
+    vst1q_f32(m[3], r3);
+    return *this;
+}
+#else
 Matrix& Matrix::Mult(const Matrix& a, const Matrix& b) {
     float bb[4][3], aa[4][3];
     for (int i = 0; i < 4; i++) {
@@ -92,6 +117,7 @@ Matrix& Matrix::Mult(const Matrix& a, const Matrix& b) {
     m[3][3] = 1.0f;
     return *this;
 }
+#endif
 
 void Vector::CrossProduct(const Vector& v) {
     CrossProduct(Vector(*this), v);

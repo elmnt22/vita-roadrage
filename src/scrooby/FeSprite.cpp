@@ -158,3 +158,11 @@ int FeSprite::GetNumOfImages() {
 // @rename 0x80112B14 @16@Refresh__8FeSpriteFv
 // @rename 0x80112B1C @16@fn_80107E04__8FeSpriteFv
 // @rename 0x80112B24 @16@__dt__8FeSpriteFv
+
+#ifdef PORT
+// Pure2D_Core.cpp cannot include FeSprite.h and its stand-in places the FeDrawable part at
+// CodeWarrior's +0x10; it converts through this instead.
+FeDrawable* port_FeSpriteAsDrawable(FeSprite* sprite) {
+    return sprite;
+}
+#endif

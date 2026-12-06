@@ -276,8 +276,21 @@ int tLoadManager::Load(tFile* file, tEntityStore* store) {
     return LoadNow(file, store);
 }
 
+#ifdef PORT
+// The port's prewarm (port/src/pddi/PortGX.h): what a load makes is complete once it returns.
+extern "C" void PortPrewarmLoadBegin(void);
+extern "C" void PortPrewarmLoadEnd(void);
+struct PortPrewarmLoadScope {
+    PortPrewarmLoadScope() { PortPrewarmLoadBegin(); }
+    ~PortPrewarmLoadScope() { PortPrewarmLoadEnd(); }
+};
+#endif
+
 // 0x80152624
 int tLoadManager::LoadNow(tFile* file, tEntityStore* store) {
+#ifdef PORT
+    PortPrewarmLoadScope portPrewarm;
+#endif
     if (!store) {
         store = m_defaultStore;
     }

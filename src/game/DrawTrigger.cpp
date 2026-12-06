@@ -26,10 +26,14 @@ inline bool SphereVisible(tCamera* camera, const rmt::Sphere& s) {
     return camera->WorldSphereVisible(s.centre, s.radius);
 }
 
-// TODO(header): the object a DrawTrigger draws the zone for (class unknown)
+// TODO(header): the object a DrawTrigger draws the zone for (a SphereTriggerVolume; its m_anim
+// is a PickupLocator); vf08 is the destructor in both
 class DrawTriggerAnim {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual unsigned int GetFlags();         // +0xC
     virtual void Update(unsigned int dt);    // +0x10
     virtual unsigned int GetFrame();         // +0x14
@@ -37,6 +41,9 @@ public:
 class DrawTriggerTarget {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

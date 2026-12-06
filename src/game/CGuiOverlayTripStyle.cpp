@@ -6,6 +6,12 @@
 // shown line). Not in the CGuiOverlay.h stand-ins yet.
 #ifndef SCROOBY_MULTITEXT_TODO_GUI3
 #define SCROOBY_MULTITEXT_TODO_GUI3
+#ifdef PORT
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+typedef Text MultiText;
+} // namespace Scrooby
+#else
 namespace Scrooby {
 class MultiText : public virtual BoundedDrawable {
 public:
@@ -21,6 +27,7 @@ public:
     virtual void SetColour(int r, int g, int b); // +0x2C
 };
 } // namespace Scrooby
+#endif // PORT
 #endif
 // end TODO(header)
 

@@ -17,14 +17,14 @@ struct pddiVersionInfo {
 
 class pddiDevice : public pddiObject {
 public:
-    virtual void GetVersionInfo(pddiVersionInfo* info);                 // 0x18
-    virtual pddiDisplay* NewDisplay(int id);                            // 0x1C
-    virtual pddiRenderContext* NewRenderContext(pddiDisplay* display);  // 0x20
-    virtual pddiTexture* NewTexture(pddiRenderContext* context);        // 0x24
-    virtual pddiPrimBuffer* NewPrimBuffer(pddiRenderContext* context);  // 0x28 (uninitialised)
+    virtual void GetVersionInfo(pddiVersionInfo* info) PDDI_PURE;                 // 0x18
+    virtual pddiDisplay* NewDisplay(int id) PDDI_PURE;                            // 0x1C
+    virtual pddiRenderContext* NewRenderContext(pddiDisplay* display) PDDI_PURE;  // 0x20
+    virtual pddiTexture* NewTexture(pddiRenderContext* context) PDDI_PURE;        // 0x24
+    virtual pddiPrimBuffer* NewPrimBuffer(pddiRenderContext* context) PDDI_PURE;  // 0x28 (uninitialised)
     virtual pddiShader* NewShader(pddiRenderContext* context, const char* type,
-                                  const char* param);                   // 0x2C
-    virtual void AddShaderDefinition(const char* name, const char* source); // 0x30
+                                  const char* param) PDDI_PURE;                   // 0x2C
+    virtual void AddShaderDefinition(const char* name, const char* source) PDDI_PURE; // 0x30
 };
 
 // pddiCreate (0x801963DC, the gcDevice TU): checks the requested version (14.5) and returns the

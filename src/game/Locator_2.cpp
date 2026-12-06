@@ -28,8 +28,15 @@ class DirectionalSpline;
 class SplineCVLocator {
 public:
     SplineCVLocator();
+#ifdef PORT
+    // As in game/DirectionalSpline.h, so this TU's constructor emits the vtable (an optimising
+    // GCC no longer emits it in the Lane TU).
+    virtual ~SplineCVLocator() {}
+    virtual unsigned int GetType() { return 0x8000; }
+#else
     virtual ~SplineCVLocator();
     virtual unsigned int GetType();
+#endif
 
     void SetSpline(DirectionalSpline* spline);
     DirectionalSpline* GetSpline();

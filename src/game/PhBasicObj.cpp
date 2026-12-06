@@ -26,7 +26,12 @@ void fn_801222D0(const rmt::Matrix* m, float scale, rmt::Matrix* out);
 extern "C" void fn_801A2BE0(rmt::Matrix* m);                              // re-orthonormalise
 extern "C" char* fn_80100E74(char* dst, const char* src, unsigned long n); // strncpy
 
+#ifdef PORT
+// PhSubSTreeObj reads this through its GameCube name (extern "C" lbl_802A9880).
+float s_unitScale __asm__(PORT_SYM("lbl_802A9880")); // 0x802A9880 (length per time unit)
+#else
 static float s_unitScale; // 0x802A9880 (length per time unit)
+#endif
 static int s_nextId;      // 0x802A9884
 
 // 0x80132E98

@@ -38,6 +38,9 @@ public:
         unsigned int mask;   // 0x8
         int userData;        // 0xc
         Node* next;          // 0x10
+#ifdef PORT
+        FlowClient* registered; // the pointer Add was given (client is its real Task base)
+#endif
     };
 
     FlowServer();

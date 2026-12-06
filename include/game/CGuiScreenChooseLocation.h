@@ -45,6 +45,10 @@ public:
     int m_frame;                            // 0xA8
     unsigned int m_timer;                   // 0xAC
     bool m_animating;                       // 0xB0
+#ifdef PORT
+    // 0xB1-0xB4 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tailB1[3];
+#endif
 };
 
 #endif

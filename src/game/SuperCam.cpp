@@ -37,7 +37,13 @@ extern "C" void fn_801A2094(rmt::Matrix* m, float angle);         // FillRotateY
 extern "C" void fn_801A2514(rmt::Matrix* m, rmt::Vector* heading); // FillHeading
 // @rename 0x801A3BC4 Transform__Q23rmt6VectorFRCQ23rmt6Matrix
 extern "C" bool fn_801A3AF8(rmt::Vector* a, rmt::Vector* b, float epsilon); // Equals
+#ifdef PORT
+// rmt::CartesianToSpherical's real parameter order (the GameCube passes the floats in f1..f3 and
+// the pointers in r3..r5 wherever they are declared).
+extern "C" void fn_801A38D4(float x, float y, float z, float* r, float* theta, float* phi);
+#else
 extern "C" void fn_801A38D4(float* r, float* theta, float* phi, float x, float y, float z);
+#endif
 // end TODO(header)
 
 // TODO(header): pure3d tPointCamera
@@ -62,6 +68,9 @@ extern "C" void fn_801558CC(tPointCamera* camera, rmt::Vector* out);    // GetWo
 class PhObj {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -145,7 +154,13 @@ public:
     unsigned char m_pad20[0xC];
     bool m_unk2C;              // 0x2C
 };
+#ifdef PORT
+// CameraChain::Update(float, Vector*, Vector*, int): the GameCube call leaves the caller's own
+// `ms` argument in f1, so it is passed explicitly here.
+extern "C" void fn_800BFF8C(CameraChain* self, float ms, rmt::Vector* pos, rmt::Vector* target, int player);
+#else
 extern "C" void fn_800BFF8C(CameraChain* self, rmt::Vector* pos, rmt::Vector* target, int player);
+#endif
 extern "C" void fn_800C00D4(CameraChain* self);
 inline bool HasBit(unsigned int mask, unsigned int bit) {
     bool result = true;
@@ -157,7 +172,13 @@ inline bool HasBit(unsigned int mask, unsigned int bit) {
 // end TODO(header)
 
 // TODO(header): CutCamEventLocator::FindCamera (takes the position by value)
+#ifdef PORT
+// PowerPC passes a struct "by value" as a pointer to a copy; x86 copies it onto the stack.
+// FindCamera only reads it.
+extern "C" Locator* fn_800A6B34(EventLocator* self, rmt::Vector* pos, float minDist);
+#else
 extern "C" Locator* fn_800A6B34(EventLocator* self, rmt::Vector pos, float minDist);
+#endif
 // end TODO(header)
 
 // TODO(header): TripManager / Passenger (game/TripManager.h, game/Passenger.h)
@@ -673,7 +694,11 @@ void SuperCam::fn_800A0A58(float ms) {
             float r;
             float theta;
             float phi;
+#ifdef PORT
+            fn_801A38D4(s_temp.x, s_temp.z, s_temp.y, &r, &theta, &phi);
+#else
             fn_801A38D4(&r, &theta, &phi, s_temp.x, s_temp.z, s_temp.y);
+#endif
             phi -= 1.5707964f;
             s_rotation.Identity();
             fn_801A2014(&s_rotation, phi);
@@ -853,7 +878,11 @@ bool SuperCam::fn_800A1E6C(float ms) {
     VAdd(gSuperCamTarget, m_def->m_unk0);
     if (m_locator->GetDataType() & 0x2000000) {
         if (!m_unkAC) {
+#ifdef PORT
+            Locator* camera = fn_800A6B34(m_locator, &gSuperCamTarget, 0.0f);
+#else
             Locator* camera = fn_800A6B34(m_locator, gSuperCamTarget, 0.0f);
+#endif
             if (camera) {
                 VCopy(gSuperCamPosition, LocatorPosition(camera));
             } else {
@@ -873,7 +902,11 @@ bool SuperCam::fn_800A1E6C(float ms) {
 // 0x800A2010
 void SuperCam::fn_800A2010(float ms) {
     if (!m_collided) {
+#ifdef PORT
+        fn_800BFF8C(m_chain, ms, &m_position, &m_target, m_player);
+#else
         fn_800BFF8C(m_chain, &m_position, &m_target, m_player);
+#endif
         VSet(m_push, 0.0f, 0.0f, 0.0f);
         VSet(m_push2, 0.0f, 0.0f, 0.0f);
         m_collided = false;

@@ -52,7 +52,7 @@ public:
     virtual void vf84();
     virtual void vf88();
     virtual void vf8C();
-    virtual void SetParam(void* param);                  // 0x90
+    virtual void SetDynParam(void* param);               // 0x90 (PhParticle::SetDynParam)
 
     rmt::Vector GetVelocity() const { return m_velocity; }
 
@@ -91,21 +91,43 @@ public:
     virtual void vf14();
     virtual rmt::Vector* GetPosition();                  // 0x18
     virtual rmt::Matrix* GetTransform();                 // 0x1C
+#ifdef PORT
+    // const, as defined (game/tWorldObject.h), so the names link to the definitions
+    virtual void SetPosition(const rmt::Vector* pos);    // 0x20
+    virtual void SetTransform(const rmt::Matrix* m);     // 0x24
+#else
     virtual void SetPosition(rmt::Vector* pos);          // 0x20
     virtual void SetTransform(rmt::Matrix* m);           // 0x24
+#endif
     virtual void vf28();
+#ifdef PORT
+    // Named and typed as in game/tWorldObject.h so that the overrides below (tMoveableObject) and
+    // in game/Traffic.h land on these slots in GCC's vtables (they were new slots before).
+    virtual void OnHit(void* unused, const rmt::Vector* pos, float impulse); // 0x2C
+#else
     virtual void vf2C();
+#endif
     virtual void OnCollision(struct tCollision* collision, const rmt::Vector* pos, float impulse); // 0x30
     virtual void vf34();
     virtual int vf38() { return 0; }                     // 0x38
+#ifdef PORT
+    virtual bool vf3C();                                 // 0x3C
+    virtual bool vf40();                                 // 0x40
+#else
     virtual void vf3C();
     virtual void vf40();
+#endif
     virtual void vf44();
     virtual void SetCellObject(CellObject* object);      // 0x48
     virtual int vf4C();
     virtual void vf50();
+#ifdef PORT
+    virtual unsigned long long GetTypeUID();             // 0x54
+    virtual void SetTypeUID(unsigned long long uid);     // 0x58
+#else
     virtual void vf54();
     virtual void vf58();
+#endif
 
     void* m_unk10;              // 0x10
     void* m_drawable;           // 0x14
@@ -126,9 +148,21 @@ public:
     tMoveableObject();
     virtual ~tMoveableObject();
     virtual void Update(float dt);                       // 0x10
+#ifdef PORT
+    // The inline overrides the GameCube emits weak in the tAIMoveableObject TU (0x800823B8-
+    // 0x800823D0, see src/game/tAIMoveableObject.cpp). GCC builds this vtable (and those of
+    // Pedestrian, Passenger, BurnsAi and Traffic) from this header, so without them the slots
+    // fell back to tWorldObject's: vf3C false, GetTypeUID 0 and SetTypeUID a no-op (destruction
+    // missions never matched moveable objects; ChasePlayer reacted to hitting them).
+    virtual bool vf3C() { return true; }                                 // 0x3C
+#endif
     virtual void SetCellObject(CellObject* object);      // 0x48
     virtual int vf4C();
     virtual void vf50();
+#ifdef PORT
+    virtual unsigned long long GetTypeUID() { return m_typeUID; }        // 0x54
+    virtual void SetTypeUID(unsigned long long uid) { m_typeUID = uid; } // 0x58
+#endif
     virtual int vf5C() { return 0; }                     // 0x5C
     virtual bool CheckRest(PhObj* physics);              // 0x60
 

@@ -223,8 +223,16 @@ void CGuiOverlayMissionOver::OnSelect() {
 void CGuiOverlayMissionOver::Reset() {
     Mission* mission = lbl_8026A538.m_mission;
     if (mission->IsComplete()) {
+#ifdef PORT
+        m_result->SetIndex(0);
+#else
         m_result->tvf18(false);
+#endif
+#ifdef PORT
+        m_resultShadow->SetIndex(0);
+#else
         m_resultShadow->tvf18(false);
+#endif
         if (lbl_80269DA4.fn_800183D0() == 9) {
             m_mode = 4;
             if (lbl_80269DA4.fn_800183E0() == 10) {
@@ -234,8 +242,16 @@ void CGuiOverlayMissionOver::Reset() {
             m_mode = 2;
         }
     } else {
+#ifdef PORT
+        m_result->SetIndex(1);
+#else
         m_result->tvf18(true);
+#endif
+#ifdef PORT
+        m_resultShadow->SetIndex(1);
+#else
         m_resultShadow->tvf18(true);
+#endif
         m_mode = 3;
     }
 

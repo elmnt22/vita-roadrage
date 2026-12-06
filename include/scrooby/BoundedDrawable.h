@@ -25,6 +25,10 @@ public:
     };
 
     virtual void SetBoundingBoxSize(int width, int height) = 0;               // +0x08
+#ifdef PORT
+    // Spelling from the game's stand-in declarations (see port/include/port/scrooby_iface.h).
+    void SetPivot(int width, int height) { SetBoundingBoxSize(width, height); }
+#endif
     virtual void SetHorizontalJustification(int justification) = 0;          // +0x0C
     virtual void SetVerticalJustification(int justification) = 0;            // +0x10
     virtual void GetBoundingBoxSize(int& width, int& height) = 0;            // +0x14

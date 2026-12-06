@@ -3,7 +3,7 @@
 
 #include "game/CGuiOverlay.h"
 
-// Pickup warning overlay (page "PickupWarn"): a blinking "txtPickupWarning" text.
+// Pickup warning overlay (page "PickWarn"): a blinking "txtPickupWarning" text.
 // size 0x28
 class CGuiOverlayPickupWarning : public CGuiOverlay {
 public:

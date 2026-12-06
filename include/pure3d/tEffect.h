@@ -24,7 +24,13 @@
 class tEffect : public tDrawable {
 public:
     tEffect() {}
+#ifdef PORT
+    // Out of line in tOpticEffect.cpp: as the key function it gives the vtable a single home
+    // with the full layout (the particle TUs' view lacks slot 0x38 and emitted a shorter copy).
+    virtual ~tEffect();
+#else
     virtual ~tEffect() {}                        // 0x08 weak 0x8017BE50
+#endif
     virtual void SetFrame(float frame) = 0;      // 0x20
     virtual float GetFrame() = 0;                // 0x24
     virtual void Advance(float deltaFrames) = 0; // 0x28

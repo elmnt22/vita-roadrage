@@ -56,12 +56,17 @@ public:
 class CMappable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
+#ifndef PORT // CodeWarrior's embedded secondary vtable groups (not in GCC's layout)
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
+#endif
     virtual void vf24();
     virtual void LoadMappings(CUserController* controller, IButtonMapper* mapper);
 };

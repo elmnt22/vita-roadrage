@@ -36,6 +36,18 @@ bool CGuiUserInputHandler::s_yHeld[12];
 bool CGuiUserInputHandler::s_xHeld[12];
 float CGuiUserInputHandler::s_stickX[12];
 float CGuiUserInputHandler::s_stickY[12];
+#ifdef PORT
+// CGuiUserInputHandler.cpp (OnButton/OnAxis) writes these through their GameCube names
+// (extern "C" lbl_8027B770...lbl_8027B7E8).
+PORT_ALIAS("lbl_8027B770", "_ZN20CGuiUserInputHandler14s_triggerLHeldE");
+PORT_ALIAS("lbl_8027B77C", "_ZN20CGuiUserInputHandler14s_triggerRHeldE");
+PORT_ALIAS("lbl_8027B788", "_ZN20CGuiUserInputHandler7s_aHeldE");
+PORT_ALIAS("lbl_8027B794", "_ZN20CGuiUserInputHandler7s_bHeldE");
+PORT_ALIAS("lbl_8027B7A0", "_ZN20CGuiUserInputHandler7s_yHeldE");
+PORT_ALIAS("lbl_8027B7AC", "_ZN20CGuiUserInputHandler7s_xHeldE");
+PORT_ALIAS("lbl_8027B7B8", "_ZN20CGuiUserInputHandler8s_stickXE");
+PORT_ALIAS("lbl_8027B7E8", "_ZN20CGuiUserInputHandler8s_stickYE");
+#endif
 
 // 0x8004B7F8
 CGuiUserInputHandler::CGuiUserInputHandler() {

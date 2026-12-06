@@ -28,6 +28,9 @@ class pddiDisplay;
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void LoadIdentity(); // 0x10
     virtual void Push();         // 0x14
@@ -145,6 +148,9 @@ void AnimatingObject::SetDrawable(tCompositeDrawable* drawable) {
 class PhObj {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -193,6 +199,9 @@ public:
 class tEntityStore {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
     template <class T>
     T* FindUID(unsigned long long uid) {

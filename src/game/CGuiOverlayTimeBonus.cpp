@@ -11,6 +11,14 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // mirror Group's layout (Group -> BoundedDrawable -> Drawable, all virtual bases).
 #ifndef SCROOBY_TRANSLATE_TODO_GUI3
 #define SCROOBY_TRANSLATE_TODO_GUI3
+#ifdef PORT
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+typedef Drawable DrawableT;
+typedef BoundedDrawable BoundedDrawableT;
+typedef Group GroupT;
+} // namespace Scrooby
+#else
 namespace Scrooby {
 class DrawableT : public Drawable {
 public:
@@ -25,6 +33,7 @@ public:
     virtual void gvf08();
 };
 } // namespace Scrooby
+#endif // PORT
 #endif
 // end TODO(header)
 

@@ -37,6 +37,12 @@ public:
 
     rmt::Matrix m_transform; // 0x58 (rotation only; the position is m_position)
     float m_scale;           // 0x98
+#ifdef PORT
+    // The class is 8-byte aligned (tEntity's 64-bit uid), so 0x9C-0xA0 is tail padding.
+    // CodeWarrior starts derived members after it (PhParticle at 0xA0); GCC would reuse it, so
+    // make it a member.
+    unsigned char port_tail9C[4];
+#endif
 };
 
 #endif

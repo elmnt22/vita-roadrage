@@ -117,7 +117,13 @@ struct TriggerVolumeTracker {
     unsigned char m_pad0[0x158];
 };
 extern "C" TriggerVolumeTracker lbl_8026AE9C[4];
+#ifdef PORT
+// TriggerVolumeTracker::Init(int player): the GameCube call leaves m_index in r4 from the
+// address computation, which is the player argument; x86 has to pass it.
+extern "C" void fn_800A8F64(TriggerVolumeTracker* tracker, int player);
+#else
 extern "C" void fn_800A8F64(TriggerVolumeTracker* tracker);
+#endif
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -196,7 +202,11 @@ void Player::Init(int player, PhWorld* world) {
     m_world = world;
     m_phiz = new PhizObjectManager(m_world, m_index, (PhizCar*)m_vehicle);
     EnableCarCollisions();
+#ifdef PORT
+    fn_800A8F64(&lbl_8026AE9C[m_index], m_index);
+#else
     fn_800A8F64(&lbl_8026AE9C[m_index]);
+#endif
 }
 
 // 0x8009F70C

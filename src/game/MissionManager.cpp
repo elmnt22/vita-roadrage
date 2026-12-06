@@ -21,6 +21,9 @@ inline int isalpha(int c) { return lbl_801FE4F8[(unsigned char)c] & 0xC0; }
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void Store(tEntity* object);  // 0x10
     virtual void Remove(tEntity* object); // 0x14

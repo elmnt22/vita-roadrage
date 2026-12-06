@@ -43,7 +43,9 @@ class PhUnits {
 public:
     virtual ~PhUnits();
     virtual void vf0C();
+#ifndef PORT // the real PhUnits has one virtual after the dtor (game/PhUnits.h)
     virtual void vf10();
+#endif
 };
 // the out-of-line part (ctor 0x8013F40C, dtor 0x8013F4D0)
 class iPhDynObjParam : public AccessCounter, public PhUnits {

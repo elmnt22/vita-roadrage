@@ -6,6 +6,10 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 
 MoviePlayer* MoviePlayer::s_instance;
 
+#ifdef PORT
+extern "C" int port_movie_frame(const void* yuv, int width, int height); // port/src/sdk/vi.c
+#endif
+
 extern "C" {
 
 // 0x801FA684
@@ -183,6 +187,14 @@ void MoviePlayer::Service() {
     switch (m_parseState) {
     case MovieParse_FileHeader: {
         if (m_reader->Read(&header, sizeof(header))) {
+#ifdef PORT
+            // The .h4m headers are big-endian.
+            port_swap32_array(&header.header_size, 9);
+            header.video.width = port_swap16(header.video.width);
+            header.video.height = port_swap16(header.video.height);
+            header.unk3E = port_swap16(header.unk3E);
+            header.audio_sample_rate = port_swap32(header.audio_sample_rate);
+#endif
             m_videoFramesLeft = header.num_video_frames;
             m_usecPerFrame = header.usec_per_frame;
             m_audioRecordsLeft = header.num_audio_frames;
@@ -215,6 +227,9 @@ void MoviePlayer::Service() {
     }
     case MovieParse_GopHeader: {
         if (m_reader->Read(&gop, sizeof(gop))) {
+#ifdef PORT
+            port_swap32_array(&gop, sizeof(gop) / 4);
+#endif
             m_gopVideoLeft = gop.num_video_frames;
             m_gopAudioLeft = gop.num_audio_frames;
             m_gopFrames = m_gopVideoLeft;
@@ -233,6 +248,12 @@ void MoviePlayer::Service() {
             }
         }
         if (m_reader->Read(&m_record, sizeof(m_record))) {
+#ifdef PORT
+            m_record.m_type = port_swap16(m_record.m_type);
+            m_record.m_format = port_swap16(m_record.m_format);
+            m_record.m_size = port_swap32(m_record.m_size);
+            m_record.m_frame = port_swap32(m_record.m_frame);
+#endif
             if (m_record.m_type == 0) {
                 m_parseState = MovieParse_Audio;
             } else {
@@ -386,6 +407,13 @@ void MoviePlayer::DisplayFrame() {
         }
     }
     if (display != 0) {
+#ifdef PORT
+        // The port's renderer takes the planar frame as it is (the Vita converts it on the GPU):
+        // no YUY2 packing, and no retrace wait (presenting is paced by the display).
+        if (port_movie_frame(display, m_seqObj.frame_width, m_seqObj.frame_height)) {
+            return;
+        }
+#endif
         fn_800D9BA4();
         m_util.CopyFrame((const unsigned char*)display, (unsigned char*)m_xfb, 0, 0,
                          m_seqObj.frame_width, m_seqObj.frame_height, m_seqObj.frame_width,

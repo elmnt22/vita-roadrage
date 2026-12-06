@@ -143,6 +143,10 @@ public:
     bool m_unk4D;               // 0x4D
     int m_id;                   // 0x50 (unique, kept by Clone)
     bool m_unk54;               // 0x54
+#ifdef PORT
+    // 0x55-0x58 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail55[3];
+#endif
 };
 
 #endif

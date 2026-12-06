@@ -12,8 +12,14 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // TODO(header): CGuiEntity / CGuiWindow (CGuiWindow is implemented at 0x8004BFA8-0x8004C288)
 class CGuiEntity {
 public:
+#ifdef PORT
+    // (CGuiHudCtf.cpp's; inline copies here clash with them under GCC)
+    CGuiEntity(CGuiEntity* parent);
+    virtual ~CGuiEntity();
+#else
     CGuiEntity(CGuiEntity* parent) : m_parent(parent) {}
     virtual ~CGuiEntity() {}
+#endif
     CGuiEntity* m_parent; // 0x4
 };
 
@@ -34,6 +40,16 @@ extern "C" void fn_8004C288(CGuiWindow* window, void* sequencer);
 
 // TODO(header): Scrooby (front-end library) stand-ins: the objects returned by a page keep a
 // pointer to their drawable first and their vtable at +4.
+#ifdef PORT
+#include "port/scrooby_iface.h"
+namespace Scrooby {
+struct Colour {
+    Colour(int r, int g, int b, int a = 255) { m_value = (a << 24) | (r << 16) | (g << 8) | b; }
+    operator tColour() const { tColour c; c.c = m_value; return c; }
+    unsigned int m_value;
+};
+} // namespace Scrooby
+#else
 namespace Scrooby {
 struct Colour {
     Colour(int r, int g, int b, int a = 255) { m_value = (a << 24) | (r << 16) | (g << 8) | b; }
@@ -112,6 +128,7 @@ public:
     virtual Page* GetPage(const char* name); // +0x10
 };
 } // namespace Scrooby
+#endif // PORT
 // end TODO(header)
 
 #define PURE3D_SAFECASTER_CTOR_OUTOFLINE
@@ -304,16 +321,32 @@ void CGuiHudTimer::Update() {
     if (lbl_80269DA4.m_unk4 != 3 || lbl_80269DA4.fn_80017A8C(2)) {
         Scrooby::Colour colour = Scrooby::Colour(248, 195, 32);
         for (int i = 0; i < 8; i++) {
+#ifdef PORT
+            m_digits[i]->SetColour(colour);
+#else
             m_digits[i]->m_ref->m_drawable->SetColour(colour);
+#endif
         }
         s_shownMs = lbl_8026A41C.m_timeMs;
         SetTime(s_shownMs);
     } else {
+#ifdef PORT
+        m_screen->GetPage("HUD")->GetGroup("grpTimer")->SetVisible(false);
+#else
         m_screen->GetPage("HUD")->vf1C("grpTimer")->m_ref->m_drawable->SetVisible(false);
+#endif
         m_icon->m_visible = false;
     }
+#ifdef PORT
+    Scrooby::Drawable* fader = page->GetPolygon("plyFader");
+#else
     Scrooby::Pure3dObject* fader = page->vf24("plyFader");
+#endif
+#ifdef PORT
+    void* object = fader;
+#else
     void* object = GetObject(fader);
+#endif
     void* sequencer = operator new(0x2C);
     if (sequencer) {
         fn_80048218(sequencer, this);
@@ -372,10 +405,18 @@ void CGuiHudTimer::SetTime(int ms) {
     }
     for (int i = 0; i < 8; i++) {
         if (digits[i] == -1) {
+#ifdef PORT
+            m_digits[i]->SetVisible(false);
+#else
             m_digits[i]->m_ref->m_drawable->SetVisible(false);
+#endif
         } else {
             m_digits[i]->SetIndex(digits[i]);
+#ifdef PORT
+            m_digits[i]->SetVisible(true);
+#else
             m_digits[i]->m_ref->m_drawable->SetVisible(true);
+#endif
         }
     }
 
@@ -407,14 +448,22 @@ void CGuiHudTimer::SetTime(int ms) {
             m_flashing = true;
             Scrooby::Colour red(255, 0, 0);
             for (int i = 0; i < 8; i++) {
+#ifdef PORT
+                m_digits[i]->SetColour(red);
+#else
                 m_digits[i]->m_ref->m_drawable->SetColour(red);
+#endif
             }
             fn_8006F3C8(0x2D);
         } else {
             m_flashing = false;
             Scrooby::Colour normal(248, 195, 32);
             for (int i = 0; i < 8; i++) {
+#ifdef PORT
+                m_digits[i]->SetColour(normal);
+#else
                 m_digits[i]->m_ref->m_drawable->SetColour(normal);
+#endif
             }
         }
     }

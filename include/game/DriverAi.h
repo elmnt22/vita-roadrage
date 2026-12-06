@@ -123,6 +123,10 @@ public:
     float m_unk58;               // 0x58 give-up distance
     float m_wait;                // 0x5C
     bool m_enabled;              // 0x60
+#ifdef PORT
+    // 0x61-0x64 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail61[3];
+#endif
 };
 
 #endif

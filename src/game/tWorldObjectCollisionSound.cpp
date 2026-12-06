@@ -34,6 +34,9 @@ extern "C" CGameSettings lbl_80269DA4;
 class tCamera {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -79,6 +82,9 @@ extern "C" unsigned long long fn_80146F38(const char* name); // tName::MakeUID
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
     virtual void Store(tEntity* entity);                                       // 0x10
 
@@ -351,6 +357,13 @@ tWorldObjectPrimaryCollisionSound::tWorldObjectPrimaryCollisionSound(const char*
         return;
     }
     const char* fallback = "big";
+#ifdef PORT
+    // Physics objects with an empty property string (some car parts, a few props) get here with
+    // the null of strtok; the GameCube's strcmp read whatever lies at address 0 and went on.
+    if (name == 0) {
+        name = "";
+    }
+#endif
     if (strcmp(name, "") == 0 || strcmp(name, "NoData") == 0) {
         name = fallback;
     }

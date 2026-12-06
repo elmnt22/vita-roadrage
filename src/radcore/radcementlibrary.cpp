@@ -135,6 +135,9 @@ void radCementLibrary::OnFileOperationsComplete(void* userData) {
             m_file->AddCompletionCallback(this, (void*)1);
         }
     } else if (stage == 1) {
+#ifdef PORT
+        port_swap32_array(&m_header->m_unk24, 3); // the disc's RCF is big-endian
+#endif
         bool valid = true;
         if (strcmp(m_header->m_tag, "RADCORE CEMENT LIBRARY") != 0) {
             valid = false;
@@ -155,6 +158,9 @@ void radCementLibrary::OnFileOperationsComplete(void* userData) {
         fn_801D1654(m_thisAllocator, m_header);
         m_header = 0;
     } else if (stage == 2) {
+#ifdef PORT
+        port_swap32_array(&m_numEntries, 3);
+#endif
         m_entries = 0;
         if (m_numEntries != 0) {
             m_entries = (radCementLibraryEntry*)fn_801D15B8(
@@ -163,6 +169,9 @@ void radCementLibrary::OnFileOperationsComplete(void* userData) {
         }
         m_file->AddCompletionCallback(this, (void*)3);
     } else if (stage == 3) {
+#ifdef PORT
+        port_swap32_array(m_entries, m_numEntries * 3);
+#endif
         m_state = 1;
         m_lastError = 0;
         Register();

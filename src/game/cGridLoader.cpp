@@ -47,6 +47,9 @@ public:
 class tEntityStore {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
     virtual void Store(tEntity* entity);                                           // 0x10
     virtual void Add(tEntity* entity);                                             // 0x14
@@ -97,6 +100,9 @@ inline tInventory* p3dSectionInventory() {
 class tCamera {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void GetFOV(float* fov, float* aspect);                          // 0x10
     virtual void vf14();
@@ -124,7 +130,16 @@ class tDrawable : public tEntity {};
 class tEffect : public tDrawable {};
 class tParticleSystemInstance : public tEffect {};
 class tGeometry : public tDrawable {};
+#ifdef PORT
+// the real tPosable (pure3d/tDrawablePose.h) has no base: a vptr-only interface
+class tPose;
+class tPosable {
+public:
+    virtual tPose* GetPose() = 0;
+};
+#else
 class tPosable : public tRefCounted {};
+#endif
 class tDrawablePose : public tDrawable, public tPosable {};
 class tCompositeDrawable : public tDrawablePose {};
 class tFrameController : public tEntity {};
@@ -152,12 +167,14 @@ public:
 class TriggerVolume : public tEntity {};
 class tIntersectMesh : public tEntity {};
 
-// size 0x38
+// size 0x38 (game/ParticleEffects.h). The padding gives `new GridParticle` its real size: the
+// constructor (ParticleEffects.cpp) fills the members up to 0x34.
 class GridParticle : public tEntity {
 public:
     GridParticle();
     virtual ~GridParticle();
     void SetSystem(tParticleSystemInstance* system);
+    unsigned char m_pad10[0x28];
 };
 
 // AnimatingTex (size 0x20) / AnimatingObject (size 0x38): animated world objects
@@ -274,7 +291,13 @@ public:
     tWorldObject();
     virtual void vf0C();
     virtual void vf10();
+#ifdef PORT
+    // tWorldObject::SetFullTransform(const rmt::Matrix*): PowerPC passes a struct "by value" as
+    // a pointer to a copy; x86 copies it onto the stack.
+    virtual void SetTransform(const rmt::Matrix* matrix); // 0x14
+#else
     virtual void SetTransform(rmt::Matrix matrix);  // 0x14
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -393,6 +416,13 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
         matrix.m[3][3] = file->GetFloat();
         char instName[256];
         sprintf(instName, "%s_%d", name, n);
+#ifdef PORT
+        // PORT_WORLD: leave out the end caps and invisible walls that close the seams between
+        // locations (the record has been read in full, so skipping it keeps the stream in step).
+        if (port_world_skip(name)) {
+            continue;
+        }
+#endif
 
         tWorldObject* object;
         if (id == 0x1012) {
@@ -415,7 +445,11 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 } else {
                     object->SetName(instName);
                 }
+#ifdef PORT
+                object->SetTransform(&matrix);
+#else
                 object->SetTransform(matrix);
+#endif
                 store->Store(object);
             } else if (phys) {
                 if (phys->m_type != 0x50) {
@@ -429,7 +463,11 @@ void cGridCellLoader::Load(tChunkFile* file, tEntityStore* store, cGridCell* cel
                 physCopy->SetTransform(&pos, &rot);
                 object->SetPhysics(physCopy);
                 object->SetName(instName);
+#ifdef PORT
+                object->SetTransform(&matrix);
+#else
                 object->SetTransform(matrix);
+#endif
                 store->Store(object);
                 phys->m_owner = object;
                 fn_8008ACA4(object, object->m_physics->m_unk14);
@@ -719,13 +757,22 @@ void cGrid::ForEach(float x, float z, float radius, unsigned int mask, cGridCell
     }
 }
 
+#ifdef PORT
+extern "C" float port_ws_cull_scale(void);
+#endif
+
 // 0x80056780
 void cGrid::ComputeFrustum() {
     tCamera* camera = p3dView()->GetCamera();
     float fov, aspect;
     camera->GetFOV(&fov, &aspect);
     float vfov = fn_80102C34(fn_8010328C(fov / 2.0f) / aspect);
+#ifdef PORT
+    // Widescreen: the left / right planes of the widest (16:9) view (port/src/pddi/gx_state.cpp).
+    float half = fn_80102C34(fn_8010328C(fov / 2.0f) * port_ws_cull_scale());
+#else
     float half = fov / 2.0f;
+#endif
     float sinH = fn_801034A4(half);
     float cosH = fn_80103310(half);
     float sinV = fn_801034A4(vfov);

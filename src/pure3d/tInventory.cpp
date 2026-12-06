@@ -123,12 +123,38 @@ void* tInventory::Find(tSafeEntityCasterBase* caster, unsigned long long uid) {
     return result;
 }
 
+#ifdef PORT
+// PORT_WORLD loads six level files that share some names (camera splines, effects, scenegraphs).
+// Store drops the second copy, but its loader may already have stored parts of it under their own
+// names, which would then point at freed memory. Keep the dropped copy alive instead (a leak of a
+// few hundred small objects per race).
+static bool PortWorldKeepDuplicate(tEntity* entity) {
+    if (!port_world()) {
+        return false;
+    }
+    entity->AddRef();
+    static unsigned long long s_horizonUID;
+    if (!s_horizonUID) {
+        s_horizonUID = tName::MakeUID("horizonShape1");
+    }
+    if (GetUID(entity) == s_horizonUID) {
+        port_world_add_horizon(entity);
+    }
+    return true;
+}
+#endif
+
 // 0x8014FF40
 void tInventory::Store(tEntity* entity) {
     tSafeCasterObj caster(entity);
     void* found = fn_801507E0(this, m_current, &caster, GetUID(entity));
     if (found) {
         if (found != entity) {
+#ifdef PORT
+            if (PortWorldKeepDuplicate(entity)) {
+                return;
+            }
+#endif
             entity->Release();
         }
         return;
@@ -143,6 +169,11 @@ void tInventory::Store(tEntity* entity) {
     }
     if (found) {
         if (found != entity) {
+#ifdef PORT
+            if (PortWorldKeepDuplicate(entity)) {
+                return;
+            }
+#endif
             entity->Release();
         } else {
             fn_80147868(m_sections[m_current], entity);
@@ -322,7 +353,15 @@ extern "C" void fn_801508A4(tInventory* inventory) {
 
 // 0x80150928
 void* tSafeCasterObj::Cast(tEntity* entity) {
+#ifdef PORT
+    // std::type_info::operator== is an out-of-line thiscall member in the MinGW runtime, which
+    // this cdecl-member code cannot call; compare the names (name() is inline) as it does.
+    const char* a = typeid(*entity).name();
+    const char* b = typeid(*m_obj).name();
+    return (a == b || strcmp(a, b) == 0) ? entity : 0;
+#else
     return (typeid(*entity) == typeid(*m_obj)) ? entity : 0;
+#endif
 }
 
 // @rename 0x801472E4 __ct__12tEntityTableFv

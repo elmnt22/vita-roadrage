@@ -33,6 +33,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 };
 class pddiRenderContext {
@@ -41,6 +44,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -128,6 +134,9 @@ struct tContext {
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void Push();                          // 0x14
@@ -235,7 +244,7 @@ public:
     virtual bool IsRemovable();              // 0x4C
 };
 extern "C" rmt::Matrix* fn_8008B434(tWorldObject* object);               // GetTransform
-extern "C" void fn_800811CC(tAIMoveableObject* object, tDrawablePose* pose, tSkeleton* skeleton);
+extern "C" void fn_800811CC(tAIMoveableObject* object, tSkeleton* skeleton, tDrawablePose* pose); // SetDrawable(name, pose): the skeleton lands in the unused name slot
 extern "C" void fn_80081448(tAIMoveableObject* object);
 extern "C" void fn_800BE434(rmt::Matrix transform, tDrawable* shadow, rmt::Vector normal,
                             int unk, float height); // draws a blob shadow
@@ -284,10 +293,10 @@ extern "C" GameLoop lbl_80269D14;
 
 // The models the pedestrians can be dressed in (registered by the locator loader).
 struct PedestrianModel {
-    PedestrianModel() : m_uid(0), m_pose(0), m_skeleton(0), m_voice(0), m_next(0) {}
+    PedestrianModel() : m_uid(0), m_skeleton(0), m_pose(0), m_voice(0), m_next(0) {}
     unsigned long long m_uid;                         // 0x0
-    tDrawablePose* m_pose;                            // 0x8
-    tSkeleton* m_skeleton;                            // 0xC
+    tSkeleton* m_skeleton;                            // 0x8
+    tDrawablePose* m_pose;                            // 0xC
     PedestrianVoice* m_voice;                         // 0x10
     tCompDrawVisibilityAnimationController* m_vis;    // 0x14
     PedestrianModel* m_next;                          // 0x18
@@ -496,7 +505,7 @@ void PedestrianManager::Spawn(void* context, CellObject* object) {
                         break;
                     }
                 }
-                fn_800811CC(pedestrian, model->m_pose, model->m_skeleton);
+                fn_800811CC(pedestrian, model->m_skeleton, model->m_pose);
                 pedestrian->m_voice = model->m_voice;
                 fn_80081944(pedestrian, model->m_vis);
             }
@@ -535,8 +544,8 @@ void PedestrianManager::AddModel(const char* name) {
             model = s_models = new PedestrianModel;
         }
         model->m_uid = uid;
-        model->m_pose = p3dFind<tDrawablePose>(name);
         model->m_skeleton = p3dFind<tSkeleton>(name);
+        model->m_pose = p3dFind<tDrawablePose>(name);
         fn_8008EF9C(&lbl_8026AD9C, name, &model->m_voice);
         char visName[256];
         sprintf(visName, "%s_VisAnim", name);

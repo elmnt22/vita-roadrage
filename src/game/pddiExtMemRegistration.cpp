@@ -21,7 +21,12 @@ public:
     virtual void fn_801A0DB8(void* hook) { s_memoryHook = hook; }
 };
 
+#ifdef PORT
+// pddiBaseContext::GetExtension(0x100) returns this through its GameCube name (lbl_8029FE74).
+_pddiExtMemRegistration s_memRegistration __asm__(PORT_SYM("lbl_8029FE74"));
+#else
 static _pddiExtMemRegistration s_memRegistration;
+#endif
 
 // @rename 0x801A0D4C __sinit_pddiExtMemRegistration_cpp
 // @rename 0x801A0DB8 fn_801A0DB8__23_pddiExtMemRegistrationFPv

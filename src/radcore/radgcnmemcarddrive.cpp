@@ -8,6 +8,9 @@
 #include "radcore/radplatform.h"
 #include "radcore/radstring.h"
 #include "sdk/os.h"
+#ifdef PORT
+#include "port/platform.h"
+#endif
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
@@ -739,6 +742,10 @@ inline void Finish(radGcnMemcardDrive* drive) {
 }
 
 inline void Fail(radGcnMemcardDrive* drive) {
+#ifdef PORT
+    port_log("[card] operation %d failed in state %d, error %d: %s", drive->m_operation, drive->m_state,
+             drive->m_lastError, drive->m_errorMessage);
+#endif
     s_busy = false;
     s_activeDrive = 0;
     drive->m_status = radDrive::Error;
@@ -931,6 +938,23 @@ radGcnMemcardGenerateIconsAsync::radGcnMemcardGenerateIconsAsync(
     } else {
         m_comment[0] = 0;
     }
+#ifdef PORT
+    // The banner and icon files are big-endian GameCube data (BNR1, TPL) that the code below reads
+    // in place; on the port nothing shows card icons anyway. Report a file without banner, icons or
+    // comment, so CARDSetStatus gets a valid status and the save data starts at offset 0.
+    if (m_pInformation != 0) {
+        m_pInformation->Release();
+        m_pInformation = 0;
+    }
+    *m_ppIconData = 0;
+    *m_pIconDataSize = 0;
+    m_pStat->bannerFormat = 0;
+    m_pStat->iconAddr = 0xFFFFFFFF;
+    m_pStat->iconFormat = 0;
+    m_pStat->iconSpeed = 0;
+    m_pStat->commentAddr = 0xFFFFFFFF;
+    m_failed = false;
+#endif
     if (m_pInformation != 0) {
         fn_801DA96C(&m_pBannerFile, "opening.bnr", false, 0, 0, 0, m_thisAllocator, 0);
         m_pBannerFile->SetPositionAsync(0);

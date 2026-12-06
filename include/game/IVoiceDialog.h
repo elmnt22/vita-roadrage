@@ -15,7 +15,13 @@ class DialogLookUp; // game/DialogQueue.h
 #define GAME_DIALOGCALLBACK_TODO_DECLARED
 class DialogCallback {
 public:
+#ifdef PORT
+    // Slot 0x8 is a callback, not a destructor (Player / AiPlayer / *DialogCallback vtables);
+    // a destructor here takes two GCC slots and sends vf0C to the implementers' vf10.
+    virtual void vf08() = 0;
+#else
     virtual ~DialogCallback() {}
+#endif
     virtual void vf0C(int event) = 0; // 0xC: the line started
     virtual void vf10(int event) = 0; // 0x10: the line finished
 };

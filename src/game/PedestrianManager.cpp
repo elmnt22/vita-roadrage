@@ -12,11 +12,21 @@
 #include "game/EventListener.h"
 #include "msl/list"
 
+#ifdef PORT
+// The singletons below are defined through stand-in classes with the GameCube sizes; GCC's layouts
+// of the real classes can be larger (std containers, vtable pointers of other bases), and an
+// optimised build packs the objects tightly, so a constructor would overwrite its neighbour.
+// (The arrays - Player, AiPlayer, TriggerVolumeTracker - need their exact sizes and get none.)
+#define PORT_SLACK unsigned char m_portSlack[0x100];
+#else
+#define PORT_SLACK
+#endif
+
 // TODO(header): GameStateWatcher / CMemoryCard (see include/game/GameStateWatcher.h and
 // include/game/CMemoryCard.h; only the constructor, destructor and size matter here)
-class GameStateWatcher { public: GameStateWatcher(); ~GameStateWatcher(); unsigned char m_pad[0xC]; };
-class CMemoryCard { public: CMemoryCard(); ~CMemoryCard(); unsigned char m_pad[0x32B0]; };
-class DBLoader { public: DBLoader(); ~DBLoader(); unsigned char m_pad[0x128]; };
+class GameStateWatcher { public: GameStateWatcher(); ~GameStateWatcher(); unsigned char m_pad[0xC]; PORT_SLACK };
+class CMemoryCard { public: CMemoryCard(); ~CMemoryCard(); unsigned char m_pad[0x32B0]; PORT_SLACK };
+class DBLoader { public: DBLoader(); ~DBLoader(); unsigned char m_pad[0x128]; PORT_SLACK };
 // end TODO(header)
 
 // The small singletons are declared (extern, incomplete type) before their classes are seen, so
@@ -50,6 +60,9 @@ static rmt::Vector s_unkVector3(4.3f, 1.4f, -9.08f);
 class IRenderable {
 public:
     virtual ~IRenderable() {}
+#ifdef PORT
+    virtual void Display() = 0; // vtable { dtor, Display } (game/PedestrianManager.h)
+#endif
 };
 #endif
 // end TODO(header)
@@ -66,6 +79,10 @@ public:
 class GameLoopInfo : public IRenderable {
 public:
     virtual ~GameLoopInfo();
+#ifdef PORT
+    virtual void Display(); // game/GameLoopInfo.h
+#endif
+    PORT_SLACK
 };
 
 // TODO(header): CGameSettings (include/game/CGameSettings.h declares size 0x2FC, which does not fit
@@ -75,44 +92,45 @@ public:
     CGameSettings();
     virtual ~CGameSettings();
     unsigned char m_pad[0x2EC];
+    PORT_SLACK
 };
 // end TODO(header)
 
 // TODO(header): the remaining global singletons' classes (ctor/dtor live in their own TUs)
-class CSoundWrapper { public: CSoundWrapper(); ~CSoundWrapper(); unsigned char m_pad[0x70]; };
-class CGameControllerSystem { public: CGameControllerSystem(); ~CGameControllerSystem(); unsigned char m_pad[0x48]; };
-class CPresentationManager { public: CPresentationManager(); ~CPresentationManager(); unsigned char m_pad[0x18]; };
-class LoadManager { public: LoadManager(); ~LoadManager(); unsigned char m_pad[0x44]; };
-class CGuiSystem { public: CGuiSystem(); ~CGuiSystem(); unsigned char m_pad[0x6C]; };
-class CNisManager { public: CNisManager(); ~CNisManager(); double m_pad[0x60 / 8]; };
-class CNisPlayer { public: CNisPlayer(); ~CNisPlayer(); unsigned char m_pad[0x2C]; };
-class PhizSim { public: PhizSim(); ~PhizSim(); unsigned char m_pad[0x10C]; };
-class CGameTimer { public: CGameTimer(); ~CGameTimer(); unsigned char m_pad[0xC]; };
-class TripManager { public: TripManager(); ~TripManager(); unsigned char m_pad[0x78]; };
-class CtfManager { public: CtfManager(); ~CtfManager(); unsigned char m_pad[0x70]; };
-class SimpleLoad { public: SimpleLoad(); ~SimpleLoad(); unsigned char m_pad[0x34]; };
-class VehicleRender { public: VehicleRender(); ~VehicleRender(); unsigned char m_pad[0xC]; };
-class cRenderEngine { public: cRenderEngine(); ~cRenderEngine(); unsigned char m_pad[0x220]; };
-class cGridManager { public: cGridManager(); ~cGridManager(); unsigned char m_pad[0x94]; };
-class CNavManager { public: CNavManager(); ~CNavManager(); unsigned char m_pad[0x70]; };
+class CSoundWrapper { public: CSoundWrapper(); ~CSoundWrapper(); unsigned char m_pad[0x70]; PORT_SLACK };
+class CGameControllerSystem { public: CGameControllerSystem(); ~CGameControllerSystem(); unsigned char m_pad[0x48]; PORT_SLACK };
+class CPresentationManager { public: CPresentationManager(); ~CPresentationManager(); unsigned char m_pad[0x18]; PORT_SLACK };
+class LoadManager { public: LoadManager(); ~LoadManager(); unsigned char m_pad[0x44]; PORT_SLACK };
+class CGuiSystem { public: CGuiSystem(); ~CGuiSystem(); unsigned char m_pad[0x6C]; PORT_SLACK };
+class CNisManager { public: CNisManager(); ~CNisManager(); double m_pad[0x60 / 8]; PORT_SLACK };
+class CNisPlayer { public: CNisPlayer(); ~CNisPlayer(); unsigned char m_pad[0x2C]; PORT_SLACK };
+class PhizSim { public: PhizSim(); ~PhizSim(); unsigned char m_pad[0x10C]; PORT_SLACK };
+class CGameTimer { public: CGameTimer(); ~CGameTimer(); unsigned char m_pad[0xC]; PORT_SLACK };
+class TripManager { public: TripManager(); ~TripManager(); unsigned char m_pad[0x78]; PORT_SLACK };
+class CtfManager { public: CtfManager(); ~CtfManager(); unsigned char m_pad[0x70]; PORT_SLACK };
+class SimpleLoad { public: SimpleLoad(); ~SimpleLoad(); unsigned char m_pad[0x34]; PORT_SLACK };
+class VehicleRender { public: VehicleRender(); ~VehicleRender(); unsigned char m_pad[0xC]; PORT_SLACK };
+class cRenderEngine { public: cRenderEngine(); ~cRenderEngine(); unsigned char m_pad[0x220]; PORT_SLACK };
+class cGridManager { public: cGridManager(); ~cGridManager(); unsigned char m_pad[0x94]; PORT_SLACK };
+class CNavManager { public: CNavManager(); ~CNavManager(); unsigned char m_pad[0x70]; PORT_SLACK };
 class Player { public: Player(); ~Player(); unsigned char m_pad[0x30]; };
-class cProfiler { public: cProfiler(); ~cProfiler(); unsigned char m_pad[0x28]; };
-class DebugInfo { public: DebugInfo(); ~DebugInfo(); unsigned char m_pad[0xBC]; };
-class GeoSorter { public: GeoSorter(); ~GeoSorter(); unsigned char m_pad[0x10]; };
-class LaneManager { public: LaneManager(); ~LaneManager(); unsigned char m_pad[0x8]; };
-class TrafficManager { public: TrafficManager(); ~TrafficManager(); unsigned char m_pad[0x124]; };
-class SFXManager { public: SFXManager(); ~SFXManager(); unsigned char m_pad[0x4C]; };
-class DialogManager { public: DialogManager(); ~DialogManager(); unsigned char m_pad[0x24]; };
-class FMVPlayer { public: FMVPlayer(); ~FMVPlayer(); unsigned char m_pad[0x30]; };
+class cProfiler { public: cProfiler(); ~cProfiler(); unsigned char m_pad[0x28]; PORT_SLACK };
+class DebugInfo { public: DebugInfo(); ~DebugInfo(); unsigned char m_pad[0xBC]; PORT_SLACK };
+class GeoSorter { public: GeoSorter(); ~GeoSorter(); unsigned char m_pad[0x10]; PORT_SLACK };
+class LaneManager { public: LaneManager(); ~LaneManager(); unsigned char m_pad[0x8]; PORT_SLACK };
+class TrafficManager { public: TrafficManager(); ~TrafficManager(); unsigned char m_pad[0x124]; PORT_SLACK };
+class SFXManager { public: SFXManager(); ~SFXManager(); unsigned char m_pad[0x4C]; PORT_SLACK };
+class DialogManager { public: DialogManager(); ~DialogManager(); unsigned char m_pad[0x24]; PORT_SLACK };
+class FMVPlayer { public: FMVPlayer(); ~FMVPlayer(); unsigned char m_pad[0x30]; PORT_SLACK };
 class AiPlayer { public: AiPlayer(); ~AiPlayer(); unsigned char m_pad[0x38]; };
 class TriggerVolumeTracker { public: TriggerVolumeTracker(); ~TriggerVolumeTracker(); unsigned char m_pad[0x158]; };
-class DataLoadManager { public: DataLoadManager(); ~DataLoadManager(); unsigned char m_pad[0xBBC0]; };
-class DynamicEventTriggerMaker { public: DynamicEventTriggerMaker(); ~DynamicEventTriggerMaker(); double m_pad[0x890 / 8]; };
-class DrawTrigger { public: DrawTrigger(); ~DrawTrigger(); unsigned char m_pad[0x2C]; };
-class GCNManager { public: GCNManager(); ~GCNManager(); double m_pad[0x68 / 8]; };
-class BootCheck { public: BootCheck(); ~BootCheck(); unsigned char m_pad[0x34]; };
-class LanguageSelect { public: LanguageSelect(); ~LanguageSelect(); unsigned char m_pad[0x2C]; };
-class LanguageSelectControllerWatcher { public: LanguageSelectControllerWatcher(); ~LanguageSelectControllerWatcher(); unsigned char m_pad[0x4]; };
+class DataLoadManager { public: DataLoadManager(); ~DataLoadManager(); unsigned char m_pad[0xBBC0]; PORT_SLACK };
+class DynamicEventTriggerMaker { public: DynamicEventTriggerMaker(); ~DynamicEventTriggerMaker(); double m_pad[0x890 / 8]; PORT_SLACK };
+class DrawTrigger { public: DrawTrigger(); ~DrawTrigger(); unsigned char m_pad[0x2C]; PORT_SLACK };
+class GCNManager { public: GCNManager(); ~GCNManager(); double m_pad[0x68 / 8]; PORT_SLACK };
+class BootCheck { public: BootCheck(); ~BootCheck(); unsigned char m_pad[0x34]; PORT_SLACK };
+class LanguageSelect { public: LanguageSelect(); ~LanguageSelect(); unsigned char m_pad[0x2C]; PORT_SLACK };
+class LanguageSelectControllerWatcher { public: LanguageSelectControllerWatcher(); ~LanguageSelectControllerWatcher(); unsigned char m_pad[0x4]; PORT_SLACK };
 // end TODO(header)
 
 // TODO(header): MissionManager (ctor inline; dtor 0x8009DBE4)
@@ -156,6 +174,12 @@ public:
     virtual bool OnInput(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual void OnLeave(FlowServer* server, int id, unsigned int oldState, unsigned int newState, int userData);
     virtual const char* GetName();
+#ifdef PORT
+    // The real class (game/PedestrianManager.h) overrides Display, which adds a slot to the
+    // primary vtable; without it this unit's constructor points the IRenderable vptr 4 bytes
+    // early into the real vtable (port/tools/vptrcheck.py).
+    virtual void Display();
+#endif
 
     unsigned char m_pad8[0x10]; // 0x8
 };

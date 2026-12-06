@@ -237,6 +237,22 @@ typedef f32 Mtx44[4][4];
 void fn_800D52E0(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f); // C_MTXOrtho
 
 // ---- inline FIFO writers (GXVert.h) ---------------------------------------------------------
+#ifdef PORT
+// The port has no write-gather FIFO: immediate-mode vertices are gathered between GXBegin and
+// GXEnd and drawn by the port renderer (port/src/pddi/gx_state.cpp). A position starts a vertex.
+void port_gx_position(f32 x, f32 y, f32 z);
+void port_gx_normal(f32 x, f32 y, f32 z);
+void port_gx_colour(u8 r, u8 g, u8 b, u8 a);
+void port_gx_texcoord(f32 s, f32 t);
+void port_gx_end(void);
+static inline void GXPosition3f32(f32 x, f32 y, f32 z) { port_gx_position(x, y, z); }
+static inline void GXPosition2f32(f32 x, f32 y) { port_gx_position(x, y, 0.0f); }
+static inline void GXNormal3f32(f32 x, f32 y, f32 z) { port_gx_normal(x, y, z); }
+static inline void GXColor1u32(u32 c) { port_gx_colour(c >> 24, c >> 16, c >> 8, c); }
+static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) { port_gx_colour(r, g, b, a); }
+static inline void GXTexCoord2f32(f32 s, f32 t) { port_gx_texcoord(s, t); }
+static inline void GXEnd(void) { port_gx_end(); }
+#else
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GXWGFifo.f32 = x;
     GXWGFifo.f32 = y;
@@ -263,6 +279,7 @@ static inline void GXTexCoord2f32(f32 s, f32 t) {
     GXWGFifo.f32 = t;
 }
 static inline void GXEnd(void) {}
+#endif
 
 #ifdef __cplusplus
 }

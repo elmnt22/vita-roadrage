@@ -92,6 +92,10 @@ public:
     bool m_resting;     // 0x14
     bool m_limited;     // 0x15
     bool m_fixed;       // 0x16
+#ifdef PORT
+    // 0x17-0x18 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail17[1];
+#endif
 };
 
 // vtable 0x8024C01C, size 0x48

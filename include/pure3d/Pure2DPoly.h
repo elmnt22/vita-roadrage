@@ -35,6 +35,9 @@ public:
     virtual void vf04();
     virtual void vf08();
     virtual void vf0C();
+#ifdef PORT
+    virtual void port_dtor_slot_vf0C(); // GCC's second destructor slot
+#endif
     virtual void vf10();
     virtual void vf14();
     virtual void SetInt(unsigned int param, int value); // 0x20
@@ -83,6 +86,9 @@ public:
     virtual void vf04();
     virtual void vf08();
     virtual void vf0C();
+#ifdef PORT
+    virtual void port_dtor_slot_vf0C(); // GCC's second destructor slot
+#endif
     virtual void vf10();
     virtual void vf14();
     virtual void vf18();

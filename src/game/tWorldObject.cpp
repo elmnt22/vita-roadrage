@@ -29,6 +29,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
     virtual void Store(tEntity* entity);                                           // 0x10
 };
@@ -166,7 +169,12 @@ static UnkHandle s_unkHandle;
 static rmt::Vector s_unkVector1(0.0f, 0.0f, 0.0f);
 static rmt::Vector s_unkVector2(0.0f, 0.0f, 0.0f);
 
+#ifdef PORT
+// tAIMoveableObject uses this scratch matrix through its GameCube name (lbl_8027C164).
+rmt::Matrix s_matrix __asm__("_lbl_8027C164");
+#else
 static rmt::Matrix s_matrix;
+#endif
 
 // 0x8008AB38
 tWorldObject::tWorldObject() {

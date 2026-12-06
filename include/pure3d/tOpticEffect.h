@@ -47,6 +47,10 @@ public:
     bool m_zBuffer;         // 0x3C z-buffer test while drawing (pddi EnableZBuffer)
     bool m_zWrite;          // 0x3D z write while drawing
     bool m_fog;             // 0x3E fog while drawing (ANDed with the current fog state)
+#ifdef PORT
+    // 0x3F-0x40 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail3F[1];
+#endif
 };
 
 #endif

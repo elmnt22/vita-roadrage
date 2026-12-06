@@ -19,7 +19,32 @@ public:
 };
 
 // A `new` expression stored in a local before AddWindow gives the original argument order.
+#ifdef PORT
+// The port calls the real constructors (resolved by address). The windows' GCC layouts can be
+// larger than the GameCube sizes, so allocate with room to spare.
+extern "C" void fn_8001BF74(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_8001D834(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_8001DEF8(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_8001EBE0(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80022DA0(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_800235A0(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_800239FC(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80024204(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80024FFC(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80025618(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_800262A4(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_8002740C(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80027A98(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80027FF8(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80028444(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80028B74(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80029438(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_80029990(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+extern "C" void fn_8002A1B0(void* window, Scrooby::Screen* screen, CGuiEntity* parent);
+#define ADD_WINDOW(size, ctor)                                                                      window = (CGuiWindow*)::operator new((size) * 2);                                           ctor(window, screen, this);                                                                 AddWindow(window)
+#else
 #define ADD_WINDOW(size, ctor) window = new InGameWindow<size, __LINE__>(screen, this); AddWindow(window)
+#endif
 
 // 0x80020650
 CGuiManagerInGame::CGuiManagerInGame(Scrooby::Project* project, CGuiManagerUnk24* unk, CGuiEntity* parent)

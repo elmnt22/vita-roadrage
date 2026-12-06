@@ -30,15 +30,24 @@ class CCarEngineController {
 public:
     CCarEngineController(UnkCarEngine* engine);
     virtual ~CCarEngineController();
+#ifndef PORT // CodeWarrior's embedded secondary vtable groups (not in GCC's layout)
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
+#endif
     virtual void vf24();
     virtual void vf28();
     virtual void vf2C();
+#ifdef PORT
+    // CCarEngineController.h declares fn_80006E84(int) as a new virtual (it does not override
+    // CMappable's parameterless one), so GCC places it after CMappable's fn_80006E84/88/8C slots
+    virtual void port_slot_CMappable_fn_80006E84();
+    virtual void port_slot_CMappable_fn_80006E88();
+    virtual void port_slot_CMappable_fn_80006E8C();
+#endif
     virtual void fn_80006E84(int mappingIndex); // 0x30: selects one of the two button layouts
 
     unsigned char m_pad4[0x40 - 0x4];

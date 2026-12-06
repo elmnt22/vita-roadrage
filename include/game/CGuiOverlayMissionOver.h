@@ -17,10 +17,15 @@ extern "C" GameLoop lbl_80269D14;
 class Mission {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
+#ifndef PORT // CodeWarrior's embedded secondary vtable groups (not in GCC's layout)
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
     virtual void vf18();
+#endif
     virtual bool IsComplete() {
         if (!IsFailed() && m_completed >= m_total) {
             return true;

@@ -2,6 +2,10 @@
 # hardware code that the port replaces with its own implementation in port/src/.
 # One path per line; '#' starts a comment.
 
+# GameCube renderer units the port's renderer (src/pddi) replaces.
+game/gcContext.cpp
+game/gcTexture.cpp
+game/gcDisplay.cpp
 # GX write-gather FIFO users (GC renderer internals); replaced by the port's renderer.
 game/gcSkinBuffer.cpp
 game/gcMISkinBuffer.cpp

@@ -4,6 +4,9 @@
 // provisional CGuiScreenGameLength unit. .rodata 0x801FC900 ("credits.txt"), .sdata2 0x802A9E78.
 #include "game/CGuiScreenCredits.h"
 #include "game/CGameSettings.h"
+#ifdef PORT
+extern "C" void port_LevelSound_Release(void* sound); // game/LevelSound.cpp
+#endif
 
 // TODO(header): MSL C library (the string functions have no names in symbols.txt yet)
 extern "C" char* strcpy(char* dst, const char* src);
@@ -192,7 +195,13 @@ void CGuiScreenCredits::HandleMessage(int message, unsigned int param1, unsigned
                     CUnkFrontEndObj* obj = 0;
                     fn_80066C20(&obj, 0, 0, 0);
                     fn_80065EF0(obj, m_sound);
+#ifdef PORT
+                    // obj is the LevelSound singleton; CW slot 0x3C of its vtable is LevelSound::Release, which
+                    // GCC's layout (three bases, two destructor slots) puts elsewhere.
+                    port_LevelSound_Release(obj);
+#else
                     obj->Play();
+#endif
                     strcpy(m_sound, "");
                 }
                 if (m_timer > 4000) {

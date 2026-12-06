@@ -27,6 +27,9 @@ public:
 class tInventory {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual tEntity* Find(tSafeEntityCasterBase* caster, unsigned long long uid); // 0xC
 };
 struct tContext {
@@ -54,6 +57,7 @@ inline T* p3dFind(const char* name) {
 }
 class tCompDrawVisibilityAnimationController : public tEntity {};
 class tDrawable : public tEntity {};
+class tGeometry : public tDrawable {};
 // end TODO(header)
 
 // TODO(header): animation event recipients (game side)
@@ -87,6 +91,9 @@ extern "C" cGridManager lbl_8026A92C;
 class tPlayerDrawable {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual rmt::Vector* GetPosition(); // 0x14
@@ -242,7 +249,7 @@ void Pedestrian::Init(const char* name) {
     vf78(999999.0f);
     char shadowName[256];
     sprintf(shadowName, __RTTI__18passenger_shadow01);
-    m_shadow = p3dFind<tDrawable>(shadowName);
+    m_shadow = p3dFind<tGeometry>(shadowName);
 }
 
 // 0x80086C50

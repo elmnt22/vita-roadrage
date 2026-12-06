@@ -28,6 +28,9 @@ inline float Abs(float x) {
 class PhObj {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual PhObj* GetObject();                                         // 0xC
     virtual void vf10();
     virtual void vf14();

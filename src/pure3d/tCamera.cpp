@@ -28,6 +28,9 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
+#ifdef PORT
+    virtual void port_dtor_slot_vf14(); // GCC's second destructor slot
+#endif
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -52,6 +55,10 @@ public:
 #endif
 // end TODO(header)
 
+#ifdef PORT
+extern "C" float port_ws_cull_scale(void); // widescreen culling (port/src/pddi/gx_state.cpp)
+#endif
+
 // 0x80141AF4
 tCamera::tCamera() {
     tCamera::SetFOV(1.5707964f, 1.3333334f);
@@ -73,7 +80,12 @@ void tCamera::SetFOV(float fov, float aspect) {
     m_scaleY = 1.5707964f / m_fov;
     float vfov = ATan(Tan(m_fov / 2.0f) / m_aspect);
     float sh, ch, sv, cv;
+#ifdef PORT
+    // Widescreen: the left / right planes of the widest (16:9) view; the vertical ones as they were.
+    SinCos(ATan(Tan(m_fov / 2.0f) * port_ws_cull_scale()), &sh, &ch);
+#else
     SinCos(m_fov / 2.0f, &sh, &ch);
+#endif
     SinCos(vfov, &sv, &cv);
     m_planes[0].n.x = ch;
     m_planes[0].n.y = 0.0f;
@@ -234,6 +246,9 @@ unsigned int tCamera::ClipCode(const rmt::Vector& p) {
     } else if (-y * m_aspect > z) {
         code |= 8;
     }
+#ifdef PORT
+    x /= port_ws_cull_scale(); // widescreen: the 16:9 view's sides
+#endif
     if (x > z) {
         code |= 0x20;
     } else if (-x > z) {

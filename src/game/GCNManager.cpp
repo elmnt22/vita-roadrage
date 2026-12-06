@@ -31,6 +31,9 @@ extern "C" CSoundWrapper lbl_8026A0A0;
 
 // The full-screen message drawer (the next TU): mode 0 = licence screen, 1 = message text.
 extern "C" void fn_800C78CC(int mode, const char* text, int steps, float unused);
+#ifdef PORT
+extern "C" int g_portErrorScreenHold; // GCNErrorScreen.cpp
+#endif
 
 int fn_80018A7C();
 
@@ -101,6 +104,16 @@ void GCNManager::OnUpdate2(FlowServer* server, int id, unsigned int x, unsigned 
 void GCNManager::OnEnter(FlowServer* server, int id, unsigned int oldState, unsigned int newState,
                          int userData) {
     if (oldState & 1) {
+#ifdef PORT
+        // The same 49 frames (the fade, then the picture 45 more), with one load.
+        g_portErrorScreenHold = 45;
+        fn_800C78CC(0, 0, 3, 1.5f);
+        g_portErrorScreenHold = 0;
+        if (IsResetPressed()) {
+            CheckReset();
+        }
+        return;
+#endif
         fn_800C78CC(0, 0, 3, 1.5f);
         for (int i = 0; i < 45; i++) {
             if (IsResetPressed()) {

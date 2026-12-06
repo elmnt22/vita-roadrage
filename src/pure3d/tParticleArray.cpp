@@ -21,6 +21,12 @@ inline T Min(T a, T b) {
 
 int tParticleArray::s_maxParticles;
 int tParticleArray::s_numParticles;
+#ifdef PORT
+// SFXManager sets the budget and GameLoopInfo shows the count through their GameCube names
+// (extern "C" lbl_802A995C / lbl_802A9960).
+PORT_ALIAS("lbl_802A995C", "_ZN14tParticleArray14s_maxParticlesE");
+PORT_ALIAS("lbl_802A9960", "_ZN14tParticleArray14s_numParticlesE");
+#endif
 
 // 0x8017E85C
 tParticleArray::~tParticleArray() {

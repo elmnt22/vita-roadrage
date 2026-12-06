@@ -244,6 +244,55 @@ union PPCWGPipe {
     unsigned int u32;
     float f32;
 };
+#ifdef PORT
+// No write-gather pipe on the port: the vertices go to its immediate-mode gatherer (gx_state.cpp).
+extern "C" void port_gx_position(float x, float y, float z);
+extern "C" void port_gx_colour(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
+extern "C" void port_gx_end();
+#include "port/gfx.h"
+extern "C" GfxVertex* port_gx_vertices(int n); // gx_state.cpp
+extern "C" GfxVertex* port_gx_ring_vertices(int n);
+extern "C" void port_gx_draw_ring(GfxVertex* verts, int n);
+extern "C" void* port_gx_defer(void (*fn)(void* data), int size);
+extern "C" void port_gx_deferred_flush(const void* key);
+// A shadow volume's vertices, written by deferred work (gfx_defer: the Vita's submission thread)
+// instead of the game thread. The mesh positions are read in place (~CPrimGroupShadow waits for
+// pending work); the silhouette edges are copied, the next FindSilhouette overwrites them.
+struct PortShadowJob {
+    const float* vertices; // first: the gfx_deferred_flush key (m_vertices)
+    GfxVertex* out;
+    float lx, ly, lz;
+    int numEdges;
+    // numEdges * 2 vertex numbers follow
+};
+static void PortShadowFill(void* data) {
+    PortShadowJob* j = (PortShadowJob*)data;
+    const unsigned short* edges = (const unsigned short*)(j + 1);
+    GfxVertex v;
+    __builtin_memset(&v, 0, sizeof(v));
+    v.colour[0] = 0x30;
+    v.colour[3] = 0x04;
+    GfxVertex* out = j->out;
+    for (int i = 0; i < j->numEdges; i++) {
+        const float* a = j->vertices + edges[i * 2] * 3;
+        const float* b = j->vertices + edges[i * 2 + 1] * 3;
+        const float p[4][3] = {{a[0], a[1], a[2]},
+                               {a[0] + j->lx, a[1] + j->ly, a[2] + j->lz},
+                               {b[0], b[1], b[2]},
+                               {b[0] + j->lx, b[1] + j->ly, b[2] + j->lz}};
+        static const int order[6] = {0, 1, 2, 2, 1, 3};
+        for (int k = 0; k < 6; k++, out++) {
+            v.pos[0] = p[order[k]][0];
+            v.pos[1] = p[order[k]][1];
+            v.pos[2] = p[order[k]][2];
+            *out = v;
+        }
+    }
+}
+inline void GXPosition3f32(float x, float y, float z) { port_gx_position(x, y, z); }
+inline void GXColor1u32(unsigned int c) { port_gx_colour(c >> 24, c >> 16, c >> 8, c); }
+inline void GXEnd() { port_gx_end(); }
+#else
 #define GXWGFifo (*(volatile PPCWGPipe*)0xCC008000)
 inline void GXPosition3f32(float x, float y, float z) {
     GXWGFifo.f32 = x;
@@ -252,6 +301,7 @@ inline void GXPosition3f32(float x, float y, float z) {
 }
 inline void GXColor1u32(unsigned int c) { GXWGFifo.u32 = c; }
 inline void GXEnd() {}
+#endif
 extern "C" void fn_800E7404();                                          // GXClearVtxDesc
 extern "C" void fn_800E7450(int fmt, int attr, int cnt, int type, int frac); // GXSetVtxAttrFmt
 extern "C" void fn_800E6F3C(int attr, int type);                        // GXSetVtxDesc
@@ -431,6 +481,9 @@ CPrimGroupShadow::CPrimGroupShadow(tPrimGroup* primGroup)
 
 // 0x800BD648
 CPrimGroupShadow::~CPrimGroupShadow() {
+#ifdef PORT
+    port_gx_deferred_flush(m_vertices); // PortShadowFill reads the mesh's positions
+#endif
     if (m_primGroup) {
         fn_8015A4C0(m_primGroup);
         m_primGroup = 0;
@@ -618,7 +671,50 @@ void CPrimGroupShadow::Display() {
     fn_800E6F3C(9, 1);
     fn_800E7450(0, 11, 1, 5, 0);
     fn_800E6F3C(11, 1);
+#ifdef PORT
+    if (GfxVertex* ring = port_gx_ring_vertices(m_numEdges * 6)) {
+        int edgeBytes = m_numEdges * 2 * (int)sizeof(unsigned short);
+        PortShadowJob* job = (PortShadowJob*)port_gx_defer(PortShadowFill, (int)sizeof(PortShadowJob) + edgeBytes);
+        if (job) {
+            job->vertices = (const float*)m_vertices;
+            job->out = ring;
+            job->lx = lx;
+            job->ly = ly;
+            job->lz = lz;
+            job->numEdges = m_numEdges;
+            __builtin_memcpy(job + 1, m_edges, edgeBytes);
+            port_gx_draw_ring(ring, m_numEdges * 6);
+            return;
+        }
+    }
+#endif
     fn_800E8150(0x90, 0, m_numEdges * 6);
+#ifdef PORT
+    // The same vertices written straight into the immediate-mode buffer (~4000 a frame in a
+    // race; two calls per vertex cost the main thread ~0.6 ms).
+    if (GfxVertex* out = port_gx_vertices(m_numEdges * 6)) {
+        for (int i = 0; i < m_numEdges; i++) {
+            const rmt::Vector& a = m_vertices[m_edges[i * 2]];
+            const rmt::Vector& b = m_vertices[m_edges[i * 2 + 1]];
+            const float p[4][3] = {{a.x, a.y, a.z},
+                                   {a.x + lx, a.y + ly, a.z + lz},
+                                   {b.x, b.y, b.z},
+                                   {b.x + lx, b.y + ly, b.z + lz}};
+            static const int order[6] = {0, 1, 2, 2, 1, 3};
+            for (int k = 0; k < 6; k++, out++) {
+                out->pos[0] = p[order[k]][0];
+                out->pos[1] = p[order[k]][1];
+                out->pos[2] = p[order[k]][2];
+                out->colour[0] = 0x30;
+                out->colour[1] = 0x00;
+                out->colour[2] = 0x00;
+                out->colour[3] = 0x04;
+            }
+        }
+        GXEnd();
+        return;
+    }
+#endif
     for (int i = 0; i < m_numEdges; i++) {
         rmt::Vector a = m_vertices[m_edges[i * 2]];
         rmt::Vector* b = &m_vertices[m_edges[i * 2 + 1]];

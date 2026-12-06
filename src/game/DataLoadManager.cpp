@@ -264,6 +264,16 @@ void DataLoadManager::UpdateCandidates() {
     rmt::Vector dir;
     player->m_camera->GetDirection(&dir);
     rmt::Vector forward = player->m_vehicle->m_forward;
+#ifdef PORT
+    // PORT_WORLD: measure from the start point of the location the player is in (OnEnter's table).
+    if (port_world() && port_world_zone() >= 0) {
+        static const float s_starts[6][2] = {{-1116.0f, 533.0f}, {-1961.0f, 910.0f},
+                                             {-1813.0f, -1249.0f}, {-632.0f, -1378.0f},
+                                             {1376.0f, -2753.0f}, {884.0f, -1094.0f}};
+        m_start.x = s_starts[port_world_zone()][0];
+        m_start.z = s_starts[port_world_zone()][1];
+    }
+#endif
     float dx = m_start.x - pos.x;
     float dy = m_start.y - pos.y;
     float dz = m_start.z - pos.z;

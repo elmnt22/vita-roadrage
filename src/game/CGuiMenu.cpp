@@ -26,6 +26,9 @@ extern "C" void fn_8006F3C8(int sound);
 // TODO(header): Scrooby (front-end library) interfaces. The element interfaces inherit their
 // bases virtually: a Text* holds a pointer to its BoundedDrawable, which holds a pointer to its
 // Drawable; the element's own vtable pointer follows at +4.
+#ifdef PORT
+#include "port/scrooby_iface.h"
+#else
 namespace Scrooby {
 class Drawable {
 public:
@@ -79,6 +82,7 @@ public:
     virtual void tvf2C();
 };
 } // namespace Scrooby
+#endif // PORT
 // end TODO(header)
 
 // Header-level statics seen in many game TUs (each TU has its own copy).
@@ -298,7 +302,11 @@ void CGuiMenuStatic::AddItem(Scrooby::Text* item) {
 // 0x800218F8
 void CGuiMenuStatic::Clear() {
     for (int i = 0; i < m_items.m_count; i++) {
+#ifdef PORT
+        m_items[i]->ResetTransformation();
+#else
         m_items[i]->vf24();
+#endif
     }
     m_items.Clear();
     m_lastSelection = -1;
@@ -401,7 +409,11 @@ void CGuiMenuScroll::AddText(Scrooby::Text* text) {
 // 0x80021FA4
 void CGuiMenuScroll::ClearTexts() {
     for (int i = 0; i < m_texts.m_count; i++) {
+#ifdef PORT
+        m_texts[i]->ResetTransformation();
+#else
         m_texts[i]->vf24();
+#endif
     }
     m_texts.Clear();
     m_lastSelection = -1;

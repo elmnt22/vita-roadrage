@@ -15,6 +15,14 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 #include "sdk/os.h"
 #include "pure3d/utility.h"
 
+#ifdef PORT
+// port/src/pddi/gcContext.cpp: skins straight into the buffer's GPU-side stream (0: stream).
+int PortSkinPrimBuffer(pddiPrimBuffer* buffer, const void* skinVerts, int count, const float* const* matrices,
+                       int numMatrices, int normals);
+// Runs or waits for deferred skinning that reads these skin vertices (before they are freed).
+void PortSkinRelease(const void* skinVerts);
+#endif
+
 #ifndef PURE3D_TCOLOUR_TODO
 #define PURE3D_TCOLOUR_TODO
 // pure3d tColour (packed ARGB, passed by value)
@@ -443,6 +451,9 @@ inline tPrimGroupSkinnedStreamed::tPrimGroupSkinnedStreamed(int numVertices)
 #pragma inline_depth(2)
 // 0x801561CC
 tPrimGroupSkinnedStreamed::~tPrimGroupSkinnedStreamed() {
+#ifdef PORT
+    PortSkinRelease(m_skinVertices);
+#endif
     delete[] m_skinVertices;
     delete[] m_matrices;
     if (m_buffer) {
@@ -453,6 +464,17 @@ tPrimGroupSkinnedStreamed::~tPrimGroupSkinnedStreamed() {
 // 0x801562F8
 // NONMATCHING: CPU skinning; the scheduling of the two transform loops differs
 void tPrimGroupSkinnedStreamed::Display() {
+#ifdef PORT
+    // The port has no hardware skinning (the GameCube's gcSkinBuffer path), so every skinned model
+    // comes here each frame. Once the buffer's mesh exists, skin straight into its vertices: the
+    // same arithmetic in the same order (PortSkinPrimBuffer), without the stream / layout
+    // conversion.
+    if (PortSkinPrimBuffer(m_buffer, m_skinVertices, m_numVertices, (const float* const*)m_matrices, m_numMatrices,
+                           (m_vertexFormat & 0x10) != 0)) {
+        p3dPddi()->DrawPrimBuffer(m_shader->GetShader(), m_buffer);
+        return;
+    }
+#endif
     pddiPrimBufferStream* stream = m_buffer->GetStream();
     int count = m_numVertices;
     SkinVertex* v = m_skinVertices;
@@ -807,6 +829,327 @@ tPrimGroup* tPrimGroupLoader::LoadStreamed(tChunkFile* file, tEntityStore* store
     return group;
 }
 
+#ifdef PORT
+// GameCube mem-image skins (chunks 0x10014 descriptors, 0x10012 image, 0x10013 display list) are
+// only understood by the hardware-skinning extension (pddi/gc gcExtHardwareSkinning +
+// gcMISkinBuffer), which the port does not have: LoadSkinned then comes here and, without this,
+// skipped those chunks and left every vertex at the origin (all race characters invisible: the
+// drivers in the cars, pedestrians, ...). Convert such a group into the streamed form instead:
+// one skin vertex per distinct display-list vertex, the rest of the attributes streamed into the
+// prim buffer, and an indexed triangle list. The skinning arithmetic is gcMISkinBuffer's:
+// skin record = byte 0 matrix count (1-3), bytes 1-3 matrix indices into the group's palette,
+// +4 two u16 / 65536 weights (the third is 1 - their sum); positions quantized by the
+// descriptor's component type and fraction; skinned normals are shared-table normals.
+int PortGXToList(int gxPrim, int n, unsigned short** indices, int* numIndices); // gx_state.cpp
+extern "C" int memcmp(const void* a, const void* b, unsigned long n);
+extern "C" float lbl_80258618[256][3];     // shared unit normal table (host floats)
+extern "C" unsigned int lbl_80259218[255]; // shared grey colour table (host 0xRRGGBBAA)
+
+struct PortMIArray {
+    unsigned int offset; // into the image
+    unsigned char attr, type, compCount, compType, frac, stride;
+    unsigned short count;
+};
+
+static inline unsigned int PortMI16(const unsigned char* p) { return ((unsigned int)p[0] << 8) | p[1]; }
+static inline unsigned int PortMI32(const unsigned char* p) {
+    return ((unsigned int)p[0] << 24) | ((unsigned int)p[1] << 16) | ((unsigned int)p[2] << 8) | p[3];
+}
+
+static float PortMIComp(const unsigned char* p, int type) {
+    switch (type) {
+    case 0: return (float)p[0];                       // GX_U8
+    case 1: return (float)(signed char)p[0];          // GX_S8
+    case 2: return (float)PortMI16(p);                // GX_U16
+    case 3: return (float)(short)PortMI16(p);         // GX_S16
+    default: {                                        // GX_F32
+        unsigned int w = PortMI32(p);
+        float f;
+        memcpy(&f, &w, 4);
+        return f;
+    }
+    }
+}
+
+static int PortMICompSize(int type) { return type <= 1 ? 1 : type <= 3 ? 2 : 4; }
+
+// Size of one attribute's data in the display list (an index, or the direct value).
+static int PortMIDLSize(const PortMIArray& a) {
+    if (a.type == 2) {
+        return 1;
+    }
+    if (a.type == 3) {
+        return 2;
+    }
+    if (a.attr <= 8) {
+        return 1; // matrix indices
+    }
+    if (a.attr == 11 || a.attr == 12) {
+        return a.compType == 0 || a.compType == 3 ? 2 : a.compType == 1 || a.compType == 4 ? 3 : 4;
+    }
+    int comps = a.attr == 9 ? (a.compCount ? 3 : 2) : a.attr == 10 ? 3 : (a.compCount ? 2 : 1);
+    return comps * PortMICompSize(a.compType);
+}
+
+// ARGB (tColour) of a GX colour.
+static unsigned int PortMIColour(const unsigned char* p, int type) {
+    unsigned int r, g, b, a = 255;
+    switch (type) {
+    case 0: { // RGB565
+        unsigned int v = PortMI16(p);
+        r = ((v >> 11) & 0x1F) * 255 / 31;
+        g = ((v >> 5) & 0x3F) * 255 / 63;
+        b = (v & 0x1F) * 255 / 31;
+        break;
+    }
+    case 1: // RGB8
+    case 2: // RGBX8
+        r = p[0];
+        g = p[1];
+        b = p[2];
+        break;
+    case 3: { // RGBA4
+        unsigned int v = PortMI16(p);
+        r = ((v >> 12) & 0xF) * 17;
+        g = ((v >> 8) & 0xF) * 17;
+        b = ((v >> 4) & 0xF) * 17;
+        a = (v & 0xF) * 17;
+        break;
+    }
+    case 4: { // RGBA6
+        unsigned int v = (p[0] << 16) | (p[1] << 8) | p[2];
+        r = ((v >> 18) & 0x3F) * 255 / 63;
+        g = ((v >> 12) & 0x3F) * 255 / 63;
+        b = ((v >> 6) & 0x3F) * 255 / 63;
+        a = (v & 0x3F) * 255 / 63;
+        break;
+    }
+    default: // RGBA8
+        r = p[0];
+        g = p[1];
+        b = p[2];
+        a = p[3];
+        break;
+    }
+    return (a << 24) | (r << 16) | (g << 8) | b;
+}
+
+static void PortMISkinRecord(const unsigned char* rec, tPrimGroupSkinnedStreamed::SkinVertex* v) {
+    int n = rec[0];
+    if (n < 1) {
+        n = 1;
+    }
+    if (n > 3) {
+        n = 3;
+    }
+    float w0 = PortMI16(rec + 4) / 65536.0f;
+    float w1 = PortMI16(rec + 6) / 65536.0f;
+    // Unused slots repeat the last matrix, so the streamed skinning's remainder weight
+    // (1 - w0 - w1 - w2) lands on a real bone.
+    unsigned char last = rec[n];
+    v->m_matrix[0] = rec[1];
+    v->m_matrix[1] = n >= 2 ? rec[2] : last;
+    v->m_matrix[2] = n >= 3 ? rec[3] : last;
+    v->m_matrix[3] = last;
+    v->m_weight[0] = w0;
+    v->m_weight[1] = n >= 2 ? w1 : 0.0f;
+    v->m_weight[2] = n >= 3 ? 1.0f - (w0 + w1) : 0.0f;
+}
+
+static bool PortConvertMISkin(tPrimGroupSkinnedStreamed* group, unsigned int format, const unsigned char* desc,
+                              int descSize, const unsigned char* image, int imageSize, const unsigned char* dl,
+                              int dlSize) {
+    int numArrays = descSize / 12;
+    if (numArrays < 2 || numArrays > 16 || !image || !dl) {
+        return false;
+    }
+    PortMIArray arrays[16];
+    for (int i = 0; i < numArrays; i++) {
+        const unsigned char* d = desc + i * 12;
+        arrays[i].offset = PortMI32(d);
+        arrays[i].attr = d[4];
+        arrays[i].type = d[5];
+        arrays[i].compCount = d[6];
+        arrays[i].compType = d[7];
+        arrays[i].frac = d[8];
+        arrays[i].stride = d[9];
+        arrays[i].count = (unsigned short)PortMI16(d + 10);
+    }
+    // gcMISkinBuffer::SetMemImage / Display: [0] skin records, [1] positions, [2] normals.
+    const PortMIArray& posArray = arrays[1];
+    int numPositions = posArray.count;
+    int numNormals = arrays[2].attr == 10 ? arrays[2].count : 0;
+    int posStride = posArray.stride;
+    const unsigned char* skin = image;
+    const unsigned char* normalSkin = skin + numPositions * 8;
+    const unsigned char* positions = normalSkin + numNormals * 8;
+    const unsigned char* normalIndices = positions + posStride * numPositions;
+    if (normalIndices + numNormals > image + imageSize) {
+        return false;
+    }
+    // The display list's attributes (arrays 1.., GX order = by attribute id).
+    int order[16];
+    int numOrder = 0;
+    for (int attr = 0; attr <= 20; attr++) {
+        for (int i = 1; i < numArrays; i++) {
+            if (arrays[i].attr == attr && arrays[i].type != 0) {
+                order[numOrder++] = i;
+            }
+        }
+    }
+    int vtxSize = 0;
+    for (int i = 0; i < numOrder; i++) {
+        vtxSize += PortMIDLSize(arrays[order[i]]);
+    }
+    int total = 0;
+    const unsigned char* p = dl;
+    const unsigned char* end = dl + dlSize;
+    while (p + 3 <= end && (p[0] & 0x80)) {
+        int n = PortMI16(p + 1);
+        total += n;
+        p += 3 + n * vtxSize;
+    }
+    if (total == 0 || vtxSize == 0 || p > end) {
+        return false;
+    }
+
+    // Distinct display-list vertices (same bytes = same vertex), triangle-list indices.
+    const unsigned char** unique = new const unsigned char*[total];
+    unsigned short* indices = new unsigned short[total * 3 + 3];
+    int hashSize = 1;
+    while (hashSize < total * 2) {
+        hashSize <<= 1;
+    }
+    int* hash = new int[hashSize];
+    for (int i = 0; i < hashSize; i++) {
+        hash[i] = -1;
+    }
+    unsigned short* stripIdx = new unsigned short[total];
+    int numUnique = 0;
+    int numIndices = 0;
+    p = dl;
+    while (p + 3 <= end && (p[0] & 0x80)) {
+        int prim = p[0] & 0xF8;
+        int n = PortMI16(p + 1);
+        p += 3;
+        for (int k = 0; k < n; k++, p += vtxSize) {
+            unsigned int h = 2166136261u;
+            for (int b = 0; b < vtxSize; b++) {
+                h = (h ^ p[b]) * 16777619u;
+            }
+            int slot = (int)(h & (hashSize - 1));
+            while (hash[slot] >= 0 && memcmp(unique[hash[slot]], p, vtxSize) != 0) {
+                slot = (slot + 1) & (hashSize - 1);
+            }
+            if (hash[slot] < 0) {
+                hash[slot] = numUnique;
+                unique[numUnique++] = p;
+            }
+            stripIdx[k] = (unsigned short)hash[slot];
+        }
+        unsigned short* list;
+        int listCount;
+        PortGXToList(prim, n, &list, &listCount);
+        if (!list) {
+            for (int k = 0; k < n; k++) {
+                indices[numIndices++] = stripIdx[k];
+            }
+        } else {
+            for (int k = 0; k < listCount; k++) {
+                indices[numIndices++] = stripIdx[list[k]];
+            }
+            delete[] list;
+        }
+    }
+    delete[] hash;
+    delete[] stripIdx;
+    if (numUnique > 0xFFFF || numIndices == 0) {
+        delete[] unique;
+        delete[] indices;
+        return false;
+    }
+
+    // Skin vertices and the static attributes.
+    PortSkinRelease(group->m_skinVertices);
+    delete[] group->m_skinVertices;
+    group->m_skinVertices = new tPrimGroupSkinnedStreamed::SkinVertex[numUnique];
+    group->m_numVertices = numUnique;
+    group->m_primType = 0; // PDDI_PRIM_TRIANGLES
+    pddiPrimBuffer* buffer = group->m_buffer;
+    buffer->Create(0, format, 0, numUnique, numIndices);
+    pddiPrimBufferStream* stream = buffer->GetStream();
+    int numUVs = format & 0xF;
+    for (int u = 0; u < numUnique; u++) {
+        tPrimGroupSkinnedStreamed::SkinVertex* v = &group->m_skinVertices[u];
+        v->m_position.x = v->m_position.y = v->m_position.z = 0.0f;
+        v->m_normal.x = 0.0f;
+        v->m_normal.y = 1.0f;
+        v->m_normal.z = 0.0f;
+        v->m_matrix[0] = v->m_matrix[1] = v->m_matrix[2] = v->m_matrix[3] = 0;
+        v->m_weight[0] = 1.0f;
+        v->m_weight[1] = v->m_weight[2] = 0.0f;
+        unsigned int colour = 0xFFFFFFFF;
+        const unsigned char* q = unique[u];
+        for (int i = 0; i < numOrder; i++) {
+            const PortMIArray& a = arrays[order[i]];
+            int size = PortMIDLSize(a);
+            int index = a.type == 2 ? q[0] : a.type == 3 ? (int)PortMI16(q) : -1;
+            const unsigned char* direct = q;
+            q += size;
+            if (a.attr == 9) { // position: the record and bind pose of that skinned vertex
+                if (index < 0 || index >= numPositions) {
+                    continue;
+                }
+                PortMISkinRecord(skin + index * 8, v);
+                const unsigned char* src = positions + index * posStride;
+                int cs = PortMICompSize(a.compType);
+                float scale = a.compType == 4 ? 1.0f : 1.0f / (float)(1 << a.frac);
+                v->m_position.x = PortMIComp(src, a.compType) * scale;
+                v->m_position.y = PortMIComp(src + cs, a.compType) * scale;
+                v->m_position.z = PortMIComp(src + cs * 2, a.compType) * scale;
+            } else if (a.attr == 10) { // skinned normal: a shared-table normal
+                if (index < 0 || index >= numNormals) {
+                    continue;
+                }
+                const float* n = lbl_80258618[normalIndices[index]];
+                v->m_normal.x = n[0];
+                v->m_normal.y = n[1];
+                v->m_normal.z = n[2];
+            } else if (a.attr == 11) {
+                if (a.frac == 0xFF) {
+                    unsigned int c = lbl_80259218[index < 0 ? 0 : index];
+                    colour = ((c & 0xFF) << 24) | (c >> 8);
+                } else {
+                    const unsigned char* src = index < 0 ? direct : image + a.offset + index * a.stride;
+                    colour = PortMIColour(src, a.compType);
+                }
+            } else if (a.attr >= 13 && a.attr < 13 + numUVs) {
+                const unsigned char* src = index < 0 ? direct : image + a.offset + index * a.stride;
+                int cs = PortMICompSize(a.compType);
+                float scale = a.compType == 4 ? 1.0f : 1.0f / (float)(1 << a.frac);
+                float s = PortMIComp(src, a.compType) * scale;
+                float t = a.compCount ? PortMIComp(src + cs, a.compType) * scale : 0.0f;
+                stream->UV(s, t, a.attr - 13);
+            }
+        }
+        if (format & 0x10) {
+            stream->Normal(v->m_normal.x, v->m_normal.y, v->m_normal.z);
+        }
+        if (format & 0x20) {
+            tColour c;
+            c.c = colour;
+            stream->Colour(c);
+        }
+        stream->Coord(v->m_position.x, v->m_position.y, v->m_position.z); // and Next
+    }
+    buffer->CloseStream(stream);
+    buffer->SetIndices(indices, numIndices);
+    delete[] unique;
+    delete[] indices;
+    return true;
+}
+#endif
+
 // 0x80157E08
 // NONMATCHING: frame/stack offsets (inlined ReadHeader temps) and loop counter registers (97%)
 tPrimGroup* tPrimGroupLoader::LoadSkinnedStreamed(tChunkFile* file, tEntityStore* store,
@@ -836,6 +1179,14 @@ tPrimGroup* tPrimGroupLoader::LoadSkinnedStreamed(tChunkFile* file, tEntityStore
     group->m_vertexFormat = m_vertexFormat;
     int numUVs = m_vertexFormat & 0xF;
     tColour colour;
+#ifdef PORT
+    unsigned char miDesc[256];
+    int miDescSize = 0;
+    unsigned char* miImage = 0;
+    int miImageSize = 0;
+    unsigned char* miList = 0;
+    int miListSize = 0;
+#endif
     while (file->ChunksRemaining()) {
         file->BeginChunk();
         pddiPrimBufferStream* stream = buffer->GetStream();
@@ -960,12 +1311,53 @@ tPrimGroup* tPrimGroupLoader::LoadSkinnedStreamed(tChunkFile* file, tEntityStore
             group->m_numGroups++;
             break;
         }
+#ifdef PORT
+        // GameCube mem-image skin (see PortConvertMISkin)
+        case 0x10014: {
+            file->GetLong();
+            file->GetLong();
+            int size = file->GetLong();
+            char data[256];
+            file->GetData(data, size, 1);
+            miDescSize = size < (int)sizeof(miDesc) ? size : (int)sizeof(miDesc);
+            memcpy(miDesc, data, miDescSize);
+            break;
+        }
+        case 0x10012: {
+            file->GetLong();
+            file->GetLong();
+            int size = file->GetLong();
+            delete[] miImage;
+            miImage = new unsigned char[size + 4];
+            miImageSize = size;
+            file->GetData(miImage, size, 1);
+            break;
+        }
+        case 0x10013: {
+            file->GetLong();
+            file->GetLong();
+            int size = file->GetLong();
+            delete[] miList;
+            miList = new unsigned char[size + 4];
+            miListSize = size;
+            file->GetData(miList, size, 1);
+            break;
+        }
+#else
         case 0x10013:
             break;
+#endif
         }
         buffer->CloseStream(stream);
         file->EndChunk();
     }
+#ifdef PORT
+    if (miDescSize != 0 && miImage && miList) {
+        PortConvertMISkin(group, m_vertexFormat, miDesc, miDescSize, miImage, miImageSize, miList, miListSize);
+    }
+    delete[] miImage;
+    delete[] miList;
+#endif
     return group;
 }
 

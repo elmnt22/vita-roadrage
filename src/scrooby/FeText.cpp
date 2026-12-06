@@ -21,6 +21,9 @@ class tTextString {
 public:
     tTextString(tFont* font, unsigned short* text, float scale, bool ownsText); // 0x8015E958
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void Display(); // +0xC
     void SetColour(tColour colour); // 0x8015EDA0
 
@@ -32,6 +35,9 @@ public:
 class tMatrixStack {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void Load(const rmt::Matrix& matrix); // +0xC
     virtual void vf10();
     virtual void Push();                          // +0x14
@@ -59,6 +65,9 @@ inline tMatrixStack* p3dStack() { return fn_80143198(*fn_801402F0(), 0); }
 class Pure2DObject {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot (a tDrawable: tTextString)
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

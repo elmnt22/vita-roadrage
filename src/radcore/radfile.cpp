@@ -40,7 +40,7 @@ radFile::radFile(radDrive* drive, const char* fileName, bool writeAccess, int fl
     s_openFiles = this;
     s_numOpenFiles++;
     if (s_numOpenFiles > lbl_802A9A48) {
-        fn_801D038C("ERROR: The radFileSystem has detected too many open files.\n");
+        fn_801D038C("ERROR: The RadFileSystem has detected too many open files.\n");
         fn_801D038C("       The current open files are:\n");
         for (radFile* file = s_openFiles; file != 0; file = file->m_nextFile) {
             fn_801D038C("          ");

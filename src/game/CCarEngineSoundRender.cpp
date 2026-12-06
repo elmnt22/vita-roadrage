@@ -33,6 +33,9 @@ extern "C" CGameSettings lbl_80269DA4;
 class SoundCamera {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -112,6 +115,9 @@ inline SoundAIPlayer* GetAIPlayer(int index) { return &lbl_8026AE20[index]; }
 class PhObj {
 public:
     virtual void vf08();
+#ifdef PORT
+    virtual void port_dtor_slot_vf08(); // GCC's second destructor slot
+#endif
     virtual void vf0C();
     virtual void GetPosition(rmt::Vector* out); // 0x10
     virtual void vf14();

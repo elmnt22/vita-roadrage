@@ -49,6 +49,10 @@ public:
     char* m_extension;  // 0x10: the part after the last '.'
     bool m_swap;        // 0x14: the data is little-endian (byte-swap words on read)
     bool m_compressed;  // 0x15
+#ifdef PORT
+    // 0x16-0x18 is tail padding: CodeWarrior never reuses it, GCC would.
+    unsigned char port_tail16[2];
+#endif
 };
 #endif
 

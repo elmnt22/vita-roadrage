@@ -55,3 +55,9 @@ float fn_8010328C(float x) { return tanf(x); }
 float fn_80103310(float x) { return cosf(x); }
 float fn_801034A4(float x) { return sinf(x); }
 float fn_80103708(float x, float y) { return powf(x, y); }
+
+// --- msl/list out-of-line helpers --------------------------------------------------------------
+// Weak functions of the (not yet decompiled) CGuiScreenCredits TU that msl/list inlines; an
+// iterator is a single node pointer (game/PtrListIterator.h).
+void fn_8003924C(void** out, void* const* x) { *out = *x; } // iterator conversion
+void fn_800396EC(void** out, void* node) { *out = node; }    // iterator(node*)
