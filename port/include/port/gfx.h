@@ -133,28 +133,32 @@ typedef struct GfxTevKey {
 // see port/src/pddi/gx_state.cpp); it starts each frame at 0.
 enum { GFX_STENCIL_KEEP = 0, GFX_STENCIL_REPLACE = 1, GFX_STENCIL_INCR = 2, GFX_STENCIL_DECR = 3 };
 
+// Field order: what a material (a pddi shader's setup) sets comes first, what the scene around it
+// sets (view, depth, fog: "the surroundings") is one block from `projection` to the end - the
+// material cache in port/src/pddi/gx_state.cpp compares that block as a whole.
 typedef struct GfxState {
     GfxTevKey tev;
     float modelview[12];  // 3x4 (also the normal matrix, as GX uses it)
-    float projection[16]; // 4x4
     float texMtx[2][8];   // 2x4 per texgen (identity = pass-through)
     GfxTexture* textures[2];
     uint8_t wrapS[2], wrapT[2]; // GX_CLAMP 0, GX_REPEAT 1, GX_MIRROR 2
     uint8_t linear[2];          // bilinear filtering
     GfxChannel chans[4];  // COLOR0, COLOR1, ALPHA0, ALPHA1
     GfxLight lights[8];
-    uint8_t tevColour[4][4]; // GX_TEVPREV, GX_TEVREG0-2 (C0-C2/A0-A2), RGBA
     uint8_t blendType;    // GX_BM_NONE 0, BLEND 1, LOGIC 2, SUBTRACT 3
     uint8_t blendSrc, blendDst; // GX_BL_*
     uint8_t alphaFunc;    // GX_NEVER 0 ... GX_ALWAYS 7
     uint8_t alphaRef;
-    uint8_t zEnable, zFunc, zWrite;
     uint8_t cull;         // GX_CULL_NONE 0, FRONT 1, BACK 2
-    uint8_t colourWrite, alphaWrite;
     // Stencil test "stencilRef <stencilFunc> stored value" (GX compare numbering, as alphaFunc),
     // then stencilPass where it and the depth test pass, stencilZFail where depth fails (the
     // stencil-fail op is always keep). Off when ALWAYS with both ops KEEP.
     uint8_t stencilFunc, stencilRef, stencilPass, stencilZFail;
+    // --- the surroundings ---
+    float projection[16]; // 4x4
+    uint8_t tevColour[4][4]; // GX_TEVPREV, GX_TEVREG0-2 (C0-C2/A0-A2), RGBA
+    uint8_t zEnable, zFunc, zWrite;
+    uint8_t colourWrite, alphaWrite;
     uint8_t fogColour[4];
     float fogStart, fogEnd, fogNear, fogFar;
     float viewport[4];    // x, y, w, h in frame pixels
@@ -168,6 +172,13 @@ void gfx_clear(int colour, int depth, const uint8_t rgba[4], float z); // whole 
 void gfx_draw(const GfxState* state, int prim, const GfxVertex* verts, int numVerts,
               const uint16_t* indices, int numIndices);
 void gfx_draw_mesh(const GfxState* state, GfxMesh* mesh);
+// As gfx_draw_mesh with a state the caller keeps (the material cache): `shared` is not copied and
+// must stay unchanged until two more frames have been presented. Its modelview and cull fields
+// are not read, nor its lights' positions and directions (they move with the camera): the draw
+// uses the ones given here. lights: pos[3], dir[3] for each of the 8 lights (copied when
+// lightsSerial differs from the previous call's: the serial changes whenever the values do).
+void gfx_draw_mesh_shared(const GfxState* shared, const float* lights, unsigned lightsSerial,
+                          const float* modelview, int cull, GfxMesh* mesh);
 void gfx_draw_frame_vertices(const GfxState* state, const GfxVertex* verts, int numVerts); // see gfx_frame_vertices
 // Where to build the next draw's state: gfx_draw / gfx_draw_mesh take it from there without a
 // copy (any other GfxState works too). Valid until that draw.

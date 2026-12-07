@@ -352,6 +352,106 @@ void gcContext::EndPrims(gcPrimStream* stream) {
 
 extern "C" int PortGXSphereVisible(const float* sphere);
 
+// The material cache's serial for what SimpleShader::Setup reads from the context: the ambient
+// light, the alpha reference, which lights are on, their colours and (set by SetupLight only)
+// their view-space geometry in m_lights. Equal serials mean equal values.
+#include "pddi/gc/gcShader.h"
+static bool s_mcLightGeoDirty = true; // SetupLight ran since the last draw
+static unsigned s_mcOpenId = (unsigned)-1; // the shader DrawPrimBuffer's cached path started last
+enum { kMcLightGeo = 4 * 24 }; // GfxLight a/k of the 4 lights (their specular twins': the shader's shininess)
+static float s_mcLightPosDir[48]; // the 8 lights' view-space pos, dir (PortMcLights)
+static unsigned s_mcLightPosDirSerial;
+struct McLight {
+    unsigned serial;
+    int used;
+    unsigned ambient;
+    float alphaRef;
+    unsigned colour[4]; // 0 when off
+    unsigned char enabled[4];
+    unsigned char geo[kMcLightGeo];
+};
+static McLight s_mcLights[8];
+static McLight* s_mcLight;
+static unsigned s_mcLightSerial;
+static int s_mcLightClock;
+
+static unsigned McLightSerial(gcContext* c) {
+    pddiLightingState* ls = c->m_lightState;
+    float alphaRef = c->m_renderState->m_alphaRef;
+    McLight* L = s_mcLight;
+    if (L && !s_mcLightGeoDirty && L->ambient == ls->m_ambient && L->alphaRef == alphaRef) {
+        bool same = true;
+        for (int i = 0; i < 4; i++) {
+            bool on = ls->lights[i].enabled;
+            if ((L->enabled[i] != 0) != on || (on && L->colour[i] != ls->lights[i].colour)) {
+                same = false;
+                break;
+            }
+        }
+        if (same) {
+            return L->serial;
+        }
+    }
+    static McLight now;
+    now.ambient = ls->m_ambient;
+    now.alphaRef = alphaRef;
+    for (int i = 0; i < 4; i++) {
+        bool on = ls->lights[i].enabled;
+        now.enabled[i] = on ? 1 : 0;
+        now.colour[i] = on ? ls->lights[i].colour : 0;
+        memcpy(now.geo + i * 24, (const char*)&c->m_lights[i] + 24, 24);
+    }
+    if (s_mcLightGeoDirty || !s_mcLightPosDirSerial) {
+        float posDir[48];
+        for (int i = 0; i < 8; i++) {
+            memcpy(posDir + i * 6, &c->m_lights[i], 24);
+        }
+        if (!s_mcLightPosDirSerial || memcmp(posDir, s_mcLightPosDir, sizeof(posDir)) != 0) {
+            memcpy(s_mcLightPosDir, posDir, sizeof(posDir));
+            s_mcLightPosDirSerial++;
+            if (!s_mcLightPosDirSerial) {
+                s_mcLightPosDirSerial = 1;
+            }
+        }
+        PortMcLights(s_mcLightPosDir, s_mcLightPosDirSerial);
+    }
+    s_mcLightGeoDirty = false;
+    s_mcLightClock++;
+    McLight* victim = &s_mcLights[0];
+    for (int i = 0; i < 8; i++) {
+        L = &s_mcLights[i];
+        if (L->serial && L->ambient == now.ambient && L->alphaRef == now.alphaRef &&
+            memcmp(L->colour, now.colour, sizeof(now.colour)) == 0 &&
+            memcmp(L->enabled, now.enabled, sizeof(now.enabled)) == 0 && memcmp(L->geo, now.geo, kMcLightGeo) == 0) {
+            L->used = s_mcLightClock;
+            s_mcLight = L;
+            return L->serial;
+        }
+        if (L->used < victim->used) {
+            victim = L;
+        }
+    }
+    now.serial = ++s_mcLightSerial;
+    now.used = s_mcLightClock;
+    *victim = now;
+    s_mcLight = victim;
+    return victim->serial;
+}
+
+static inline bool McIsSimple(pddiShader* shader) {
+    static const char* s_simple; // SimpleShader::GetType's literal
+    const char* type = ((pddiBaseShader*)shader)->GetType();
+    if (type == s_simple) {
+        return true;
+    }
+    if (!s_simple && type[0] == 's' && type[1] == 'i' && type[2] == 'm' && type[3] == 'p' && type[4] == 'l' &&
+        type[5] == 'e' && type[6] == 0) {
+        s_simple = type;
+        return true;
+    }
+    return false;
+}
+
 // 0x801940CC
 // NONMATCHING: GC backend, regalloc/scheduling only
 void gcContext::DrawPrimBuffer(pddiShader* shader, pddiPrimBuffer* buffer) {
@@ -373,10 +473,61 @@ void gcContext::DrawPrimBuffer(pddiShader* shader, pddiPrimBuffer* buffer) {
         g_portSect[4] += (long long)port_time_us() - t1;
         return;
     }
+    gcPrimBuffer* pb = (gcPrimBuffer*)buffer;
+    int mode = PortMcMode();
+    if (mode > 0 && pb->m_mesh && !pb->m_meshDirty && McIsSimple(shader)) {
+        g_portMark = 6;
+        SimpleShader* ss = (SimpleShader*)shader;
+        LoadMatrices();
+        // SelectShader's bookkeeping (the shader before ends, this one starts: a two-sided
+        // shader's cull mode), but its setup (SetPass) only when the cache has no block. After a
+        // cached draw GX does not hold the shader's state: lbl_802A70A0 names no shader, so
+        // whatever selects one next sets it up in full; s_mcOpenId keeps "started" for this path.
+        unsigned id = shader->m_id;
+        if (lbl_802A99FC != (pddiBaseShader*)shader || (lbl_802A70A0 != id && s_mcOpenId != id)) {
+            if (lbl_802A99FC != 0) {
+                lbl_802A99FC->EndShader();
+            }
+            ss->SetupShader();
+            lbl_802A99FC = ss;
+        }
+        s_mcOpenId = id;
+        int wrap = 0;
+        GfxTexture* tex = ss->m_texture ? PortTextureTouch(ss->m_texture, &wrap) : 0;
+        unsigned light = McLightSerial(this);
+        bool setUp = lbl_802A70A0 == id; // GX holds this shader's state already
+        if (mode == 2 && !ss->m_dirty) {
+            const GfxState* block = PortMcPeek(id, light, tex, wrap);
+            if (block) {
+                if (!setUp) {
+                    ss->SetPass(0);
+                    setUp = true;
+                }
+                PortMcCheck(block, id);
+            }
+        }
+        int capture = 0;
+        g_portMark = 8;
+        if (!ss->m_dirty && PortMcDraw(id, light, tex, wrap, pb->m_mesh, &capture)) {
+            lbl_802A70A0 = setUp ? id : (unsigned int)-1;
+            return;
+        }
+        g_portMark = 6;
+        if (!setUp) {
+            ss->SetPass(0);
+        }
+        lbl_802A70A0 = id;
+        if (capture) {
+            PortMcCapture(id, light, tex, wrap);
+        }
+        g_portMark = 7;
+        pb->Display();
+        return;
+    }
     g_portMark = 6;
     SelectShader(shader);
     g_portMark = 7;
-    ((gcPrimBuffer*)buffer)->Display();
+    pb->Display();
 }
 
 // 0x801941F8
@@ -387,6 +538,7 @@ int gcContext::GetMaxLights() {
 // 0x80194200
 // NONMATCHING: GC backend, regalloc/scheduling only (also lwzx vs add+lwz for the light colour load)
 void gcContext::SetupLight(int handle) {
+    s_mcLightGeoDirty = true;
     m_diffuseMod = pddiColour(0);
     m_specularMod = pddiColour(0);
     m_shininess = 0.0f;

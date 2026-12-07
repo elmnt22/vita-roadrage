@@ -116,10 +116,16 @@ static uint64_t t_ring;    // waiting for the GPU to release a ring segment
 static uint64_t t_shot;    // PORT_SHOTS
 static uint64_t t_gpu;     // PORT_GPUSYNC: the GPU's time for the frame (sceGxmFinish after the scene)
 static int g_gpuSync = -1;
-static int g_drawTime = -1; // PORT_GFXTIME=1: also time each draw (two clock reads per draw)
+// PORT_GFXTIME=1: also time each draw (two clock reads per recorded draw, eight per replayed one;
+// a clock read is a system call). Only every TIME_EVERY-th frame is timed and the sums scaled:
+// timing every frame cost the submission thread ~7 ms and the game thread ~1.5 ms at 1200 draws,
+// enough to drop frames by itself.
+static int g_drawTime = -1;
+enum { TIME_EVERY = 8 };
+static int r_timeOn; // the frame being replayed is timed
 
 static void PhaseMark(int i) {
-    if (g_drawTime > 0) {
+    if (r_timeOn) {
         uint64_t now = port_time_us();
         t_ph[i] += now - t_phAt;
         t_phAt = now;
@@ -2221,7 +2227,18 @@ static unsigned UsedLights(const GfxState* s) {
 
 static int g_gpuTest = -1; // PORT_GPUTEST (measurements only): 1 lighting off, 2 a quarter of the pixels
 
-static void BuildVertexLighting(VProg* vp, const GfxState* s, unsigned used) {
+// Light i of a draw: the state's, with the position and direction from lgeo (8 x pos[3], dir[3])
+// when the draw brings them apart (gfx_draw_mesh_shared).
+static inline const GfxLight* LightOf(const GfxState* s, const float* lgeo, int i, GfxLight* tmp) {
+    if (!lgeo) {
+        return &s->lights[i];
+    }
+    *tmp = s->lights[i];
+    memcpy(tmp->pos, lgeo + i * 6, 6 * sizeof(float));
+    return tmp;
+}
+
+static void BuildVertexLighting(VProg* vp, const GfxState* s, const float* lgeo, unsigned used) {
     float v[4];
     uint8_t* ub = vp->ub;
     float cfg[16], amb[16], mat[16], mask[32];
@@ -2245,7 +2262,8 @@ static void BuildVertexLighting(VProg* vp, const GfxState* s, unsigned used) {
         if (!(used >> i & 1)) {
             continue;
         }
-        const GfxLight* l = &s->lights[i];
+        GfxLight tmp;
+        const GfxLight* l = LightOf(s, lgeo, i, &tmp);
         const float* src[4] = {l->pos, l->dir, l->a, l->k};
         static const int ids[4] = {V_LPOS, V_LDIR, V_LA, V_LK};
         v[3] = 0.0f;
@@ -2261,20 +2279,21 @@ static void BuildVertexLighting(VProg* vp, const GfxState* s, unsigned used) {
     }
 }
 
-static int LightsDiffer(VProg* vp, const GfxState* s, unsigned used) {
+static int LightsDiffer(VProg* vp, const GfxState* s, const float* lgeo, unsigned used) {
     for (int i = 0; i < 8; i++) {
-        if ((used >> i & 1) && memcmp(&vp->in.lights[i], &s->lights[i], sizeof(GfxLight)) != 0) {
+        GfxLight tmp;
+        if ((used >> i & 1) && memcmp(&vp->in.lights[i], LightOf(s, lgeo, i, &tmp), sizeof(GfxLight)) != 0) {
             return 1;
         }
     }
     return 0;
 }
 
-static int SendVertexUniforms(VProg* vp, const GfxState* s) {
+static int SendVertexUniforms(VProg* vp, const GfxState* s, const float* mv, const float* lgeo) {
     int changed = 0;
-    if (!vp->inValid || memcmp(vp->in.mv, s->modelview, sizeof(vp->in.mv)) != 0) {
-        memcpy(vp->in.mv, s->modelview, sizeof(vp->in.mv));
-        UWrite(vp->ub, &vp->u[V_MV], s->modelview);
+    if (!vp->inValid || memcmp(vp->in.mv, mv, sizeof(vp->in.mv)) != 0) {
+        memcpy(vp->in.mv, mv, sizeof(vp->in.mv));
+        UWrite(vp->ub, &vp->u[V_MV], mv);
         changed = 1;
     }
     if (!vp->inValid || memcmp(vp->in.proj, s->projection, sizeof(vp->in.proj)) != 0) {
@@ -2291,9 +2310,10 @@ static int SendVertexUniforms(VProg* vp, const GfxState* s) {
     if (!vp->inValid) {
         used = 0xFF; // every slot defined once
     }
-    if (!vp->inValid || memcmp(vp->in.chans, s->chans, sizeof(vp->in.chans)) != 0 || LightsDiffer(vp, s, used)) {
+    if (!vp->inValid || memcmp(vp->in.chans, s->chans, sizeof(vp->in.chans)) != 0 ||
+        LightsDiffer(vp, s, lgeo, used)) {
         memcpy(vp->in.chans, s->chans, sizeof(vp->in.chans));
-        BuildVertexLighting(vp, s, used);
+        BuildVertexLighting(vp, s, lgeo, used);
         changed = 1;
     }
     vp->inValid = 1;
@@ -2359,11 +2379,14 @@ static void SendTextures(TevProg* p, const SceGxmTexture* tex) {
 }
 
 // Everything a draw needs. 0: nothing to draw (empty clip rect, or every triangle culled).
-static int Apply(const GfxState* s, const SceGxmTexture* tex, int prim, VProg* v, const SceGxmVertexProgram* vp) {
+// mv, cull: the draw's model-view matrix and cull mode (s's own are not read: a shared state's
+// belong to no draw). lgeo: NULL, or the lights' positions and directions (LightOf).
+static int Apply(const GfxState* s, const float* mv, const float* lgeo, int cull, const SceGxmTexture* tex, int prim,
+                 VProg* v, const SceGxmVertexProgram* vp) {
     if (!g_open) {
         return 0;
     }
-    if (prim == GFX_PRIM_TRIANGLES && s->cull == 3) {
+    if (prim == GFX_PRIM_TRIANGLES && cull == 3) {
         return 0; // GX_CULL_ALL
     }
     // The clip rect: scissor ∩ viewport ∩ frame (GL clips triangles to the viewport exactly).
@@ -2422,7 +2445,7 @@ static int Apply(const GfxState* s, const SceGxmTexture* tex, int prim, VProg* v
     SetVp(vp);
     SetFp(fp);
     PHASE(1);
-    if (!SendVertexUniforms(v, s)) {
+    if (!SendVertexUniforms(v, s, mv, lgeo)) {
         return 0;
     }
     PHASE(2);
@@ -2436,8 +2459,8 @@ static int Apply(const GfxState* s, const SceGxmTexture* tex, int prim, VProg* v
              s->zEnable && s->zWrite);
     if (prim == GFX_PRIM_TRIANGLES) {
         int mode = SCE_GXM_CULL_NONE;
-        if (s->cull == 1 || s->cull == 2) {
-            int cullCw = (s->cull == 1) ^ (g_flip_cull != 0); // GX_CULL_FRONT: the visually clockwise ones
+        if (cull == 1 || cull == 2) {
+            int cullCw = (cull == 1) ^ (g_flip_cull != 0); // GX_CULL_FRONT: the visually clockwise ones
             mode = cullCw ? SCE_GXM_CULL_CW : SCE_GXM_CULL_CCW;
         }
         SetCull(mode);
@@ -2489,7 +2512,7 @@ static void Submit(int prim, const void* vb, const void* idx, int idx32, int cou
 // thread. Frame numbers are the recorded frame's, so the deferred frees and texture orphaning
 // (both keyed by the GPU's finished-frame notification) work as before. PORT_GXM_THREAD=0 replays
 // on the game thread at gfx_present instead (same code, no second thread).
-enum { CMD_NOP, CMD_DRAW, CMD_CLEAR, CMD_XFB, CMD_JOB };
+enum { CMD_NOP, CMD_DRAW, CMD_CLEAR, CMD_XFB, CMD_JOB, CMD_DRAWS, CMD_DATA };
 
 typedef struct CmdHdr {
     uint32_t type, size; // size: of the whole command, header included (8-byte multiple)
@@ -2508,6 +2531,20 @@ typedef struct CmdDraw {
     // ~0.15 ms per 1000 vertices (the shadow volumes are ~4000 a frame).
     uint32_t vbCopy, vbData;
 } CmdDraw;
+
+// A draw with a state the caller keeps (gfx_draw_mesh_shared): ~120 bytes recorded instead of
+// the ~800 of a CmdDraw.
+typedef struct CmdDrawS {
+    const GfxState* s;
+    float mv[12];
+    SceGxmTexture tex[2];
+    const void* vb;
+    const void* stream;
+    const void* idx;
+    int prim, count;
+    uint8_t idx32, streamNrm, cull;
+    uint32_t lightsAt; // in the list: the lights' positions and directions (a CMD_DATA body)
+} CmdDrawS;
 
 typedef struct CmdClear {
     int colour, depth;
@@ -2545,6 +2582,8 @@ static SceUID g_goSema = -1, g_doneSema = -1;
 static CmdList* volatile g_pending;
 static uint64_t t_replay, t_rwait; // submission thread busy, game thread waiting for it
 static CmdDraw* g_slot;            // gfx_state_slot's draw, NULL when taken
+static uint32_t g_sharedLightsAt = UINT32_MAX; // this frame's last CMD_DATA with light geometry
+static unsigned g_sharedLightsSerial;
 
 static void* CmdPush(int type, uint32_t size) {
     CmdList* l = &g_lists[g_rec];
@@ -2630,7 +2669,7 @@ static void BisectTexLog(const CmdDraw* d, int cat) {
 }
 
 static void ReplayDraw(CmdDraw* d) {
-    if (g_drawTime > 0) {
+    if (r_timeOn) {
         t_phAt = port_time_us();
     }
     int bm = BisectMode();
@@ -2654,7 +2693,34 @@ static void ReplayDraw(CmdDraw* d) {
     }
     VProg* v = GetVProg(&d->s);
     const SceGxmVertexProgram* vp = d->stream ? v->vpSplit[d->idx32 ? 1 : 0][d->streamNrm] : v->vp[d->idx32 ? 1 : 0];
-    if (!Apply(&d->s, d->tex, d->prim, v, vp)) {
+    if (!Apply(&d->s, d->s.modelview, NULL, d->s.cull, d->tex, d->prim, v, vp)) {
+        return;
+    }
+    if (d->stream) {
+        sceGxmSetVertexStream(g_ctx, 1, d->stream);
+    }
+    PHASE(5);
+    Submit(d->prim, d->vb, d->idx, d->idx32, d->count);
+    PHASE(6);
+}
+
+static void ReplayDrawS(const CmdDrawS* d) {
+    if (r_timeOn) {
+        t_phAt = port_time_us();
+    }
+    const GfxState* s = d->s;
+    int bm = BisectMode();
+    if (bm >= 0) {
+        int alpha = s->tev.alphaTest != 0;
+        int blended = s->blendType == 1 || s->blendType == 3;
+        g_bisectDraws[alpha ? 1 : blended ? 2 : 3]++;
+        if (bm == 1 && alpha) {
+            return;
+        }
+    }
+    VProg* v = GetVProg(s);
+    const SceGxmVertexProgram* vp = d->stream ? v->vpSplit[d->idx32 ? 1 : 0][d->streamNrm] : v->vp[d->idx32 ? 1 : 0];
+    if (!Apply(s, d->mv, (const float*)(r_list->buf + d->lightsAt), d->cull, d->tex, d->prim, v, vp)) {
         return;
     }
     if (d->stream) {
@@ -2808,14 +2874,24 @@ static void ReplayEnd(void) {
 // drew after it: that edge now blends over the opaque surface (as a depth-sorted draw would)
 // instead of hiding it with the colour behind. PORT_ZORDER=0: the game's order.
 static int g_zorder = -1;
-static CmdDraw** g_held;
+static CmdHdr** g_held;
 static int g_nHeld, g_capHeld;
 
 // 1: a plain opaque draw (moves nothing), 2: an alpha-tested draw that may wait for the run's
 // end, 0: anything else (ends a run).
-static int DrawOrderClass(const CmdDraw* d) {
-    const GfxState* s = &d->s;
-    if (d->prim != GFX_PRIM_TRIANGLES || !s->zEnable || !s->colourWrite || s->stencilFunc != 7 ||
+static int DrawOrderClass(const CmdHdr* h) {
+    const GfxState* s;
+    int prim;
+    if (h->type == CMD_DRAW) {
+        const CmdDraw* d = (const CmdDraw*)(h + 1);
+        s = &d->s;
+        prim = d->prim;
+    } else {
+        const CmdDrawS* d = (const CmdDrawS*)(h + 1);
+        s = d->s;
+        prim = d->prim;
+    }
+    if (prim != GFX_PRIM_TRIANGLES || !s->zEnable || !s->colourWrite || s->stencilFunc != 7 ||
         s->stencilPass != GFX_STENCIL_KEEP || s->stencilZFail != GFX_STENCIL_KEEP) {
         return 0;
     }
@@ -2827,7 +2903,11 @@ static int DrawOrderClass(const CmdDraw* d) {
 
 static void FlushHeld(void) {
     for (int i = 0; i < g_nHeld; i++) {
-        ReplayDraw(g_held[i]);
+        if (g_held[i]->type == CMD_DRAW) {
+            ReplayDraw((CmdDraw*)(g_held[i] + 1));
+        } else {
+            ReplayDrawS((const CmdDrawS*)(g_held[i] + 1));
+        }
     }
     g_nHeld = 0;
 }
@@ -2837,6 +2917,7 @@ static void Replay(CmdList* l) {
     r_frame = l->frame;
     r_ringOff = 0;
     r_list = l;
+    r_timeOn = g_drawTime > 0 && r_frame % TIME_EVERY == 0;
     SceneNeed();
     if (g_zorder < 0) {
         const char* e = getenv("PORT_ZORDER");
@@ -2847,21 +2928,27 @@ static void Replay(CmdList* l) {
     for (uint32_t at = 0; at < l->n;) {
         CmdHdr* h = (CmdHdr*)(l->buf + at);
         void* body = h + 1;
-        if (g_nHeld && h->type != CMD_JOB && h->type != CMD_NOP &&
-            (h->type != CMD_DRAW || DrawOrderClass((CmdDraw*)body) == 0)) {
+        int isDraw = h->type == CMD_DRAW || h->type == CMD_DRAWS;
+        int cls = isDraw ? DrawOrderClass(h) : 0;
+        if (g_nHeld && h->type != CMD_JOB && h->type != CMD_NOP && h->type != CMD_DATA && cls == 0) {
             FlushHeld();
         }
         switch (h->type) {
         case CMD_DRAW:
-            if (g_zorder > 0 && g_bisectCur != 4 && DrawOrderClass((CmdDraw*)body) == 2) {
+        case CMD_DRAWS:
+            if (g_zorder > 0 && g_bisectCur != 4 && cls == 2) {
                 if (g_nHeld == g_capHeld) {
                     g_capHeld = g_capHeld ? g_capHeld * 2 : 256;
-                    g_held = (CmdDraw**)realloc(g_held, sizeof(CmdDraw*) * (size_t)g_capHeld);
+                    g_held = (CmdHdr**)realloc(g_held, sizeof(CmdHdr*) * (size_t)g_capHeld);
                 }
-                g_held[g_nHeld++] = (CmdDraw*)body;
+                g_held[g_nHeld++] = h;
                 break;
             }
-            ReplayDraw((CmdDraw*)body);
+            if (h->type == CMD_DRAW) {
+                ReplayDraw((CmdDraw*)body);
+            } else {
+                ReplayDrawS((const CmdDrawS*)body);
+            }
             break;
         case CMD_CLEAR:
             ReplayClear((const CmdClear*)body);
@@ -2961,6 +3048,7 @@ static void Handoff(void) {
     g_lists[g_rec].n = 0;
     g_lists[g_rec].dn = 0;
     g_slot = NULL;
+    g_sharedLightsAt = UINT32_MAX;
     g_frame++;
     RingFrame();
     ProcessFrees();
@@ -3019,13 +3107,15 @@ const char* gfx_take_timing(int frames) {
     snprintf(text, sizeof(text),
              " | display %.1f fps | gfx: record %.2f, wait for submission %.2f | submission thread %.2f (endscene %.2f, queue %.2f), "
              "ring wait %.2f, shot %.2f",
-             shown, t_submit * k, t_rwait * k, t_replay * k, t_end * k, t_queue * k, t_ring * k, t_shot * k);
+             shown, t_submit * k * TIME_EVERY, t_rwait * k, t_replay * k, t_end * k, t_queue * k, t_ring * k,
+             t_shot * k);
     if (g_drawTime > 0) {
         size_t n = strlen(text);
+        double kp = k * TIME_EVERY;
         snprintf(text + n, sizeof(text) - n,
                  " | in submission: clip %.2f, programs %.2f, vertex uniforms %.2f, fragment uniforms %.2f, "
                  "textures+state %.2f, copies %.2f, draw %.2f",
-                 t_ph[0] * k, t_ph[1] * k, t_ph[2] * k, t_ph[3] * k, t_ph[4] * k, t_ph[5] * k, t_ph[6] * k);
+                 t_ph[0] * kp, t_ph[1] * kp, t_ph[2] * kp, t_ph[3] * kp, t_ph[4] * kp, t_ph[5] * kp, t_ph[6] * kp);
         memset(t_ph, 0, sizeof(t_ph));
     }
     if (g_gpuSync > 0) {
@@ -3054,13 +3144,15 @@ static int DrawTiming(void) {
         const char* e = getenv("PORT_GFXTIME");
         g_drawTime = e && *e == '1';
     }
-    return g_drawTime;
+    return g_drawTime > 0 && g_frame % TIME_EVERY == 0;
 }
 
 // The texture descriptors of a draw (sampler state applied), for the TEV stages' tex maps only:
 // a map no stage samples may hold a stale pointer.
-static void RecordTextures(CmdDraw* d) {
-    const GfxState* s = &d->s;
+static void RecordTex(const GfxState* s, SceGxmTexture* tex);
+static void RecordTextures(CmdDraw* d) { RecordTex(&d->s, d->tex); }
+
+static void RecordTex(const GfxState* s, SceGxmTexture* tex) {
     int used[2] = {0, 0};
     for (int i = 0; i < s->tev.numStages && i < 3; i++) {
         uint8_t m = s->tev.stages[i].texMap;
@@ -3078,9 +3170,9 @@ static void RecordTextures(CmdDraw* d) {
             }
             TexApplySampler(t, s->wrapS[m], s->wrapT[m], s->linear[m] ? 1 : 0);
             t->lastUse = g_frame;
-            d->tex[m] = t->gxm;
+            tex[m] = t->gxm;
         } else {
-            d->tex[m] = g_dummyTex;
+            tex[m] = g_dummyTex;
         }
     }
 }
@@ -3221,6 +3313,63 @@ static void DrawMeshImpl(const GfxState* state, GfxMesh* mesh) {
     d->count = mesh->count;
     d->idx32 = (uint8_t)mesh->idx32;
     d->streamNrm = (uint8_t)mesh->streamNrm;
+}
+
+
+void gfx_draw_mesh_shared(const GfxState* shared, const float* lights, unsigned lightsSerial,
+                          const float* modelview, int cull, GfxMesh* mesh) {
+    if (!mesh || mesh->count == 0) {
+        return;
+    }
+    s_statDraws++;
+    s_statVerts += mesh->count;
+    if (!g_ok || !mesh->vb) {
+        return;
+    }
+    if (mesh->prim == GFX_PRIM_TRIANGLES && cull == 3) {
+        return; // GX_CULL_ALL
+    }
+    const void* vb = mesh->vb;
+    if (mesh->staging) { // as DrawMeshImpl
+        if (mesh->stagingDirty || mesh->ringFrame != g_frame || !mesh->ringVb) {
+            void* r = RingAlloc((uint32_t)mesh->numVerts * sizeof(GfxVertex), 16);
+            if (!r) {
+                return;
+            }
+            memcpy(r, mesh->staging, (size_t)mesh->numVerts * sizeof(GfxVertex));
+            mesh->ringVb = r;
+            mesh->ringFrame = g_frame;
+            mesh->stagingDirty = 0;
+        }
+        vb = mesh->ringVb;
+    }
+    g_slot = NULL;
+    if (g_sharedLightsAt == UINT32_MAX || g_sharedLightsSerial != lightsSerial) {
+        float* g = (float*)CmdPush(CMD_DATA, 48 * sizeof(float));
+        if (!g) {
+            return;
+        }
+        memcpy(g, lights, 48 * sizeof(float));
+        g_sharedLightsAt = (uint32_t)((uint8_t*)g - g_lists[g_rec].buf);
+        g_sharedLightsSerial = lightsSerial;
+    }
+    CmdDrawS* d = (CmdDrawS*)CmdPush(CMD_DRAWS, sizeof(CmdDrawS));
+    if (!d) {
+        return;
+    }
+    d->lightsAt = g_sharedLightsAt;
+    d->s = shared;
+    memcpy(d->mv, modelview, sizeof(d->mv));
+    RecordTex(shared, d->tex);
+    int split = mesh->stream && mesh->streamFrame == g_frame;
+    d->vb = vb;
+    d->stream = split ? mesh->stream : NULL;
+    d->idx = mesh->ib ? mesh->ib : mesh->idx32 ? (const void*)g_seq32 : (const void*)g_seq16;
+    d->prim = mesh->prim;
+    d->count = mesh->count;
+    d->idx32 = (uint8_t)mesh->idx32;
+    d->streamNrm = (uint8_t)mesh->streamNrm;
+    d->cull = (uint8_t)cull;
 }
 
 void gfx_draw(const GfxState* state, int prim, const GfxVertex* verts, int numVerts, const uint16_t* indices,

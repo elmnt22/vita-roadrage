@@ -25,6 +25,30 @@ extern float g_portClearDepth;
 void PortGXDraw(int gxPrim, const GfxVertex* verts, int numVerts);
 void PortGXDrawMesh(GfxMesh* mesh);
 
+// The material cache (gx_state.cpp, PORT_MATCACHE): a prim buffer drawn with a "simple" shader
+// reuses the state block the shader's setup resolved to the last time, instead of running the
+// setup (some 25 GX calls), resolving and copying ~800 bytes of state per draw. A block is found
+// by the shader's id (pddi gives a shader a new id whenever a parameter changes), `light` (a
+// serial for the context's lights, ambient and alpha reference: gcContext.cpp), the shader's
+// texture and wrap mode, and the surroundings (projection, depth, fog, viewport ...) at the draw.
+// PortMcDraw: 1 when it drew `mesh` from the cache with the current model-view matrix; else 0 and
+// the caller sets the shader up, calls PortMcCapture (when *capture is set) and draws the usual way.
+int PortMcMode(); // 0 off, 1 on, 2 on and every hit is checked against the game's own setup
+int PortMcDraw(unsigned id, unsigned light, GfxTexture* tex, int wrap, GfxMesh* mesh, int* capture);
+// The lights' view-space positions and directions (8 x pos[3], dir[3]) for the cached draws that
+// follow: they change with the camera, so they are not part of a block. The serial changes
+// whenever the values do.
+void PortMcLights(const float* posDir, unsigned serial);
+void PortMcCapture(unsigned id, unsigned light, GfxTexture* tex, int wrap);
+// PORT_MATCACHE=2: the entry PortMcDraw would use (0: none); PortMcCheck compares it with the
+// state the game's setup just made.
+const GfxState* PortMcPeek(unsigned id, unsigned light, GfxTexture* tex, int wrap);
+void PortMcCheck(const GfxState* block, unsigned id);
+// gcTexture.cpp: what gcTexture::Select does for a draw apart from binding (decode when changed,
+// keep the GPU copy alive); the GPU texture and the wrap mode Select would bind.
+class pddiTexture;
+GfxTexture* PortTextureTouch(pddiTexture* texture, int* wrap);
+
 // Builds a static mesh from vertices in GX primitive order (as PortGXDraw takes them).
 GfxMesh* PortGXCreateMesh(int gxPrim, const GfxVertex* verts, int numVerts);
 

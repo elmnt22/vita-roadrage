@@ -113,6 +113,8 @@ static struct {
 static int s_copyFormat = -1;     // GXSetTexCopyDst format
 static const void* s_copiedAlpha; // destination of the last alpha-plane GXCopyTex
 static GfxTexture* s_alphaPlaneTex[4]; // textures that hold a copy of the alpha plane
+static unsigned s_planeGen;  // counts changes of s_alphaPlaneTex (the material cache's key)
+static unsigned s_texMtxGen; // counts GXLoadTexMtxImm calls (the same)
 enum { kTfIA4 = 2, kTfIA8 = 3, kCtfA8 = 0x27, kBmBlend = 1, kBmSubtract = 3, kBlOne = 1 }; // GX_TF_*, GX_CTF_A8, GX_BM_*, GX_BL_ONE
 
 void PortGXMarkAlphaPlane(GfxTexture* tex, int isPlane) {
@@ -121,6 +123,7 @@ void PortGXMarkAlphaPlane(GfxTexture* tex, int isPlane) {
         if (s_alphaPlaneTex[i] == tex) {
             if (!isPlane) {
                 s_alphaPlaneTex[i] = 0;
+                s_planeGen++;
             }
             return;
         }
@@ -134,6 +137,7 @@ void PortGXMarkAlphaPlane(GfxTexture* tex, int isPlane) {
             return;
         }
         s_alphaPlaneTex[freeSlot] = tex;
+        s_planeGen++;
     }
 }
 
@@ -194,6 +198,7 @@ void fn_800EBD64(f32 mtx[3][4], u32 id, int type) {
     int i = ((int)id - GX_TEXMTX0) / 3;
     if (i >= 0 && i < 4) {
         memcpy(s_texMtx[i], mtx, sizeof(s_texMtx[i]));
+        s_texMtxGen++;
     }
 }
 
@@ -559,8 +564,8 @@ static void Resolve(GfxState* out) {
             out->lights[i] = g_portGX.lights[i];
         }
     }
-    CopyState((char*)out + offsetof(GfxState, tevColour), (const char*)&g_portGX + offsetof(GfxState, tevColour),
-              sizeof(GfxState) - offsetof(GfxState, tevColour));
+    CopyState((char*)out + offsetof(GfxState, blendType), (const char*)&g_portGX + offsetof(GfxState, blendType),
+              sizeof(GfxState) - offsetof(GfxState, blendType));
 #else
     *out = g_portGX;
 #endif
@@ -1393,6 +1398,278 @@ void PortGXDraw(int gxPrim, const GfxVertex* verts, int numVerts) {
     WsDraw(&state, gxPrim, verts, numVerts, 0);
 }
 
+// --- The material cache (PortGX.h) --------------------------------------------------------------
+// A block is the Resolve()d state of one draw, widescreen applied: everything but the model-view
+// matrix and the cull mode (the context's, or a two-sided shader's), which each draw brings itself. What
+// decides a block besides the shader: the surroundings, i.e. the GfxState fields from `projection`
+// on plus the few values Resolve reads from elsewhere (McAround). They are compared at each draw
+// (~170 bytes) and numbered: a block belongs to one surroundings serial.
+//
+// Blocks are read by the backend's submission thread up to a frame after the draw, so a block is
+// only reused for another material two frames after its last draw.
+#include "port/mark.h"
+struct McAround {
+    int dstEnable, dstAlpha;
+    int texGenMtx[2];
+    unsigned texMtxGen, planeGen;
+    float wsExt;
+    int fog;
+};
+enum { kMcTail = sizeof(GfxState) - offsetof(GfxState, projection), kMcEnvs = 8, kMcSets = 2048 };
+struct McEnv {
+    unsigned serial;
+    int used; // s_frame of the last draw
+    McAround around;
+    unsigned char tail[kMcTail];
+};
+struct McEntry {
+    unsigned id, env, light;
+    int frame; // s_frame of the last draw
+    GfxTexture* tex;
+    GfxState* block; // 0: empty
+    int wrap;
+};
+static McEnv s_mcEnvs[kMcEnvs];
+static McEnv* s_mcEnv;
+static unsigned s_mcEnvSerial;
+static McEntry s_mc[kMcSets][2];
+static const float* s_mcLights; // PortMcLights
+static unsigned s_mcLightsSerial;
+
+void PortMcLights(const float* posDir, unsigned serial) {
+    s_mcLights = posDir;
+    s_mcLightsSerial = serial;
+}
+static long long s_mcHits, s_mcMisses, s_mcFull, s_mcBad, s_mcChecked;
+
+int PortMcMode() {
+    static int s_mode = -1;
+    if (s_mode < 0) {
+        const char* e = getenv("PORT_MATCACHE");
+        s_mode = e && *e ? atoi(e) : 1;
+    }
+    return s_mode;
+}
+
+static unsigned McSurroundings() {
+    McAround a;
+    a.dstEnable = s_dstAlpha.enable;
+    a.dstAlpha = s_dstAlpha.alpha;
+    a.texGenMtx[0] = s_texGenMtx[0];
+    a.texGenMtx[1] = s_texGenMtx[1];
+    a.texMtxGen = s_texMtxGen;
+    a.planeGen = s_planeGen;
+    a.wsExt = s_wsExt;
+    a.fog = g_portGX.tev.fog;
+    const void* tail = &g_portGX.projection;
+    McEnv* e = s_mcEnv;
+    if (e && memcmp(&e->around, &a, sizeof(a)) == 0 && memcmp(e->tail, tail, kMcTail) == 0) {
+        e->used = s_frame;
+        return e->serial;
+    }
+    McEnv* victim = &s_mcEnvs[0];
+    for (int i = 0; i < kMcEnvs; i++) {
+        e = &s_mcEnvs[i];
+        if (e->serial && memcmp(&e->around, &a, sizeof(a)) == 0 && memcmp(e->tail, tail, kMcTail) == 0) {
+            e->used = s_frame;
+            s_mcEnv = e;
+            return e->serial;
+        }
+        if (e->used < victim->used) {
+            victim = e;
+        }
+    }
+    victim->serial = ++s_mcEnvSerial; // the blocks of the surroundings it held are never found again
+    victim->used = s_frame;
+    victim->around = a;
+    memcpy(victim->tail, tail, kMcTail);
+    s_mcEnv = victim;
+    return victim->serial;
+}
+
+static inline McEntry* McSet(unsigned id, unsigned env, unsigned light) {
+    unsigned h = id * 0x9E3779B1u + env * 0x85EBCA6Bu + light * 0xC2B2AE35u;
+    return s_mc[h >> 21];
+}
+
+static inline McEntry* McFind(unsigned id, unsigned env, unsigned light, GfxTexture* tex, int wrap) {
+    McEntry* e = McSet(id, env, light);
+    for (int w = 0; w < 2; w++, e++) {
+        if (e->id == id && e->env == env && e->light == light && e->tex == tex && e->wrap == wrap && e->block) {
+            return e;
+        }
+    }
+    return 0;
+}
+
+static inline bool McUsable() { return !s_projHud && !Tracing() && g_portSectOn <= 0; }
+
+const GfxState* PortMcPeek(unsigned id, unsigned light, GfxTexture* tex, int wrap) {
+    if (!McUsable()) {
+        return 0;
+    }
+    McEntry* e = McFind(id, McSurroundings(), light, tex, wrap);
+    return e ? e->block : 0;
+}
+
+int PortMcDraw(unsigned id, unsigned light, GfxTexture* tex, int wrap, GfxMesh* mesh, int* capture) {
+    *capture = 0;
+    if (!McUsable()) {
+        return 0;
+    }
+    McEntry* e = McFind(id, McSurroundings(), light, tex, wrap);
+    if (!e) {
+        *capture = 1;
+        s_mcMisses++;
+        return 0;
+    }
+    e->frame = s_frame;
+    s_mcHits++;
+    if (s_wsExt > 0.0f && s_wsHeldCount > 0) {
+        WsFlush(); // as WsDraw: the held 2D draws come first
+    }
+    g_portMark = 9;
+    gfx_draw_mesh_shared(e->block, s_mcLights, s_mcLightsSerial, g_portGX.modelview, g_portGX.cull, mesh);
+    return 1;
+}
+
+// The state as PortGXDrawMesh would send it now (the shader is set up).
+static void McResolve(GfxState* out) {
+    Resolve(out);
+    if (s_wsExt > 0.0f) {
+        WsApply3D(out);
+    }
+    // Only the maps a stage samples are read; the others may be stale pointers.
+    bool used[2] = {false, false};
+    for (int i = 0; i < out->tev.numStages; i++) {
+        if (out->tev.stages[i].texMap < 2) {
+            used[out->tev.stages[i].texMap] = true;
+        }
+    }
+    for (int m = 0; m < 2; m++) {
+        if (!used[m]) {
+            out->textures[m] = 0;
+        }
+    }
+}
+
+void PortMcCapture(unsigned id, unsigned light, GfxTexture* tex, int wrap) {
+    if (!McUsable()) {
+        return;
+    }
+    unsigned env = McSurroundings();
+    McEntry* set = McSet(id, env, light);
+    McEntry* e = 0;
+    // An empty way, else the way drawn longest ago if no frame in flight can still read its block.
+    for (int w = 0; w < 2; w++) {
+        if (!set[w].block) {
+            e = &set[w];
+            break;
+        }
+        if (set[w].frame + 2 <= s_frame && (!e || set[w].frame < e->frame)) {
+            e = &set[w];
+        }
+    }
+    if (!e) {
+        s_mcFull++;
+        return;
+    }
+    if (!e->block) {
+        e->block = new GfxState;
+        memset(e->block, 0, sizeof(GfxState));
+    }
+    McResolve(e->block);
+    e->id = id;
+    e->env = env;
+    e->light = light;
+    e->tex = tex;
+    e->wrap = wrap;
+    e->frame = s_frame;
+}
+
+// PORT_MATCACHE=2: `block` against the state the game's own setup gives now.
+void PortMcCheck(const GfxState* block, unsigned id) {
+    static GfxState now;
+    McResolve(&now);
+    s_mcChecked++;
+    const char* what = 0;
+    unsigned lights = 0;
+    int numChans = now.tev.numChans < 2 ? 1 : 2;
+    for (int c = 0; c < numChans; c++) { // COLORc and ALPHAc
+        for (int k = 0; k < 4; k += 2) {
+            const GfxChannel& a = block->chans[c + k];
+            const GfxChannel& b = now.chans[c + k];
+            if (a.enable != b.enable || a.matSrc != b.matSrc || memcmp(a.mat, b.mat, 4) != 0) {
+                what = "channel";
+            }
+            if (b.enable) {
+                if (a.ambSrc != b.ambSrc || a.attnFn != b.attnFn || a.lightMask != b.lightMask ||
+                    memcmp(a.amb, b.amb, 4) != 0) {
+                    what = "lit channel";
+                }
+                lights |= b.lightMask;
+            }
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        if (!(lights >> i & 1)) {
+            continue;
+        }
+        if (memcmp(block->lights[i].a, now.lights[i].a, sizeof(GfxLight) - offsetof(GfxLight, a)) != 0) {
+            what = "light";
+        }
+        if (memcmp(s_mcLights + i * 6, now.lights[i].pos, 6 * sizeof(float)) != 0) {
+            what = "light geometry";
+        }
+    }
+    if (memcmp(&block->tev, &now.tev, sizeof(GfxTevKey)) != 0) {
+        what = "tev";
+    }
+    for (int m = 0; m < 2; m++) {
+        if (block->textures[m] != now.textures[m] ||
+            (now.textures[m] && (block->wrapS[m] != now.wrapS[m] || block->wrapT[m] != now.wrapT[m] ||
+                                 block->linear[m] != now.linear[m]))) {
+            what = "texture";
+        }
+    }
+    for (int g = 0; g < now.tev.numTexGens && g < 2; g++) {
+        if (memcmp(block->texMtx[g], now.texMtx[g], sizeof(now.texMtx[g])) != 0) {
+            what = "texture matrix";
+        }
+    }
+    if (block->blendType != now.blendType || block->blendSrc != now.blendSrc || block->blendDst != now.blendDst) {
+        what = "blend";
+    }
+    if (block->alphaFunc != now.alphaFunc || block->alphaRef != now.alphaRef) {
+        what = "alpha test";
+    }
+    if (block->stencilFunc != now.stencilFunc || block->stencilRef != now.stencilRef ||
+        block->stencilPass != now.stencilPass || block->stencilZFail != now.stencilZFail) {
+        what = "stencil";
+    }
+    if (memcmp(&block->projection, &now.projection, kMcTail) != 0) {
+        what = "surroundings";
+    }
+    if (what) {
+        if (s_mcBad++ < 40) {
+            port_log("[matcache] MISMATCH (%s) for shader id %u in frame %d", what, id, s_frame);
+        }
+    }
+}
+
+static void McFrameLog() {
+    if (PortMcMode() > 0 && s_frame % 600 == 0 && (s_mcHits || s_mcMisses)) {
+        port_log("[matcache] 600 frames: %.1f draws/frame from the cache, %.2f set up (%.2f not kept: set in use), "
+                 "surroundings serial %u%s",
+                 s_mcHits / 600.0, s_mcMisses / 600.0, s_mcFull / 600.0, s_mcEnvSerial,
+                 PortMcMode() == 2 ? "" : "");
+        if (PortMcMode() == 2) {
+            port_log("[matcache] checked %lld hits: %lld mismatches", s_mcChecked, s_mcBad);
+        }
+        s_mcHits = s_mcMisses = s_mcFull = 0;
+    }
+}
+
 #include "port/mark.h"
 void PortGXDrawMesh(GfxMesh* mesh) {
     long long t0 = g_portSectOn > 0 ? (long long)port_time_us() : 0;
@@ -1429,6 +1706,7 @@ GfxMesh* PortGXCreateMesh(int gxPrim, const GfxVertex* verts, int numVerts) {
 static void DdFrameStats();
 void PortGXBeginFrame() {
     s_frame++;
+    McFrameLog();
     DdFrameStats();
     TraceFrameBegin();
     gfx_begin_frame();

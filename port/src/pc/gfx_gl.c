@@ -793,6 +793,19 @@ void gfx_draw(const GfxState* state, int prim, const GfxVertex* verts, int numVe
     }
 }
 
+void gfx_draw_mesh_shared(const GfxState* shared, const float* lights, unsigned lightsSerial,
+                          const float* modelview, int cull, GfxMesh* mesh) {
+    static GfxState s;
+    (void)lightsSerial;
+    s = *shared;
+    memcpy(s.modelview, modelview, sizeof(s.modelview));
+    s.cull = (uint8_t)cull;
+    for (int i = 0; i < 8; i++) {
+        memcpy(s.lights[i].pos, lights + i * 6, 6 * sizeof(float)); // pos, dir
+    }
+    gfx_draw_mesh(&s, mesh);
+}
+
 void gfx_draw_mesh(const GfxState* state, GfxMesh* mesh) {
     if (!mesh || mesh->count == 0) {
         return;

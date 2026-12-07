@@ -579,6 +579,20 @@ void gcTexture::Select(int texMap) {
     }
 }
 
+GfxTexture* PortTextureTouch(pddiTexture* texture, int* wrap) {
+    gcTexture* t = (gcTexture*)texture;
+    PortTexState* st = State(&t->m_texObj);
+    if (st->dirty || !st->gfx) {
+        t->Decode();
+    }
+    st->lastUse = s_frame;
+    if (st->alphaPlane) {
+        PortGXMarkAlphaPlane(st->gfx, 1);
+    }
+    *wrap = t->m_type == 10 ? 0 : t->m_wrap;
+    return st->gfx;
+}
+
 // Creates the GPU texture and uploads the dirty levels (Select's first part).
 void gcTexture::Decode() {
     PortTexState* st = State(&m_texObj);
