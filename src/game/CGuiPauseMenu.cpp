@@ -493,11 +493,12 @@ void CGuiPMMainMenu::Select() {
 
 // 0x8002B4DC
 void CGuiPMMainMenu::UpdateCamera() {
+    // Case numbers from the jump table at 0x80207FE8 (the code alone does not fix them).
     switch (lbl_8026AA48[lbl_80269D14.m_unk58].m_camera->m_mode) {
-    case 0:
+    case 1:
         SetTextIndex(m_camera, 0);
         break;
-    case 1:
+    case 0:
         SetTextIndex(m_camera, 1);
         break;
     case 2:
@@ -605,6 +606,8 @@ void CGuiPMSoundSettings::HandleMessage(int message, unsigned int param1, unsign
     if (m_menu) {
         m_menu->HandleMessage(message, param1, param2);
     }
+    // Case numbers from the jump table at 0x802080B0 (the code alone does not fix them):
+    // message 5 (left) lowers the selected setting, 3 (right) raises it.
     switch (message) {
     case 0:
         m_songTimer += param1;
@@ -618,10 +621,10 @@ void CGuiPMSoundSettings::HandleMessage(int message, unsigned int param1, unsign
     case 4:
         UpdateHelp();
         break;
-    case 3:
+    case 5:
         DecreaseSelected();
         break;
-    case 5:
+    case 3:
         IncreaseSelected();
         break;
     }

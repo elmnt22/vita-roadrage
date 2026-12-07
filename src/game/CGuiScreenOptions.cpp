@@ -1052,8 +1052,11 @@ void CGuiScreenOptions::UpdateVolumeBars() {
 void CGuiScreenOptions::SelectMainItem(int item, unsigned int controller) {
     m_mainSelection = GetSelection(m_menu);
     m_mainTop = GetTop(m_menu);
+    // Case numbers from the jump table at 0x80209E6C (the code alone does not fix them): the
+    // menu lists Load Game, Controls, Game Difficulty, Sound Settings, View High Scores,
+    // View Movies, Game Credits (CreateMainMenu).
     switch (item) {
-    case 0: {
+    case 1: {
         DestroyMenu();
         fn_8006F3C8(0);
         ShowControllerPage(true);
@@ -1073,14 +1076,14 @@ void CGuiScreenOptions::SelectMainItem(int item, unsigned int controller) {
         m_page->GetText("mtxt_Vibration2")->SetIndex(index);
         break;
     }
-    case 1:
+    case 2:
         DestroyMenu();
         TruckIn();
         CreateDifficultyMenu();
         UpdateDifficulty();
         m_mode = MODE_DIFFICULTY;
         break;
-    case 2: {
+    case 4: {
         DestroyMenu();
         TruckIn();
         char score[256];
@@ -1101,23 +1104,23 @@ void CGuiScreenOptions::SelectMainItem(int item, unsigned int controller) {
         m_mode = MODE_HIGHSCORES;
         break;
     }
-    case 3:
+    case 6:
         DestroyMenu();
         m_parent->HandleMessage(0x1E, 0x12, 0);
         break;
-    case 4:
+    case 5:
         DestroyMenu();
         TruckIn();
         CreateMoviesMenu();
         m_mode = MODE_MOVIES;
         break;
-    case 5:
+    case 3:
         DestroyMenu();
         TruckIn();
         CreateSoundMenu();
         m_mode = MODE_SOUND;
         break;
-    case 6:
+    case 0:
         fn_8006F3C8(0);
         DestroyMenu();
         lbl_802A8E94 = true;

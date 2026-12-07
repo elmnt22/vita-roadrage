@@ -549,29 +549,30 @@ void SuperCam::fn_800A0618(float ms) {
         fn_800A2190(ms);
         return;
     }
+    // Case numbers from the jump table at 0x80214D10 (the code alone does not fix them).
     switch (m_mode) {
-    case 0:
+    case 3:
         fn_800A072C(m_vehicle->GetPhysics(), true, ms);
         break;
-    case 1:
+    case 4:
         fn_800A394C();
         fn_800A1B28();
         break;
-    case 2:
+    case 5:
         fn_800A394C();
         fn_800A1C70();
         break;
-    case 3:
+    case 6:
         fn_800A394C();
         fn_800A1D40();
         break;
-    case 4:
+    case 0:
         fn_800A0A58(ms);
         break;
-    case 5:
+    case 1:
         fn_800A0A58(ms);
         break;
-    case 6:
+    case 2:
         fn_800A072C(m_vehicle->GetPhysics(), false, ms);
         break;
     }
