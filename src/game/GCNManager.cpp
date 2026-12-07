@@ -105,10 +105,8 @@ void GCNManager::OnEnter(FlowServer* server, int id, unsigned int oldState, unsi
                          int userData) {
     if (oldState & 1) {
 #ifdef PORT
-        // The same 49 frames (the fade, then the picture 45 more), with one load.
-        g_portErrorScreenHold = 45;
-        fn_800C78CC(0, 0, 3, 1.5f);
-        g_portErrorScreenHold = 0;
+        // The port skips the GameCube licence screen (Vita games have none) and boots straight
+        // to the publisher logos.
         if (IsResetPressed()) {
             CheckReset();
         }

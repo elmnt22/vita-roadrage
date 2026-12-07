@@ -14,7 +14,7 @@ static const char* s_nisFiles[25] = {
 // Dialogue stream per character (m_type == kNisSetCharacter)
 static const char* s_nisStreams[25] = {
     "HomerNIS", "BartNIS", "MargeNIS", "LisaNIS",  "GrampNIS", "WillyNIS", "KrustNIS", "ApuNIS",
-    "BarNIS",   "MoeNIS",  "OttoNIS",  "WiggNIS",  "PlowNIS",  "FlandNIS", "LovejNIS", "SnakeNIS",
+    "BarNIS",   "MoeNIS",  "OttoNIS",  "WiggNIS",  "FlandNIS", "PlowNIS", "LovejNIS", "SnakeNIS",
     "FrinkNIS", "BartNIS", "MargeNIS", "ApuNIS",   "KrustNIS", "TCBHNIS",
 };
 
