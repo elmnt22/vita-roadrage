@@ -41,6 +41,8 @@ compile_commands.json
 gcdata/
 ps2data/
 xboxdata/
+xboxdata_prototype/
+Simpsons Road Rage (E3 build*/
 *.iso
 *.gcm
 *.rvz
