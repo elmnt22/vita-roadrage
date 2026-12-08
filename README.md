@@ -47,14 +47,16 @@ Disclosure: Whilst I know a bit of programming and coding, I used AI to help acc
 - **Graphics.** A Vita renderer that draws straight to the GPU (GXM). The
   GameCube's texture combiner setups become shader variants compiled on the
   console and cached. Car shadows, fog and the original effects are kept.
-- **Draw distance.** Scenery and cars reach further than on the GameCube in
-  Evergreen Terrace; the other locations use the GameCube's distance to hold
-  60 FPS.
+- **Draw distance.** Scenery reaches 1.4× and cars, traffic and pedestrians
+  1.25× as far as on the GameCube, in all six locations.
 - **PlayStation button prompts.** On-screen GameCube buttons and controller
   wording are replaced with PlayStation glyphs and terms, in every language.
 - **Movies.** The game's HVQM4 movies are decoded on the Vita at full rate.
 - **Multicore.** Game logic, GPU submission, skinning, audio and disc
   streaming are spread across the Vita's cores.
+- **Clock speeds.** The game sets the Vita's highest standard clocks: CPU
+  444 MHz, memory bus 222 MHz, GPU 222 MHz (crossbar 166 MHz). No overclocking
+  plugin is used or needed.
 
 **Known issues:**
 - The game's reverb is not mixed yet (sound is otherwise complete).
@@ -160,8 +162,8 @@ one `NAME=value` per line. Normal play needs none of them.
 | Setting | Effect |
 | --- | --- |
 | `PORT_WIDESCREEN=0` | 4:3 races, pillarboxed, as on the GameCube |
-| `PORT_DRAWDIST=1.4` | Scenery draw distance as a multiple of the GameCube's (Vita default: 1.4 in Evergreen Terrace, 1.0 elsewhere). Higher costs frame rate |
-| `PORT_DRAWDIST_ACTORS=1.25` | The same for cars, traffic and pedestrians |
+| `PORT_DRAWDIST=1.4` | Scenery draw distance as a multiple of the GameCube's (Vita default: 1.4). Higher costs frame rate |
+| `PORT_DRAWDIST_ACTORS=1.25` | The same for cars, traffic and pedestrians (Vita default: 1.25) |
 | `PORT_GC_PROMPTS=1` | Keep the GameCube button prompts |
 | `PORT_UNLOCK_LOCATIONS=1` | All six starting locations selectable from the start |
 | `PORT_SHADOW_LATE=1` | Draw the car shadows in the GameCube's order (they can then darken the HUD) |
