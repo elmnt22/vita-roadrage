@@ -857,8 +857,8 @@ extern "C" float port_ws_cull_scale(void) { return WsEnabled() ? (16.0f / 9.0f) 
 // details under PORT_DDDETAIL pixels are left out. Read at race start (after the Vita's env.txt).
 // Vita default: measured on device in Evergreen Terrace races, the main thread (one draw ~13 us)
 // holds 60 fps at x1.4 / x1.25. At x1.6 / x1.5 the race start (the first ~5 s: all AI cars and
-// traffic close by, ~780 draws) takes ~17 ms a frame and drops to ~58.6 fps. Heavier locations
-// get their own defaults (s_ddLocDefault).
+// traffic close by, ~780 draws) takes ~17 ms a frame and drops to ~58.6 fps. A location can get
+// its own defaults (s_ddLocDefault).
 #if defined(__vita__)
 #define PORT_DD_SCENERY_DEFAULT 1.4f
 #define PORT_DD_ACTORS_DEFAULT 1.25f
@@ -876,19 +876,19 @@ static float DdEnv(const char* name, float def, float lo, float hi) {
 }
 
 // Per starting location (CGameSettings 0x18, set by port_dd_location at each race start): the Vita's
-// defaults where a location is heavier than Evergreen Terrace. {scenery, actors}; 0 = the default.
-// Measured on device (2026-12-04, scripted drive): Entertainment District ~967 draws / 20 ms main
-// thread at x1.6 / x1.5 and just short of 60 fps even at x1; Springfield Dam is GPU-bound (~24 ms
-// a frame, ~33 fps) at any distance; Nuclear Power Plant holds 60 at x1 but not at x1.25 / x1.1.
-// Downtown and Springfield Mountains crash while loading (PC too), so they are unmeasured: x1.
+// defaults where a location needs its own. {scenery, actors}; 0 = the default. Since the material
+// cache (PORT_MATCACHE) every location uses Evergreen Terrace's x1.4 / x1.25 (2026-12-07); before
+// it Entertainment District, Springfield Dam, Nuclear Power Plant, Downtown and Springfield
+// Mountains were held at x1. A user-driven Entertainment District race at x1 with the cache: main
+// thread 9.4 ms mean, worst second 14 ms; scripted x1.6 / x1.5 adds ~3-4 ms in busy moments.
 #if defined(__vita__)
 static const float s_ddLocDefault[6][2] = {
     {0.0f, 0.0f}, // Evergreen Terrace
-    {1.0f, 1.0f}, // Entertainment District
-    {1.0f, 1.0f}, // Springfield Dam
-    {1.0f, 1.0f}, // Nuclear Power Plant
-    {1.0f, 1.0f}, // Downtown
-    {1.0f, 1.0f}, // Springfield Mountains
+    {0.0f, 0.0f}, // Entertainment District
+    {0.0f, 0.0f}, // Springfield Dam
+    {0.0f, 0.0f}, // Nuclear Power Plant
+    {0.0f, 0.0f}, // Downtown
+    {0.0f, 0.0f}, // Springfield Mountains
 };
 #endif
 static int s_ddLocation = -1;
