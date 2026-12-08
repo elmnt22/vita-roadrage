@@ -54,3 +54,6 @@ Simpsons Road Rage (E3 build*/
 # Port build deps and output
 port/deps/
 port/build*/
+
+# Windows (PC) development backend: kept local, not published
+port/src/pc/

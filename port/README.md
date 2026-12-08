@@ -1,20 +1,11 @@
 # Road Rage port
 
-The decompiled game (`../src`, `../include`) built for new targets: PC first (development), then
-the PS Vita. The GameCube build is untouched: game sources change only inside `#ifdef PORT`
+The decompiled game (`../src`, `../include`) built for the PS Vita. The GameCube build is untouched: game sources change only inside `#ifdef PORT`
 branches, and `tools/scoring` must still report the round-23 baseline afterwards.
 
-## Building (PC)
+## Building
 
-Toolchain: MSYS2 `mingw32` (i686 GCC, CMake, Ninja) and the official SDL2 MinGW release unpacked
-into `deps/SDL2-2.32.10` (gitignored).
-
-```sh
-export PATH=/c/msys64/mingw32/bin:$PATH
-cmake -S port -B port/build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-cmake --build port/build
-port/build/roadrage.exe
-```
+See the top-level [README](../README.md#building-from-source) for the VitaSDK build.
 
 ## Layout
 
@@ -23,7 +14,7 @@ port/build/roadrage.exe
 | `include/port/compat.h` | force-included into every game unit: PowerPC intrinsics, `main` -> `RoadRageMain` |
 | `include/port/platform.h` | the C host interface (time, threads, memory, log) the SDK layer runs on |
 | `src/sdk/` | the GameCube SDK / MSL C as the game calls them (OS, ...), built with the game's ABI |
-| `src/pc/` | the PC backend: `main`, `platform.h` on SDL2, built with the toolchain default ABI |
+| `src/vita/` | the Vita backend: `main`, `platform.h` on libgxm / sceCtrl / sceAudioOut |
 | `excluded_units.txt` | game units the port does not compile (GX FIFO internals, include-only units) |
 | `tools/linkmap.py` | generates `build/gen/aliases.ld` and `build/gen/stubs.c` at build time |
 
@@ -50,10 +41,3 @@ decomp notes beside each declaration.
 
 `tools/dupcheck.py` lists symbols defined in more than one unit in a way the PE linker rejects
 (usually an inline wrapper in a stand-in class next to the real out-of-line definition).
-
-## ABI notes (PC)
-
-i686 MinGW passes `this` in ECX for member functions (thiscall). The decomp calls members
-through C-style stand-ins with `this` as the first argument, so the game and `src/sdk` are built
-with `-mabi=sysv` (members become cdecl, as on PowerPC and ARM). Code built that way must not
-call libstdc++ classes with out-of-line members (`std::thread`...); it uses `platform.h` instead.

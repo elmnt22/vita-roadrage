@@ -206,18 +206,6 @@ The VPK step reads the LiveArea art from `img/` (`icon0.png`, `bg.png`,
 `starticon.png`, `boot_splash.png`). It is not in the repository; put your
 own images there.
 
-### PC (development build)
-
-The port is developed on Windows first. **Requirements:** MSYS2 `mingw32`
-(i686 GCC, CMake, Ninja) and the SDL2 MinGW release unpacked into
-`port/deps/SDL2-2.32.10`.
-
-```sh
-export PATH=/c/msys64/mingw32/bin:$PATH
-cmake -S port -B port/build-rel -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build port/build-rel      # -> port/build-rel/roadrage.exe
-```
-
 See [port/README.md](port/README.md) for how the decompiled units are linked
 and the ABI notes.
 
@@ -231,8 +219,7 @@ and the ABI notes.
 | `src/pure3d/`, `src/radcore/`, `src/scrooby/` | Radical's engine: Pure3D renderer, core library (files, sound, memory), Scrooby front end |
 | `include/` | Headers for all of the above |
 | `port/src/vita/` | Vita platform layer: boot, GXM renderer, input, crash handler |
-| `port/src/pc/` | PC platform layer (SDL2, OpenGL) |
-| `port/src/pddi/` | The renderer backend the game draws through, shared by PC and Vita |
+| `port/src/pddi/` | The renderer backend the game draws through |
 | `port/src/sdk/` | The GameCube SDK as the game calls it: OS, DVD, audio (AX), memory card, HVQM4 movies |
 | `port/tools/` | Build-time link resolution, LiveArea and prompt-glyph generators, device tools |
 | `config/`, `configure.py`, `tools/` | The GameCube decompilation build (decomp-toolkit) |
@@ -273,8 +260,7 @@ To build the GameCube version, put your disc image in `orig/GSPP69/` and run
 - **[Dolphin](https://dolphin-emu.org/)**: its RVZ format documentation
   (`docs/WiaAndRvz.md`) and reference reader, which the disc installer follows.
 - **[FreeType](https://freetype.org/)**, **[libpng](http://www.libpng.org/)**,
-  **[zlib](https://zlib.net/)**, **[Zstandard](https://facebook.github.io/zstd/)**
-  and **[SDL2](https://www.libsdl.org/)**.
+  **[zlib](https://zlib.net/)** and **[Zstandard](https://facebook.github.io/zstd/)**.
 - The PSPSDK debug font (via the VitaSDK samples) for the installer's screens.
 - **Radical Entertainment**, **Fox Interactive** and **Electronic Arts** for
   the original game.

@@ -79,6 +79,10 @@ if(VITA)
     set(PORT_BACKEND vita)
 else()
     set(PORT_BACKEND pc)
+    if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/pc)
+        message(FATAL_ERROR "The PC backend (port/src/pc) is not part of the public repository. "
+                            "Build for the Vita with the VitaSDK toolchain file.")
+    endif()
 endif()
 file(GLOB_RECURSE PORT_PC_SOURCES CONFIGURE_DEPENDS
      ${CMAKE_CURRENT_SOURCE_DIR}/src/${PORT_BACKEND}/*.c ${CMAKE_CURRENT_SOURCE_DIR}/src/${PORT_BACKEND}/*.cpp
