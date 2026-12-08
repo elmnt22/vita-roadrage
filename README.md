@@ -267,8 +267,11 @@ To build the GameCube version, put your disc image in `orig/GSPP69/` and run
 
 ## License and legal
 
-The project's own code is released under **CC0 1.0** (see [LICENSE](LICENSE)).
-Third-party code keeps its own license.
+The project's own code is released under the
+**[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)**
+(see [LICENSE](LICENSE)): you may use, change and share it for any
+noncommercial purpose; commercial use is not permitted. Third-party code keeps
+its own license.
 
 The Simpsons and The Simpsons Road Rage are trademarks of their respective
 owners. All game content belongs to its owners. This project ships none of it:
