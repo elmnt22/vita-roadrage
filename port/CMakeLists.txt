@@ -253,7 +253,7 @@ endif()
 # Vita: roadrage.elf -> eboot.bin -> roadrage.vpk, with the LiveArea art from img/.
 if(VITA)
     set(VITA_TITLEID "SMRR00001")
-    set(VITA_VERSION "01.00")
+    set(VITA_VERSION "00.10")
     target_include_directories(roadrage PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/vita)
     # kubridge (crash records, src/vita/crash.c) through a weak stub: without kubridge.skprx the
     # eboot still loads and the calls fail with an error.
