@@ -141,6 +141,27 @@ static void Wait(void* ctx) {
     WaitButtons(SCE_CTRL_CROSS | SCE_CTRL_CIRCLE | SCE_CTRL_START);
 }
 
+// A one-off notice drawn into the renderer's display buffer fb (960x544, stride 960, ABGR) and
+// shown; for the first start's long shader compile, before the renderer presents anything.
+void vita_notice(void* fb, const char* title, const char* text) {
+    if (s_fb || !fb) {
+        return;
+    }
+    s_fb = (uint32_t*)fb;
+    Show(NULL, title, text, -1.0f);
+    SceDisplayFrameBuf d;
+    memset(&d, 0, sizeof(d));
+    d.size = sizeof(d);
+    d.base = fb;
+    d.pitch = W;
+    d.pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
+    d.width = W;
+    d.height = H;
+    sceDisplaySetFrameBuf(&d, SCE_DISPLAY_SETBUF_NEXTFRAME);
+    sceDisplayWaitVblankStart();
+    s_fb = NULL;
+}
+
 int vita_disc_install(void) {
     DiscInstallUi ui = {Show, Ask, Wait, NULL};
     int ok = disc_install(VITA_DIR, VITA_DIR "/data", &ui);

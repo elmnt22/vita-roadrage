@@ -57,3 +57,7 @@ port/build*/
 
 # Windows (PC) development backend: kept local, not published
 port/src/pc/
+
+# Local Vita test logs
+port/work/vita_logs/
+port/work/*.log

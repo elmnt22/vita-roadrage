@@ -493,11 +493,23 @@ static SceGxmProgram* ReadGxp(const char* path) {
 
 // The program for a Cg source: from the cache, else compiled (and cached). malloc'd; NULL on
 // failure (logged, the source dumped next to the cache).
-static SceGxmProgram* LoadProgram(const char* src, int fragment, const char* what) {
+static uint64_t ProgramHash(const char* src, int fragment) {
     uint64_t h = 0xCBF29CE484222325ull;
     h = Fnv64(h, SHADER_SALT, strlen(SHADER_SALT));
     h = Fnv64(h, fragment ? "F" : "V", 1);
-    h = Fnv64(h, src, strlen(src));
+    return Fnv64(h, src, strlen(src));
+}
+
+// Whether a program's compiled form is in the shader cache (a file of that name exists).
+static int ProgramCached(const char* src, int fragment) {
+    char path[128];
+    snprintf(path, sizeof(path), VITA_DIR "/shaders/%016llX.gxp", (unsigned long long)ProgramHash(src, fragment));
+    SceIoStat st;
+    return sceIoGetstat(path, &st) >= 0;
+}
+
+static SceGxmProgram* LoadProgram(const char* src, int fragment, const char* what) {
+    uint64_t h = ProgramHash(src, fragment);
     char path[128];
     snprintf(path, sizeof(path), VITA_DIR "/shaders/%016llX.gxp", (unsigned long long)h);
     SceGxmProgram* g = ReadGxp(path);
@@ -926,7 +938,18 @@ static int InitVProg(VProg* v, const char* src, const char* what) {
 static int InitUberProgram(void) {
     char* src = (char*)malloc(24 * 1024);
     BuildGenericVertexSource(src, 24 * 1024);
+    // Not cached yet (the first start, or a new build): compiling it takes ~18 s with nothing on
+    // screen, so say so. The notice goes into display buffer 0, cleared again afterwards.
+    int notice = !ProgramCached(src, 0);
+    if (notice) {
+        vita_notice(g_dispMem[0], "Preparing graphics",
+                    "Setting up the graphics for the first start.\n\n"
+                    "This takes about 20 seconds and only happens once.");
+    }
     int ok = InitVProg(&g_uber, src, "the GX vertex program");
+    if (notice) {
+        memset(g_dispMem[0], 0, 4u * DISP_STRIDE * DISP_H);
+    }
     free(src);
     return ok;
 }

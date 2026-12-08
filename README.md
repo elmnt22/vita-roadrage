@@ -124,8 +124,11 @@ ux0:data/roadrage/data/
 replaces them. If `data/` already holds the game, the installer does nothing.
 
 Saves go to `ux0:data/roadrage/save/` and the log to
-`ux0:data/roadrage/log.txt`. The first boot takes longer while shaders are
-compiled and cached in `ux0:data/roadrage/shaders/`.
+`ux0:data/roadrage/log.txt`. On the first start the game shows **Preparing
+graphics** for about 20 seconds while it compiles its main shader; shaders are
+cached in `ux0:data/roadrage/shaders/`, so later starts skip this. A few more
+are compiled the first time each new effect appears (a fraction of a second
+each).
 
 ### 3. Play
 
